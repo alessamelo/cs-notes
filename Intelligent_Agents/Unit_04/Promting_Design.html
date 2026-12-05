@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+    <link rel="stylesheet" href="../../style.css">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <title>Prompt Design Basis - Frozen Lake 4x4</title>
+    <style>
+        .key-point {
+            font-weight: bold;
+        }
+        .definition {
+            background: #f0f0f0;
+            padding: 15px;
+            border-left: 4px solid #555;
+            margin: 15px 0;
+        }
+
+        .formula {
+            background: #f0f0f0;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            border-radius: 6px;
+            font-family: "Times New Roman", serif;
+            font-size: 1.15em;
+        }
+
+        code {
+            font-family: Consolas, monospace;
+        }
+
+        .important {
+            font-weight: bold;
+        }
+    </style>
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Prompt Design Basis - Frozen Lake 4x4</h1>
+        <p>Frozen Lake 4x4: Reinforcement Learning and Grid-World Pathfinding </p>
+    </header>
+    <main>
+        <section>
+        <p> <a href="../index.html"> ← Back to Intelligent Agents</a></p>
+        </section>
+
+        <section>
+    <h2>Frozen Lake 4x4: Reinforcement Learning and Grid-World Pathfinding</h2>
+
+    <p>
+        A strong prompt is carefully constructed rather than simply typed.
+        It provides the AI with a specific role, relevant context, an
+        organized task, explicit constraints, and a defined output format.
+        These components help reduce ambiguity and make the generated
+        response more structured and reliable.
+    </p>
+
+    <p>
+        The objective of this exercise is to construct a prompt that asks
+        an AI to analyze and solve the <strong>Frozen Lake 4x4 environment
+        from Gymnasium</strong>. The agent must find a safe route from the
+        starting tile (S) to the goal tile (G), avoiding holes (H).
+    </p>
+
+    <hr>
+    
+
+    <h2>Item 1 - Persona</h2>
+
+    <h3>Who should the AI act as?</h3>
+
+    <p>
+        A persona defines the role, expertise, and perspective that the
+        AI should adopt when performing the requested task. It helps
+        establish the technical level and the type of approach expected
+        in the response.
+    </p>
+
+    <p>
+        For this exercise, the AI should act as an expert in intelligent
+        agents, reinforcement learning, and pathfinding algorithms.
+    </p>
+
+    <p><strong>Persona:</strong></p>
+
+    <blockquote>
+        Act as an intelligent agents expert focused on reinforcement
+        learning, grid-world pathfinding, and the implementation and
+        analysis of Gymnasium environments. You have experience with
+        reward design, agent behavior, episode-based training, and
+        evaluating optimal policies.
+    </blockquote>
+
+    <hr>
+
+    <h2>Item 2 - Context</h2>
+
+    <h3>Describe the environment</h3>
+
+    <p>
+        Context provides the information necessary for the AI to understand
+        the problem before attempting to solve it. It describes the
+        environment, its components, the objective, and the initial
+        conditions.
+    </p>
+
+    <p>
+        The <strong>Frozen Lake</strong> environment consists of a grid
+        in which an agent must navigate from a starting position to a
+        destination while avoiding dangerous tiles.
+    </p>
+
+    <h3>Environment components</h3>
+
+    <ul>
+        <li>
+            <strong>S - Start:</strong> The initial position where the
+            agent begins the episode.
+        </li>
+        <li>
+            <strong>F - Frozen:</strong> A safe tile that the agent can
+            traverse without terminating the episode.
+        </li>
+        <li>
+            <strong>H - Hole:</strong> A dangerous tile. If the agent
+            enters a hole, it falls and the episode terminates.
+        </li>
+        <li>
+            <strong>G - Goal:</strong> The destination tile. Reaching
+            this position successfully completes the episode.
+        </li>
+    </ul>
+
+    <h3>Environment map</h3>
+
+    <p>
+        The environment is represented by the following 4x4 grid:
+    </p>
+
+    <pre>
+    [
+        [S, F, F, F],
+        [F, H, H, H],
+        [H, F, F, H],
+        [H, F, F, G]
+    ]
+    </pre>
+
+    <p>
+        Each element represents a tile in the environment. The first
+        index identifies the row, and the second index identifies
+        the column.
+    </p>
+
+    <h3>Coordinate representation</h3>
+
+    <p>
+        For consistency, use zero-based coordinates in the form
+        <strong>[row, column]</strong>.
+    </p>
+
+    <ul>
+        <li>Start: [0, 0]</li>
+        <li>Goal: [3, 3]</li>
+        <li>Grid dimensions: 4 rows and 4 columns.</li>
+    </ul>
+
+    <h3>Agent behavior</h3>
+
+    <p>
+        The agent moves one tile per action. It interacts with the
+        environment by selecting an action, receiving a reward or
+        penalty, and observing the resulting state.
+    </p>
+
+    <p>
+        The objective is to find a sequence of actions that allows
+        the agent to reach the goal without entering any hole.
+    </p>
+
+    <p>
+        In reinforcement learning, this interaction can be repeated
+        across multiple episodes. Each episode begins at the initial
+        state and ends when the agent reaches the goal, falls into
+        a hole, or reaches a predefined step limit.
+    </p>
+
+    <h3>Important environment observation</h3>
+
+    <p>
+        The provided map must be analyzed before attempting to find
+        a route. In this particular configuration, the starting region
+        is separated from the lower region by holes. The only safe
+        tile in the second row is at column zero, but the tile directly
+        below it is also a hole. The other possible transitions from
+        the first row into the second row lead directly to holes.
+    </p>
+
+    <p>
+        Consequently, <strong>there is no valid path from S to G
+        under the specified movement and safety constraints</strong>.
+        The agent must identify this condition rather than generate
+        an invalid route.
+    </p>
+
+    <hr>
+
+    <h2>Item 3 - Task Decomposition</h2>
+
+    <h3>Break the task into ordered steps</h3>
+
+    <p>
+        Task decomposition divides a complex problem into smaller,
+        sequential operations. Each step has a specific objective
+        and contributes to the final solution.
+    </p>
+
+    <ol>
+        <li>
+            <strong>Analyze the environment:</strong>
+            Represent the Frozen Lake map as a 4x4 grid and identify
+            the starting position (S), the goal (G), safe tiles (F),
+            and holes (H).
+        </li>
+
+        <li>
+            <strong>Define the state space:</strong>
+            Represent each grid position as a state using its row
+            and column coordinates. Identify which states are valid
+            and which states correspond to terminal conditions.
+        </li>
+
+        <li>
+            <strong>Define the action space:</strong>
+            Specify the four possible actions available to the agent:
+            up, down, left, and right.
+        </li>
+
+        <li>
+            <strong>Design the reward function:</strong>
+            Assign rewards and penalties to the relevant outcomes.
+            Reaching the goal should provide a positive reward,
+            falling into a hole should produce a negative reward,
+            and each movement can have a small cost to encourage
+            shorter routes.
+        </li>
+
+        <li>
+            <strong>Analyze possible transitions:</strong>
+            Determine the resulting position for each possible
+            action. Reject transitions that move outside the grid
+            or enter a hole.
+        </li>
+
+        <li>
+            <strong>Explore candidate paths:</strong>
+            Evaluate possible sequences of actions from the initial
+            state to the goal. If using reinforcement learning,
+            perform multiple episodes and observe the rewards and
+            outcomes obtained by the agent.
+        </li>
+
+        <li>
+            <strong>Evaluate candidate solutions:</strong>
+            Compare successful paths according to their total
+            accumulated reward and number of steps. Distinguish
+            between a safe path and a path that is merely short.
+        </li>
+
+        <li>
+            <strong>Select the optimal path:</strong>
+            Choose the shortest valid path among those that reach
+            the goal without entering holes, maximizing the
+            accumulated reward under the defined reward function.
+        </li>
+
+        <li>
+            <strong>Verify the solution:</strong>
+            Validate every coordinate and action in the selected
+            path. If no valid route exists, report that the goal
+            is unreachable under the current environment configuration.
+        </li>
+    </ol>
+
+    <h3>Reward function</h3>
+
+    <p>
+        Reinforcement learning requires a reward function that provides
+        feedback to the agent about its actions and their consequences.
+        Rewards guide the learning process toward desirable behavior.
+    </p>
+
+    <p>
+        A possible reward design for this environment is:
+    </p>
+
+    <ul>
+        <li>
+            <strong>Goal (G): +10</strong> - Positive reward for
+            successfully reaching the destination.
+        </li>
+        <li>
+            <strong>Hole (H): -10</strong> - Negative reward for
+            entering a dangerous tile.
+        </li>
+        <li>
+            <strong>Safe movement (F): -0.01</strong> - Small movement
+            cost to encourage shorter solutions.
+        </li>
+    </ul>
+
+    <p>
+        These values are illustrative and can be adjusted during
+        experimentation. The reward function should prioritize
+        reaching the goal safely while discouraging unnecessary steps.
+    </p>
+
+    <p>
+        The objective can be expressed as maximizing the expected
+        accumulated reward:
+    </p>
+
+    <p>
+        <strong>
+            G<sub>t</sub> =
+            &Sigma;<sub>k=0</sub><sup>T-t-1</sup>
+            &gamma;<sup>k</sup> r<sub>t+k+1</sub>
+        </strong>
+    </p>
+
+    <p>
+        Where:
+    </p>
+
+    <ul>
+        <li>G<sub>t</sub> represents the accumulated discounted reward.</li>
+        <li>r represents the reward received after an action.</li>
+        <li>&gamma; represents the discount factor.</li>
+        <li>T represents the episode termination time.</li>
+    </ul>
+
+    <p>
+        The discount factor determines how much the agent values
+        future rewards compared with immediate rewards.
+    </p>
+
+    <h3>Episodes and learning</h3>
+
+    <p>
+        An episode represents one complete interaction sequence
+        between the agent and the environment. It begins at the
+        starting position and terminates when the agent reaches
+        the goal, enters a hole, or reaches the maximum number
+        of allowed steps.
+    </p>
+
+    <p>
+        During training, the agent can perform multiple episodes
+        to explore different action sequences and improve its policy.
+        A policy defines the strategy used by the agent to select
+        actions based on the current state.
+    </p>
+
+    <p>
+        The final objective is to learn a policy that maximizes
+        expected cumulative reward while avoiding unsafe states.
+    </p>
+
+    <hr>
+
+    <h2>Item 4 - Constraints and Delimiters</h2>
+
+    <h3>Define the rules the AI must follow</h3>
+
+    <p>
+        Constraints establish the boundaries of the problem and
+        prevent the AI from producing solutions that violate the
+        environment rules. They also define how the response should
+        be reasoned about and validated.
+    </p>
+
+    <p>
+        The instructions must be enclosed within
+        <strong>&lt;rules&gt;...&lt;/rules&gt;</strong> tags to
+        clearly separate them from the rest of the prompt.
+    </p>
+
+    <h3>Rules</h3>
+
+    <ul>
+        <li>
+            The agent can only move up, down, left, or right.
+        </li>
+        <li>
+            Diagonal movements are strictly forbidden.
+        </li>
+        <li>
+            The agent must remain within the 4x4 grid dimensions.
+        </li>
+        <li>
+            The agent must never enter a hole tile (H).
+        </li>
+        <li>
+            The agent must start at coordinate [0, 0].
+        </li>
+        <li>
+            The agent must attempt to reach coordinate [3, 3].
+        </li>
+        <li>
+            Every movement must correspond to a valid transition
+            between adjacent grid cells.
+        </li>
+        <li>
+            The agent must prioritize safety over path length.
+        </li>
+        <li>
+            The selected path must be validated before being
+            presented as a solution.
+        </li>
+        <li>
+            If no safe path exists, explicitly report that the
+            goal is unreachable. Never invent coordinates or
+            movements to produce a successful-looking answer.
+        </li>
+    </ul>
+
+    <h3>Reasoning requirements</h3>
+
+    <p>
+        Explain the methodology used to analyze the grid, define
+        the reward function, evaluate candidate paths, and determine
+        whether a safe route exists.
+    </p>
+
+    <p>
+        Provide a concise explanation of the decision process and
+        the verification results. Do not present unsupported claims
+        about successful training or convergence.
+    </p>
+
+    <h3>Delimited rules</h3>
+
+    <pre>
+&lt;rules&gt;
+The agent can only move up, down, left, or right.
+Diagonal movements are strictly forbidden.
+The agent must remain within the 4x4 grid boundaries.
+The agent must never enter a hole tile (H).
+The initial position is [0, 0].
+The goal position is [3, 3].
+Each movement must correspond to a valid transition
+between adjacent grid cells.
+Prioritize safety over path length.
+Explain the methodology used to analyze the environment
+and evaluate possible solutions.
+Validate the selected path before presenting it.
+If no valid path exists, explicitly report that the goal
+is unreachable. Never invent a safe path.
+&lt;/rules&gt;
+    </pre>
+
+    <hr>
+
+    <h2>Item 5 - Output Control</h2>
+
+    <h3>Specify the format of the final answer</h3>
+
+    <p>
+        Output control defines how the AI must organize and present
+        its final response. A structured format makes the result
+        easier to understand, validate, compare, and potentially
+        process programmatically.
+    </p>
+
+    <p>
+        The response must include the following components:
+    </p>
+
+    <ol>
+        <li>
+            <strong>Environment grid:</strong>
+            Display the original 4x4 map, preserving all its tiles.
+        </li>
+        <li>
+            <strong>Path representation:</strong>
+            Provide the selected path as a JSON list of coordinates
+            using the format [row, column].
+        </li>
+        <li>
+            <strong>Actions:</strong>
+            List the actions that the agent must execute in order.
+        </li>
+        <li>
+            <strong>Number of steps:</strong>
+            Calculate the total number of movements required to
+            reach the goal. Do not count the initial position as
+            a movement.
+        </li>
+        <li>
+            <strong>Reward summary:</strong>
+            Explain the rewards and penalties accumulated along
+            the selected path.
+        </li>
+        <li>
+            <strong>Path validation:</strong>
+            Confirm that every movement is valid, remains inside
+            the grid, and avoids all holes.
+        </li>
+        <li>
+            <strong>Final status:</strong>
+            Indicate whether a valid path was found or whether
+            the goal is unreachable.
+        </li>
+    </ol>
+
+    <h3>Expected JSON structure</h3>
+
+    <p>
+        When a valid path exists, the response should follow this
+        general JSON structure:
+    </p>
+
+    <pre>
+{
+    "environment": [
+        ["S", "F", "F", "F"],
+        ["F", "H", "H", "H"],
+        ["H", "F", "F", "H"],
+        ["H", "F", "F", "G"]
+    ],
+    "status": "path_found",
+    "path": [
+        [0, 0],
+        [0, 1],
+        [0, 2],
+        [1, 2],
+        [2, 2],
+        [3, 2],
+        [3, 3]
+    ],
+    "actions": [
+        "right",
+        "right",
+        "down",
+        "down",
+        "down",
+        "right"
+    ],
+    "total_steps": 6,
+    "total_reward": 9.95,
+    "path_validation": {
+        "inside_grid": true,
+        "avoids_holes": true,
+        "reaches_goal": true
+    }
+}
+    </pre>
+
+    <p>
+        <strong>Note:</strong> The JSON above illustrates the required
+        output structure only. Its example path is not a valid solution
+        for the specified map and must not be presented as an actual
+        result.
+    </p>
+
+    <p>
+        If no valid path exists, the AI must use a structure such as:
+    </p>
+
+    <pre>
+{
+    "environment": [
+        ["S", "F", "F", "F"],
+        ["F", "H", "H", "H"],
+        ["H", "F", "F", "H"],
+        ["H", "F", "F", "G"]
+    ],
+    "status": "no_valid_path",
+    "path": [],
+    "actions": [],
+    "total_steps": null,
+    "total_reward": null,
+    "path_validation": {
+        "inside_grid": true,
+        "avoids_holes": true,
+        "reaches_goal": false
+    },
+    "explanation": "The goal is unreachable because holes
+    separate the starting region from the goal region."
+}
+    </pre>
+
+    <p>
+        The JSON must be syntactically valid, with double quotes
+        around property names and string values. Do not include
+        explanatory text inside the JSON object unless it is
+        represented by a valid string field.
+    </p>
+
+    <hr>
+
+    <h2>Item 6 - Assemble Your Prompt</h2>
+
+    <h3>Complete Prompt</h3>
+
+    <p>
+        Combine all the previous elements in the following order:
+        Persona, Context, Task Decomposition, Constraints, and
+        Output Control.
+    </p>
+
+    <p>
+        The final prompt should be self-contained, specific, and
+        sufficiently detailed for an AI to understand and analyze
+        the environment without requiring additional information.
+    </p>
+
+    <h3>Final Prompt</h3>
+
+    <pre>
+Act as an intelligent agents expert focused on reinforcement
+learning, grid-world pathfinding, and Gymnasium environments.
+You have experience with reward design, agent behavior,
+episode-based training, and evaluating optimal policies.
+
+&lt;context&gt;
+
+The Frozen Lake environment consists of a 4x4 grid. The objective
+is to help an agent move from the starting tile (S) to the goal
+tile (G) without falling into any hole (H).
+
+The environment contains the following tile types:
+
+S = Start: initial position of the agent.
+F = Frozen: safe tile that can be traversed.
+H = Hole: dangerous tile that terminates the episode.
+G = Goal: destination tile that completes the episode.
+
+The environment map is:
+
+[
+    [S, F, F, F],
+    [F, H, H, H],
+    [H, F, F, H],
+    [H, F, F, G]
+]
+
+Use zero-based coordinates in the format [row, column].
+
+The initial position is [0, 0].
+The goal position is [3, 3].
+The environment has four rows and four columns.
+
+The agent can move one tile per action. Its available actions
+are up, down, left, and right.
+
+The agent receives rewards or penalties based on its interactions
+with the environment. Reaching the goal should provide a positive
+reward, entering a hole should produce a negative reward, and
+safe movements may have a small cost to encourage shorter paths.
+
+The objective is to identify a safe path that maximizes the
+accumulated reward while minimizing unnecessary movements.
+
+&lt;/context&gt;
+
+&lt;task_decomposition&gt;
+
+Follow these steps in order:
+
+Step 1: Analyze the grid and locate the starting position,
+the goal, all safe tiles, and all holes.
+
+Step 2: Define the state space using the row and column
+coordinates of each tile.
+
+Step 3: Define the action space with four possible actions:
+up, down, left, and right.
+
+Step 4: Design a reward function. Assign a positive reward
+to reaching the goal, a negative reward to entering a hole,
+and a small movement cost to encourage shorter paths.
+
+Step 5: Analyze the possible transitions between adjacent
+tiles. Reject movements that leave the grid or enter holes.
+
+Step 6: Evaluate candidate paths from the initial position
+to the goal. If using reinforcement learning, perform multiple
+episodes and evaluate the agent's accumulated rewards.
+
+Step 7: Compare valid paths based on their safety, total
+accumulated reward, and number of movements.
+
+Step 8: Select the shortest valid path that maximizes the
+accumulated reward.
+
+Step 9: Validate the selected path by checking every
+coordinate and action.
+
+Step 10: If no safe path exists, explain why the goal is
+unreachable instead of inventing a solution.
+
+&lt;/task_decomposition&gt;
+
+&lt;rules&gt;
+
+1. The agent can only move up, down, left, or right.
+2. Diagonal movements are strictly forbidden.
+3. The agent must remain within the 4x4 grid boundaries.
+4. The agent must never enter a hole tile (H).
+5. The initial position must be [0, 0].
+6. The goal position must be [3, 3].
+7. Every movement must correspond to a valid transition
+   between adjacent cells.
+8. Prioritize safety over path length.
+9. Do not consider a path valid if it enters a hole.
+10. Verify that the final path actually reaches the goal.
+11. Explain the methodology used to analyze the environment,
+    define rewards, and evaluate possible paths.
+12. If no valid path exists, explicitly report that the goal
+    is unreachable.
+13. Never fabricate coordinates, actions, rewards, or
+    successful training results.
+
+&lt;/rules&gt;
+
+&lt;output_control&gt;
+
+Present the final answer in the following order:
+
+1. Display the original 4x4 environment grid.
+2. Explain the reward function.
+3. Provide the selected path as a JSON list of coordinates,
+   using [row, column] notation.
+4. Provide the ordered actions the agent must execute.
+5. Calculate the total number of movements. Do not count
+   the initial position as a movement.
+6. Report the accumulated reward when it can be calculated.
+7. Validate that all movements remain within the grid and
+   avoid holes.
+8. State whether the goal was successfully reached.
+
+The response must contain valid JSON with the following fields:
+
+{
+    "environment": [],
+    "status": "",
+    "path": [],
+    "actions": [],
+    "total_steps": null,
+    "total_reward": null,
+    "path_validation": {},
+    "explanation": ""
+}
+
+If no valid path exists, use:
+
+"status": "no_valid_path"
+
+In that case, return an empty path and actions list, use null
+for the number of steps and total reward, and explain why the
+goal cannot be reached.
+
+Ensure that the JSON is syntactically valid.
+
+&lt;/output_control&gt;
+
+Before presenting the final answer, verify the actual grid
+connectivity. Do not assume that a valid path exists.
+
+    </pre>
+
+    <hr>
+
+    <h2>Final Considerations</h2>
+
+    <p>
+        The prompt construction process ensures that the AI receives
+        a clearly defined role, sufficient environmental information,
+        an ordered sequence of tasks, explicit constraints, and a
+        predictable output format.
+    </p>
+
+    <p>
+        An important distinction is that <strong>pathfinding and
+        reinforcement learning are related but different tasks</strong>.
+        A pathfinding algorithm can directly analyze grid connectivity
+        and find a shortest route. A reinforcement learning agent,
+        on the other hand, learns a policy through interactions with
+        the environment and reward feedback.
+    </p>
+
+    <p>
+        Therefore, if the goal is to evaluate reinforcement learning,
+        the analysis should distinguish between a route found through
+        direct search and a policy learned through episodes.
+    </p>
+
+    <p>
+        Finally, the environment must be verified before training.
+        In the provided 4x4 map, the goal is unreachable because the
+        holes disconnect the starting region from the goal region.
+        No reward function or number of episodes can create a valid
+        route when the environment's transition structure makes one
+        impossible.
+    </p>
+</section>
+</body>
+</html>
