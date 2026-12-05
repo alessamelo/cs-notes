@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Simplex Method for Continuous Linear Programming</title>
+</head>
+
+<body>
+<header>
+<h1>Simplex Method for Continuous Linear Programming</h1>
+</header>
+<main><a href="..\index.html">← Back to Optimization Methods</a>
+
+
+    <h1>Simplex Method for Continuous Linear Programming</h1>
+
+    <h2>1. Introduction to the Simplex Method</h2>
+    <p>
+        The Simplex Method is an iterative optimization algorithm used to
+        solve Linear Programming (LP) problems. It was developed by
+        George Dantzig in 1947.
+    </p>
+    <p>
+        Its purpose is to find an optimal solution to a linear objective
+        function while satisfying a set of linear constraints.
+    </p>
+    <p>
+        The algorithm moves from one basic feasible solution to another,
+        improving the objective function at each iteration until an
+        optimal solution is reached.
+    </p>
+
+    <h3>1.1 Continuous Linear Programming</h3>
+    <p>
+        The Simplex Method discussed in this section is applied to
+        continuous Linear Programming problems. Decision variables
+        can take any non-negative real value, including fractional values.
+    </p>
+    <p>
+        For example, a solution can contain:
+    </p>
+    <pre><code>x1 = 2.5
+x2 = 3.75</code></pre>
+    <p>
+        This is different from Integer Programming, where some or all
+        decision variables must take integer values.
+    </p>
+
+    <h2>2. Components of the Simplex Method</h2>
+
+    <h3>2.1 Decision Variables</h3>
+    <p>
+        These represent the quantities or decisions that must be optimized.
+        They are usually represented by x1, x2, ..., xn.
+    </p>
+
+    <h3>2.2 Objective Function</h3>
+    <p>
+        The objective function defines what must be maximized or minimized.
+        In a maximization problem, the Simplex Method searches for a
+        feasible solution that produces the greatest objective value.
+    </p>
+
+    <h3>2.3 Constraints</h3>
+    <p>
+        Constraints represent the limitations of the problem, such as
+        available resources, production capacity, or demand.
+    </p>
+
+    <h3>2.4 Slack Variables</h3>
+    <p>
+        Slack variables are additional variables introduced to transform
+        inequalities of the form less than or equal to (&lt;=) into
+        equations.
+    </p>
+    <p>
+        For example:
+    </p>
+    <pre><code>2x1 + 3x2 <= 23</code></pre>
+    <p>
+        Adding a non-negative slack variable s1 gives:
+    </p>
+    <pre><code>2x1 + 3x2 + s1 = 23</code></pre>
+    <p>
+        The slack variable represents the unused amount of a resource.
+        If s1 = 0, the corresponding constraint is binding: all available
+        resources are used.
+    </p>
+
+    <h2>3. Standard Form</h2>
+    <p>
+        Before applying the Simplex Method, the problem must be converted
+        into standard form.
+    </p>
+    <p>For a typical maximization problem:</p>
+    <ul>
+        <li>The objective function must be linear.</li>
+        <li>Constraints must be expressed as equations.</li>
+        <li>Right-hand-side values must be non-negative for the usual initial slack-variable basis.</li>
+        <li>Decision and slack variables must be non-negative.</li>
+    </ul>
+
+    <p>Example:</p>
+    <pre><code>Maximize:
+Z = 3x1 + 5x2
+
+Subject to:
+2x1 + 3x2 <= 12
+x1 + 2x2 <= 8
+
+x1, x2 >= 0</code></pre>
+
+    <p>After introducing slack variables:</p>
+    <pre><code>2x1 + 3x2 + s1 = 12
+x1 + 2x2 + s2 = 8
+
+x1, x2, s1, s2 >= 0</code></pre>
+
+    <h2>4. Basic Concepts of a Simplex Tableau</h2>
+    <p>
+        The Simplex Method uses a table called a Simplex Tableau to
+        represent the current system of equations and the objective function.
+        Each iteration produces a new tableau.
+    </p>
+
+    <h3>4.1 Basic Variables and Non-Basic Variables</h3>
+    <p>
+        Basic variables are the variables currently included in the basis.
+        Their values are obtained from the right-hand side of the tableau.
+    </p>
+    <p>
+        Non-basic variables are assigned a value of zero when constructing
+        the current basic solution.
+    </p>
+    <p>
+        The initial basis normally consists of the slack variables.
+        During the iterations, decision variables can enter the basis
+        and replace slack variables or other basic variables.
+    </p>
+
+    <h3>4.2 Meaning of the Tableau Columns</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Column</th>
+                <th>Meaning</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Base</td>
+                <td>Identifies the variable currently in the basis for each constraint row.</td>
+            </tr>
+            <tr>
+                <td>x1, x2, ...</td>
+                <td>Decision variables.</td>
+            </tr>
+            <tr>
+                <td>s1, s2, ...</td>
+                <td>Slack variables.</td>
+            </tr>
+            <tr>
+                <td>LD</td>
+                <td>Right-hand side (RHS), representing the current value of each basic variable.</td>
+            </tr>
+            <tr>
+                <td>Ratio</td>
+                <td>Result of dividing the LD by the positive coefficient in the entering-variable column.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>4.3 Entering Variable</h3>
+    <p>
+        For a maximization problem using the negative objective-row
+        convention, the entering variable is selected from the objective
+        row (Z row).
+    </p>
+    <p>
+        The variable with the most negative coefficient enters the basis.
+        It is selected because increasing that variable can improve
+        the objective function.
+    </p>
+
+    <h3>4.4 Leaving Variable</h3>
+    <p>
+        The leaving variable is selected using the minimum ratio test.
+        The ratios are calculated by dividing the LD by the corresponding
+        positive coefficient in the entering-variable column.
+    </p>
+    <pre><code>Ratio = LD / Positive coefficient in entering column</code></pre>
+    <p>
+        The smallest non-negative ratio identifies the leaving variable.
+        This prevents the next basic solution from violating the constraints.
+    </p>
+    <p>
+        Rows with zero or negative coefficients in the entering column
+        are not considered in the ratio test.
+    </p>
+
+    <h3>4.5 Pivot Element</h3>
+    <p>
+        The pivot element is the number located at the intersection
+        of the entering-variable column and the leaving-variable row.
+    </p>
+    <p>
+        It is used to transform the tableau so that the entering variable
+        becomes a basic variable.
+    </p>
+
+    <h2>5. General Simplex Procedure</h2>
+    <ol>
+        <li>Formulate the objective function and constraints.</li>
+        <li>Convert the problem into standard form by adding slack variables.</li>
+        <li>Construct the initial Simplex Tableau.</li>
+        <li>Identify the entering variable by selecting the most negative coefficient in the Z row.</li>
+        <li>Calculate the ratios using the LD and positive coefficients of the entering column.</li>
+        <li>Identify the leaving variable using the smallest non-negative ratio.</li>
+        <li>Identify the pivot element.</li>
+        <li>Perform row operations to create a new tableau.</li>
+        <li>Repeat the procedure until no negative coefficients remain in the Z row.</li>
+        <li>Read the optimal solution from the final tableau.</li>
+    </ol>
+
+    <h2>6. Exercise 1: Solving a Continuous LP Problem</h2>
+    <p>
+        The following exercise follows the first Simplex tableau problem
+        presented in the provided quiz document.
+    </p>
+
+    <h3>6.1 Problem Formulation</h3>
+    <p>Consider the following maximization problem:</p>
+    <pre><code>Maximize:
+
+Z = 2x1 + 4x2
+
+Subject to:
+
+2x1 + 3x2 <= 23
+x1 <= 10
+x2 <= 6
+x2 <= 2x1
+
+x1, x2 >= 0</code></pre>
+
+    <h3>6.2 Step 1: Convert the Constraints into Standard Form</h3>
+    <p>
+        We introduce one slack variable for each constraint.
+        Since there are four constraints, we introduce s1, s2, s3, and s4.
+    </p>
+
+    <p><strong>First constraint:</strong></p>
+    <pre><code>2x1 + 3x2 <= 23
+
+2x1 + 3x2 + s1 = 23</code></pre>
+
+    <p><strong>Second constraint:</strong></p>
+    <pre><code>x1 <= 10
+
+x1 + s2 = 10</code></pre>
+
+    <p><strong>Third constraint:</strong></p>
+    <pre><code>x2 <= 6
+
+x2 + s3 = 6</code></pre>
+
+    <p><strong>Fourth constraint:</strong></p>
+    <pre><code>x2 <= 2x1
+
+x2 - 2x1 <= 0
+
+x2 - 2x1 + s4 = 0</code></pre>
+
+    <p>
+        Notice that the fourth constraint must be rearranged before adding
+        its slack variable. The resulting coefficient of x1 is negative.
+    </p>
+
+    <h3>6.3 Complete Standard Form</h3>
+    <pre><code>Maximize:
+
+Z = 2x1 + 4x2
+
+Subject to:
+
+2x1 + 3x2 + s1 = 23
+x1 + s2 = 10
+x2 + s3 = 6
+-2x1 + x2 + s4 = 0
+
+x1, x2, s1, s2, s3, s4 >= 0</code></pre>
+
+    <h2>7. Initial Basic Feasible Solution</h2>
+    <p>
+        Initially, the decision variables are assigned zero:
+    </p>
+    <pre><code>x1 = 0
+x2 = 0</code></pre>
+
+    <p>
+        Substituting these values into the constraints gives:
+    </p>
+    <pre><code>s1 = 23
+s2 = 10
+s3 = 6
+s4 = 0</code></pre>
+
+    <p>
+        Therefore, the initial basic feasible solution (BFS) is:
+    </p>
+    <pre><code>x1 = 0, x2 = 0
+s1 = 23, s2 = 10, s3 = 6, s4 = 0</code></pre>
+
+    <p>
+        The initial basis consists of s1, s2, s3, and s4.
+        The non-basic variables are x1 and x2.
+    </p>
+
+    <h2>8. Initial Simplex Tableau</h2>
+    <p>
+        We construct the initial tableau using the coefficients of
+        the standard-form equations.
+    </p>
+    <p>
+        For maximization, we use the objective-row convention in which
+        the coefficients of the decision variables are written as
+        negative values. Thus, the initial Z row contains -2 and -4.
+    </p>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1</th>
+                <th>x2</th>
+                <th>s1</th>
+                <th>s2</th>
+                <th>s3</th>
+                <th>s4</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>s1</td>
+                <td>2</td>
+                <td>3</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>23</td>
+                <td>23/3</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>10</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>s3</td>
+                <td>0</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>1</td>
+                <td>0</td>
+                <td>6</td>
+                <td>6/1 = 6</td>
+            </tr>
+            <tr>
+                <td>s4</td>
+                <td>-2</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0/1 = 0</td>
+            </tr>
+            <tr>
+                <td>Z</td>
+                <td>-2</td>
+                <td>-4</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>—</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>8.1 Selecting the Entering Variable</h3>
+    <p>
+        Examine the objective row:
+    </p>
+    <pre><code>x1 = -2
+x2 = -4</code></pre>
+    <p>
+        The most negative coefficient is -4, which belongs to x2.
+    </p>
+    <p>
+        Therefore:
+    </p>
+    <pre><code>Entering variable = x2</code></pre>
+
+    <h3>8.2 Selecting the Leaving Variable: Minimum Ratio Test</h3>
+    <p>
+        We examine the x2 column. Only positive coefficients are
+        considered for the ratio test.
+    </p>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x2 coefficient</th>
+                <th>LD</th>
+                <th>Calculation</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>s1</td>
+                <td>3</td>
+                <td>23</td>
+                <td>23/3</td>
+                <td>7.667</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>0</td>
+                <td>10</td>
+                <td>Not considered</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>s3</td>
+                <td>1</td>
+                <td>6</td>
+                <td>6/1</td>
+                <td>6</td>
+            </tr>
+            <tr>
+                <td>s4</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0/1</td>
+                <td>0</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        The smallest non-negative ratio is zero, corresponding to row s4.
+    </p>
+    <pre><code>Leaving variable = s4</code></pre>
+
+    <h3>8.3 Identifying the Pivot Element</h3>
+    <p>
+        The pivot element is the intersection of the x2 column
+        and the s4 row.
+    </p>
+    <pre><code>Pivot element = 1</code></pre>
+
+    <p>
+        The basis changes as follows:
+    </p>
+    <pre><code>s4 leaves the basis.
+x2 enters the basis.</code></pre>
+
+    <p>
+        This is a degenerate pivot because the minimum ratio is zero.
+        The current basic feasible solution does not change its objective
+        value in this iteration, but the basis changes.
+    </p>
+
+    <h2>9. First Iteration: Perform the Pivot Operations</h2>
+    <p>
+        The pivot row is the s4 row:
+    </p>
+    <pre><code>F4 = [-2, 1, 0, 0, 0, 1 | 0]</code></pre>
+
+    <p>
+        Since the pivot element is already 1, the pivot row does not
+        need to be divided by another number.
+    </p>
+
+    <h3>9.1 Make the Other Entries in the x2 Column Equal to Zero</h3>
+    <p>
+        We use row operations to eliminate the other coefficients
+        in the x2 column.
+    </p>
+
+    <p><strong>Row 1:</strong></p>
+    <pre><code>F1 = F1 - 3F4</code></pre>
+    <pre><code>[2, 3, 1, 0, 0, 0 | 23]
+- 3[-2, 1, 0, 0, 0, 1 | 0]
+= [8, 0, 1, 0, 0, -3 | 23]</code></pre>
+
+    <p><strong>Row 2:</strong></p>
+    <pre><code>F2 remains unchanged because its x2 coefficient is 0.</code></pre>
+
+    <p><strong>Row 3:</strong></p>
+    <pre><code>F3 = F3 - F4</code></pre>
+    <pre><code>[0, 1, 0, 0, 1, 0 | 6]
+- [-2, 1, 0, 0, 0, 1 | 0]
+= [2, 0, 0, 0, 1, -1 | 6]</code></pre>
+
+    <p><strong>Pivot row:</strong></p>
+    <pre><code>F4 remains unchanged and becomes the x2 row.</code></pre>
+
+    <p><strong>Objective row:</strong></p>
+    <pre><code>FZ = FZ + 4F4</code></pre>
+    <pre><code>[-2, -4, 0, 0, 0, 0 | 0]
++ 4[-2, 1, 0, 0, 0, 1 | 0]
+= [-10, 0, 0, 0, 0, 4 | 0]</code></pre>
+
+    <p>
+        Important: the x1 coefficient in the new Z row is -10.
+        This is the correct result of the row operation.
+    </p>
+
+    <h2>10. First Iteration: New Simplex Tableau</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1</th>
+                <th>x2</th>
+                <th>s1</th>
+                <th>s2</th>
+                <th>s3</th>
+                <th>s4</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>s1</td>
+                <td>8</td>
+                <td>0</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>-3</td>
+                <td>23</td>
+                <td>23/8</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>10</td>
+                <td>10/1 = 10</td>
+            </tr>
+            <tr>
+                <td>s3</td>
+                <td>2</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>1</td>
+                <td>-1</td>
+                <td>6</td>
+                <td>6/2 = 3</td>
+            </tr>
+            <tr>
+                <td>x2</td>
+                <td>-2</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>1</td>
+                <td>0</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>Z</td>
+                <td>-10</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>4</td>
+                <td>0</td>
+                <td>—</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>10.1 Selecting the Next Entering Variable</h3>
+    <p>
+        Examine the new objective row:
+    </p>
+    <pre><code>x1 = -10
+x2 = 0</code></pre>
+    <p>
+        The most negative coefficient is -10, corresponding to x1.
+    </p>
+    <pre><code>Entering variable = x1</code></pre>
+
+    <h3>10.2 Selecting the Next Leaving Variable</h3>
+    <p>
+        We now calculate the ratios using the positive coefficients
+        in the x1 column.
+    </p>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1 coefficient</th>
+                <th>LD</th>
+                <th>Calculation</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>s1</td>
+                <td>8</td>
+                <td>23</td>
+                <td>23/8</td>
+                <td>2.875</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>1</td>
+                <td>10</td>
+                <td>10/1</td>
+                <td>10</td>
+            </tr>
+            <tr>
+                <td>s3</td>
+                <td>2</td>
+                <td>6</td>
+                <td>6/2</td>
+                <td>3</td>
+            </tr>
+            <tr>
+                <td>x2</td>
+                <td>-2</td>
+                <td>0</td>
+                <td>Not considered</td>
+                <td>—</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        The smallest non-negative ratio is 23/8 = 2.875.
+        It corresponds to row s1.
+    </p>
+    <pre><code>Leaving variable = s1</code></pre>
+
+    <h3>10.3 Pivot Element</h3>
+    <p>
+        The intersection of the x1 column and s1 row contains the pivot:
+    </p>
+    <pre><code>Pivot element = 8</code></pre>
+
+    <p>The basis changes again:</p>
+    <pre><code>s1 leaves the basis.
+x1 enters the basis.</code></pre>
+
+    <h2>11. Second Iteration: Perform the Pivot Operations</h2>
+    <p>
+        The pivot row is:
+    </p>
+    <pre><code>F1 = [8, 0, 1, 0, 0, -3 | 23]</code></pre>
+
+    <h3>11.1 Normalize the Pivot Row</h3>
+    <p>
+        Divide every element in the pivot row by 8 so that the pivot
+        element becomes 1.
+    </p>
+    <pre><code>F1 = F1 / 8</code></pre>
+    <pre><code>[1, 0, 1/8, 0, 0, -3/8 | 23/8]</code></pre>
+
+    <h3>11.2 Eliminate the Other Entries in the x1 Column</h3>
+    <p><strong>Row 2:</strong></p>
+    <pre><code>F2 = F2 - F1</code></pre>
+    <pre><code>[1, 0, 0, 1, 0, 0 | 10]
+- [1, 0, 1/8, 0, 0, -3/8 | 23/8]
+= [0, 0, -1/8, 1, 0, 3/8 | 57/8]</code></pre>
+
+    <p><strong>Row 3:</strong></p>
+    <pre><code>F3 = F3 - 2F1</code></pre>
+    <pre><code>[2, 0, 0, 0, 1, -1 | 6]
+- 2[1, 0, 1/8, 0, 0, -3/8 | 23/8]
+= [0, 0, -1/4, 0, 1, -1/4 | 1/4]</code></pre>
+
+    <p><strong>Row 4:</strong></p>
+    <pre><code>F4 = F4 + 2F1</code></pre>
+    <pre><code>[-2, 1, 0, 0, 0, 1 | 0]
++ 2[1, 0, 1/8, 0, 0, -3/8 | 23/8]
+= [0, 1, 1/4, 0, 0, 1/4 | 23/4]</code></pre>
+
+    <p><strong>Objective row:</strong></p>
+    <pre><code>FZ = FZ + 10F1</code></pre>
+    <pre><code>[-10, 0, 0, 0, 0, 4 | 0]
++ 10[1, 0, 1/8, 0, 0, -3/8 | 23/8]
+= [0, 0, 5/4, 0, 0, 1/4 | 115/4]</code></pre>
+
+    <h2>12. Final Simplex Tableau</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1</th>
+                <th>x2</th>
+                <th>s1</th>
+                <th>s2</th>
+                <th>s3</th>
+                <th>s4</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>x1</td>
+                <td>1</td>
+                <td>0</td>
+                <td>1/8</td>
+                <td>0</td>
+                <td>0</td>
+                <td>-3/8</td>
+                <td>23/8</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>0</td>
+                <td>0</td>
+                <td>-1/8</td>
+                <td>1</td>
+                <td>0</td>
+                <td>3/8</td>
+                <td>57/8</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>s3</td>
+                <td>0</td>
+                <td>0</td>
+                <td>-1/4</td>
+                <td>0</td>
+                <td>1</td>
+                <td>-1/4</td>
+                <td>1/4</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>x2</td>
+                <td>0</td>
+                <td>1</td>
+                <td>1/4</td>
+                <td>0</td>
+                <td>0</td>
+                <td>1/4</td>
+                <td>23/4</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>Z</td>
+                <td>0</td>
+                <td>0</td>
+                <td>5/4</td>
+                <td>0</td>
+                <td>0</td>
+                <td>1/4</td>
+                <td>115/4</td>
+                <td>—</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>13. Optimality Condition</h2>
+    <p>
+        For a maximization problem using the negative objective-row
+        convention, the optimality condition is satisfied when no
+        negative coefficients remain in the Z row.
+    </p>
+    <p>The final objective row is:</p>
+    <pre><code>Z row = [0, 0, 5/4, 0, 0, 1/4 | 115/4]</code></pre>
+    <p>
+        All coefficients are non-negative. Therefore, no further
+        improvement is possible using the Simplex pivot procedure.
+    </p>
+    <p>
+        The algorithm terminates, and the current basic feasible
+        solution is optimal.
+    </p>
+
+    <h2>14. Reading the Optimal Solution</h2>
+    <p>
+        The variables appearing in the Base column are the basic variables.
+        Their values are read directly from the LD column.
+    </p>
+    <pre><code>x1 = 23/8 = 2.875
+x2 = 23/4 = 5.75
+
+s2 = 57/8
+s3 = 1/4</code></pre>
+    <p>
+        The non-basic variables are:
+    </p>
+    <pre><code>s1 = 0
+s4 = 0</code></pre>
+
+    <h3>14.1 Calculate the Maximum Objective Value</h3>
+    <p>
+        Substitute the optimal decision-variable values into the
+        original objective function:
+    </p>
+    <pre><code>Z = 2x1 + 4x2
+
+Z = 2(23/8) + 4(23/4)
+
+Z = 23/4 + 23
+
+Z = 115/4
+
+Z = 28.75</code></pre>
+
+    <h3>14.2 Verify the Constraints</h3>
+    <p>
+        A solution should satisfy all the original constraints.
+    </p>
+
+    <p><strong>First constraint:</strong></p>
+    <pre><code>2x1 + 3x2 <= 23
+
+2(23/8) + 3(23/4) = 23
+
+23 <= 23</code></pre>
+
+    <p><strong>Second constraint:</strong></p>
+    <pre><code>x1 <= 10
+
+23/8 <= 10</code></pre>
+
+    <p><strong>Third constraint:</strong></p>
+    <pre><code>x2 <= 6
+
+23/4 <= 6</code></pre>
+
+    <p><strong>Fourth constraint:</strong></p>
+    <pre><code>x2 <= 2x1
+
+23/4 <= 2(23/8)
+
+23/4 <= 23/4</code></pre>
+
+    <p>
+        All constraints are satisfied, confirming that the solution
+        is feasible.
+    </p>
+
+    <h2>15. Summary of Iterations</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Stage</th>
+                <th>Entering Variable</th>
+                <th>Leaving Variable</th>
+                <th>Pivot Element</th>
+                <th>Objective Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Initial tableau</td>
+                <td>x2</td>
+                <td>s4</td>
+                <td>1</td>
+                <td>0</td>
+            </tr>
+            <tr>
+                <td>First iteration</td>
+                <td>x1</td>
+                <td>s1</td>
+                <td>8</td>
+                <td>0</td>
+            </tr>
+            <tr>
+                <td>Second iteration</td>
+                <td>None</td>
+                <td>None</td>
+                <td>None</td>
+                <td>115/4</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>16. Understanding the LD and Ratio Columns</h2>
+    <p>
+        The LD column represents the right-hand side of each equation.
+        It contains the current values of the basic variables.
+    </p>
+    <p>
+        The Ratio column is recalculated whenever a new entering variable
+        is selected. It helps identify which basic variable must leave
+        the basis.
+    </p>
+
+    <h3>Example: First Ratio Calculation</h3>
+    <pre><code>Entering variable: x2
+
+s1: 23 / 3 = 23/3
+s3: 6 / 1 = 6
+s4: 0 / 1 = 0
+
+Minimum ratio = 0
+
+Therefore, s4 leaves.</code></pre>
+
+    <h3>Example: Second Ratio Calculation</h3>
+    <pre><code>Entering variable: x1
+
+s1: 23 / 8 = 23/8
+s2: 10 / 1 = 10
+s3: 6 / 2 = 3
+
+Minimum ratio = 23/8
+
+Therefore, s1 leaves.</code></pre>
+
+    <p>
+        Remember that rows with zero or negative coefficients in the
+        entering column are excluded from the ratio test. A zero ratio
+        is valid when the right-hand side is zero and the entering-column
+        coefficient is positive.
+    </p>
+
+    <h2>17. Important Observations</h2>
+    <ul>
+        <li>The entering variable is selected using the objective row.</li>
+        <li>The leaving variable is selected using the minimum ratio test.</li>
+        <li>The pivot element is used to transform the tableau.</li>
+        <li>The pivot row must have a pivot element equal to 1 after normalization.</li>
+        <li>All other entries in the entering-variable column must become zero.</li>
+        <li>The LD column provides the values of the current basic variables.</li>
+        <li>The Ratio column is recalculated in each iteration.</li>
+        <li>For maximization with this tableau convention, no negative coefficients in the Z row means the optimality condition has been reached.</li>
+        <li>A zero minimum ratio can produce a degenerate pivot, as in the first iteration of this exercise.</li>
+    </ul>
+
+    <h2>18. Common Mistakes</h2>
+    <ul>
+        <li>Choosing the largest coefficient instead of the most negative coefficient in the Z row.</li>
+        <li>Including negative or zero entering-column coefficients in the ratio test.</li>
+        <li>Selecting the largest ratio instead of the smallest non-negative ratio.</li>
+        <li>Forgetting to normalize the pivot row when the pivot element is not 1.</li>
+        <li>Failing to eliminate the other coefficients in the entering-variable column.</li>
+        <li>Reading a non-basic variable as a value from the LD column. Non-basic variables are zero.</li>
+        <li>Stopping while negative coefficients remain in the objective row.</li>
+        <li>Confusing the value of the objective function with the value of a decision variable.</li>
+    </ul>
+
+    <h2>19. Limitations and Special Cases</h2>
+    <h3>Unbounded Solution</h3>
+    <p>
+        A maximization problem is unbounded when an entering variable
+        can improve the objective function indefinitely without violating
+        the constraints. In the Simplex Method, this can occur when the
+        entering column has no positive coefficients in the constraint rows.
+    </p>
+
+    <h3>Infeasible Solution</h3>
+    <p>
+        An LP problem is infeasible when no solution satisfies all its
+        constraints simultaneously. More advanced initialization
+        procedures, such as the Two-Phase Method, may be required when
+        an initial feasible basis is not readily available.
+    </p>
+
+    <h3>Degeneracy</h3>
+    <p>
+        Degeneracy occurs when one or more basic variables have a value
+        of zero. A pivot can change the basis without improving the
+        objective value, as demonstrated in the first iteration of this
+        exercise.
+    </p>
+
+    <h3>Multiple Optimal Solutions</h3>
+    <p>
+        A Linear Programming problem can have multiple optimal solutions.
+        In a final tableau, this can be indicated by a non-basic variable
+        with a zero reduced cost in the objective row.
+    </p>
+
+    <h2>20. Simplex Method vs. Integer Programming</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Continuous LP</th>
+                <th>Integer Programming</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Decision variables</td>
+                <td>Continuous values.</td>
+                <td>Some or all variables must be integers.</td>
+            </tr>
+            <tr>
+                <td>Fractional solutions</td>
+                <td>Allowed.</td>
+                <td>Not allowed for integer-restricted variables.</td>
+            </tr>
+            <tr>
+                <td>Typical method</td>
+                <td>Simplex or interior-point methods.</td>
+                <td>Branch and Bound, Branch and Cut, and other integer optimization methods.</td>
+            </tr>
+            <tr>
+                <td>Example</td>
+                <td>2.875 units of a divisible resource.</td>
+                <td>3 complete machines.</td>
+            </tr>
+        </tbody>
+    </table>
+    <p>
+        The Simplex Method solves the continuous LP relaxation of an
+        integer problem, but its result is not necessarily a valid
+        integer solution. Additional integer optimization procedures
+        are needed when integrality restrictions are present.
+    </p>
+
+    <h2>21. Final Result of Exercise 1</h2>
+    <p>
+        The optimal continuous solution obtained using the Simplex Method is:
+    </p>
+    <pre><code>x1 = 23/8 = 2.875
+x2 = 23/4 = 5.75
+
+Maximum Z = 115/4 = 28.75</code></pre>
+    <p>
+        The algorithm reaches the optimal solution after two pivots:
+        first x2 enters and s4 leaves; then x1 enters and s1 leaves.
+        Since no negative coefficients remain in the final Z row,
+        the solution is optimal.
+    </p>
+</body>
+</html>

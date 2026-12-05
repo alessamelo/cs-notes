@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+    <title>Binary Linear Programming - Branch and Bound</title>
+</head>
+
+<body>
+<header>
+    <h1>Binary Linear Programming</h1>
+</header>
+<main><a href="..\index.html">← Back to Optimization Methods</a>
+
+    <br>
+    <h2>1. Introduction</h2>
+    <p>
+        Binary Linear Programming (BLP) is a special type of Integer Linear Programming
+        in which decision variables can only take two possible values: 0 or 1.
+    </p>
+    <ul>
+        <li><strong>1:</strong> The decision or activity is selected, activated, or performed.</li>
+        <li><strong>0:</strong> The decision or activity is not selected, activated, or performed.</li>
+    </ul>
+    <p>
+        Binary variables are useful when decisions represent yes-or-no choices,
+        such as selecting projects, opening facilities, purchasing equipment,
+        assigning resources, or deciding whether to implement an activity.
+    </p>
+
+    <h2>2. Example Problem: Project Selection</h2>
+    <p>
+        A company has a limited budget and must decide which projects to implement.
+        Each project requires a certain amount of resources and generates a specific
+        economic benefit.
+    </p>
+    <p>
+        The company can select each project only once: either it is selected or
+        it is not selected.
+    </p>
+
+    <h3>Available projects</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Project</th>
+                <th>Resource required</th>
+                <th>Expected benefit</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Project 1 (x₁)</td>
+                <td>5</td>
+                <td>8</td>
+            </tr>
+            <tr>
+                <td>Project 2 (x₂)</td>
+                <td>4</td>
+                <td>7</td>
+            </tr>
+            <tr>
+                <td>Project 3 (x₃)</td>
+                <td>3</td>
+                <td>6</td>
+            </tr>
+        </tbody>
+    </table>
+    <p>
+        The company has a total resource capacity of 8 units. The objective is to
+        maximize the total benefit without exceeding this capacity.
+    </p>
+
+    <h3>Mathematical formulation</h3>
+    <p><strong>Maximize:</strong></p>
+    <p>Z = 8x₁ + 7x₂ + 6x₃</p>
+
+    <p><strong>Subject to:</strong></p>
+    <ul>
+        <li>5x₁ + 4x₂ + 3x₃ ≤ 8</li>
+        <li>x₁, x₂, x₃ ∈ {0, 1}</li>
+    </ul>
+    <p>
+        The binary restriction is essential. It prevents the company from selecting
+        a fraction of a project.
+    </p>
+
+    <h2>3. Solve the Linear Programming Relaxation</h2>
+    <p>
+        Before applying Branch and Bound, we relax the binary restrictions.
+        Instead of requiring each variable to be either 0 or 1, we allow variables
+        to take any continuous value between 0 and 1.
+    </p>
+    <p>The relaxed constraints become:</p>
+    <ul>
+        <li>5x₁ + 4x₂ + 3x₃ ≤ 8</li>
+        <li>0 ≤ x₁, x₂, x₃ ≤ 1</li>
+    </ul>
+    <p>
+        This relaxation can be solved as a continuous linear programming problem.
+        Its optimal solution provides an upper bound for the original maximization
+        problem.
+    </p>
+
+    <h3>Find the relaxed solution</h3>
+    <p>
+        For this particular problem, we can determine the solution by comparing
+        the benefit obtained per unit of resource.
+    </p>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Project</th>
+                <th>Benefit</th>
+                <th>Resource</th>
+                <th>Benefit per resource unit</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>x₁</td>
+                <td>8</td>
+                <td>5</td>
+                <td>8 / 5 = 1.6</td>
+            </tr>
+            <tr>
+                <td>x₂</td>
+                <td>7</td>
+                <td>4</td>
+                <td>7 / 4 = 1.75</td>
+            </tr>
+            <tr>
+                <td>x₃</td>
+                <td>6</td>
+                <td>3</td>
+                <td>6 / 3 = 2</td>
+            </tr>
+        </tbody>
+    </table>
+    <p>
+        Since this is a single-capacity knapsack relaxation, we select projects
+        in descending order of benefit per resource unit, respecting the upper
+        bound of 1 for each variable.
+    </p>
+
+    <h3>Step 1: Select Project 3</h3>
+    <p>
+        Project 3 has the highest benefit per resource unit. We select it completely:
+    </p>
+    <p>x₃ = 1</p>
+    <p>Remaining capacity = 8 - 3 = 5</p>
+    <p>Accumulated benefit = 6</p>
+
+    <h3>Step 2: Select Project 2</h3>
+    <p>
+        Project 2 has the next highest benefit per resource unit. We can also
+        select it completely:
+    </p>
+    <p>x₂ = 1</p>
+    <p>Remaining capacity = 5 - 4 = 1</p>
+    <p>Accumulated benefit = 6 + 7 = 13</p>
+
+    <h3>Step 3: Select a fraction of Project 1</h3>
+    <p>
+        Project 1 requires 5 resource units, but only 1 unit remains. Since the
+        relaxed problem allows fractional values:
+    </p>
+    <p>5x₁ = 1</p>
+    <p>x₁ = 1/5 = 0.2</p>
+    <p>Additional benefit = 8(0.2) = 1.6</p>
+
+    <h3>Optimal solution of the relaxation</h3>
+    <p>
+        The relaxed solution is:
+    </p>
+    <ul>
+        <li>x₁ = 0.2</li>
+        <li>x₂ = 1</li>
+        <li>x₃ = 1</li>
+    </ul>
+    <p>Objective function:</p>
+    <p>Z = 8(0.2) + 7(1) + 6(1)</p>
+    <p><strong>Z = 14.6</strong></p>
+
+    <p>
+        However, this is not a valid solution for the original binary problem.
+        The variable x₁ = 0.2 violates the binary restriction because it is
+        neither 0 nor 1.
+    </p>
+
+    <h2>4. Why Do We Need to Open Branches?</h2>
+    <p>
+        When the LP relaxation produces a fractional value, we cannot directly
+        accept that solution in a binary programming problem.
+    </p>
+    <p>
+        Branch and Bound addresses this issue by dividing the original problem
+        into smaller subproblems, called branches. Each branch introduces an
+        additional constraint that forces a fractional variable to take one of
+        its valid binary values.
+    </p>
+    <p>
+        For a fractional variable xᵢ, we create two branches:
+    </p>
+    <ul>
+        <li><strong>Branch 0:</strong> xᵢ = 0</li>
+        <li><strong>Branch 1:</strong> xᵢ = 1</li>
+    </ul>
+    <p>
+        Both possibilities must be considered because the fractional LP solution
+        does not tell us which binary value will produce the best integer solution.
+    </p>
+
+    <h3>Select the variable to branch on</h3>
+    <p>
+        Our relaxed solution is:
+    </p>
+    <p>x₁ = 0.2, x₂ = 1, x₃ = 1</p>
+    <p>
+        Only x₁ is fractional. Therefore, we branch on x₁ and create two
+        subproblems:
+    </p>
+    <ul>
+        <li>Branch A: x₁ = 0</li>
+        <li>Branch B: x₁ = 1</li>
+    </ul>
+
+    <h2>5. Branch A: Fix x₁ = 0</h2>
+    <p>
+        In this branch, Project 1 is not selected. We remove its contribution
+        from the objective function and resource constraint.
+    </p>
+    <p><strong>Objective function:</strong></p>
+    <p>Maximize Z = 7x₂ + 6x₃</p>
+    <p><strong>Subject to:</strong></p>
+    <ul>
+        <li>4x₂ + 3x₃ ≤ 8</li>
+        <li>x₂, x₃ ∈ {0, 1}</li>
+    </ul>
+
+    <h3>Solve Branch A</h3>
+    <p>
+        We evaluate the available combinations:
+    </p>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>x₂</th>
+                <th>x₃</th>
+                <th>Resource used</th>
+                <th>Benefit</th>
+                <th>Feasible?</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>0</td>
+                <td>4</td>
+                <td>7</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td>0</td>
+                <td>1</td>
+                <td>3</td>
+                <td>6</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>1</td>
+                <td>7</td>
+                <td>13</td>
+                <td>Yes</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        The best solution in Branch A is:
+    </p>
+    <ul>
+        <li>x₁ = 0</li>
+        <li>x₂ = 1</li>
+        <li>x₃ = 1</li>
+    </ul>
+    <p><strong>Z = 13</strong></p>
+    <p>
+        This solution satisfies all binary restrictions and the resource constraint.
+        Therefore, it is an integer feasible solution.
+    </p>
+
+    <h2>6. Branch B: Fix x₁ = 1</h2>
+    <p>
+        In this branch, Project 1 is selected. It consumes 5 resource units,
+        leaving only 3 units available.
+    </p>
+    <p><strong>Objective function:</strong></p>
+    <p>Maximize Z = 8 + 7x₂ + 6x₃</p>
+    <p><strong>Subject to:</strong></p>
+    <ul>
+        <li>4x₂ + 3x₃ ≤ 3</li>
+        <li>x₂, x₃ ∈ {0, 1}</li>
+    </ul>
+
+    <h3>Solve Branch B</h3>
+    <p>
+        We evaluate the possible combinations:
+    </p>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>x₂</th>
+                <th>x₃</th>
+                <th>Resource used by remaining projects</th>
+                <th>Total benefit including x₁</th>
+                <th>Feasible?</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>8</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>0</td>
+                <td>4</td>
+                <td>15</td>
+                <td>No</td>
+            </tr>
+            <tr>
+                <td>0</td>
+                <td>1</td>
+                <td>3</td>
+                <td>14</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>1</td>
+                <td>7</td>
+                <td>21</td>
+                <td>No</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        The best feasible solution in Branch B is:
+    </p>
+    <ul>
+        <li>x₁ = 1</li>
+        <li>x₂ = 0</li>
+        <li>x₃ = 1</li>
+    </ul>
+    <p><strong>Z = 8 + 6 = 14</strong></p>
+
+    <h2>7. Compare the Branches</h2>
+    <p>
+        After solving both branches, we compare their objective values to identify
+        the best integer solution.
+    </p>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Solution</th>
+                <th>x₁</th>
+                <th>x₂</th>
+                <th>x₃</th>
+                <th>Objective value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Branch A</td>
+                <td>0</td>
+                <td>1</td>
+                <td>1</td>
+                <td>13</td>
+            </tr>
+            <tr>
+                <td>Branch B</td>
+                <td>1</td>
+                <td>0</td>
+                <td>1</td>
+                <td>14</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        Since the objective is maximization, we select the feasible solution
+        with the highest objective value.
+    </p>
+    <p><strong>Optimal integer solution: Z = 14</strong></p>
+
+    <h2>8. Branch and Bound Tree</h2>
+    <p>
+        The branching process can be represented as a tree. The root represents
+        the original LP relaxation, and each child represents a subproblem with
+        an additional binary restriction.
+    </p>
+    <pre>
+                       Root
+                LP relaxation
+          (0.2, 1, 1), Z = 14.6
+                       |
+                  Branch on x₁
+                   /       \
+                  /         \
+             x₁ = 0         x₁ = 1
+                |              |
+             Branch A       Branch B
+          (0, 1, 1)       (1, 0, 1)
+             Z = 13          Z = 14
+                |              |
+             Integer         Integer
+             solution        solution
+                |              |
+             Candidate       Candidate
+                \              /
+                 \            /
+                  Best solution
+                 (1, 0, 1), Z = 14
+    </pre>
+
+    <h2>9. Why Is It Better to Evaluate Both 0 and 1?</h2>
+    <p>
+        When a fractional variable is found, it is tempting to simply round
+        it to the nearest integer. However, this is not a reliable optimization
+        strategy.
+    </p>
+    <p>
+        In the example, the relaxed value was x₁ = 0.2. Rounding it to zero
+        would lead us to Branch A, with an objective value of 13. However,
+        setting x₁ = 1 leads to Branch B, with an objective value of 14.
+    </p>
+    <p>
+        Therefore, choosing a binary value through rounding could discard the
+        optimal solution.
+    </p>
+    <p>
+        Evaluating both branches is important because:
+    </p>
+    <ol>
+        <li>
+            <strong>Rounding does not guarantee optimality:</strong>
+            The nearest integer value does not necessarily produce the best
+            feasible solution.
+        </li>
+        <li>
+            <strong>Both decisions may produce different outcomes:</strong>
+            Fixing a variable to 0 or 1 changes the remaining resources and
+            the possible combinations of decisions.
+        </li>
+        <li>
+            <strong>The optimal solution may be far from the rounded solution:</strong>
+            A variable with a fractional value close to zero could still need
+            to be fixed to 1 to obtain the best integer solution.
+        </li>
+        <li>
+            <strong>Branching preserves the search space:</strong>
+            The two branches xᵢ = 0 and xᵢ = 1 cover all possible binary
+            solutions for that variable. No valid binary assignment is
+            discarded by creating both branches.
+        </li>
+    </ol>
+
+    <h2>10. The Role of Bounds and Pruning</h2>
+    <p>
+        Branch and Bound does not necessarily need to explore every possible
+        combination. It uses bounds to determine whether a branch can still
+        produce a better solution.
+    </p>
+    <p>
+        For a maximization problem, the optimal objective value of the LP
+        relaxation of a branch is an upper bound on the best integer solution
+        within that branch.
+    </p>
+    <p>
+        Once an integer feasible solution has been found, its objective value
+        becomes the incumbent, or current best solution.
+    </p>
+    <p>
+        A branch can be pruned if:
+    </p>
+    <ul>
+        <li>Its LP relaxation is infeasible.</li>
+        <li>Its LP relaxation has an upper bound that is no better than the incumbent.</li>
+        <li>Its optimal LP solution is already integer feasible, so that branch has been solved.</li>
+    </ul>
+    <p>
+        In this example, both branches produce integer solutions immediately.
+        Their values are 13 and 14, so the best solution is 14.
+    </p>
+    <p>
+        Since the root LP relaxation has an upper bound of 14.6, the integer
+        optimum cannot exceed 14.6. The best integer solution found is 14.
+        Therefore, no better integer solution is possible, and the search can
+        terminate.
+    </p>
+
+    <h2>11. Final Solution</h2>
+    <p>
+        The optimal binary decision vector is:
+    </p>
+    <ul>
+        <li>x₁ = 1: Select Project 1.</li>
+        <li>x₂ = 0: Do not select Project 2.</li>
+        <li>x₃ = 1: Select Project 3.</li>
+    </ul>
+    <p><strong>Maximum benefit:</strong></p>
+    <p>Z = 8(1) + 7(0) + 6(1)</p>
+    <p><strong>Z = 14</strong></p>
+    <p><strong>Resource verification:</strong></p>
+    <p>5(1) + 4(0) + 3(1) = 8</p>
+    <p>
+        The selected projects use exactly 8 resource units, satisfying the
+        available capacity.
+    </p>
+
+    <h2>12. Important Characteristics of Binary Programming</h2>
+    <ul>
+        <li>
+            Binary variables represent decisions with only two possible states:
+            selected (1) or not selected (0).
+        </li>
+        <li>
+            The LP relaxation can produce fractional solutions that are not
+            valid for the original binary problem.
+        </li>
+        <li>
+            Branch and Bound divides the problem into smaller subproblems by
+            fixing fractional variables to 0 or 1.
+        </li>
+        <li>
+            Both branches must be considered unless one can be safely pruned
+            using infeasibility or a bound.
+        </li>
+        <li>
+            The incumbent represents the best integer feasible solution found
+            so far.
+        </li>
+        <li>
+            The algorithm terminates when all branches have been explored or
+            safely pruned, establishing that the incumbent is optimal.
+        </li>
+    </ul>
+
+    <h2>Conclusion</h2>
+    <p>
+        Binary Linear Programming is used to model decisions where an activity
+        must either be selected or rejected. When the LP relaxation produces
+        fractional values, Branch and Bound is used to explore the possible
+        binary assignments.
+    </p>
+    <p>
+        The key idea is to open two branches for a fractional variable:
+        one where the variable is fixed to 0 and another where it is fixed to 1.
+        Both possibilities must be evaluated because rounding a fractional
+        solution does not guarantee the optimal integer result.
+    </p>
+    <p>
+        By combining branching, upper bounds, incumbent solutions, and pruning,
+        Branch and Bound can identify an optimal binary solution without
+        necessarily evaluating every possible combination.
+    </p>
+</body>
+</html>

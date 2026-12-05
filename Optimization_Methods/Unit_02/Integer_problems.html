@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Integer Programming</title>
+</head>
+
+<body>
+<header>
+<h1>Integer Programming</h1>
+</header>
+<main><a href="..\index.html">← Back to Optimization Methods</a>
+
+
+
+    <h2>1. Introduction to Integer Linear Programming</h2>
+    <p>
+        Integer Linear Programming (ILP) is an optimization technique
+        in which some or all decision variables are required to take
+        integer values.
+    </p>
+    <p>
+        Unlike continuous Linear Programming, where variables can take
+        fractional values, Integer Programming restricts the feasible
+        solutions to discrete values.
+    </p>
+    <p>
+        For example, if a company needs to determine how many machines
+        to purchase, a solution of 2.5 machines is not operationally
+        meaningful. The number of machines must be an integer.
+    </p>
+
+    <h2>2. Why Do We Need Branch and Bound?</h2>
+    <p>
+        The Simplex Method can solve the continuous relaxation of an
+        Integer Programming problem. However, its optimal solution
+        may contain fractional values.
+    </p>
+    <p>
+        Simply rounding the fractional solution does not guarantee
+        an optimal or even feasible integer solution.
+    </p>
+    <p>
+        Branch and Bound is an algorithm that systematically explores
+        subsets of the feasible region to identify the optimal integer
+        solution.
+    </p>
+
+    <h3>2.1 Main Components</h3>
+    <ul>
+        <li>
+            <strong>LP Relaxation:</strong> The original integer restrictions
+            are temporarily removed, allowing continuous values.
+        </li>
+        <li>
+            <strong>Branching:</strong> A fractional variable is selected,
+            and the problem is divided into smaller subproblems by adding
+            integer-compatible constraints.
+        </li>
+        <li>
+            <strong>Bounding:</strong> The continuous relaxation of each
+            subproblem provides a bound on the best integer solution
+            that can be obtained in that branch.
+        </li>
+        <li>
+            <strong>Pruning:</strong> Branches that cannot improve the
+            current best integer solution are discarded.
+        </li>
+        <li>
+            <strong>Incumbent:</strong> The best feasible integer solution
+            found so far.
+        </li>
+    </ul>
+
+    <h2>3. Example Problem</h2>
+    <p>
+        Consider a company that manufactures two products, represented
+        by x1 and x2. Each product generates a different amount of profit,
+        but production is limited by available resources.
+    </p>
+    <p>The objective is to maximize total profit:</p>
+    <pre><code>Maximize:
+
+Z = 5x1 + 4x2
+
+Subject to:
+
+2x1 + x2 <= 4
+x1 + 2x2 <= 4
+
+x1, x2 >= 0
+x1, x2 are integers</code></pre>
+
+    <h3>3.1 Decision Variables</h3>
+    <ul>
+        <li>x1: Number of units of product 1.</li>
+        <li>x2: Number of units of product 2.</li>
+    </ul>
+
+    <h3>3.2 Objective Function</h3>
+    <p>
+        The objective function maximizes the total profit.
+        Product 1 contributes 5 units of profit, while product 2
+        contributes 4 units.
+    </p>
+
+    <h3>3.3 Constraints</h3>
+    <ul>
+        <li>
+            2x1 + x2 &lt;= 4: Represents the first resource limitation.
+        </li>
+        <li>
+            x1 + 2x2 &lt;= 4: Represents the second resource limitation.
+        </li>
+    </ul>
+    <p>
+        Both decision variables must be non-negative integers.
+    </p>
+
+    <h2>4. Step 1: Solve the Continuous LP Relaxation</h2>
+    <p>
+        Before applying Branch and Bound, we first solve the problem
+        using the Simplex Method.
+    </p>
+    <p>
+        To obtain the LP relaxation, we temporarily remove the
+        integer restrictions:
+    </p>
+    <pre><code>Maximize:
+
+Z = 5x1 + 4x2
+
+Subject to:
+
+2x1 + x2 <= 4
+x1 + 2x2 <= 4
+
+x1, x2 >= 0</code></pre>
+
+    <h3>4.1 Add Slack Variables</h3>
+    <p>
+        Both constraints use the less-than-or-equal sign. Therefore,
+        we add slack variables s1 and s2.
+    </p>
+    <pre><code>2x1 + x2 + s1 = 4
+x1 + 2x2 + s2 = 4
+
+x1, x2, s1, s2 >= 0</code></pre>
+
+    <h3>4.2 Initial Simplex Tableau</h3>
+    <p>
+        For a maximization problem, we use the negative objective-row
+        convention. The initial Z row contains -5 under x1 and -4
+        under x2.
+    </p>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1</th>
+                <th>x2</th>
+                <th>s1</th>
+                <th>s2</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>s1</td>
+                <td>2</td>
+                <td>1</td>
+                <td>1</td>
+                <td>0</td>
+                <td>4</td>
+                <td>4/2 = 2</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>1</td>
+                <td>2</td>
+                <td>0</td>
+                <td>1</td>
+                <td>4</td>
+                <td>4/1 = 4</td>
+            </tr>
+            <tr>
+                <td>Z</td>
+                <td>-5</td>
+                <td>-4</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>—</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>4.3 First Simplex Iteration</h3>
+    <p>
+        The most negative coefficient in the Z row is -5, corresponding
+        to x1.
+    </p>
+    <pre><code>Entering variable = x1</code></pre>
+    <p>
+        Apply the minimum ratio test:
+    </p>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1 coefficient</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>s1</td>
+                <td>2</td>
+                <td>4</td>
+                <td>4/2 = 2</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>1</td>
+                <td>4</td>
+                <td>4/1 = 4</td>
+            </tr>
+        </tbody>
+    </table>
+    <p>
+        The minimum ratio is 2, so s1 leaves the basis.
+    </p>
+    <pre><code>Leaving variable = s1
+Pivot element = 2</code></pre>
+
+    <h3>4.4 Perform the Pivot Operations</h3>
+    <p>Normalize the first row:</p>
+    <pre><code>F1 = F1 / 2
+
+[1, 1/2, 1/2, 0 | 2]</code></pre>
+
+    <p>Eliminate x1 from the second row:</p>
+    <pre><code>F2 = F2 - F1
+
+[1, 2, 0, 1 | 4]
+-
+[1, 1/2, 1/2, 0 | 2]
+
+= [0, 3/2, -1/2, 1 | 2]</code></pre>
+
+    <p>Eliminate x1 from the objective row:</p>
+    <pre><code>FZ = FZ + 5F1
+
+[-5, -4, 0, 0 | 0]
++
+5[1, 1/2, 1/2, 0 | 2]
+
+= [0, -3/2, 5/2, 0 | 10]</code></pre>
+
+    <h3>4.5 Second Simplex Tableau</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1</th>
+                <th>x2</th>
+                <th>s1</th>
+                <th>s2</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>x1</td>
+                <td>1</td>
+                <td>1/2</td>
+                <td>1/2</td>
+                <td>0</td>
+                <td>2</td>
+                <td>2/(1/2) = 4</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>0</td>
+                <td>3/2</td>
+                <td>-1/2</td>
+                <td>1</td>
+                <td>2</td>
+                <td>2/(3/2) = 4/3</td>
+            </tr>
+            <tr>
+                <td>Z</td>
+                <td>0</td>
+                <td>-3/2</td>
+                <td>5/2</td>
+                <td>0</td>
+                <td>10</td>
+                <td>—</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        The most negative coefficient is -3/2, corresponding to x2.
+        Therefore:
+    </p>
+    <pre><code>Entering variable = x2</code></pre>
+
+    <p>Calculate the ratios:</p>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x2 coefficient</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>x1</td>
+                <td>1/2</td>
+                <td>2</td>
+                <td>2/(1/2) = 4</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>3/2</td>
+                <td>2</td>
+                <td>2/(3/2) = 4/3</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        The minimum ratio is 4/3, so s2 leaves the basis.
+    </p>
+    <pre><code>Leaving variable = s2
+Pivot element = 3/2</code></pre>
+
+    <h3>4.6 Perform the Second Pivot</h3>
+    <p>Normalize the second row:</p>
+    <pre><code>F2 = F2 / (3/2)
+
+[0, 1, -1/3, 2/3 | 4/3]</code></pre>
+
+    <p>Eliminate x2 from the first row:</p>
+    <pre><code>F1 = F1 - (1/2)F2
+
+[1, 1/2, 1/2, 0 | 2]
+-
+(1/2)[0, 1, -1/3, 2/3 | 4/3]
+
+= [1, 0, 2/3, -1/3 | 4/3]</code></pre>
+
+    <p>Eliminate x2 from the objective row:</p>
+    <pre><code>FZ = FZ + (3/2)F2
+
+[0, -3/2, 5/2, 0 | 10]
++
+(3/2)[0, 1, -1/3, 2/3 | 4/3]
+
+= [0, 0, 2, 1 | 12]</code></pre>
+
+    <h3>4.7 Final LP Relaxation Tableau</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1</th>
+                <th>x2</th>
+                <th>s1</th>
+                <th>s2</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>x1</td>
+                <td>1</td>
+                <td>0</td>
+                <td>2/3</td>
+                <td>-1/3</td>
+                <td>4/3</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>x2</td>
+                <td>0</td>
+                <td>1</td>
+                <td>-1/3</td>
+                <td>2/3</td>
+                <td>4/3</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>Z</td>
+                <td>0</td>
+                <td>0</td>
+                <td>2</td>
+                <td>1</td>
+                <td>12</td>
+                <td>—</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>4.8 Continuous Optimal Solution</h3>
+    <p>
+        There are no negative coefficients remaining in the objective row.
+        Therefore, the continuous LP relaxation has reached its optimum.
+    </p>
+    <pre><code>x1 = 4/3 = 1.3333
+x2 = 4/3 = 1.3333
+
+Z = 12</code></pre>
+
+    <p>
+        However, this solution is not valid for the original Integer
+        Programming problem because both decision variables must be integers.
+    </p>
+    <p>
+        We cannot simply round the values and assume that the resulting
+        solution is optimal. We need Branch and Bound.
+    </p>
+
+    <h2>5. Step 2: Branch and Bound</h2>
+    <p>
+        Branch and Bound begins with the optimal solution of the LP
+        relaxation. If one or more variables are fractional, we select
+        a fractional variable and divide the problem into smaller
+        subproblems.
+    </p>
+
+    <h3>5.1 Why Do We Open Branches?</h3>
+    <p>
+        Each branch restricts the feasible region and eliminates
+        fractional values of a selected variable.
+    </p>
+    <p>
+        If a variable has a fractional value of 4/3, its integer
+        possibilities must satisfy one of two conditions:
+    </p>
+    <pre><code>x1 <= floor(4/3)
+or
+x1 >= ceil(4/3)
+
+Therefore:
+
+x1 <= 1
+or
+x1 >= 2</code></pre>
+    <p>
+        These two branches cover all possible integer values of x1.
+        They do not overlap, and together they preserve every possible
+        integer solution of the original problem.
+    </p>
+
+    <h2>6. First Branch: x1 <= 1</h2>
+    <p>
+        We add the constraint x1 &lt;= 1 to the original LP relaxation.
+    </p>
+    <pre><code>Maximize:
+
+Z = 5x1 + 4x2
+
+Subject to:
+
+2x1 + x2 <= 4
+x1 + 2x2 <= 4
+x1 <= 1
+
+x1, x2 >= 0</code></pre>
+
+    <p>
+        Solving this branch's continuous relaxation gives:
+    </p>
+    <pre><code>x1 = 1
+x2 = 3/2 = 1.5
+
+Z = 5(1) + 4(1.5)
+Z = 11</code></pre>
+    <p>
+        The solution is still fractional because x2 = 1.5.
+        Therefore, this branch must be divided again.
+    </p>
+    <p>
+        The LP relaxation provides an upper bound of 11 for this branch.
+    </p>
+
+    <h2>7. Second-Level Branching</h2>
+    <p>
+        We branch on x2 = 1.5:
+    </p>
+    <pre><code>x2 <= floor(1.5) = 1
+or
+x2 >= ceil(1.5) = 2</code></pre>
+
+    <h3>7.1 Branch A: x1 <= 1 and x2 <= 1</h3>
+    <p>
+        The constraints become:
+    </p>
+    <pre><code>2x1 + x2 <= 4
+x1 + 2x2 <= 4
+x1 <= 1
+x2 <= 1
+
+x1, x2 >= 0</code></pre>
+    <p>
+        The optimal solution of this relaxation is:
+    </p>
+    <pre><code>x1 = 1
+x2 = 1
+
+Z = 5(1) + 4(1)
+Z = 9</code></pre>
+    <p>
+        This solution is already integer-feasible.
+    </p>
+    <p>
+        It becomes the first incumbent:
+    </p>
+    <pre><code>Incumbent = 9</code></pre>
+
+    <h3>7.2 Branch B: x1 <= 1 and x2 >= 2</h3>
+    <p>
+        The constraints become:
+    </p>
+    <pre><code>2x1 + x2 <= 4
+x1 + 2x2 <= 4
+x1 <= 1
+x2 >= 2
+
+x1, x2 >= 0</code></pre>
+    <p>
+        Since x2 is at least 2, the second constraint requires:
+    </p>
+    <pre><code>x1 + 2(2) <= 4
+x1 + 4 <= 4
+x1 <= 0</code></pre>
+    <p>
+        Because x1 is non-negative:
+    </p>
+    <pre><code>x1 = 0
+x2 = 2
+
+Z = 5(0) + 4(2)
+Z = 8</code></pre>
+    <p>
+        This is also an integer-feasible solution, but it does not
+        improve the incumbent of 9.
+    </p>
+
+    <h3>7.3 Update the Incumbent</h3>
+    <p>
+        We compare the integer solutions:
+    </p>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Branch</th>
+                <th>x1</th>
+                <th>x2</th>
+                <th>Objective Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>x1 <= 1, x2 <= 1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>9</td>
+            </tr>
+            <tr>
+                <td>x1 <= 1, x2 >= 2</td>
+                <td>0</td>
+                <td>2</td>
+                <td>8</td>
+            </tr>
+        </tbody>
+    </table>
+    <p>
+        The best integer solution in this part of the tree is:
+    </p>
+    <pre><code>Incumbent = 9</code></pre>
+
+    <h2>8. Second Main Branch: x1 >= 2</h2>
+    <p>
+        Return to the original branching decision:
+    </p>
+    <pre><code>x1 <= 1
+or
+x1 >= 2</code></pre>
+    <p>
+        We now solve the second branch:
+    </p>
+    <pre><code>Maximize:
+
+Z = 5x1 + 4x2
+
+Subject to:
+
+2x1 + x2 <= 4
+x1 + 2x2 <= 4
+x1 >= 2
+
+x1, x2 >= 0</code></pre>
+
+    <p>
+        This branch contains a greater-than-or-equal constraint.
+        It is important to transform it correctly before solving it.
+    </p>
+
+    <h2>9. Why Does the >= Branch Require Big M?</h2>
+    <p>
+        The constraint x1 &gt;= 2 cannot be transformed by adding an
+        ordinary slack variable.
+    </p>
+    <p>
+        Instead, we subtract a surplus variable:
+    </p>
+    <pre><code>x1 >= 2
+
+x1 - s3 = 2</code></pre>
+    <p>
+        The coefficient of s3 is -1, so it does not provide a suitable
+        initial basic variable.
+    </p>
+    <p>
+        We introduce an artificial variable a1:
+    </p>
+    <pre><code>x1 - s3 + a1 = 2</code></pre>
+    <p>
+        The artificial variable provides an initial basic variable.
+        However, it must be penalized so that it does not remain positive
+        in the final solution.
+    </p>
+    <p>
+        The Big M Method achieves this by adding a large penalty M
+        to the artificial variable in the objective function.
+    </p>
+
+    <h2>10. Convert the Branch into Standard Form</h2>
+    <p>
+        We introduce slack variables s1 and s2 for the original
+        less-than-or-equal constraints.
+    </p>
+    <pre><code>2x1 + x2 + s1 = 4
+x1 + 2x2 + s2 = 4
+x1 - s3 + a1 = 2
+
+x1, x2, s1, s2, s3, a1 >= 0</code></pre>
+
+    <h2>11. Construct the Big M Objective Function</h2>
+    <p>
+        The original objective function is:
+    </p>
+    <pre><code>Maximize Z = 5x1 + 4x2</code></pre>
+    <p>
+        Because a1 is artificial, we penalize it by subtracting M
+        times its value:
+    </p>
+    <pre><code>Maximize:
+
+Z = 5x1 + 4x2 - M*a1</code></pre>
+    <p>
+        M is a sufficiently large positive penalty. It makes solutions
+        with positive artificial variables undesirable.
+    </p>
+    <p>
+        We use the negative objective-row convention. The initial
+        objective row is:
+    </p>
+    <pre><code>[-5, -4, 0, 0, M, -M?]</code></pre>
+    <p>
+        More precisely, the columns are ordered as:
+    </p>
+    <pre><code>x1, x2, s1, s2, s3, a1, LD</code></pre>
+    <p>
+        Since the coefficient of a1 in the maximization objective
+        is -M, its negative objective-row coefficient is +M:
+    </p>
+    <pre><code>[-5, -4, 0, 0, 0, M | 0]</code></pre>
+
+    <h3>11.1 Initial Basis</h3>
+    <p>
+        The initial basic variables are s1, s2, and a1.
+        The non-basic variables are x1, x2, and s3.
+    </p>
+    <pre><code>s1 = 4
+s2 = 4
+a1 = 2</code></pre>
+    <p>
+        Because a1 is basic, its coefficient must be eliminated from
+        the objective row.
+    </p>
+    <p>
+        We subtract M times the third constraint row from the initial
+        objective row:
+    </p>
+    <pre><code>FZ = FZ - M*F3
+
+Initial Z row:
+[-5, -4, 0, 0, 0, M | 0]
+
+Third constraint:
+[1, 0, 0, 0, -1, 1 | 2]
+
+Canonical Z row:
+[-(M+5), -4, 0, 0, M, 0 | -2M]</code></pre>
+
+    <h2>12. Initial Big M Simplex Tableau</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1</th>
+                <th>x2</th>
+                <th>s1</th>
+                <th>s2</th>
+                <th>s3</th>
+                <th>a1</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>s1</td>
+                <td>2</td>
+                <td>1</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>4</td>
+                <td>4/2 = 2</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>1</td>
+                <td>2</td>
+                <td>0</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>4</td>
+                <td>4/1 = 4</td>
+            </tr>
+            <tr>
+                <td>a1</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>-1</td>
+                <td>1</td>
+                <td>2</td>
+                <td>2/1 = 2</td>
+            </tr>
+            <tr>
+                <td>Z</td>
+                <td>-(M+5)</td>
+                <td>-4</td>
+                <td>0</td>
+                <td>0</td>
+                <td>M</td>
+                <td>0</td>
+                <td>-2M</td>
+                <td>—</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>13. First Big M Iteration</h2>
+    <h3>13.1 Select the Entering Variable</h3>
+    <p>
+        In the objective row, the coefficient -(M+5) is the most
+        negative for sufficiently large positive M.
+    </p>
+    <pre><code>Entering variable = x1</code></pre>
+
+    <h3>13.2 Minimum Ratio Test</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1 coefficient</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>s1</td>
+                <td>2</td>
+                <td>4</td>
+                <td>4/2 = 2</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>1</td>
+                <td>4</td>
+                <td>4/1 = 4</td>
+            </tr>
+            <tr>
+                <td>a1</td>
+                <td>1</td>
+                <td>2</td>
+                <td>2/1 = 2</td>
+            </tr>
+        </tbody>
+    </table>
+    <p>
+        There is a tie between the s1 and a1 rows. We choose the a1 row
+        so that the artificial variable immediately leaves the basis.
+    </p>
+    <pre><code>Leaving variable = a1
+Pivot element = 1</code></pre>
+
+    <h3>13.3 Perform the Pivot Operations</h3>
+    <p>
+        The pivot row becomes the x1 row:
+    </p>
+    <pre><code>F3 = [1, 0, 0, 0, -1, 1 | 2]</code></pre>
+
+    <p>Eliminate x1 from the first row:</p>
+    <pre><code>F1 = F1 - 2F3
+
+[2, 1, 1, 0, 0, 0 | 4]
+-
+2[1, 0, 0, 0, -1, 1 | 2]
+
+= [0, 1, 1, 0, 2, -2 | 0]</code></pre>
+
+    <p>Eliminate x1 from the second row:</p>
+    <pre><code>F2 = F2 - F3
+
+[1, 2, 0, 1, 0, 0 | 4]
+-
+[1, 0, 0, 0, -1, 1 | 2]
+
+= [0, 2, 0, 1, 1, -1 | 2]</code></pre>
+
+    <p>Eliminate x1 from the objective row:</p>
+    <pre><code>FZ = FZ + (M+5)F3
+
+[-(M+5), -4, 0, 0, M, 0 | -2M]
++
+(M+5)[1, 0, 0, 0, -1, 1 | 2]
+
+= [0, -4, 0, 0, -5, M+5 | 10]</code></pre>
+
+    <h3>13.4 New Big M Tableau</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1</th>
+                <th>x2</th>
+                <th>s1</th>
+                <th>s2</th>
+                <th>s3</th>
+                <th>a1</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>s1</td>
+                <td>0</td>
+                <td>1</td>
+                <td>1</td>
+                <td>0</td>
+                <td>2</td>
+                <td>-2</td>
+                <td>0</td>
+                <td>0/1 = 0</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>0</td>
+                <td>2</td>
+                <td>0</td>
+                <td>1</td>
+                <td>1</td>
+                <td>-1</td>
+                <td>2</td>
+                <td>2/2 = 1</td>
+            </tr>
+            <tr>
+                <td>x1</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>-1</td>
+                <td>1</td>
+                <td>2</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>Z</td>
+                <td>0</td>
+                <td>-4</td>
+                <td>0</td>
+                <td>0</td>
+                <td>-5</td>
+                <td>M+5</td>
+                <td>10</td>
+                <td>—</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>14. Second Big M Iteration</h2>
+    <p>
+        The objective row contains two negative coefficients:
+    </p>
+    <pre><code>x2 = -4
+s3 = -5</code></pre>
+    <p>
+        The most negative coefficient is -5, so s3 enters the basis.
+    </p>
+    <pre><code>Entering variable = s3</code></pre>
+
+    <h3>14.1 Minimum Ratio Test</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>s3 coefficient</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>s1</td>
+                <td>2</td>
+                <td>0</td>
+                <td>0/2 = 0</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>1</td>
+                <td>2</td>
+                <td>2/1 = 2</td>
+            </tr>
+            <tr>
+                <td>x1</td>
+                <td>-1</td>
+                <td>2</td>
+                <td>Not considered</td>
+            </tr>
+        </tbody>
+    </table>
+    <p>
+        The smallest non-negative ratio is zero, so s1 leaves the basis.
+    </p>
+    <pre><code>Leaving variable = s1
+Pivot element = 2</code></pre>
+
+    <h3>14.2 Perform the Pivot</h3>
+    <p>Normalize the pivot row:</p>
+    <pre><code>F1 = F1 / 2
+
+[0, 1/2, 1/2, 0, 1, -1 | 0]</code></pre>
+
+    <p>Eliminate s3 from the second row:</p>
+    <pre><code>F2 = F2 - F1
+
+[0, 2, 0, 1, 1, -1 | 2]
+-
+[0, 1/2, 1/2, 0, 1, -1 | 0]
+
+= [0, 3/2, -1/2, 1, 0, 0 | 2]</code></pre>
+
+    <p>Eliminate s3 from the objective row:</p>
+    <pre><code>FZ = FZ + 5F1
+
+[0, -4, 0, 0, -5, M+5 | 10]
++
+5[0, 1/2, 1/2, 0, 1, -1 | 0]
+
+= [0, -3/2, 5/2, 0, 0, M | 10]</code></pre>
+
+    <h3>14.3 Updated Big M Tableau</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1</th>
+                <th>x2</th>
+                <th>s1</th>
+                <th>s2</th>
+                <th>s3</th>
+                <th>a1</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>s3</td>
+                <td>0</td>
+                <td>1/2</td>
+                <td>1/2</td>
+                <td>0</td>
+                <td>1</td>
+                <td>-1</td>
+                <td>0</td>
+                <td>0/(1/2) = 0</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>0</td>
+                <td>3/2</td>
+                <td>-1/2</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>2</td>
+                <td>2/(3/2) = 4/3</td>
+            </tr>
+            <tr>
+                <td>x1</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>-1</td>
+                <td>1</td>
+                <td>2</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>Z</td>
+                <td>0</td>
+                <td>-3/2</td>
+                <td>5/2</td>
+                <td>0</td>
+                <td>0</td>
+                <td>M</td>
+                <td>10</td>
+                <td>—</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>15. Third Big M Iteration</h2>
+    <p>
+        The only negative coefficient in the objective row is -3/2,
+        corresponding to x2.
+    </p>
+    <pre><code>Entering variable = x2</code></pre>
+
+    <h3>15.1 Minimum Ratio Test</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x2 coefficient</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>s3</td>
+                <td>1/2</td>
+                <td>0</td>
+                <td>0/(1/2) = 0</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>3/2</td>
+                <td>2</td>
+                <td>2/(3/2) = 4/3</td>
+            </tr>
+            <tr>
+                <td>x1</td>
+                <td>0</td>
+                <td>2</td>
+                <td>Not considered</td>
+            </tr>
+        </tbody>
+    </table>
+    <p>
+        The minimum ratio is zero. Therefore:
+    </p>
+    <pre><code>Leaving variable = s3
+Pivot element = 1/2</code></pre>
+
+    <h3>15.2 Perform the Pivot</h3>
+    <p>Normalize the first row:</p>
+    <pre><code>F1 = F1 / (1/2)
+
+[0, 1, 1, 0, 2, -2 | 0]</code></pre>
+
+    <p>Eliminate x2 from the second row:</p>
+    <pre><code>F2 = F2 - (3/2)F1
+
+[0, 3/2, -1/2, 1, 0, 0 | 2]
+-
+(3/2)[0, 1, 1, 0, 2, -2 | 0]
+
+= [0, 0, -2, 1, -3, 3 | 2]</code></pre>
+
+    <p>Eliminate x2 from the objective row:</p>
+    <pre><code>FZ = FZ + (3/2)F1
+
+[0, -3/2, 5/2, 0, 0, M | 10]
++
+(3/2)[0, 1, 1, 0, 2, -2 | 0]
+
+= [0, 0, 4, 0, 3, M-3 | 10]</code></pre>
+
+    <h2>16. Final Big M Tableau</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Base</th>
+                <th>x1</th>
+                <th>x2</th>
+                <th>s1</th>
+                <th>s2</th>
+                <th>s3</th>
+                <th>a1</th>
+                <th>LD</th>
+                <th>Ratio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>x2</td>
+                <td>0</td>
+                <td>1</td>
+                <td>1</td>
+                <td>0</td>
+                <td>2</td>
+                <td>-2</td>
+                <td>0</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>s2</td>
+                <td>0</td>
+                <td>0</td>
+                <td>-2</td>
+                <td>1</td>
+                <td>-3</td>
+                <td>3</td>
+                <td>2</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>x1</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>-1</td>
+                <td>1</td>
+                <td>2</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>Z</td>
+                <td>0</td>
+                <td>0</td>
+                <td>4</td>
+                <td>0</td>
+                <td>3</td>
+                <td>M-3</td>
+                <td>10</td>
+                <td>—</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>16.1 Optimality Condition</h3>
+    <p>
+        For a sufficiently large M, all coefficients in the objective
+        row are non-negative:
+    </p>
+    <pre><code>4 >= 0
+3 >= 0
+M - 3 > 0</code></pre>
+    <p>
+        Therefore, the optimality condition is satisfied.
+    </p>
+
+    <h3>16.2 Read the Solution</h3>
+    <p>
+        The basic variables and their values are:
+    </p>
+    <pre><code>x1 = 2
+x2 = 0
+s2 = 2</code></pre>
+    <p>
+        The non-basic variables are:
+    </p>
+    <pre><code>s1 = 0
+s3 = 0
+a1 = 0</code></pre>
+    <p>
+        The artificial variable is zero, which confirms that the
+        branch has a feasible solution without relying on artificial
+        quantities.
+    </p>
+
+    <h3>16.3 Calculate the Objective Value</h3>
+    <pre><code>Z = 5x1 + 4x2
+
+Z = 5(2) + 4(0)
+
+Z = 10</code></pre>
+
+    <h2>17. Compare the Integer Solutions</h2>
+    <p>
+        We now compare the integer solutions obtained from the
+        explored branches.
+    </p>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Branch</th>
+                <th>x1</th>
+                <th>x2</th>
+                <th>Z</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>x1 <= 1, x2 <= 1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>9</td>
+            </tr>
+            <tr>
+                <td>x1 <= 1, x2 >= 2</td>
+                <td>0</td>
+                <td>2</td>
+                <td>8</td>
+            </tr>
+            <tr>
+                <td>x1 >= 2</td>
+                <td>2</td>
+                <td>0</td>
+                <td>10</td>
+            </tr>
+        </tbody>
+    </table>
+    <p>
+        The best integer-feasible solution is:
+    </p>
+    <pre><code>x1 = 2
+x2 = 0
+
+Z = 10</code></pre>
+
+    <h2>18. Branch and Bound Tree</h2>
+    <p>
+        The branching structure can be represented as follows:
+    </p>
+    <pre><code>                 Root LP Relaxation
+                  (4/3, 4/3)
+                     Z = 12
+                        |
+                 Branch on x1
+                  /          \
+             x1 <= 1       x1 >= 2
+                |              |
+          LP: (1, 1.5)     Big M Method
+             Z = 11             |
+                |           (2, 0)
+          Branch on x2        Z = 10
+             /      \            |
+         x2 <= 1   x2 >= 2   Integer solution
+            |         |
+        (1, 1)     (0, 2)
+         Z = 9      Z = 8
+            |         |
+       Integer     Integer
+       solution    solution</code></pre>
+
+    <h2>19. Why Are Branches Important?</h2>
+    <p>
+        Branching is essential because it allows the algorithm to
+        explore integer-compatible regions of the feasible space.
+        Each branch introduces additional restrictions that exclude
+        fractional values of a selected decision variable.
+    </p>
+    <p>
+        The branches are important for three reasons:
+    </p>
+    <ul>
+        <li>
+            <strong>Integer feasibility:</strong> They progressively
+            restrict the problem until integer-valued solutions are found.
+        </li>
+        <li>
+            <strong>Systematic exploration:</strong> They divide the
+            problem into smaller subproblems without losing possible
+            integer solutions.
+        </li>
+        <li>
+            <strong>Optimality proof:</strong> Bounds allow the algorithm
+            to discard branches that cannot improve the current incumbent.
+        </li>
+    </ul>
+
+    <h2>20. Bounding and Pruning</h2>
+    <p>
+        For a maximization problem, the optimal value of a continuous
+        relaxation provides an upper bound on the integer solutions
+        within that branch.
+    </p>
+    <p>
+        The incumbent is the best integer-feasible solution found so far.
+    </p>
+    <p>
+        If a branch has an upper bound that is less than or equal
+        to the incumbent, it cannot produce a better integer solution
+        and can be pruned.
+    </p>
+    <p>
+        In this example:
+    </p>
+    <pre><code>First integer solution:
+Z = 9
+
+Second integer solution:
+Z = 8
+
+Updated incumbent:
+Z = 10</code></pre>
+    <p>
+        The LP relaxation of the branch x1 &lt;= 1 has an upper bound
+        of 11. This is greater than the incumbent of 10, so the branch
+        cannot be pruned immediately.
+    </p>
+    <p>
+        After branching on x2, its two subproblems have upper bounds
+        of 9 and 8. Both are less than the incumbent of 10, so they
+        can be pruned.
+    </p>
+    <p>
+        The branch x1 &gt;= 2 produces the integer solution Z = 10.
+        It is therefore the optimal solution once all other branches
+        have been resolved or pruned.
+    </p>
+
+    <h2>21. Important Note: Why Does a >= Branch Need Big M?</h2>
+    <p>
+        Not every branch with a greater-than-or-equal constraint
+        automatically requires artificial variables. The requirement
+        depends on whether a valid initial basic feasible basis can
+        be constructed.
+    </p>
+    <p>
+        In this example, the new constraint is:
+    </p>
+    <pre><code>x1 >= 2</code></pre>
+    <p>
+        After subtracting a surplus variable:
+    </p>
+    <pre><code>x1 - s3 = 2</code></pre>
+    <p>
+        The coefficient of s3 is -1, so it cannot directly serve
+        as an initial basic variable. We introduce a1:
+    </p>
+    <pre><code>x1 - s3 + a1 = 2</code></pre>
+    <p>
+        The Big M Method penalizes a1 in the objective function,
+        allowing the Simplex Method to start from an initial basis
+        and eliminate the artificial variable.
+    </p>
+    <p>
+        Another valid approach would be the Two-Phase Method. Both
+        methods address the initialization problem, but they use
+        different strategies.
+    </p>
+
+    <h2>22. Final Result</h2>
+    <p>
+        The continuous LP relaxation produced a fractional optimal
+        solution. Branch and Bound was then applied to explore
+        integer-compatible subproblems.
+    </p>
+    <p>
+        The branch containing x1 &gt;= 2 was converted into standard
+        form using a surplus variable and an artificial variable.
+        The Big M Method was used to solve that branch.
+    </p>
+    <p>The final optimal integer solution is:</p>
+    <pre><code>x1 = 2
+x2 = 0
+
+Maximum Z = 10</code></pre>
+    <p>
+        This solution satisfies all original constraints and the
+        integer restrictions.
+    </p>
+
+    <h2>23. Key Concepts</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Concept</th>
+                <th>Definition</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>LP Relaxation</td>
+                <td>Continuous version of an integer optimization problem.</td>
+            </tr>
+            <tr>
+                <td>Branching</td>
+                <td>Divides a problem into subproblems using additional restrictions.</td>
+            </tr>
+            <tr>
+                <td>Bounding</td>
+                <td>Uses the LP relaxation to estimate the best possible objective value in a branch.</td>
+            </tr>
+            <tr>
+                <td>Pruning</td>
+                <td>Eliminates branches that cannot improve the incumbent.</td>
+            </tr>
+            <tr>
+                <td>Incumbent</td>
+                <td>Best integer-feasible solution found so far.</td>
+            </tr>
+            <tr>
+                <td>Surplus Variable</td>
+                <td>Subtracted from a greater-than-or-equal constraint.</td>
+            </tr>
+            <tr>
+                <td>Artificial Variable</td>
+                <td>Temporary variable used to construct an initial basis.</td>
+            </tr>
+            <tr>
+                <td>Big M Method</td>
+                <td>Penalizes artificial variables in the objective function.</td>
+            </tr>
+            <tr>
+                <td>Integer Feasible Solution</td>
+                <td>A solution satisfying the original constraints and integer restrictions.</td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>
