@@ -1,0 +1,1018 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Database Systems — Logical Model: Relationships</title>
+<style>
+    .subtitle { color: #666; margin-bottom: 25px; }
+    .definition {
+        background: #f0f0f0;
+        border-left: 4px solid #555;
+        padding: 14px;
+        margin: 15px 0;
+    }
+    .important {
+        background: #fff4d6;
+        border-left: 4px solid #c28b00;
+        padding: 14px;
+        margin: 15px 0;
+    }
+    .diagram {
+        border: 1px solid #cbd3df;
+        border-radius: 8px;
+        padding: 16px;
+        margin: 20px 0;
+        overflow-x: auto;
+    }
+    .diagram-title {
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+    .entity-flow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 15px 0;
+    }
+    .entity {
+        border: 1px solid #7891b2;
+        border-radius: 6px;
+        background: #edf3fa;
+        padding: 12px;
+        text-align: center;
+        min-width: 110px;
+    }
+    .entity strong { display: block; }
+    .entity small { display: block; color: #555; margin-top: 4px; }
+    .arrow {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #345b88;
+    }
+    .relationship-card {
+        border: 1px solid #cbd3df;
+        border-radius: 7px;
+        padding: 12px;
+        margin: 12px 0;
+    }
+    .relationship-card h4 { margin-top: 0; }
+    .example-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .example-card {
+        border: 1px solid #cbd3df;
+        border-radius: 7px;
+        padding: 12px;
+    }
+    .example-card h4 { margin-top: 0; }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 14px 0;
+    }
+    .data-table th, .data-table td {
+        border: 1px solid #cbd3df;
+        padding: 9px;
+        text-align: left;
+        vertical-align: top;
+    }
+    .data-table th { background: #edf2f8; }
+    .code-example {
+        background: #f2f2f2;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 12px;
+        overflow-x: auto;
+        font-family: monospace;
+        white-space: pre;
+    }
+    .optional { color: #9a7400; font-weight: bold; }
+    .mandatory { color: #287044; font-weight: bold; }
+    .diagram-note { color: #666; font-size: .9rem; }
+    @media (max-width: 700px) {
+        .example-grid { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+
+<body>
+<header>
+    <h1>DB Design — Logical Model (Relationships)</h1>
+</header>
+
+<main>
+<a href="../index.html">← Back to course notes</a>
+<p class="subtitle">Database Systems · Logical Database Design</p>
+
+<section id="overview">
+<h2>1. Overview of Relationships in Logical Design</h2>
+
+<p>Relationships describe how entities are associated with or depend on one another. During logical database design, these relationships must be refined so they can be correctly implemented in the physical database.</p>
+
+<p>Foreign keys are used to establish connections between occurrences of entities. They reference primary keys and allow the database to maintain the relationships between records.</p>
+
+<h3>Purpose of defining relationships</h3>
+<ul>
+    <li>Identify how entities are associated with one another.</li>
+    <li>Represent business rules through connections between tables.</li>
+    <li>Determine the cardinality of relationships.</li>
+    <li>Identify whether participation is optional or mandatory.</li>
+    <li>Define the appropriate primary and foreign keys.</li>
+    <li>Prepare relationships for implementation in a relational database.</li>
+</ul>
+
+<div class="definition">
+    <strong>Relationship:</strong> An association between entity occurrences that describes how records in one entity are connected to records in another entity.
+</div>
+
+<h3>Example: Employee and Department</h3>
+<p>An employee belongs to or is assigned to a department. The Employee table contains the Department_ID as a foreign key, while the Department table has its own Department_ID as the primary key.</p>
+
+<div class="diagram">
+    <div class="diagram-title">Employee–Department relationship</div>
+    <div class="entity-flow">
+        <div class="entity">
+            <strong>Employee</strong>
+            <small>Employee_ID (PK)</small>
+            <small>Department_ID (FK)</small>
+            <small>First_Name</small>
+        </div>
+        <span class="arrow">N ───── 1</span>
+        <div class="entity">
+            <strong>Department</strong>
+            <small>Department_ID (PK)</small>
+            <small>Department_Name</small>
+            <small>Manager_ID (FK)</small>
+        </div>
+    </div>
+    <p>Department_ID in Employee references Department_ID in Department. Manager_ID in Department references an employee.</p>
+</div>
+
+<p>The lecture also illustrates a second relationship: a department has a manager, and that manager must be an employee.</p>
+</section>
+
+<section id="referential-integrity">
+<h2>2. Referential Integrity</h2>
+
+<p><strong>Referential integrity</strong> is a property of a relationship that connects a primary key to a foreign key. It ensures that values stored in a foreign key column correspond to existing values in the referenced primary key column.</p>
+
+<p>In other words, a foreign key cannot contain an arbitrary identifier. Its value must refer to a valid record in the referenced table, unless the relationship permits a NULL value.</p>
+
+<h3>2.1 How referential integrity works</h3>
+<ul>
+    <li>A primary key uniquely identifies a record in its table.</li>
+    <li>A foreign key references a primary key in another table.</li>
+    <li>The database checks whether the referenced value exists.</li>
+    <li>Invalid references are rejected.</li>
+    <li>Referential integrity also governs how related records are handled during updates and deletions.</li>
+</ul>
+
+<div class="diagram">
+    <div class="diagram-title">Primary key and foreign key connection</div>
+    <div class="entity-flow">
+        <div class="entity">
+            <strong>Department</strong>
+            <small>Department_ID (PK)</small>
+        </div>
+        <span class="arrow">←</span>
+        <div class="entity">
+            <strong>Employee</strong>
+            <small>Department_ID (FK)</small>
+        </div>
+    </div>
+    <p>The foreign key in Employee must reference an existing Department_ID in Department.</p>
+</div>
+
+<h3>2.2 Example: Assigning an employee to a department</h3>
+
+<p>Suppose the Department table contains only these records:</p>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Department_ID (PK)</th><th>Department_Name</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>001</td><td>Human Resources</td></tr>
+        <tr><td>002</td><td>Manufacturing</td></tr>
+        <tr><td>003</td><td>Research</td></tr>
+    </tbody>
+</table>
+
+<p>When creating a new employee, the Department_ID assigned to that employee must already exist.</p>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Attempted Department_ID</th><th>Result</th><th>Reason</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>001</td>
+            <td>Valid</td>
+            <td>Department 001 exists.</td>
+        </tr>
+        <tr>
+            <td>002</td>
+            <td>Valid</td>
+            <td>Department 002 exists.</td>
+        </tr>
+        <tr>
+            <td>003</td>
+            <td>Valid</td>
+            <td>Department 003 exists.</td>
+        </tr>
+        <tr>
+            <td>004</td>
+            <td>Invalid</td>
+            <td>Department 004 does not exist.</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="important">
+    <strong>Key principle:</strong> An employee cannot be assigned to a department that does not exist in the Department table. The database rejects the invalid reference.
+</div>
+
+<h3>2.3 Foreign keys can contain duplicate values</h3>
+
+<p>The lecture also illustrates that foreign keys can contain duplicate values. This is normal in one-to-many relationships.</p>
+
+<p>For example, several employees can belong to the same department. Similarly, the same employee may be referenced as the manager of more than one department.</p>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Department_ID (PK)</th><th>Department_Name</th><th>Manager_ID (FK)</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>001</td><td>Human Resources</td><td>25002</td></tr>
+        <tr><td>002</td><td>Manufacturing</td><td>25004</td></tr>
+        <tr><td>003</td><td>Research</td><td>25004</td></tr>
+    </tbody>
+</table>
+
+<p>Manager_ID 25004 appears twice because the same employee manages both Manufacturing and Research.</p>
+
+<div class="important">
+    <strong>Primary key vs. foreign key:</strong>
+    <ul>
+        <li>Primary keys must be unique within their table.</li>
+        <li>Foreign keys may contain duplicate values.</li>
+        <li>Foreign keys must reference valid primary key values when they are not NULL.</li>
+    </ul>
+</div>
+</section>
+
+<section id="relationship-names">
+<h2>3. Naming and Documenting Relationships</h2>
+
+<p>Foreign keys establish relationships between entity occurrences, but it is also useful to assign meaningful names to relationships when documenting or diagramming the logical model.</p>
+
+<p>Relationship names describe how entities are associated and can be expressed from either direction.</p>
+
+<h3>3.1 Examples of relationship names</h3>
+
+<div class="diagram">
+    <div class="diagram-title">Describing relationships from both perspectives</div>
+    <div class="entity-flow">
+        <div class="entity"><strong>Employee</strong></div>
+        <span class="arrow">Works on →</span>
+        <div class="entity"><strong>Project</strong></div>
+    </div>
+    <div class="entity-flow">
+        <div class="entity"><strong>Employee</strong></div>
+        <span class="arrow">Works in →</span>
+        <div class="entity"><strong>Department</strong></div>
+    </div>
+    <div class="entity-flow">
+        <div class="entity"><strong>Customer</strong></div>
+        <span class="arrow">Places →</span>
+        <div class="entity"><strong>Order</strong></div>
+    </div>
+    <div class="entity-flow">
+        <div class="entity"><strong>Order</strong></div>
+        <span class="arrow">Is placed by →</span>
+        <div class="entity"><strong>Customer</strong></div>
+    </div>
+</div>
+
+<p>For example, the relationship between Customer and Order can be described in two ways:</p>
+<ul>
+    <li>A customer places an order.</li>
+    <li>An order is placed by a customer.</li>
+</ul>
+
+<p>Both statements describe the same association from different perspectives.</p>
+
+<h3>3.2 Why relationship names matter</h3>
+<ul>
+    <li>They make the logical model easier to understand.</li>
+    <li>They document the business rules.</li>
+    <li>They clarify how entities depend on one another.</li>
+    <li>They help establish the cardinality of relationships.</li>
+    <li>They guide the appropriate implementation of primary and foreign keys.</li>
+</ul>
+
+<div class="definition">
+    <strong>Design recommendation:</strong> Document the meaning of each relationship before implementing its primary and foreign keys. This makes the model easier to review and maintain.
+</div>
+</section>
+
+<section id="cardinality">
+<h2>4. Relationship Cardinality</h2>
+
+<p>Cardinality specifies the number of instances of one entity that can be associated with an instance of another entity.</p>
+
+<p>The lecture identifies three common cardinalities:</p>
+<ul>
+    <li>One-to-one (1:1).</li>
+    <li>One-to-many (1:N).</li>
+    <li>Many-to-many (M:N).</li>
+</ul>
+
+<h3>4.1 One-to-one (1:1)</h3>
+<p>In a one-to-one relationship, one instance of an entity is associated with at most one instance of another entity, and vice versa.</p>
+
+<div class="diagram">
+    <div class="diagram-title">One-to-one relationship</div>
+    <div class="entity-flow">
+        <div class="entity"><strong>Person</strong></div>
+        <span class="arrow">1 ───── 1</span>
+        <div class="entity"><strong>Passport</strong></div>
+    </div>
+    <p>Illustrative example: one person is associated with one passport in a simplified model.</p>
+</div>
+
+<h3>4.2 One-to-many (1:N)</h3>
+<p>In a one-to-many relationship, one instance of an entity can be associated with multiple instances of another entity.</p>
+
+<div class="diagram">
+    <div class="diagram-title">One-to-many relationship</div>
+    <div class="entity-flow">
+        <div class="entity"><strong>Department</strong></div>
+        <span class="arrow">1 ───── N</span>
+        <div class="entity"><strong>Employees</strong></div>
+    </div>
+    <p>One department can have multiple employees. Each employee belongs to a department in this example.</p>
+</div>
+
+<h3>4.3 Many-to-many (M:N)</h3>
+<p>In a many-to-many relationship, multiple instances of one entity can be associated with multiple instances of another entity.</p>
+
+<div class="diagram">
+    <div class="diagram-title">Many-to-many relationship</div>
+    <div class="entity-flow">
+        <div class="entity"><strong>Employee</strong></div>
+        <span class="arrow">M ───── N</span>
+        <div class="entity"><strong>Project</strong></div>
+    </div>
+    <ul>
+        <li>One employee can work on many projects.</li>
+        <li>One project can involve many employees.</li>
+    </ul>
+</div>
+
+<h3>4.4 Relationships are bidirectional</h3>
+<p>Relationships can be examined from either entity's perspective.</p>
+
+<p>For example, in the Employee–Project relationship:</p>
+<ul>
+    <li>From the employee perspective: one employee can work on many projects.</li>
+    <li>From the project perspective: one project can be worked on by many employees.</li>
+</ul>
+
+<p>Both perspectives are necessary to determine whether a relationship is one-to-one, one-to-many, or many-to-many.</p>
+
+<div class="important">
+    <strong>Important distinction:</strong> Cardinality describes how many instances can be associated. It does not describe how many different entity types participate in the relationship.
+</div>
+</section>
+
+<section id="degree">
+<h2>5. Degree of a Relationship</h2>
+
+<p>The <strong>degree</strong> of a relationship indicates how many entities participate in that relationship.</p>
+
+<p>Unlike cardinality, degree does not describe how many records are associated. It describes the number of entity types involved.</p>
+
+<h3>5.1 Binary relationship</h3>
+<p>A binary relationship involves exactly two entities. According to the lecture, this is by far the most common type.</p>
+
+<div class="diagram">
+    <div class="diagram-title">Binary relationship</div>
+    <div class="entity-flow">
+        <div class="entity"><strong>Employee</strong></div>
+        <span class="arrow">↔</span>
+        <div class="entity"><strong>Project</strong></div>
+    </div>
+    <p>Two entities participate in the relationship.</p>
+</div>
+
+<h3>5.2 Ternary relationship</h3>
+<p>A ternary relationship involves three entities.</p>
+
+<div class="diagram">
+    <div class="diagram-title">Ternary relationship</div>
+    <div class="entity-flow">
+        <div class="entity"><strong>Employee</strong></div>
+        <span class="arrow">+</span>
+        <div class="entity"><strong>Department</strong></div>
+        <span class="arrow">+</span>
+        <div class="entity"><strong>Project</strong></div>
+    </div>
+    <p>Three entities participate in the same relationship.</p>
+</div>
+
+<h3>5.3 Cardinality vs. degree</h3>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Concept</th><th>Question answered</th><th>Example</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Cardinality</td>
+            <td>How many instances of one entity can be associated with instances of another?</td>
+            <td>One employee can work on many projects.</td>
+        </tr>
+        <tr>
+            <td>Degree</td>
+            <td>How many entity types participate in the relationship?</td>
+            <td>Employee and Project form a binary relationship.</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="important">
+    <strong>Remember:</strong> A binary relationship can be one-to-one, one-to-many, or many-to-many. Degree and cardinality describe different properties of the same relationship.
+</div>
+</section>
+
+<section id="optionality">
+<h2>6. Relationship Optionality</h2>
+
+<p><strong>Optionality</strong> indicates whether participation in a relationship is mandatory or optional for each entity.</p>
+
+<p>It must be specified on both sides of a relationship in the logical data model.</p>
+
+<h3>6.1 Optional participation</h3>
+<p>Optional participation means that an entity instance does not necessarily need to participate in the relationship.</p>
+
+<p>In the diagramming convention described in the lecture, optional participation is represented by a small circle or the letter O.</p>
+
+<h3>6.2 Mandatory participation</h3>
+<p>Mandatory participation means that an entity instance must participate in the relationship.</p>
+
+<p>The lecture represents mandatory participation using a bar.</p>
+
+<div class="diagram">
+    <div class="diagram-title">Optionality notation</div>
+    <div class="example-grid">
+        <div class="example-card">
+            <h4><span class="optional">O</span> Optional</h4>
+            <p>A small circle indicates that participation is not required.</p>
+        </div>
+        <div class="example-card">
+            <h4><span class="mandatory">|</span> Mandatory</h4>
+            <p>A bar indicates that participation is required.</p>
+        </div>
+    </div>
+</div>
+
+<h3>6.3 Examples from the lecture</h3>
+
+<p>The lecture provides the following examples of optional and mandatory participation:</p>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Entity</th><th>Relationship condition</th><th>Participation</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Employee</td>
+            <td>An employee may or may not be assigned to a project.</td>
+            <td>Optional</td>
+        </tr>
+        <tr>
+            <td>Project</td>
+            <td>A project may or may not be overseen by a particular department.</td>
+            <td>Optional</td>
+        </tr>
+        <tr>
+            <td>Department</td>
+            <td>A department must have an employee.</td>
+            <td>Mandatory</td>
+        </tr>
+        <tr>
+            <td>Employee</td>
+            <td>An employee must be assigned to a department.</td>
+            <td>Mandatory</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="diagram">
+    <div class="diagram-title">Example: Employee and Project optionality</div>
+    <div class="entity-flow">
+        <div class="entity">
+            <strong>Employee</strong>
+            <small>May have no project</small>
+        </div>
+        <span class="arrow">O ───── O</span>
+        <div class="entity">
+            <strong>Project</strong>
+            <small>May have no assigned employees</small>
+        </div>
+    </div>
+    <p>This is an illustrative representation of optional participation. The exact cardinality and optionality must be defined from the business rules.</p>
+</div>
+
+<div class="important">
+    <strong>Important:</strong> Cardinality and optionality are not interchangeable. Cardinality describes the number of associated instances, while optionality indicates whether participation is required.
+</div>
+</section>
+
+<section id="recursive">
+<h2>7. Recursive Relationships</h2>
+
+<p>A <strong>recursive relationship</strong>, also called a unary or self-referencing relationship, occurs when an entity is related to another instance of the same entity.</p>
+
+<p>Instead of creating two separate entities with identical attributes, the relationship is represented within the same table.</p>
+
+<h3>7.1 Why use recursive relationships?</h3>
+<ul>
+    <li>Avoid creating duplicate entities with the same attributes.</li>
+    <li>Represent relationships between instances of the same entity type.</li>
+    <li>Allow an entity to reference another record in its own table.</li>
+</ul>
+
+<h3>7.2 Recursive one-to-one relationship</h3>
+<p>The lecture provides the example of two people who are married to each other.</p>
+
+<p>Both people are represented in the same Person table. The relationship connects one person to another person in that same table.</p>
+
+<div class="diagram">
+    <div class="diagram-title">Recursive one-to-one relationship</div>
+    <div class="entity-flow">
+        <div class="entity">
+            <strong>Person</strong>
+            <small>Person_ID (PK)</small>
+            <small>Married_To (FK)</small>
+        </div>
+        <span class="arrow">1 ───── 1</span>
+        <div class="entity">
+            <strong>Person</strong>
+            <small>Another instance</small>
+            <small>Same table</small>
+        </div>
+    </div>
+    <p>Each person is associated with one other person through the self-referencing relationship in this simplified example.</p>
+</div>
+
+<h3>7.3 Recursive one-to-many relationship</h3>
+<p>The lecture also provides the example of employees and managers.</p>
+
+<ul>
+    <li>An employee has a manager.</li>
+    <li>A manager can manage multiple employees.</li>
+    <li>The manager is also an employee.</li>
+    <li>All employees and managers are stored in the same table.</li>
+</ul>
+
+<div class="diagram">
+    <div class="diagram-title">Recursive one-to-many relationship: Employee and Manager</div>
+    <div class="entity">
+        <strong>Employee</strong>
+        <small>Employee_ID (PK)</small>
+        <small>Employee_Name</small>
+        <small>Manager_ID (FK)</small>
+    </div>
+    <div class="entity-flow">
+        <span class="arrow">1 ───── N</span>
+    </div>
+    <div class="entity-flow">
+        <div class="entity">
+            <strong>Manager</strong>
+            <small>Employee record</small>
+            <small>Employee_ID = 100</small>
+        </div>
+        <span class="arrow">Manages</span>
+        <div class="entity">
+            <strong>Employees</strong>
+            <small>Employee record</small>
+            <small>Manager_ID = 100</small>
+        </div>
+    </div>
+</div>
+
+<h3>7.4 Table example</h3>
+<table class="data-table">
+    <thead>
+        <tr><th>Employee_ID (PK)</th><th>Employee_Name</th><th>Manager_ID (FK)</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>100</td><td>Alice</td><td>NULL</td></tr>
+        <tr><td>101</td><td>Bob</td><td>100</td></tr>
+        <tr><td>102</td><td>Carol</td><td>100</td></tr>
+        <tr><td>103</td><td>David</td><td>101</td></tr>
+    </tbody>
+</table>
+
+<p>In this example:</p>
+<ul>
+    <li>Alice is an employee and manages Bob and Carol.</li>
+    <li>Bob is an employee and manages David.</li>
+    <li>Manager_ID references Employee_ID in the same table.</li>
+</ul>
+
+<div class="definition">
+    <strong>Key idea:</strong> A recursive relationship uses a foreign key that references the primary key of the same table.
+</div>
+</section>
+
+<section id="many-to-many">
+<h2>8. Resolving Many-to-Many Relationships</h2>
+
+<p>Many-to-many relationships can be represented in the logical model. However, most relational DBMS implementations do not directly represent a many-to-many relationship between two tables using only their primary and foreign keys.</p>
+
+<p>The lecture recommends resolving a many-to-many relationship by transforming it into two one-to-many relationships involving a third entity.</p>
+
+<h3>8.1 The problem with many-to-many relationships</h3>
+
+<p>Consider Employees and Projects:</p>
+<ul>
+    <li>One employee can work on multiple projects.</li>
+    <li>One project can involve multiple employees.</li>
+</ul>
+
+<p>This is a many-to-many relationship.</p>
+
+<div class="diagram">
+    <div class="diagram-title">Original many-to-many relationship</div>
+    <div class="entity-flow">
+        <div class="entity">
+            <strong>Employee</strong>
+            <small>Employee_ID (PK)</small>
+        </div>
+        <span class="arrow">M ───── N</span>
+        <div class="entity">
+            <strong>Project</strong>
+            <small>Project_ID (PK)</small>
+        </div>
+    </div>
+    <p>Both entities can be associated with multiple instances of the other entity.</p>
+</div>
+
+<h3>8.2 Why is an intersection table needed?</h3>
+
+<p>The lecture explains that a direct many-to-many implementation creates a problem because primary key values cannot be duplicated within a table.</p>
+
+<p>Instead, a third table is introduced. This table is called an <strong>intersection table</strong>.</p>
+
+<p>The intersection table:</p>
+<ul>
+    <li>Contains the primary key from the Employee table.</li>
+    <li>Contains the primary key from the Project table.</li>
+    <li>Uses both values as foreign keys.</li>
+    <li>Can use their combination as a composite primary key.</li>
+    <li>May contain additional attributes describing the association.</li>
+</ul>
+
+<h3>8.3 Transforming the relationship</h3>
+
+<div class="diagram">
+    <div class="diagram-title">Resolving M:N into two 1:N relationships</div>
+    <div class="entity-flow">
+        <div class="entity">
+            <strong>Employee</strong>
+            <small>Employee_ID (PK)</small>
+        </div>
+        <span class="arrow">1 ───── N</span>
+        <div class="entity">
+            <strong>Employee_Project</strong>
+            <small>Employee_ID (PK, FK)</small>
+            <small>Project_ID (PK, FK)</small>
+        </div>
+        <span class="arrow">N ───── 1</span>
+        <div class="entity">
+            <strong>Project</strong>
+            <small>Project_ID (PK)</small>
+        </div>
+    </div>
+    <p>The original many-to-many relationship becomes two one-to-many relationships through the intersection table.</p>
+</div>
+
+<h3>8.4 Structure of the intersection table</h3>
+
+<p>The Employee_Project table contains the foreign keys from both participating entities.</p>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Employee_Project</th>
+            <th>Key classification</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td>Employee_ID</td><td>PK and FK</td></tr>
+        <tr><td>Project_ID</td><td>PK and FK</td></tr>
+        <tr><td>Start_Date</td><td>Additional attribute</td></tr>
+        <tr><td>Required_By</td><td>Additional attribute</td></tr>
+        <tr><td>End_Date</td><td>Additional attribute</td></tr>
+        <tr><td>Status</td><td>Additional attribute</td></tr>
+    </tbody>
+</table>
+
+<p>Employee_ID and Project_ID individually act as foreign keys. Together, they form a composite primary key that uniquely identifies each employee-project assignment.</p>
+
+<h3>8.5 Example records</h3>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Employee_ID (PK, FK)</th><th>Project_ID (PK, FK)</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>E01</td><td>P01</td><td>Active</td></tr>
+        <tr><td>E01</td><td>P02</td><td>Completed</td></tr>
+        <tr><td>E02</td><td>P01</td><td>Active</td></tr>
+        <tr><td>E03</td><td>P03</td><td>Active</td></tr>
+    </tbody>
+</table>
+
+<p>Notice that:</p>
+<ul>
+    <li>Employee_ID E01 appears more than once because the employee participates in multiple projects.</li>
+    <li>Project_ID P01 appears more than once because multiple employees work on that project.</li>
+    <li>The combination E01-P01 is unique.</li>
+    <li>The combination E01-P02 is also unique.</li>
+</ul>
+
+<div class="important">
+    <strong>Important:</strong> The individual foreign key values may repeat. The combination of both foreign keys must be unique when they form the composite primary key.
+</div>
+
+<h3>8.6 Responsibilities of each table</h3>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Table</th><th>Information stored</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Employee</td>
+            <td>Only information describing employees.</td>
+        </tr>
+        <tr>
+            <td>Project</td>
+            <td>Only information describing projects.</td>
+        </tr>
+        <tr>
+            <td>Employee_Project</td>
+            <td>Information about which employees are assigned to which projects, including assignment-specific attributes.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>The intersection table represents the association itself. This avoids mixing employee-specific information with project-specific information.</p>
+
+<h3>8.7 General SQL implementation</h3>
+
+<div class="code-example">CREATE TABLE Employee (
+    Employee_ID INT PRIMARY KEY,
+    Employee_Name VARCHAR(100)
+);
+
+CREATE TABLE Project (
+    Project_ID INT PRIMARY KEY,
+    Project_Name VARCHAR(100)
+);
+
+CREATE TABLE Employee_Project (
+    Employee_ID INT,
+    Project_ID INT,
+    Start_Date DATE,
+    End_Date DATE,
+    Status VARCHAR(30),
+    PRIMARY KEY (Employee_ID, Project_ID),
+    FOREIGN KEY (Employee_ID)
+        REFERENCES Employee(Employee_ID),
+    FOREIGN KEY (Project_ID)
+        REFERENCES Project(Project_ID)
+);</div>
+
+<p>This SQL example illustrates the logical structure from the lecture. The Employee_Project table contains two foreign keys and a composite primary key.</p>
+</section>
+
+<section id="workflow">
+<h2>9. Logical Relationship Design Workflow</h2>
+
+<p>The relationship design process can be summarized as a sequence of steps:</p>
+
+<div class="diagram">
+    <div class="diagram-title">Relationship design workflow</div>
+    <div class="entity-flow">
+        <div class="entity">
+            <strong>Identify entities</strong>
+            <small>Determine the participating tables</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="entity">
+            <strong>Define relationships</strong>
+            <small>Document their meaning</small>
+        </div>
+    </div>
+    <div class="entity-flow">
+        <div class="entity">
+            <strong>Determine cardinality</strong>
+            <small>1:1, 1:N, M:N</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="entity">
+            <strong>Determine optionality</strong>
+            <small>Optional or mandatory</small>
+        </div>
+    </div>
+    <div class="entity-flow">
+        <div class="entity">
+            <strong>Define degree</strong>
+            <small>Binary, ternary, etc.</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="entity">
+            <strong>Implement keys</strong>
+            <small>PK and FK</small>
+        </div>
+    </div>
+    <div class="entity-flow">
+        <div class="entity">
+            <strong>Resolve M:N</strong>
+            <small>Create an intersection table</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="entity">
+            <strong>Verify integrity</strong>
+            <small>Ensure valid references</small>
+        </div>
+    </div>
+</div>
+</section>
+
+<section id="summary">
+<h2>10. Summary of Core Concepts</h2>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Concept</th><th>Definition</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Relationship</td><td>An association between entity occurrences.</td></tr>
+        <tr><td>Referential integrity</td><td>Ensures that foreign key values reference valid primary key values.</td></tr>
+        <tr><td>Foreign key</td><td>An attribute that references a key in another table or the same table.</td></tr>
+        <tr><td>Cardinality</td><td>The number of instances of one entity that can be associated with another.</td></tr>
+        <tr><td>One-to-one (1:1)</td><td>One instance is associated with at most one instance of another entity.</td></tr>
+        <tr><td>One-to-many (1:N)</td><td>One instance can be associated with multiple instances of another entity.</td></tr>
+        <tr><td>Many-to-many (M:N)</td><td>Multiple instances of each entity can be associated with multiple instances of the other.</td></tr>
+        <tr><td>Degree</td><td>The number of entity types involved in a relationship.</td></tr>
+        <tr><td>Binary relationship</td><td>A relationship involving two entities.</td></tr>
+        <tr><td>Ternary relationship</td><td>A relationship involving three entities.</td></tr>
+        <tr><td>Optionality</td><td>Indicates whether participation in a relationship is optional or mandatory.</td></tr>
+        <tr><td>Recursive relationship</td><td>A relationship between instances of the same entity.</td></tr>
+        <tr><td>Intersection table</td><td>A third table used to resolve a many-to-many relationship.</td></tr>
+        <tr><td>Composite primary key</td><td>A primary key formed from multiple attributes.</td></tr>
+    </tbody>
+</table>
+</section>
+
+<section id="review">
+<h2>11. Review Questions</h2>
+<p>Try answering each question before expanding the answer.</p>
+
+<details>
+    <summary>1. What is referential integrity?</summary>
+    <p>It is a property of a relationship that ensures foreign key values reference existing primary key values, maintaining consistency between related tables.</p>
+</details>
+
+<details>
+    <summary>2. Can a foreign key contain a value that does not exist in the referenced table?</summary>
+    <p>No. A non-NULL foreign key value must reference an existing key value in the referenced table.</p>
+</details>
+
+<details>
+    <summary>3. Can foreign keys contain duplicate values?</summary>
+    <p>Yes. Foreign keys can repeat because multiple records may reference the same record in another table.</p>
+</details>
+
+<details>
+    <summary>4. Can primary keys contain duplicate values?</summary>
+    <p>No. Primary keys must uniquely identify records within their table.</p>
+</details>
+
+<details>
+    <summary>5. Why should relationships have meaningful names?</summary>
+    <p>They help document business rules, clarify how entities are associated, and support the identification of cardinality.</p>
+</details>
+
+<details>
+    <summary>6. What is cardinality?</summary>
+    <p>Cardinality describes how many instances of one entity can be associated with an instance of another entity.</p>
+</details>
+
+<details>
+    <summary>7. What are the three common cardinalities?</summary>
+    <p>One-to-one, one-to-many, and many-to-many.</p>
+</details>
+
+<details>
+    <summary>8. What is the difference between cardinality and degree?</summary>
+    <p>Cardinality describes the number of associated entity instances. Degree describes the number of entity types participating in a relationship.</p>
+</details>
+
+<details>
+    <summary>9. What is a binary relationship?</summary>
+    <p>A relationship involving exactly two entities.</p>
+</details>
+
+<details>
+    <summary>10. What is a ternary relationship?</summary>
+    <p>A relationship involving three entities.</p>
+</details>
+
+<details>
+    <summary>11. What is optionality?</summary>
+    <p>It indicates whether participation in a relationship is optional or mandatory for each entity.</p>
+</details>
+
+<details>
+    <summary>12. How is optional participation represented in the lecture?</summary>
+    <p>Using a small circle or the letter O.</p>
+</details>
+
+<details>
+    <summary>13. How is mandatory participation represented in the lecture?</summary>
+    <p>Using a bar.</p>
+</details>
+
+<details>
+    <summary>14. What is a recursive relationship?</summary>
+    <p>A relationship in which an entity is associated with another instance of the same entity type. It is also called a unary or self-referencing relationship.</p>
+</details>
+
+<details>
+    <summary>15. Give an example of a recursive one-to-one relationship.</summary>
+    <p>The lecture uses two people who are married to each other. Both are stored in the same Person table.</p>
+</details>
+
+<details>
+    <summary>16. Give an example of a recursive one-to-many relationship.</summary>
+    <p>An employee has a manager, and a manager can manage multiple employees. Both managers and employees are stored in the same Employee table.</p>
+</details>
+
+<details>
+    <summary>17. Why must many-to-many relationships be resolved for physical implementation?</summary>
+    <p>Most relational DBMSs do not directly implement many-to-many relationships between two tables using only their primary and foreign keys. The relationship is therefore resolved through an intersection table.</p>
+</details>
+
+<details>
+    <summary>18. What is an intersection table?</summary>
+    <p>A third table that contains foreign keys referencing both entities participating in a many-to-many relationship.</p>
+</details>
+
+<details>
+    <summary>19. How does an intersection table resolve a many-to-many relationship?</summary>
+    <p>It transforms the original relationship into two one-to-many relationships, one between each original entity and the intersection table.</p>
+</details>
+
+<details>
+    <summary>20. What is a composite primary key?</summary>
+    <p>A primary key consisting of two or more attributes. In an intersection table, the combination of the two foreign keys can uniquely identify each association.</p>
+</details>
+
+<details>
+    <summary>21. Can the foreign keys in an intersection table repeat individually?</summary>
+    <p>Yes. An employee can participate in multiple projects, and a project can involve multiple employees. The combination of both foreign keys must be unique when they form the composite primary key.</p>
+</details>
+
+<details>
+    <summary>22. What additional attributes can an intersection table contain?</summary>
+    <p>Attributes that describe the association itself, such as Start_Date, End_Date, Required_By, or Status in the Employee_Project example.</p>
+</details>
+</section>
+
+<section id="references">
+<h2>12. Reference</h2>
+
+<p>Aaron Sampson. <em>Generic Design and Modeling Databases: Logical and Physical Design.</em> Skillsoft Course.</p>
+
+<p class="subtitle">These notes follow the content and examples presented in the course PDF, “DB Design – Logical Model (Relationships)”.</p>
+</section>
+
+</main>
+</body>
+</html>

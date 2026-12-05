@@ -1,0 +1,1126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Database Systems — Physical Design: Entities to Tables</title>
+<style>
+    .subtitle { color: #666; margin-bottom: 25px; }
+    .definition {
+        background: #f0f0f0;
+        border-left: 4px solid #555;
+        padding: 14px;
+        margin: 15px 0;
+    }
+    .important {
+        background: #fff4d6;
+        border-left: 4px solid #c28b00;
+        padding: 14px;
+        margin: 15px 0;
+    }
+    .diagram {
+        border: 1px solid #cbd3df;
+        border-radius: 8px;
+        padding: 18px;
+        margin: 20px 0;
+        overflow-x: auto;
+    }
+    .diagram-title {
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 18px;
+    }
+    .flow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 14px 0;
+    }
+    .node {
+        border: 1px solid #7891b2;
+        border-radius: 6px;
+        background: #edf3fa;
+        padding: 12px;
+        text-align: center;
+        min-width: 120px;
+    }
+    .node strong { display: block; }
+    .node small {
+        display: block;
+        color: #555;
+        margin-top: 5px;
+    }
+    .arrow {
+        color: #345b88;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .card {
+        border: 1px solid #cbd3df;
+        border-radius: 7px;
+        padding: 14px;
+    }
+    .card h4 { margin-top: 0; }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 14px 0;
+    }
+    .data-table th, .data-table td {
+        border: 1px solid #cbd3df;
+        padding: 9px;
+        text-align: left;
+        vertical-align: top;
+    }
+    .data-table th { background: #edf2f8; }
+    .code-example {
+        background: #f2f2f2;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 12px;
+        overflow-x: auto;
+        font-family: monospace;
+        white-space: pre;
+    }
+    .tag {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background: #e5edf6;
+        font-size: .85rem;
+        margin: 2px;
+    }
+    .step {
+        border-left: 3px solid #7891b2;
+        padding: 5px 0 5px 15px;
+        margin: 12px 0;
+    }
+    @media (max-width: 700px) {
+        .grid { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+
+<body>
+<header>
+    <h1>DB Design — Physical Design: Entities to Tables</h1>
+</header>
+
+<main>
+<a href="../index.html">← Back to course notes</a>
+<p class="subtitle">Database Systems · Physical Database Design</p>
+
+<section id="overview">
+<h2>1. Introduction: From Entities to Tables</h2>
+
+<p>After completing the logical database model, the next step is to transform its entities and attributes into physical database structures.</p>
+
+<p>An entity represents something about which the system stores information. During physical design, each entity is translated into a table, and its attributes become columns.</p>
+
+<p>However, not all tables serve the same purpose. The lecture identifies three types of tables used to organize data:</p>
+
+<ul>
+    <li>Data tables (independent tables).</li>
+    <li>Join tables (intersection tables).</li>
+    <li>Lookup tables (validation or code tables).</li>
+</ul>
+
+<div class="definition">
+    <strong>Entity-to-table transformation:</strong> The process of converting entities from the logical model into database tables, while defining their columns, keys, relationships, and data specifications.
+</div>
+
+<div class="diagram">
+    <div class="diagram-title">Logical entities become physical tables</div>
+    <div class="flow">
+        <div class="node">
+            <strong>Logical Model</strong>
+            <small>Entities</small>
+            <small>Attributes</small>
+            <small>Relationships</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>Physical Model</strong>
+            <small>Tables</small>
+            <small>Columns</small>
+            <small>Primary keys</small>
+            <small>Foreign keys</small>
+        </div>
+    </div>
+</div>
+</section>
+
+<section id="table-types">
+<h2>2. Types of Tables</h2>
+
+<h3>2.1 Data Tables (Independent Tables)</h3>
+
+<p>A <strong>data table</strong> is the primary storage unit of a database. It stores a single entity and all the attributes and data associated with that entity.</p>
+
+<p>Each data table represents a particular entity from the logical model.</p>
+
+<p>For example, a database for a university might contain:</p>
+
+<ul>
+    <li>STUDENT: stores student information.</li>
+    <li>COURSE: stores course information.</li>
+    <li>PROFESSOR: stores professor information.</li>
+</ul>
+
+<div class="diagram">
+    <div class="diagram-title">Example of an independent data table</div>
+    <div class="node">
+        <strong>STUDENT</strong>
+        <small>Student_ID (PK)</small>
+        <small>First_Name</small>
+        <small>Last_Name</small>
+        <small>Email</small>
+        <small>Date_Of_Birth</small>
+    </div>
+    <p>The STUDENT table stores the attributes and records associated with the Student entity.</p>
+</div>
+
+<h3>2.2 Join Tables (Intersection Tables)</h3>
+
+<p><strong>Join tables</strong>, also called intersection tables, are created when resolving many-to-many relationships.</p>
+
+<p>A many-to-many relationship occurs when multiple records from one entity can be associated with multiple records from another entity.</p>
+
+<p>For example:</p>
+<ul>
+    <li>A student can enroll in multiple courses.</li>
+    <li>A course can have multiple students.</li>
+</ul>
+
+<p>This relationship is resolved by introducing a third table that connects the two original tables.</p>
+
+<div class="diagram">
+    <div class="diagram-title">Resolving a many-to-many relationship</div>
+    <div class="flow">
+        <div class="node">
+            <strong>STUDENT</strong>
+            <small>Student_ID (PK)</small>
+        </div>
+        <span class="arrow">1 → N</span>
+        <div class="node">
+            <strong>ENROLLMENT</strong>
+            <small>Student_ID (PK, FK)</small>
+            <small>Course_ID (PK, FK)</small>
+        </div>
+        <span class="arrow">N ← 1</span>
+        <div class="node">
+            <strong>COURSE</strong>
+            <small>Course_ID (PK)</small>
+        </div>
+    </div>
+    <p>ENROLLMENT is the join table. It stores the associations between students and courses.</p>
+</div>
+
+<p>The join table can also store attributes that describe the relationship itself, such as:</p>
+<ul>
+    <li>Enrollment_Date.</li>
+    <li>Final_Grade.</li>
+    <li>Enrollment_Status.</li>
+</ul>
+
+<h3>2.3 Lookup Tables (Validation or Code Tables)</h3>
+
+<p>A <strong>lookup table</strong>, sometimes called a validation table or code table, stores a predefined list of static values that are referenced by other tables.</p>
+
+<p>Its primary purpose is to validate data and prevent users from entering incorrect or inconsistent values.</p>
+
+<p>For example, when entering a person's address, instead of allowing users to type any state or province, the application can present a predefined list of valid options.</p>
+
+<p>The list of available values is supplied by the lookup table.</p>
+
+<div class="diagram">
+    <div class="diagram-title">Example of a lookup table</div>
+    <div class="flow">
+        <div class="node">
+            <strong>PROVINCE</strong>
+            <small>Province_ID (PK)</small>
+            <small>Province_Name</small>
+        </div>
+        <span class="arrow">←</span>
+        <div class="node">
+            <strong>CUSTOMER</strong>
+            <small>Customer_ID (PK)</small>
+            <small>Province_ID (FK)</small>
+            <small>Customer_Name</small>
+        </div>
+    </div>
+    <p>The CUSTOMER table references a predefined province instead of storing an unrestricted province name for every customer.</p>
+</div>
+
+<h3>2.4 Example of lookup values</h3>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Province_ID (PK)</th><th>Province_Name</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>01</td><td>Imbabura</td></tr>
+        <tr><td>02</td><td>Pichincha</td></tr>
+        <tr><td>03</td><td>Guayas</td></tr>
+        <tr><td>04</td><td>Azuay</td></tr>
+    </tbody>
+</table>
+
+<p>When a customer is registered, the application can display these predefined options. The selected Province_ID is stored as a foreign key in the CUSTOMER table.</p>
+
+<div class="important">
+    <strong>Why use lookup tables?</strong>
+    <ul>
+        <li>They restrict values to a predefined list.</li>
+        <li>They reduce inconsistent entries.</li>
+        <li>They improve data integrity.</li>
+        <li>They avoid storing repeated descriptions unnecessarily.</li>
+    </ul>
+</div>
+
+<h3>2.5 Comparison of table types</h3>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Table Type</th><th>Purpose</th><th>Example</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Data table</td>
+            <td>Stores the attributes and records of an entity.</td>
+            <td>STUDENT, COURSE, CUSTOMER.</td>
+        </tr>
+        <tr>
+            <td>Join table</td>
+            <td>Resolves a many-to-many relationship between entities.</td>
+            <td>ENROLLMENT, STUDENT_COURSE.</td>
+        </tr>
+        <tr>
+            <td>Lookup table</td>
+            <td>Stores predefined values used to validate data.</td>
+            <td>PROVINCE, COUNTRY, STATUS.</td>
+        </tr>
+    </tbody>
+</table>
+</section>
+
+<section id="relationships">
+<h2>3. Transforming Relationships into Tables</h2>
+
+<p>When transforming entities into tables, the type of relationship between them determines how primary and foreign keys are implemented.</p>
+
+<p>The lecture discusses three relationship types:</p>
+<ul>
+    <li>One-to-one (1:1).</li>
+    <li>One-to-many (1:N).</li>
+    <li>Many-to-many (M:N).</li>
+</ul>
+
+<h3>3.1 One-to-One Relationships (1:1)</h3>
+
+<p>In a one-to-one relationship, each entity is transformed into its own table.</p>
+
+<p>The primary key from the parent table (the one side) is placed in the child table as a foreign key.</p>
+
+<p>If the relationship is self-referencing, the foreign key can reference the primary key of the same table.</p>
+
+<h4>Example: Person and Passport</h4>
+
+<div class="diagram">
+    <div class="diagram-title">One-to-one implementation</div>
+    <div class="flow">
+        <div class="node">
+            <strong>PERSON</strong>
+            <small>Person_ID (PK)</small>
+            <small>Name</small>
+        </div>
+        <span class="arrow">1 → 1</span>
+        <div class="node">
+            <strong>PASSPORT</strong>
+            <small>Passport_ID (PK)</small>
+            <small>Person_ID (FK)</small>
+            <small>Issue_Date</small>
+        </div>
+    </div>
+</div>
+
+<p>The Person_ID primary key from PERSON is stored in PASSPORT as a foreign key.</p>
+
+<h4>Optional relationships</h4>
+
+<p>If the relationship assignment is optional, the foreign key must allow NULL values.</p>
+
+<p>For example, if a person is not required to have a passport, the Person_ID relationship in the corresponding structure may be left empty, depending on the chosen table design.</p>
+
+<div class="important">
+    <strong>Key rule:</strong> Optional relationship assignment requires a foreign key that allows NULL values. A mandatory relationship requires the foreign key to be populated.
+</div>
+
+<h3>3.2 One-to-Many Relationships (1:N)</h3>
+
+<p>A one-to-many relationship is the most common relationship type in relational database systems and is relatively simple to implement.</p>
+
+<p>Each entity becomes its own table.</p>
+
+<p>The primary key is defined on the one side, while the foreign key is placed on the many side.</p>
+
+<h4>Example: Department and Employee</h4>
+
+<p>A department can have multiple employees, but each employee belongs to one department in this example.</p>
+
+<div class="diagram">
+    <div class="diagram-title">One-to-many implementation</div>
+    <div class="flow">
+        <div class="node">
+            <strong>DEPARTMENT</strong>
+            <small>Department_ID (PK)</small>
+            <small>Department_Name</small>
+        </div>
+        <span class="arrow">1 → N</span>
+        <div class="node">
+            <strong>EMPLOYEE</strong>
+            <small>Employee_ID (PK)</small>
+            <small>Employee_Name</small>
+            <small>Department_ID (FK)</small>
+        </div>
+    </div>
+</div>
+
+<p>The Department_ID primary key is stored in EMPLOYEE as a foreign key.</p>
+
+<p>This allows multiple employee records to reference the same department.</p>
+
+<h4>Example records</h4>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Department_ID (PK)</th><th>Department_Name</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>10</td><td>Computer Science</td></tr>
+        <tr><td>20</td><td>Mathematics</td></tr>
+    </tbody>
+</table>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Employee_ID (PK)</th><th>Employee_Name</th><th>Department_ID (FK)</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>101</td><td>Alice</td><td>10</td></tr>
+        <tr><td>102</td><td>Bob</td><td>10</td></tr>
+        <tr><td>103</td><td>Carol</td><td>20</td></tr>
+        <tr><td>104</td><td>David</td><td>10</td></tr>
+    </tbody>
+</table>
+
+<p>Department_ID 10 appears multiple times in EMPLOYEE because several employees belong to the same department.</p>
+
+<h4>Optional relationships</h4>
+
+<p>As with one-to-one relationships, if the assignment is optional, the foreign key must allow NULL values.</p>
+
+<p>For example, if an employee is allowed to exist without being assigned to a department, Department_ID can be NULL.</p>
+
+<h3>3.3 Many-to-Many Relationships (M:N)</h3>
+
+<p>Many-to-many relationships should ideally have been resolved during logical modeling.</p>
+
+<p>If they have not been resolved, a join table or intersection table must be created.</p>
+
+<p>The join table transforms the original many-to-many relationship into two one-to-many relationships.</p>
+
+<h4>Example: Student and Course</h4>
+
+<ul>
+    <li>A student can enroll in multiple courses.</li>
+    <li>A course can contain multiple students.</li>
+</ul>
+
+<div class="diagram">
+    <div class="diagram-title">Original many-to-many relationship</div>
+    <div class="flow">
+        <div class="node"><strong>STUDENT</strong></div>
+        <span class="arrow">M ↔ N</span>
+        <div class="node"><strong>COURSE</strong></div>
+    </div>
+    <div class="diagram-title">Resolved relationship</div>
+    <div class="flow">
+        <div class="node">
+            <strong>STUDENT</strong>
+            <small>Student_ID (PK)</small>
+        </div>
+        <span class="arrow">1 → N</span>
+        <div class="node">
+            <strong>ENROLLMENT</strong>
+            <small>Student_ID (PK, FK)</small>
+            <small>Course_ID (PK, FK)</small>
+        </div>
+        <span class="arrow">N ← 1</span>
+        <div class="node">
+            <strong>COURSE</strong>
+            <small>Course_ID (PK)</small>
+        </div>
+    </div>
+</div>
+
+<p>The ENROLLMENT table contains the primary keys of both original entities as foreign keys. Together, these attributes can form a composite primary key.</p>
+
+<div class="important">
+    <strong>Key rule:</strong> A many-to-many relationship is implemented through an intersection table, creating two one-to-many relationships.
+</div>
+
+<h3>3.4 Relationship implementation summary</h3>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Relationship</th><th>Implementation</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>One-to-one (1:1)</td>
+            <td>Each entity becomes a table. The primary key from the parent side is placed in the child table as a foreign key.</td>
+        </tr>
+        <tr>
+            <td>One-to-many (1:N)</td>
+            <td>Each entity becomes a table. The primary key from the one side is placed in the many-side table as a foreign key.</td>
+        </tr>
+        <tr>
+            <td>Many-to-many (M:N)</td>
+            <td>Create a join table containing foreign keys referencing both original tables.</td>
+        </tr>
+    </tbody>
+</table>
+</section>
+
+<section id="attributes">
+<h2>4. Transforming Attributes into Columns</h2>
+
+<p>An attribute of an entity becomes a column in the corresponding physical table.</p>
+
+<p>The domain specified for an attribute is implemented through a supported data type. The data type determines what kind of information can be stored in the column.</p>
+
+<p>Common categories include:</p>
+<ul>
+    <li>Textual or character-based information.</li>
+    <li>Numeric information.</li>
+    <li>Date and time information.</li>
+</ul>
+
+<div class="diagram">
+    <div class="diagram-title">Attribute-to-column transformation</div>
+    <div class="flow">
+        <div class="node">
+            <strong>Logical Attribute</strong>
+            <small>Age</small>
+            <small>Email</small>
+            <small>Birth_Date</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>Physical Columns</strong>
+            <small>Age INT</small>
+            <small>Email VARCHAR(100)</small>
+            <small>Birth_Date DATE</small>
+        </div>
+    </div>
+</div>
+
+<h3>4.1 Data types depend on the selected DBMS</h3>
+
+<p>Not all Database Management Systems support exactly the same data types. Different DBMS implementations may have different names, specifications, and behaviors.</p>
+
+<p>Therefore, the selected data type must satisfy the requirements of the column and be supported by the chosen DBMS.</p>
+
+<div class="important">
+    <strong>Important:</strong> Data type selection is not only about choosing between text, numbers, and dates. The column must also have appropriate specifications, such as length, precision, scale, and formatting requirements.
+</div>
+
+<h3>4.2 Character-based data types</h3>
+
+<p>Character-based columns store textual information.</p>
+
+<p>The length of the column must be specified when the selected type requires it.</p>
+
+<p>For example:</p>
+
+<div class="code-example">First_Name VARCHAR(50)
+Email VARCHAR(120)
+Phone_Number VARCHAR(20)</div>
+
+<p>The length determines how many characters can be stored in the column.</p>
+
+<p>Choosing the correct length is important for two reasons:</p>
+<ul>
+    <li>The column must be large enough to store valid values.</li>
+    <li>Unnecessarily large storage specifications can waste space, especially when the database contains millions of records.</li>
+</ul>
+
+<div class="important">
+    <strong>Design consideration:</strong> A column should have sufficient capacity for the information it stores, but its length should not be chosen arbitrarily.
+</div>
+
+<h3>4.3 Numeric data types: Precision and Scale</h3>
+
+<p>Numeric data types may require specifications for <strong>precision</strong> and <strong>scale</strong>.</p>
+
+<ul>
+    <li><strong>Precision:</strong> The total number of significant digits that can be stored.</li>
+    <li><strong>Scale:</strong> The number of digits stored after the decimal point.</li>
+</ul>
+
+<p>For example, a numeric column declared as DECIMAL(8,2) can store up to eight digits in total, with two digits after the decimal point.</p>
+
+<div class="diagram">
+    <div class="diagram-title">Understanding precision and scale</div>
+    <div class="node">
+        <strong>DECIMAL(8,2)</strong>
+        <small>123456.78</small>
+    </div>
+    <p>Eight total digits: six before the decimal point and two after it.</p>
+</div>
+
+<h4>Example SQL declarations</h4>
+
+<div class="code-example">Quantity DECIMAL(8,0)
+Product_Price DECIMAL(10,2)
+Average_Score DECIMAL(5,2)</div>
+
+<p>The appropriate precision and scale depend on the expected range and accuracy of the values being stored.</p>
+
+<p>For example, a quantity may require no decimal places, while a price may require two.</p>
+
+<h3>4.4 Date and time data types</h3>
+
+<p>Date and time columns require careful consideration because DBMSs may support different formats and behaviors.</p>
+
+<p>The lecture emphasizes several aspects that must be determined:</p>
+
+<ul>
+    <li>How dates will be stored.</li>
+    <li>How years will be represented.</li>
+    <li>How centuries are handled, particularly the distinction between the 1900s and 2000s.</li>
+    <li>How daylight saving time is handled.</li>
+    <li>How time zones are represented.</li>
+    <li>How dates are displayed to users.</li>
+    <li>Whether the format follows month-day or day-month ordering.</li>
+</ul>
+
+<h4>Ambiguous date formats</h4>
+
+<p>Consider the value:</p>
+
+<div class="diagram">
+    <div class="diagram-title">Date interpretation problem</div>
+    <div class="grid">
+        <div class="card">
+            <h4>06-07</h4>
+            <p>Month-Day interpretation:</p>
+            <strong>June 7</strong>
+        </div>
+        <div class="card">
+            <h4>06-07</h4>
+            <p>Day-Month interpretation:</p>
+            <strong>July 6</strong>
+        </div>
+    </div>
+</div>
+
+<p>The same value can represent different dates depending on the format used.</p>
+
+<p>Therefore, the database and its applications must use clearly defined and consistent date formats so users do not misinterpret stored information.</p>
+
+<div class="important">
+    <strong>Design recommendation:</strong> Use an unambiguous date representation in applications and define consistent storage and display conventions. Consider time zones explicitly when storing date-time information.
+</div>
+</section>
+
+<section id="column-specifications">
+<h2>5. Defining Column Specifications</h2>
+
+<p>After selecting the data type, additional specifications must be defined for each column.</p>
+
+<p>These specifications implement the business rules established during conceptual and logical design.</p>
+
+<p>The lecture identifies several important decisions:</p>
+
+<h3>5.1 Default values</h3>
+
+<p>A <strong>default value</strong> is a value automatically assigned to a column when a new record is inserted without explicitly providing a value for that column.</p>
+
+<p>Default values are useful when a column should receive a standard value under certain conditions.</p>
+
+<h4>Example</h4>
+
+<div class="code-example">CREATE TABLE Employee (
+    Employee_ID INT PRIMARY KEY,
+    Employee_Name VARCHAR(100),
+    Status VARCHAR(20) DEFAULT 'Active'
+);</div>
+
+<p>If a new employee is inserted without specifying Status, the database assigns Active.</p>
+
+<p>However, not every column should have a default value. The decision depends on the business rules and the meaning of the information.</p>
+
+<h3>5.2 Nullability</h3>
+
+<p><strong>Nullability</strong> determines whether a column is allowed to contain NULL values.</p>
+
+<p>It answers the question: Can this field be left blank?</p>
+
+<ul>
+    <li><strong>NULL allowed:</strong> The value is optional and may be absent.</li>
+    <li><strong>NOT NULL:</strong> A value must be provided.</li>
+</ul>
+
+<div class="diagram">
+    <div class="diagram-title">NULL vs. NOT NULL</div>
+    <div class="grid">
+        <div class="card">
+            <h4>Optional column</h4>
+            <div class="code-example">Phone VARCHAR(20) NULL</div>
+            <p>A record can exist without a phone number.</p>
+        </div>
+        <div class="card">
+            <h4>Mandatory column</h4>
+            <div class="code-example">Email VARCHAR(120) NOT NULL</div>
+            <p>A record must contain an email value.</p>
+        </div>
+    </div>
+</div>
+
+<div class="important">
+    <strong>Important distinction:</strong> NULL does not mean zero, an empty string, or a value that is unknown to the database. It represents the absence of a value.
+</div>
+
+<h3>5.3 Validation rules</h3>
+
+<p>Validation rules verify that information entered into a column follows the expected requirements.</p>
+
+<p>They help prevent invalid values from being stored in the database.</p>
+
+<p>The lecture specifically mentions CHECK constraints as an example.</p>
+
+<h4>Example: Restricting an allowed numeric range</h4>
+
+<div class="code-example">CREATE TABLE Evaluation (
+    Evaluation_ID INT PRIMARY KEY,
+    Score INT CHECK (Score BETWEEN 1 AND 10)
+);</div>
+
+<p>The CHECK constraint restricts Score to values between 1 and 10.</p>
+
+<h4>Example: Validating a phone number format</h4>
+
+<p>A phone number may need to follow a specific format. For example, the system may require a defined number of digits or a particular country code convention.</p>
+
+<p>The validation requirements should be established before implementation.</p>
+
+<div class="important">
+    <strong>Validation principle:</strong> Define which values are allowed for each column. Depending on the rule and DBMS, validation can be implemented using CHECK constraints, data types, foreign keys, or application-level validation.
+</div>
+
+<h3>5.4 Column order</h3>
+
+<p>The physical design also includes determining the order of columns within a table.</p>
+
+<p>Column order does not change the logical meaning of the data, but it is part of the table definition.</p>
+
+<p>For example:</p>
+
+<div class="code-example">CREATE TABLE Student (
+    Student_ID INT,
+    First_Name VARCHAR(50),
+    Last_Name VARCHAR(50),
+    Email VARCHAR(120),
+    Birth_Date DATE
+);</div>
+
+<p>The columns are defined in the order in which they appear in the CREATE TABLE statement.</p>
+
+<h3>5.5 Primary key assignment</h3>
+
+<p>Another decision is how primary key values will be generated.</p>
+
+<p>The lecture identifies two general approaches:</p>
+
+<ul>
+    <li>Manual assignment by the user.</li>
+    <li>Automatic assignment by the DBMS.</li>
+</ul>
+
+<h4>Automatic primary key assignment</h4>
+
+<p>Most DBMSs provide mechanisms for automatically generating primary key values.</p>
+
+<p>A common approach is sequential numbering:</p>
+
+<div class="diagram">
+    <div class="diagram-title">Sequential primary key generation</div>
+    <div class="flow">
+        <div class="node"><strong>1</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><strong>2</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><strong>3</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><strong>4</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><strong>5</strong></div>
+    </div>
+    <p>Each new record receives a generated identifier.</p>
+</div>
+
+<h4>Example: Automatic generation in SQL</h4>
+
+<p>The following example uses an identity column, supported by several relational DBMSs with different syntax.</p>
+
+<div class="code-example">CREATE TABLE Student (
+    Student_ID INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    Student_Name VARCHAR(100)
+);</div>
+
+<p>The database automatically generates the Student_ID when a new student is inserted.</p>
+
+<h4>Manual primary key assignment</h4>
+
+<p>Alternatively, the application or user can provide the primary key value.</p>
+
+<div class="code-example">INSERT INTO Student (Student_ID, Student_Name)
+VALUES (1001, 'Alice');</div>
+
+<p>The identifier is explicitly supplied when the record is created.</p>
+
+<h4>Other generation formulas</h4>
+
+<p>The lecture also mentions that primary key values can be generated using formulas rather than only simple sequential numbering.</p>
+
+<p>The exact generation mechanism depends on the DBMS and the requirements of the database.</p>
+
+<div class="important">
+    <strong>Key consideration:</strong> The primary key must uniquely identify each record, regardless of whether its value is assigned manually or generated automatically.
+</div>
+</section>
+
+<section id="implementation-example">
+<h2>6. Complete Example: Transforming an Entity into a Table</h2>
+
+<p>Consider a logical entity called PRODUCT with the following attributes:</p>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Attribute</th><th>Domain</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Product_ID</td><td>Unique identifier</td></tr>
+        <tr><td>Product_Name</td><td>Text</td></tr>
+        <tr><td>Price</td><td>Numeric value</td></tr>
+        <tr><td>Stock</td><td>Integer</td></tr>
+        <tr><td>Expiration_Date</td><td>Date</td></tr>
+        <tr><td>Status</td><td>Predefined value</td></tr>
+    </tbody>
+</table>
+
+<h3>6.1 Logical representation</h3>
+
+<div class="diagram">
+    <div class="diagram-title">PRODUCT entity</div>
+    <div class="node">
+        <strong>PRODUCT</strong>
+        <small>Product_ID</small>
+        <small>Product_Name</small>
+        <small>Price</small>
+        <small>Stock</small>
+        <small>Expiration_Date</small>
+        <small>Status</small>
+    </div>
+</div>
+
+<h3>6.2 Physical representation</h3>
+
+<p>Each attribute becomes a column, and its domain is translated into an appropriate data type and specification.</p>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Column</th><th>Data Type</th><th>Specification</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Product_ID</td><td>INT</td><td>Primary key, automatically generated.</td></tr>
+        <tr><td>Product_Name</td><td>VARCHAR(100)</td><td>Required text value.</td></tr>
+        <tr><td>Price</td><td>DECIMAL(10,2)</td><td>Required numeric value.</td></tr>
+        <tr><td>Stock</td><td>INT</td><td>Required; non-negative values.</td></tr>
+        <tr><td>Expiration_Date</td><td>DATE</td><td>Optional date.</td></tr>
+        <tr><td>Status</td><td>VARCHAR(20)</td><td>Predefined values with a default.</td></tr>
+    </tbody>
+</table>
+
+<h3>6.3 SQL implementation</h3>
+
+<div class="code-example">CREATE TABLE Product (
+    Product_ID INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    Product_Name VARCHAR(100) NOT NULL,
+    Price DECIMAL(10,2) NOT NULL CHECK (Price >= 0),
+    Stock INT NOT NULL CHECK (Stock >= 0),
+    Expiration_Date DATE NULL,
+    Status VARCHAR(20) NOT NULL DEFAULT 'Active'
+);</div>
+
+<p>This implementation illustrates several physical design decisions:</p>
+
+<ul>
+    <li>Product_ID is the primary key and is generated automatically.</li>
+    <li>Product_Name is mandatory and has a maximum length of 100 characters.</li>
+    <li>Price uses precision 10 and scale 2.</li>
+    <li>Price cannot be negative.</li>
+    <li>Stock is mandatory and cannot be negative.</li>
+    <li>Expiration_Date is optional.</li>
+    <li>Status receives Active as its default value.</li>
+</ul>
+
+<p>The exact syntax for automatic key generation and certain data types may vary depending on the DBMS.</p>
+</section>
+
+<section id="workflow">
+<h2>7. Complete Physical Transformation Workflow</h2>
+
+<p>The concepts in this lecture can be organized into the following implementation process:</p>
+
+<div class="diagram">
+    <div class="diagram-title">Entities-to-tables workflow</div>
+
+    <div class="flow">
+        <div class="node">
+            <strong>1. Identify Entities</strong>
+            <small>Determine the data tables</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>2. Identify Relationships</strong>
+            <small>1:1, 1:N, M:N</small>
+        </div>
+    </div>
+
+    <div class="flow">
+        <div class="node">
+            <strong>3. Resolve M:N</strong>
+            <small>Create join tables</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>4. Identify Lookup Tables</strong>
+            <small>Predefined validation values</small>
+        </div>
+    </div>
+
+    <div class="flow">
+        <div class="node">
+            <strong>5. Transform Attributes</strong>
+            <small>Attributes become columns</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>6. Select Data Types</strong>
+            <small>Text, numeric, date/time</small>
+        </div>
+    </div>
+
+    <div class="flow">
+        <div class="node">
+            <strong>7. Define Specifications</strong>
+            <small>Length, precision, scale</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>8. Define Constraints</strong>
+            <small>Defaults, NULL, validation</small>
+        </div>
+    </div>
+
+    <div class="flow">
+        <div class="node">
+            <strong>9. Define Primary Keys</strong>
+            <small>Manual or automatic assignment</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>Physical Tables</strong>
+            <small>Ready for implementation</small>
+        </div>
+    </div>
+</div>
+</section>
+
+<section id="summary">
+<h2>8. Summary of Core Concepts</h2>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Concept</th><th>Definition</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Data table</td><td>The primary storage unit used to store one entity and its associated attributes and records.</td></tr>
+        <tr><td>Join table</td><td>An intersection table used to resolve many-to-many relationships.</td></tr>
+        <tr><td>Lookup table</td><td>A table containing predefined values used to validate information in other tables.</td></tr>
+        <tr><td>One-to-one implementation</td><td>Each entity becomes a table, with a primary key from the parent side placed as a foreign key in the child table.</td></tr>
+        <tr><td>One-to-many implementation</td><td>The primary key from the one side is placed as a foreign key in the many-side table.</td></tr>
+        <tr><td>Many-to-many implementation</td><td>A join table is created to represent the association between the original entities.</td></tr>
+        <tr><td>Attribute</td><td>A property of an entity that becomes a column in the physical table.</td></tr>
+        <tr><td>Data type</td><td>Defines the kind of information allowed in a column.</td></tr>
+        <tr><td>Length</td><td>Defines the maximum number of characters for applicable character-based data types.</td></tr>
+        <tr><td>Precision</td><td>The total number of digits supported by a numeric column.</td></tr>
+        <tr><td>Scale</td><td>The number of digits after the decimal point.</td></tr>
+        <tr><td>Date format</td><td>Defines how dates are represented and interpreted.</td></tr>
+        <tr><td>Default value</td><td>A value automatically assigned when an insert does not provide one.</td></tr>
+        <tr><td>Nullability</td><td>Determines whether a column can contain NULL values.</td></tr>
+        <tr><td>CHECK constraint</td><td>A rule that restricts the values accepted by a column or table.</td></tr>
+        <tr><td>Primary key assignment</td><td>Defines whether identifiers are provided manually or generated automatically.</td></tr>
+    </tbody>
+</table>
+</section>
+
+<section id="review">
+<h2>9. Review Questions</h2>
+<p>Try answering each question before expanding the answer.</p>
+
+<details>
+    <summary>1. What are the three main types of tables described in the lecture?</summary>
+    <p>Data tables, join tables, and lookup tables.</p>
+</details>
+
+<details>
+    <summary>2. What is a data table?</summary>
+    <p>A primary storage unit that stores a single entity and all its associated attributes and records.</p>
+</details>
+
+<details>
+    <summary>3. What is the purpose of a join table?</summary>
+    <p>It resolves a many-to-many relationship by connecting records from two original tables.</p>
+</details>
+
+<details>
+    <summary>4. What is another name for a lookup table?</summary>
+    <p>Validation table or code table.</p>
+</details>
+
+<details>
+    <summary>5. What is the main purpose of a lookup table?</summary>
+    <p>It provides a predefined list of values used to validate data and prevent incorrect or inconsistent entries.</p>
+</details>
+
+<details>
+    <summary>6. How is a one-to-one relationship implemented?</summary>
+    <p>Each entity becomes a table. The primary key from the parent table is placed in the child table as a foreign key.</p>
+</details>
+
+<details>
+    <summary>7. What happens if a one-to-one relationship is optional?</summary>
+    <p>The foreign key must allow NULL values if the relationship assignment can be left blank.</p>
+</details>
+
+<details>
+    <summary>8. How is a one-to-many relationship implemented?</summary>
+    <p>Each entity becomes its own table. The primary key from the one side is placed as a foreign key in the many-side table.</p>
+</details>
+
+<details>
+    <summary>9. Where is the foreign key placed in a one-to-many relationship?</summary>
+    <p>In the table representing the many side of the relationship.</p>
+</details>
+
+<details>
+    <summary>10. How is a many-to-many relationship implemented?</summary>
+    <p>By creating a join or intersection table containing foreign keys that reference both original tables.</p>
+</details>
+
+<details>
+    <summary>11. What happens to a many-to-many relationship after creating a join table?</summary>
+    <p>It becomes two one-to-many relationships between the original tables and the join table.</p>
+</details>
+
+<details>
+    <summary>12. What happens to an entity attribute during physical design?</summary>
+    <p>It becomes a column in the corresponding table.</p>
+</details>
+
+<details>
+    <summary>13. What determines the data type of a column?</summary>
+    <p>The domain and data requirements of the attribute, together with the data types supported by the selected DBMS.</p>
+</details>
+
+<details>
+    <summary>14. Why must character-based column lengths be specified carefully?</summary>
+    <p>The column must be large enough to store valid values, but excessive lengths can waste storage space across large numbers of records.</p>
+</details>
+
+<details>
+    <summary>15. What is precision?</summary>
+    <p>The total number of digits that a numeric column can store.</p>
+</details>
+
+<details>
+    <summary>16. What is scale?</summary>
+    <p>The number of digits stored after the decimal point.</p>
+</details>
+
+<details>
+    <summary>17. Why must date formats be defined carefully?</summary>
+    <p>Because different formats can interpret the same value differently. Time zones, daylight saving time, and century representation must also be considered.</p>
+</details>
+
+<details>
+    <summary>18. What is a default value?</summary>
+    <p>A value automatically assigned to a column when an inserted record does not explicitly provide one.</p>
+</details>
+
+<details>
+    <summary>19. What is nullability?</summary>
+    <p>It determines whether a column is allowed to contain NULL values or must always have a value.</p>
+</details>
+
+<details>
+    <summary>20. What is a CHECK constraint?</summary>
+    <p>A database rule that restricts the values accepted by a column or table, such as allowing scores only between 1 and 10.</p>
+</details>
+
+<details>
+    <summary>21. What other specifications must be considered for each column?</summary>
+    <p>Default values, nullability, validation rules, CHECK constraints, column order, and primary key assignment.</p>
+</details>
+
+<details>
+    <summary>22. What are the two primary key assignment approaches mentioned in the lecture?</summary>
+    <p>Manual assignment by the user and automatic assignment by the DBMS.</p>
+</details>
+
+<details>
+    <summary>23. How can a DBMS automatically assign primary keys?</summary>
+    <p>It can generate sequential values, such as 1, 2, 3, 4, and so on. Other generation formulas may also be supported.</p>
+</details>
+
+<details>
+    <summary>24. Does every DBMS support exactly the same data types?</summary>
+    <p>No. Data type implementations vary between DBMSs, so the selected type must be supported by the chosen system and satisfy the column's requirements.</p>
+</details>
+</section>
+
+<section id="references">
+<h2>10. Reference</h2>
+
+<p>Aaron Sampson. <em>Generic Design and Modeling Databases: Logical and Physical Design.</em> Skillsoft Course.</p>
+
+<p class="subtitle">These notes follow the content presented in the course PDF, “DB Design: Physical Design – Entities to Tables”.</p>
+</section>
+
+</main>
+</body>
+</html>

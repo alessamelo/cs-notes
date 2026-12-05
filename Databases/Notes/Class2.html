@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Database Systems — The Database Design Life Cycle</title>
+<style>
+    .subtitle { color: #666; margin-bottom: 30px; }
+    .definition {
+        background: #f0f0f0;
+        border-left: 4px solid #555;
+        padding: 15px;
+        margin: 15px 0;
+    }
+    .warning {
+        background: #fff4d6;
+        border-left: 4px solid #c28b00;
+        padding: 15px;
+        margin: 15px 0;
+    }
+    .important { font-weight: bold; }
+    .diagram {
+        border: 1px solid #cbd3df;
+        border-radius: 8px;
+        padding: 16px;
+        margin: 20px 0;
+        overflow-x: auto;
+    }
+    .diagram-title {
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+    .stage-flow {
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        gap: 8px;
+        min-width: 650px;
+    }
+    .stage {
+        flex: 1;
+        min-width: 130px;
+        border: 1px solid #7891b2;
+        border-radius: 7px;
+        padding: 13px 9px;
+        text-align: center;
+        background: #edf3fa;
+    }
+    .stage strong { display: block; margin-bottom: 6px; }
+    .stage small { display: block; color: #555; }
+    .stage-arrow {
+        align-self: center;
+        font-size: 1.4rem;
+        font-weight: bold;
+    }
+    .iteration-note {
+        text-align: center;
+        margin-top: 12px;
+        color: #555;
+        font-size: .95rem;
+    }
+    .entity-table {
+        display: inline-block;
+        vertical-align: top;
+        margin: 8px;
+        border: 1px solid #777;
+        min-width: 190px;
+    }
+    .entity-table h4 {
+        margin: 0;
+        padding: 8px;
+        background: #e7edf5;
+        text-align: center;
+    }
+    .entity-table table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 0;
+    }
+    .entity-table th, .entity-table td {
+        border: 1px solid #aaa;
+        padding: 7px 10px;
+        text-align: left;
+    }
+    .key { font-weight: bold; }
+    .diagram-center { text-align: center; }
+    .cycle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        max-width: 650px;
+        margin: auto;
+    }
+    .cycle-step {
+        border: 1px solid #7891b2;
+        border-radius: 7px;
+        background: #edf3fa;
+        padding: 12px;
+        text-align: center;
+    }
+    @media (max-width: 700px) {
+        .stage-flow { min-width: 620px; }
+        .cycle { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+<header>
+    <h1>The Database Design Life Cycle — An Overview</h1>
+</header>
+<main>
+<a href="../index.html">← Back to course notes</a>
+<p class="subtitle">Database Systems · Database Design and Development</p>
+
+<section id="overview">
+<h2>1. Overview</h2>
+<p>The database design life cycle described in the lecture consists of four main stages:</p>
+<ol>
+    <li>Requirements gathering and analysis.</li>
+    <li>Conceptual database design.</li>
+    <li>Logical database design.</li>
+    <li>Physical database design.</li>
+</ol>
+<p>The process begins by gathering information from end users. Their requirements are analyzed and transformed into a conceptual model. That model is then converted into a logical design that can be translated into a physical database using a database management system (DBMS).</p>
+
+<div class="diagram">
+    <div class="diagram-title">The four stages of database design</div>
+    <div class="stage-flow">
+        <div class="stage"><strong>1. Requirements gathering and analysis</strong><small>Understand user needs and document requirements</small></div>
+        <div class="stage-arrow">→</div>
+        <div class="stage"><strong>2. Conceptual database design</strong><small>Represent real-world entities and relationships</small></div>
+        <div class="stage-arrow">→</div>
+        <div class="stage"><strong>3. Logical database design</strong><small>Transform the model into tables, columns, and constraints</small></div>
+        <div class="stage-arrow">→</div>
+        <div class="stage"><strong>4. Physical database design</strong><small>Implement the database in a DBMS</small></div>
+    </div>
+</div>
+</section>
+
+<section id="requirements">
+<h2>2. Requirements Gathering and Analysis</h2>
+<p>This stage focuses on understanding what the users need from the proposed system. The process begins with users because they understand the business processes and the information the system must support.</p>
+<h3>Tasks performed by database designers and analysts</h3>
+<ul>
+    <li><strong>Prepare requirements specification documents:</strong> record the information and functionality required by users.</li>
+    <li><strong>Create data-flow and process diagrams:</strong> represent the functional requirements and how information moves through the proposed system.</li>
+    <li><strong>Evaluate the requirements:</strong> determine whether anything has been missed and whether all user requirements are being met.</li>
+</ul>
+<div class="definition">
+    <strong>Deliverable:</strong> Initial database requirements, documented through requirements specifications and supporting diagrams.
+</div>
+<div class="warning">
+    <strong>Important:</strong> Requirements should be based on the users' actual needs and business processes. An incomplete understanding at this stage can affect every subsequent design stage.
+</div>
+</section>
+
+<section id="conceptual">
+<h2>3. Conceptual Database Design</h2>
+<p>After the requirements have been gathered and evaluated, the information is passed to the database designer. The next task is to create a conceptual representation of the database.</p>
+<h3>Entity-Relationship Diagram (ERD)</h3>
+<p>The main artifact at this stage is an <strong>Entity-Relationship Diagram (ERD)</strong>. It identifies the real-world objects specified by end users and represents them as entities. These entities will later become tables, while their attributes will become table columns.</p>
+<p>The ERD also defines the relationships between entities.</p>
+<h3>Stakeholder review and iteration</h3>
+<ol>
+    <li>The database designer creates the ERD based on the analyzed requirements.</li>
+    <li>The ERD is presented to stakeholders.</li>
+    <li>Stakeholders check whether the design satisfies their requirements and whether any information is missing.</li>
+    <li>If stakeholders are not satisfied, the design is revisited and revised.</li>
+    <li>Once stakeholders approve the conceptual design, the process can move to logical database design.</li>
+</ol>
+<div class="definition">
+    <strong>Deliverable:</strong> A conceptual database model, commonly represented by an ERD.
+</div>
+<div class="warning">
+    The conceptual design may require several iterations. It should not move forward until stakeholders agree that the model represents their requirements adequately.
+</div>
+</section>
+
+<section id="logical">
+<h2>4. Logical Database Design</h2>
+<p>Logical database design transforms the conceptual ERD into a structure that can be implemented. The entities and attributes identified in the conceptual model are mapped to tables and columns. Relationships and constraints are also specified.</p>
+<h3>Mapping entities and attributes</h3>
+<ul>
+    <li><strong>Entities</strong> become database tables.</li>
+    <li><strong>Attributes</strong> become columns within those tables.</li>
+    <li><strong>Relationships</strong> are represented through appropriate references between tables.</li>
+    <li><strong>Constraints</strong> define rules that the data must satisfy.</li>
+</ul>
+
+<h3>Example: Students and Courses</h3>
+<p>The lecture illustrates logical design with two tables: <strong>Students</strong> and <strong>Courses</strong>.</p>
+<div class="diagram">
+    <div class="diagram-title">Relational table example</div>
+    <div class="diagram-center">
+        <div class="entity-table">
+            <h4>Students</h4>
+            <table>
+                <tr><th>Student ID (PK)</th><th>Student name</th></tr>
+                <tr><td>ST01</td><td>Mark</td></tr>
+                <tr><td>ST02</td><td>Becky</td></tr>
+                <tr><td>ST03</td><td>Linda</td></tr>
+            </table>
+        </div>
+        <div class="entity-table">
+            <h4>Courses</h4>
+            <table>
+                <tr><th>Course ID (PK)</th><th>Student ID (FK)</th></tr>
+                <tr><td>C1</td><td>ST01</td></tr>
+                <tr><td>C2</td><td>ST02</td></tr>
+                <tr><td>C3</td><td>ST03</td></tr>
+            </table>
+        </div>
+    </div>
+    <p><strong>PK:</strong> Primary key. <strong>FK:</strong> Foreign key.</p>
+</div>
+<h3>Primary and foreign keys</h3>
+<ul>
+    <li><strong>Primary key (PK):</strong> identifies a row in a table. In the Students table, Student ID is the primary key. In the Courses table, Course ID is the primary key.</li>
+    <li><strong>Foreign key (FK):</strong> references a key in another table to represent a relationship. In the example, Student ID in Courses is a foreign key referencing Students.</li>
+</ul>
+
+<h3>Normalization</h3>
+<p>After mapping the entities and attributes into tables and columns, the logical design is examined through <strong>normalization</strong>.</p>
+<p>Normalization is a process of refining and organizing data to identify design flaws and reduce redundancy. It may involve splitting a table into smaller tables when repeated or redundant information is present.</p>
+<h3>Referential integrity</h3>
+<p>Relationships between tables are created using referential integrity constraints. These constraints help ensure that references between related tables remain valid.</p>
+<div class="definition">
+    <strong>Deliverable:</strong> A logical database structure containing tables, columns, relationships, and constraints.
+</div>
+</section>
+
+<section id="physical">
+<h2>5. Physical Database Design</h2>
+<p>Physical database design is the final stage in which the logical model is used to create the actual database in a database management system.</p>
+<p>This stage corresponds to the <strong>internal schema level</strong> of database architecture.</p>
+<h3>Physical design decisions and tasks</h3>
+<ul>
+    <li>Select the database software and DBMS.</li>
+    <li>Select or consider the hardware.</li>
+    <li>Plan networking requirements.</li>
+    <li>Determine database storage arrangements.</li>
+    <li>Implement the logical design within the DBMS.</li>
+    <li>Tune and maintain the database accordingly.</li>
+</ul>
+<div class="definition">
+    <strong>Deliverable:</strong> The actual database implemented in the selected DBMS.
+</div>
+</section>
+
+<section id="iteration">
+<h2>6. The Design Stages Are Not Always Sequential</h2>
+<p>Although the four stages are often presented in a sequence, the lecture emphasizes that they do not always have to be performed strictly in that order.</p>
+<ul>
+    <li>When creating a database from scratch, it is reasonable to begin with requirements gathering and analysis, then proceed through conceptual, logical, and physical design.</li>
+    <li>When redesigning an existing database, it may not be necessary to repeat every stage.</li>
+    <li>A project may only require changes to the logical design or a redesign of the physical database.</li>
+    <li>Some stages can be combined, depending on the project and its current state.</li>
+</ul>
+<div class="warning">
+    <strong>Key point:</strong> The life cycle is a guide, not a rigid sequence. Designers may move between stages when the project requires it.
+</div>
+<h3>Why documentation matters</h3>
+<p>Maintaining solid documentation of the decisions and work performed at each stage makes future redesigns and evaluations easier. Documentation provides a record that helps designers understand the existing database and identify what needs to change.</p>
+<div class="diagram">
+    <div class="diagram-title">Iterative nature of database design</div>
+    <div class="cycle">
+        <div class="cycle-step">Requirements gathering and analysis</div>
+        <div class="cycle-step">Conceptual database design</div>
+        <div class="cycle-step">Logical database design</div>
+        <div class="cycle-step">Physical database design</div>
+    </div>
+    <p class="iteration-note">Depending on the project, designers may revisit or modify an earlier stage rather than restarting the entire life cycle.</p>
+</div>
+</section>
+
+<section id="ddlc">
+<h2>7. Database Development Life Cycle (DDLC)</h2>
+<p>The lecture also presents the Database Development Life Cycle (DDLC) and its associated deliverables.</p>
+<table>
+    <thead><tr><th>DDLC Phase</th><th>Related Deliverable</th></tr></thead>
+    <tbody>
+        <tr><td>Database Investigation and Analysis</td><td>Initial Database Requirements</td></tr>
+        <tr><td>Database Modeling</td><td>Database Model</td></tr>
+        <tr><td>Database Designing</td><td>Database Design Specification</td></tr>
+        <tr><td>Database Development</td><td>Actual Database</td></tr>
+        <tr><td>Implementation</td><td>Actual Database in Use</td></tr>
+        <tr><td>Management</td><td>Enhanced Database; Revised Database Documentation</td></tr>
+    </tbody>
+</table>
+<p>The four design stages discussed earlier provide an overview of the design process, while the DDLC table lists the broader development phases and the deliverables associated with them.</p>
+</section>
+
+<section id="review">
+<h2>8. Review Questions</h2>
+<details><summary>1. What are the four main stages of the database design life cycle?</summary><p>Requirements gathering and analysis, conceptual database design, logical database design, and physical database design.</p></details>
+<details><summary>2. Why does database design begin with users?</summary><p>Users understand the business processes and can explain the information and functionality the proposed system needs to support.</p></details>
+<details><summary>3. What are the main tasks in requirements gathering and analysis?</summary><p>Preparing requirements specification documents, creating data-flow and process diagrams, and evaluating whether all requirements have been captured.</p></details>
+<details><summary>4. What is the main artifact of conceptual database design?</summary><p>An Entity-Relationship Diagram (ERD), which identifies real-world entities and their relationships.</p></details>
+<details><summary>5. Why is the ERD presented to stakeholders?</summary><p>Stakeholders verify that the conceptual model satisfies their requirements and that no important information has been omitted. The design is revised if they are not satisfied.</p></details>
+<details><summary>6. How are entities and attributes mapped during logical design?</summary><p>Entities become tables, and attributes become columns. Relationships and constraints are also represented in the logical structure.</p></details>
+<details><summary>7. What is the purpose of normalization?</summary><p>To refine and organize data, identify design flaws, and reduce redundancy. This may involve splitting tables to avoid repeated information.</p></details>
+<details><summary>8. What is the difference between a primary key and a foreign key?</summary><p>A primary key identifies a row in its own table. A foreign key references a key in another table to represent a relationship.</p></details>
+<details><summary>9. What does physical database design involve?</summary><p>Implementing the logical model in a DBMS, selecting database software, considering hardware, networking and storage, and tuning and maintaining the database.</p></details>
+<details><summary>10. Must the four design stages always be performed in strict sequence?</summary><p>No. The stages can be revisited, combined, or selectively performed depending on whether the project is new or an existing database is being redesigned.</p></details>
+<details><summary>11. Why is documentation important throughout the life cycle?</summary><p>It records decisions and work performed at each stage, making later evaluation, maintenance, and redesign easier.</p></details>
+<details><summary>12. What is the difference between the four design stages and the DDLC phases listed in the lecture?</summary><p>The four stages give an overview of database design. The DDLC table presents broader development phases and their deliverables, including investigation, modeling, designing, development, implementation, and management.</p></details>
+</section>
+
+<section id="references">
+<h2>Reference</h2>
+<p>Generic Design and Modeling Databases: Concepts and Conceptual Design, Aaron Sampson, 2018 (SkillSoft Course Database Design).</p>
+<p class="subtitle">Notes based on the course PDF: “The Database Design Life Cycle — An overview”.</p>
+</section>
+</main>
+</body>
+</html>

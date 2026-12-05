@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Database Systems — SQLite Introduction, Databases, Tables and INSERT</title><link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<style>
+/* Styles only for elements that are not covered by the shared course stylesheet. */
+.subtitle,.sub { color:#666; margin-bottom:25px; }
+.definition,.note { background:#f0f0f0; border-left:4px solid #555; padding:14px; margin:15px 0; }
+.important,.warning { background:#fff4d6; border-left:4px solid #c28b00; padding:14px; margin:15px 0; }
+.success { background:#e8f3e9; border-left:4px solid #4b8b55; padding:14px; margin:15px 0; }
+.diagram { border:1px solid #cbd3df; border-radius:8px; padding:16px; margin:20px 0; overflow-x:auto; }
+.diagram-title { text-align:center; font-weight:bold; margin-bottom:15px; }
+.entity { border:1px solid #7891b2; border-radius:6px; background:#edf3fa; padding:12px; text-align:center; min-width:110px; }
+.entity strong,.entity small { display:block; }
+.entity small { color:#555; }
+.flow,.entity-flow { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin:14px 0; }
+.arrow { font-size:1.25rem; font-weight:bold; color:#345b88; }
+.example-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.example-card { border:1px solid #cbd3df; border-radius:7px; padding:12px; }
+.example-card h4 { margin-top:0; }
+.attribute-list { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:12px 0; }
+.attribute { background:#e5eff3; border:1px solid #7296a5; border-radius:18px; padding:8px 13px; text-align:center; }
+@media(max-width:700px) { .example-grid { grid-template-columns:1fr; } }
+</style></head><body>
+<header>
+    <h1>Database Systems — SQLite Introduction, Databases, Tables and INSERT</h1>
+</header>
+
+<main>
+<a href="../index.html">← Back to course notes</a>
+<p class="subtitle">Database Systems · SQLite · SQL Fundamentals</p>
+<h2>1. Introduction to SQLite</h2>
+<p><strong>SQLite</strong> is a lightweight relational database management system (RDBMS) that stores a database in a file. It uses SQL to define tables, insert records, and retrieve or modify data.</p>
+<ul><li><strong>Serverless:</strong> no separate database server is required.</li><li><strong>Self-contained:</strong> a database is usually stored in one file.</li><li><strong>Portable:</strong> the file can be moved between compatible systems.</li><li><strong>Transactional:</strong> supports ACID transactions.</li><li><strong>Embedded:</strong> applications can access it through a library.</li></ul>
+<table><tr><th>Feature</th><th>SQLite</th><th>MySQL / PostgreSQL</th></tr><tr><td>Architecture</td><td>Embedded, serverless</td><td>Client-server</td></tr><tr><td>Storage</td><td>Database file</td><td>Server-managed</td></tr><tr><td>Typical use</td><td>Mobile, desktop, embedded apps</td><td>Web and enterprise systems</td></tr></table>
+<div class="warning"><strong>Important:</strong> SQLite does not use <code>CREATE DATABASE</code>. A database is created when an application opens a database file that does not yet exist.</div>
+<h3>SQL command categories</h3>
+<table><tr><th>Category</th><th>Purpose</th><th>Examples</th></tr><tr><td>DDL</td><td>Define structures</td><td>CREATE, ALTER, DROP</td></tr><tr><td>DML</td><td>Insert or modify data</td><td>INSERT, UPDATE, DELETE</td></tr><tr><td>DQL</td><td>Retrieve data</td><td>SELECT</td></tr><tr><td>TCL</td><td>Control transactions</td><td>BEGIN, COMMIT, ROLLBACK</td></tr></table>
+
+<h2>2. Creating and Opening a Database</h2>
+<h3>Using the SQLite command-line interface</h3>
+<pre>sqlite3 university.db</pre>
+<p>This starts the SQLite CLI, opens <code>university.db</code> if it exists, or creates it if it does not.</p>
+<div class="diagram"><strong>Database creation process</strong><div class="flow"><div class="entity"><strong>Terminal</strong><small>sqlite3 university.db</small></div><span class="arrow">→</span><div class="entity"><strong>Check file</strong><small>Does it exist?</small></div></div><div class="flow"><div class="entity"><strong>No</strong><small>Create file</small></div><span>or</span><div class="entity"><strong>Yes</strong><small>Open file</small></div></div><div class="flow"><span class="arrow">↓</span><div class="entity"><strong>SQLite database</strong><small>university.db</small></div></div></div>
+<h3>Using Python</h3>
+<pre>import sqlite3
+
+connection = sqlite3.connect("university.db")
+print("Database opened or created")
+connection.close()</pre>
+<p><code>connect()</code> opens or creates the file; <code>close()</code> closes the connection.</p>
+<h3>Useful SQLite CLI dot commands</h3>
+<table><tr><th>Command</th><th>Purpose</th></tr><tr><td><code>.open university.db</code></td><td>Open or create a database.</td></tr><tr><td><code>.databases</code></td><td>List connected databases.</td></tr><tr><td><code>.tables</code></td><td>List tables.</td></tr><tr><td><code>.schema</code></td><td>Show object definitions.</td></tr><tr><td><code>.schema Student</code></td><td>Show one table definition.</td></tr><tr><td><code>.headers on</code></td><td>Show result column names.</td></tr><tr><td><code>.mode column</code></td><td>Align CLI output.</td></tr><tr><td><code>.help</code></td><td>Show CLI help.</td></tr><tr><td><code>.quit</code></td><td>Exit SQLite.</td></tr></table>
+<p>Dot commands are features of the command-line tool, not SQL statements.</p>
+
+<h2>3. Creating Tables</h2>
+<p>A table stores data in <strong>rows</strong> (records) and <strong>columns</strong> (attributes). Its schema defines column names, declared types and constraints.</p>
+<table><tr><th>student_id</th><th>name</th><th>age</th><th>major</th></tr><tr><td>1</td><td>Alice</td><td>21</td><td>Computer Science</td></tr><tr><td>2</td><td>Bob</td><td>22</td><td>Mathematics</td></tr></table>
+<h3>CREATE TABLE syntax</h3>
+<pre>CREATE TABLE table_name (
+    column1 datatype,
+    column2 datatype,
+    column3 datatype
+);</pre>
+<pre>CREATE TABLE Student (
+    student_id INTEGER,
+    name TEXT,
+    age INTEGER,
+    major TEXT
+);</pre>
+<h3>CREATE TABLE IF NOT EXISTS</h3>
+<pre>CREATE TABLE IF NOT EXISTS Student (
+    student_id INTEGER,
+    name TEXT,
+    age INTEGER
+);</pre>
+<p>This avoids an error if the table already exists. It does not change the existing table definition.</p>
+<h3>SQLite storage classes</h3>
+<table><tr><th>Storage class</th><th>Description</th><th>Example</th></tr><tr><td>NULL</td><td>Absence of a value</td><td>NULL</td></tr><tr><td>INTEGER</td><td>Signed integer</td><td>25, -10</td></tr><tr><td>REAL</td><td>Floating-point number</td><td>3.14</td></tr><tr><td>TEXT</td><td>Text string</td><td>'Alice'</td></tr><tr><td>BLOB</td><td>Binary data</td><td>Image bytes</td></tr></table>
+<p>SQLite uses type affinity: INTEGER, TEXT, REAL, NUMERIC and BLOB. Declared types influence affinity, but SQLite is more flexible than a rigidly typed database.</p>
+<div class="warning"><strong>Remember:</strong> SQLite has no dedicated BOOLEAN or DATE storage classes. Boolean values are commonly stored as 0 and 1. Dates can be stored as TEXT, REAL or INTEGER.</div>
+<h3>Primary key</h3>
+<pre>CREATE TABLE Student (
+    student_id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    age INTEGER
+);</pre>
+<p>A primary key uniquely identifies a row. <code>INTEGER PRIMARY KEY</code> aliases the rowid in an ordinary rowid table and automatically assigns an integer when omitted.</p>
+<h3>AUTOINCREMENT</h3>
+<pre>CREATE TABLE Student (
+    student_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL
+);</pre>
+<p>AUTOINCREMENT prevents automatic reuse of previously generated row IDs. It adds overhead; use it only when this behavior is required. INTEGER PRIMARY KEY already generates identifiers.</p>
+<h3>Composite primary key</h3>
+<pre>CREATE TABLE Enrollment (
+    student_id INTEGER,
+    course_id INTEGER,
+    enrollment_date TEXT,
+    PRIMARY KEY (student_id, course_id)
+);</pre>
+<p>The combination of student_id and course_id must be unique.</p>
+<h3>Foreign keys</h3>
+<pre>CREATE TABLE Course (
+    course_id INTEGER PRIMARY KEY,
+    course_name TEXT NOT NULL
+);
+
+CREATE TABLE Enrollment (
+    enrollment_id INTEGER PRIMARY KEY,
+    course_id INTEGER,
+    FOREIGN KEY (course_id) REFERENCES Course(course_id)
+);</pre>
+<p>A foreign key references a key in another table and expresses a relationship between records.</p>
+<div class="warning"><strong>SQLite requirement:</strong> Enable foreign-key enforcement on each connection with <code>PRAGMA foreign_keys = ON;</code>, before starting a transaction.</div>
+<h3>Other constraints</h3>
+<table><tr><th>Constraint</th><th>Purpose</th><th>Example</th></tr><tr><td>NOT NULL</td><td>Requires a value</td><td><code>name TEXT NOT NULL</code></td></tr><tr><td>UNIQUE</td><td>Prevents duplicate non-NULL values</td><td><code>email TEXT UNIQUE</code></td></tr><tr><td>CHECK</td><td>Validates a condition</td><td><code>age INTEGER CHECK(age &gt;= 16)</code></td></tr><tr><td>DEFAULT</td><td>Provides a default value</td><td><code>status TEXT DEFAULT 'ACTIVE'</code></td></tr><tr><td>PRIMARY KEY</td><td>Uniquely identifies rows</td><td><code>id INTEGER PRIMARY KEY</code></td></tr><tr><td>FOREIGN KEY</td><td>References another table</td><td><code>REFERENCES Course(course_id)</code></td></tr></table>
+<h3>Inspect table structure</h3>
+<pre>.schema Student
+
+PRAGMA table_info(Student);</pre>
+<p><code>PRAGMA table_info</code> reports column names, declared types, nullability, defaults and primary-key information.</p>
+
+<h2>4. Inserting Data</h2>
+<h3>INSERT INTO syntax</h3>
+<pre>INSERT INTO table_name (column1, column2)
+VALUES (value1, value2);</pre>
+<h3>Insert one record</h3>
+<pre>INSERT INTO Student (name, age, major)
+VALUES ('Alice', 21, 'Computer Science');</pre>
+<p>Text values use single quotes; numeric values are written without quotes.</p>
+<h3>Insert multiple records</h3>
+<pre>INSERT INTO Student (name, age, major)
+VALUES
+    ('Bob', 22, 'Mathematics'),
+    ('Carol', 20, 'Biology'),
+    ('David', 23, 'Physics');</pre>
+<h3>Omit columns</h3>
+<pre>INSERT INTO Student (name, age)
+VALUES ('Eva', 19);</pre>
+<p>Omitted columns receive their DEFAULT value, or NULL if allowed and no default exists.</p>
+<h3>DEFAULT VALUES</h3>
+<pre>INSERT INTO Student DEFAULT VALUES;</pre>
+<h3>INSERT OR IGNORE</h3>
+<pre>INSERT OR IGNORE INTO Student (student_id, name)
+VALUES (1, 'Alice');</pre>
+<p>Applicable constraint violations, such as a duplicate primary key, cause the row to be skipped.</p>
+<h3>INSERT OR REPLACE</h3>
+<pre>INSERT OR REPLACE INTO Student (student_id, name, age)
+VALUES (1, 'Alice Updated', 22);</pre>
+<div class="warning"><strong>Warning:</strong> REPLACE is not UPDATE. On a uniqueness conflict, SQLite may delete the conflicting row and insert a new one. This can affect foreign keys and triggers. Use UPDATE to modify an existing row.</div>
+<h3>Verify inserted records</h3>
+<pre>SELECT * FROM Student;</pre>
+
+<h2>5. Complete Example</h2>
+<pre>-- Terminal: sqlite3 university.db
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS Student (
+    student_id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE,
+    age INTEGER CHECK(age >= 16),
+    major TEXT DEFAULT 'Undeclared'
+);
+
+INSERT INTO Student (name, email, age, major)
+VALUES
+    ('Alice', 'alice@example.com', 21, 'Computer Science'),
+    ('Bob', 'bob@example.com', 22, 'Mathematics'),
+    ('Carol', 'carol@example.com', 20, 'Biology');
+
+SELECT * FROM Student;</pre>
+
+<h2>6. Review Questions</h2>
+<details><summary>1. Does SQLite use CREATE DATABASE?</summary><p>No. Opening a non-existent database file creates it.</p></details>
+<details><summary>2. What is the difference between a row and a column?</summary><p>A row is one record; a column is an attribute.</p></details>
+<details><summary>3. What are SQLite's five storage classes?</summary><p>NULL, INTEGER, REAL, TEXT and BLOB.</p></details>
+<details><summary>4. What does INTEGER PRIMARY KEY do?</summary><p>It defines a unique integer row identifier and automatically assigns a value when omitted.</p></details>
+<details><summary>5. Is AUTOINCREMENT always necessary?</summary><p>No. It adds overhead and is needed only when previously generated row IDs must not be reused.</p></details>
+<details><summary>6. What is a foreign key?</summary><p>A reference to a key in another table, used to express and enforce a relationship when foreign-key enforcement is enabled.</p></details>
+<details><summary>7. What does UNIQUE do?</summary><p>It prevents duplicate non-NULL values or combinations in constrained columns.</p></details>
+<details><summary>8. What happens if a column is omitted from INSERT?</summary><p>It receives its default value or NULL if permitted.</p></details>
+<details><summary>9. INSERT OR REPLACE versus UPDATE?</summary><p>REPLACE may delete and reinsert a conflicting row; UPDATE modifies the existing row.</p></details>
+<details><summary>10. How do you inspect table columns?</summary><p><code>PRAGMA table_info(table_name);</code></p></details>
+<h2>7. References</h2>
+<ul><li><a href="https://www.sqlite.org/docs.html">SQLite Documentation</a></li><li><a href="https://www.sqlite.org/lang_createtable.html">CREATE TABLE</a></li><li><a href="https://www.sqlite.org/datatype3.html">SQLite Datatypes</a></li><li><a href="https://www.sqlite.org/cli.html">SQLite CLI</a></li></ul>
+<footer>Database Systems · SQLite Notes</footer></main></body></html>

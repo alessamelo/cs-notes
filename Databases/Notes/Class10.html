@@ -1,0 +1,311 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Database Systems — SQLite SELECT, Queries and JOINs</title><link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<style>
+/* Styles only for elements that are not covered by the shared course stylesheet. */
+.subtitle,.sub { color:#666; margin-bottom:25px; }
+.definition,.note { background:#f0f0f0; border-left:4px solid #555; padding:14px; margin:15px 0; }
+.important,.warning { background:#fff4d6; border-left:4px solid #c28b00; padding:14px; margin:15px 0; }
+.success { background:#e8f3e9; border-left:4px solid #4b8b55; padding:14px; margin:15px 0; }
+.diagram { border:1px solid #cbd3df; border-radius:8px; padding:16px; margin:20px 0; overflow-x:auto; }
+.diagram-title { text-align:center; font-weight:bold; margin-bottom:15px; }
+.entity { border:1px solid #7891b2; border-radius:6px; background:#edf3fa; padding:12px; text-align:center; min-width:110px; }
+.entity strong,.entity small { display:block; }
+.entity small { color:#555; }
+.flow,.entity-flow { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin:14px 0; }
+.arrow { font-size:1.25rem; font-weight:bold; color:#345b88; }
+.example-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.example-card { border:1px solid #cbd3df; border-radius:7px; padding:12px; }
+.example-card h4 { margin-top:0; }
+.attribute-list { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:12px 0; }
+.attribute { background:#e5eff3; border:1px solid #7296a5; border-radius:18px; padding:8px 13px; text-align:center; }
+@media(max-width:700px) { .example-grid { grid-template-columns:1fr; } }
+</style></head><body>
+<header>
+    <h1>Database Systems — SQLite SELECT, Queries and JOINs</h1>
+</header>
+
+<main>
+<a href="../index.html">← Back to course notes</a>
+<p class="subtitle">Database Systems · SQLite · SQL Fundamentals</p>
+<h2>1. SELECT — Retrieving Data</h2>
+<p><code>SELECT</code> retrieves information from one or more tables without modifying stored records.</p>
+<pre>SELECT column1, column2
+FROM table_name;</pre>
+<h3>Select all columns</h3><pre>SELECT * FROM Student;</pre>
+<p>The asterisk means all columns.</p>
+<h3>Select specific columns</h3><pre>SELECT name, age FROM Student;</pre>
+<h3>DISTINCT</h3><pre>SELECT DISTINCT major FROM Student;</pre>
+<p>DISTINCT removes duplicate result rows. With multiple columns, it removes duplicate combinations.</p>
+<pre>SELECT DISTINCT major, age FROM Student;</pre>
+<h3>Aliases and expressions</h3>
+<pre>SELECT
+    name AS student_name,
+    age + 1 AS age_next_year
+FROM Student;</pre>
+<p>AS assigns a temporary result-column name. Expressions calculate values without modifying stored data.</p>
+<h3>Useful scalar functions</h3>
+<table><tr><th>Function</th><th>Purpose</th><th>Example</th></tr><tr><td>UPPER(x)</td><td>Uppercase text</td><td><code>UPPER(name)</code></td></tr><tr><td>LOWER(x)</td><td>Lowercase text</td><td><code>LOWER(name)</code></td></tr><tr><td>LENGTH(x)</td><td>Text length / BLOB bytes</td><td><code>LENGTH(name)</code></td></tr><tr><td>TRIM(x)</td><td>Remove surrounding spaces</td><td><code>TRIM(name)</code></td></tr><tr><td>SUBSTR(x,y,z)</td><td>Extract substring</td><td><code>SUBSTR(name,1,3)</code></td></tr><tr><td>REPLACE(x,y,z)</td><td>Replace substring</td><td><code>REPLACE(name,'a','x')</code></td></tr><tr><td>ROUND(x,n)</td><td>Round number</td><td><code>ROUND(price,2)</code></td></tr><tr><td>ABS(x)</td><td>Absolute value</td><td><code>ABS(balance)</code></td></tr></table>
+<pre>SELECT product_name, price, quantity,
+       price * quantity AS total
+FROM Product;</pre>
+
+<h2>2. Filtering with WHERE</h2>
+<p>WHERE keeps only rows whose condition evaluates to true.</p>
+<h3>Comparison operators</h3>
+<table><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr><tr><td>=</td><td>Equal</td><td><code>age = 20</code></td></tr><tr><td>!= or &lt;&gt;</td><td>Not equal</td><td><code>age != 20</code></td></tr><tr><td>&gt;</td><td>Greater than</td><td><code>age &gt; 20</code></td></tr><tr><td>&lt;</td><td>Less than</td><td><code>age &lt; 20</code></td></tr><tr><td>&gt;=</td><td>Greater than or equal</td><td><code>age &gt;= 20</code></td></tr><tr><td>&lt;=</td><td>Less than or equal</td><td><code>age &lt;= 20</code></td></tr></table>
+<h3>AND, OR and NOT</h3>
+<pre>-- Both conditions must be true
+SELECT * FROM Student
+WHERE age >= 20 AND major = 'Computer Science';
+
+-- At least one condition must be true
+SELECT * FROM Student
+WHERE major = 'Biology' OR major = 'Mathematics';
+
+-- Negate a condition
+SELECT * FROM Student
+WHERE NOT age < 20;</pre>
+<p>AND has higher precedence than OR. Use parentheses to make combined logic explicit.</p>
+<pre>SELECT * FROM Student
+WHERE age >= 20
+AND (major = 'Biology' OR major = 'Mathematics');</pre>
+<h3>BETWEEN</h3>
+<pre>SELECT * FROM Student
+WHERE age BETWEEN 20 AND 22;</pre>
+<p>BETWEEN includes both endpoints. It is equivalent to <code>age &gt;= 20 AND age &lt;= 22</code>.</p>
+<h3>IN and NOT IN</h3>
+<pre>SELECT * FROM Student
+WHERE major IN ('Biology', 'Mathematics', 'Physics');
+
+SELECT * FROM Student
+WHERE major NOT IN ('Biology', 'Mathematics');</pre>
+<p>IN checks membership in a list. If a NOT IN subquery can return NULL, results can be surprising; NOT EXISTS is often safer.</p>
+<h3>LIKE</h3>
+<table><tr><th>Wildcard</th><th>Meaning</th></tr><tr><td><code>%</code></td><td>Zero or more characters</td></tr><tr><td><code>_</code></td><td>Exactly one character</td></tr></table>
+<pre>-- Starts with A
+SELECT * FROM Student WHERE name LIKE 'A%';
+
+-- Ends with a
+SELECT * FROM Student WHERE name LIKE '%a';
+
+-- Contains 'li'
+SELECT * FROM Student WHERE name LIKE '%li%';
+
+-- Exactly four characters
+SELECT * FROM Student WHERE name LIKE '____';
+
+-- Second character is a
+SELECT * FROM Student WHERE name LIKE '_a%';</pre>
+<p>SQLite's default LIKE is case-insensitive for ASCII characters; Unicode case folding is more limited unless extensions are used.</p>
+<h3>GLOB</h3>
+<p>GLOB uses Unix-style wildcards and is case-sensitive.</p>
+<pre>SELECT * FROM Student WHERE name GLOB 'A*';
+SELECT * FROM Student WHERE name GLOB '*[0-9]*';</pre>
+<h3>NULL checks</h3>
+<pre>SELECT * FROM Student WHERE email IS NULL;
+SELECT * FROM Student WHERE email IS NOT NULL;</pre>
+<div class="warning"><strong>Important:</strong> Do not write <code>email = NULL</code>. Use IS NULL or IS NOT NULL.</div>
+
+<h2>3. Sorting and Limiting Results</h2>
+<h3>ORDER BY</h3>
+<pre>SELECT * FROM Student ORDER BY age ASC;
+SELECT * FROM Student ORDER BY age DESC;</pre>
+<p>ASC sorts ascending and is the default. DESC sorts descending.</p>
+<h3>Multiple sort columns</h3>
+<pre>SELECT * FROM Student
+ORDER BY major ASC, age DESC;</pre>
+<p>Sorts by major first, then age within each major.</p>
+<h3>LIMIT and OFFSET</h3>
+<pre>SELECT * FROM Student LIMIT 5;
+
+-- Skip 10 rows, then return up to 5
+SELECT * FROM Student
+ORDER BY student_id
+LIMIT 5 OFFSET 10;</pre>
+<p>Use ORDER BY for predictable pagination. Without an explicit order, row order is not guaranteed.</p>
+
+<h2>4. Aggregate Functions, GROUP BY and HAVING</h2>
+<table><tr><th>Function</th><th>Purpose</th></tr><tr><td>COUNT(*)</td><td>Count all rows</td></tr><tr><td>COUNT(column)</td><td>Count non-NULL values</td></tr><tr><td>SUM(column)</td><td>Sum numeric values</td></tr><tr><td>AVG(column)</td><td>Average numeric values</td></tr><tr><td>MIN(column)</td><td>Minimum non-NULL value</td></tr><tr><td>MAX(column)</td><td>Maximum non-NULL value</td></tr></table>
+<pre>SELECT COUNT(*) AS total_students FROM Student;
+SELECT AVG(age) AS average_age FROM Student;
+SELECT MIN(age), MAX(age) FROM Student;</pre>
+<h3>GROUP BY</h3>
+<p>Groups rows that share values in specified columns, usually for aggregate calculations.</p>
+<pre>SELECT major, COUNT(*) AS total_students
+FROM Student
+GROUP BY major;</pre>
+<p>Multiple grouping columns create groups for each distinct combination.</p>
+<pre>SELECT major, age, COUNT(*) AS total
+FROM Student
+GROUP BY major, age;</pre>
+<h3>HAVING</h3>
+<p>HAVING filters groups after GROUP BY.</p>
+<pre>SELECT major, COUNT(*) AS total_students
+FROM Student
+GROUP BY major
+HAVING COUNT(*) > 10;</pre>
+<table><tr><th>WHERE</th><th>HAVING</th></tr><tr><td>Filters individual rows</td><td>Filters groups</td></tr><tr><td>Before grouping</td><td>After grouping</td></tr><tr><td>Usually tests row values</td><td>Often tests aggregate results</td></tr></table>
+<pre>SELECT major, AVG(age) AS average_age
+FROM Student
+WHERE age >= 18
+GROUP BY major
+HAVING AVG(age) > 20;</pre>
+
+<h2>5. JOIN — Combining Tables</h2>
+<p>A JOIN combines related rows from two or more tables. Assume Student has student_id and Enrollment stores student_id as a foreign key.</p>
+<h3>INNER JOIN</h3>
+<p>Returns only rows with matching values in both tables.</p>
+<pre>SELECT Student.name, Enrollment.course_id
+FROM Student
+INNER JOIN Enrollment
+ON Student.student_id = Enrollment.student_id;</pre>
+<h3>LEFT JOIN</h3>
+<p>Returns every row from the left table and matching rows from the right table. Missing right-side matches become NULL.</p>
+<pre>SELECT Student.name, Enrollment.course_id
+FROM Student
+LEFT JOIN Enrollment
+ON Student.student_id = Enrollment.student_id;</pre>
+<h3>RIGHT JOIN and FULL OUTER JOIN</h3>
+<p>SQLite supports RIGHT JOIN and FULL OUTER JOIN starting with version 3.39.0.</p>
+<pre>SELECT *
+FROM Student
+RIGHT JOIN Enrollment
+ON Student.student_id = Enrollment.student_id;
+
+SELECT *
+FROM Student
+FULL OUTER JOIN Enrollment
+ON Student.student_id = Enrollment.student_id;</pre>
+<h3>CROSS JOIN</h3>
+<p>Returns the Cartesian product: every row in the first table is paired with every row in the second.</p>
+<pre>SELECT Student.name, Course.course_name
+FROM Student CROSS JOIN Course;</pre>
+<p>If the tables contain 3 and 4 rows, respectively, the result has 12 combinations.</p>
+<h3>SELF JOIN</h3>
+<p>A table can be joined to itself, for example to connect employees with their managers.</p>
+<pre>SELECT
+    Employee.name AS employee,
+    Manager.name AS manager
+FROM Employee
+LEFT JOIN Employee AS Manager
+ON Employee.manager_id = Manager.employee_id;</pre>
+<h3>Joining three tables</h3>
+<pre>SELECT Student.name, Course.course_name, Enrollment.enrollment_date
+FROM Student
+JOIN Enrollment
+    ON Student.student_id = Enrollment.student_id
+JOIN Course
+    ON Enrollment.course_id = Course.course_id;</pre>
+<table><tr><th>Join</th><th>Result</th></tr><tr><td>INNER</td><td>Only matching rows</td></tr><tr><td>LEFT</td><td>All left rows plus matches</td></tr><tr><td>RIGHT</td><td>All right rows plus matches</td></tr><tr><td>FULL OUTER</td><td>All rows from both sides</td></tr><tr><td>CROSS</td><td>Every possible combination</td></tr><tr><td>SELF</td><td>A table joined to itself</td></tr></table>
+<div class="warning"><strong>Join condition:</strong> Use an appropriate ON condition. Forgetting the relationship can create an unintended Cartesian product.</div>
+
+<h2>6. Subqueries</h2>
+<p>A subquery is a SELECT statement nested inside another SQL statement.</p>
+<h3>Scalar subquery</h3>
+<pre>-- Students older than the average age
+SELECT *
+FROM Student
+WHERE age > (SELECT AVG(age) FROM Student);</pre>
+<h3>Subquery with IN</h3>
+<pre>SELECT *
+FROM Student
+WHERE student_id IN (
+    SELECT student_id FROM Enrollment
+);</pre>
+<h3>EXISTS and NOT EXISTS</h3>
+<pre>-- Students with an enrollment
+SELECT * FROM Student AS S
+WHERE EXISTS (
+    SELECT 1 FROM Enrollment AS E
+    WHERE E.student_id = S.student_id
+);
+
+-- Students without an enrollment
+SELECT * FROM Student AS S
+WHERE NOT EXISTS (
+    SELECT 1 FROM Enrollment AS E
+    WHERE E.student_id = S.student_id
+);</pre>
+<p>EXISTS checks whether the subquery returns at least one row. NOT EXISTS checks that it returns none.</p>
+<h3>Correlated subquery</h3>
+<pre>SELECT *
+FROM Employee AS E
+WHERE salary > (
+    SELECT AVG(salary)
+    FROM Employee
+    WHERE department_id = E.department_id
+);</pre>
+<p>The inner query refers to the current outer row's department_id.</p>
+
+<h2>7. SELECT Logical Processing Order</h2>
+<ol><li>FROM and JOIN — identify source tables and combine rows.</li><li>WHERE — filter individual rows.</li><li>GROUP BY — form groups.</li><li>HAVING — filter groups.</li><li>SELECT — calculate output expressions.</li><li>DISTINCT — remove duplicate result rows.</li><li>ORDER BY — sort results.</li><li>LIMIT and OFFSET — restrict returned rows.</li></ol>
+<div class="diagram"><strong>Logical query flow</strong><div class="flow"><div class="entity"><strong>FROM / JOIN</strong><small>Source records</small></div><span class="arrow">→</span><div class="entity"><strong>WHERE</strong><small>Filter rows</small></div><span class="arrow">→</span><div class="entity"><strong>GROUP BY</strong><small>Group rows</small></div></div><div class="flow"><div class="entity"><strong>HAVING</strong><small>Filter groups</small></div><span class="arrow">→</span><div class="entity"><strong>SELECT</strong><small>Choose expressions</small></div><span class="arrow">→</span><div class="entity"><strong>DISTINCT</strong><small>Remove duplicates</small></div></div><div class="flow"><div class="entity"><strong>ORDER BY</strong><small>Sort</small></div><span class="arrow">→</span><div class="entity"><strong>LIMIT / OFFSET</strong><small>Restrict rows</small></div></div></div>
+<div class="note"><strong>Note:</strong> This is a conceptual logical order, not necessarily the physical order SQLite uses. The query optimizer may choose a different execution plan.</div>
+<h3>Complete query</h3>
+<pre>SELECT
+    major,
+    COUNT(*) AS total_students,
+    ROUND(AVG(age), 2) AS average_age
+FROM Student
+WHERE age >= 18
+GROUP BY major
+HAVING COUNT(*) >= 5
+ORDER BY average_age DESC
+LIMIT 3;</pre>
+
+<h2>8. Review Questions</h2>
+<details><summary>1. What does SELECT * retrieve?</summary><p>All columns from the selected source.</p></details>
+<details><summary>2. What does DISTINCT do?</summary><p>Removes duplicate result rows.</p></details>
+<details><summary>3. What is WHERE for?</summary><p>Filters individual rows using a condition.</p></details>
+<details><summary>4. AND versus OR?</summary><p>AND requires all conditions to be true; OR requires at least one.</p></details>
+<details><summary>5. What do % and _ mean in LIKE?</summary><p>% matches zero or more characters; _ matches exactly one.</p></details>
+<details><summary>6. How do you test for NULL?</summary><p>Use IS NULL or IS NOT NULL.</p></details>
+<details><summary>7. ASC versus DESC?</summary><p>Ascending versus descending order.</p></details>
+<details><summary>8. What does LIMIT do?</summary><p>Restricts the maximum number of rows returned.</p></details>
+<details><summary>9. WHERE versus HAVING?</summary><p>WHERE filters rows before grouping; HAVING filters groups after grouping.</p></details>
+<details><summary>10. What does GROUP BY do?</summary><p>Groups rows that share values in specified columns.</p></details>
+<details><summary>11. What is INNER JOIN?</summary><p>Returns rows with matching values in both sources.</p></details>
+<details><summary>12. What is LEFT JOIN?</summary><p>Preserves all rows from the left source and includes matching right-side data.</p></details>
+<details><summary>13. What is a subquery?</summary><p>A query nested inside another SQL statement.</p></details>
+<details><summary>14. What does EXISTS test?</summary><p>Whether a subquery returns at least one row.</p></details>
+<h2>9. Practical Exercises</h2>
+<ol><li>Retrieve all students.</li><li>Retrieve student names and emails only.</li><li>Find students older than 20.</li><li>Find students aged at least 20 whose major is Computer Science.</li><li>Find names beginning with A.</li><li>Sort students from oldest to youngest.</li><li>Retrieve the two oldest students.</li><li>Calculate average student age.</li><li>Count students in each major.</li><li>Display each student's name and enrolled course.</li><li>Find students without enrollments.</li><li>Find students older than average age.</li><li>Find majors with more than one student.</li></ol>
+<details><summary>Show example solutions</summary><pre>-- 1
+SELECT * FROM Student;
+-- 2
+SELECT name, email FROM Student;
+-- 3
+SELECT * FROM Student WHERE age > 20;
+-- 4
+SELECT * FROM Student
+WHERE age >= 20 AND major = 'Computer Science';
+-- 5
+SELECT * FROM Student WHERE name LIKE 'A%';
+-- 6
+SELECT * FROM Student ORDER BY age DESC;
+-- 7
+SELECT * FROM Student ORDER BY age DESC LIMIT 2;
+-- 8
+SELECT AVG(age) FROM Student;
+-- 9
+SELECT major, COUNT(*) FROM Student GROUP BY major;
+-- 10
+SELECT S.name, C.course_name
+FROM Student AS S
+JOIN Enrollment AS E ON S.student_id = E.student_id
+JOIN Course AS C ON E.course_id = C.course_id;
+-- 11
+SELECT * FROM Student AS S
+WHERE NOT EXISTS (
+ SELECT 1 FROM Enrollment AS E
+ WHERE E.student_id = S.student_id
+);
+-- 12
+SELECT * FROM Student
+WHERE age > (SELECT AVG(age) FROM Student);
+-- 13
+SELECT major, COUNT(*) FROM Student
+GROUP BY major HAVING COUNT(*) > 1;</pre></details>
+<h2>10. References</h2>
+<ul><li><a href="https://www.sqlite.org/lang_select.html">SQLite SELECT</a></li><li><a href="https://www.sqlite.org/lang_expr.html">SQLite Expressions and Operators</a></li><li><a href="https://www.sqlite.org/lang_aggfunc.html">Aggregate Functions</a></li><li><a href="https://www.sqlite.org/lang_join.html">JOIN documentation</a></li></ul>
+<footer>Database Systems · SQLite Notes</footer></main></body></html>

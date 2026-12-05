@@ -1,0 +1,1013 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Database Systems — Physical Design: Overview</title>
+<style>
+    .subtitle { color: #666; margin-bottom: 25px; }
+    .definition {
+        background: #f0f0f0;
+        border-left: 4px solid #555;
+        padding: 14px;
+        margin: 15px 0;
+    }
+    .important {
+        background: #fff4d6;
+        border-left: 4px solid #c28b00;
+        padding: 14px;
+        margin: 15px 0;
+    }
+    .diagram {
+        border: 1px solid #cbd3df;
+        border-radius: 8px;
+        padding: 18px;
+        margin: 20px 0;
+        overflow-x: auto;
+    }
+    .diagram-title {
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 18px;
+    }
+    .flow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 14px 0;
+    }
+    .node {
+        border: 1px solid #7891b2;
+        border-radius: 6px;
+        background: #edf3fa;
+        padding: 12px;
+        text-align: center;
+        min-width: 115px;
+    }
+    .node strong { display: block; }
+    .node small {
+        display: block;
+        color: #555;
+        margin-top: 5px;
+    }
+    .arrow {
+        color: #345b88;
+        font-weight: bold;
+        font-size: 1.25rem;
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .card {
+        border: 1px solid #cbd3df;
+        border-radius: 7px;
+        padding: 14px;
+    }
+    .card h4 { margin-top: 0; }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 14px 0;
+    }
+    .data-table th, .data-table td {
+        border: 1px solid #cbd3df;
+        padding: 9px;
+        text-align: left;
+        vertical-align: top;
+    }
+    .data-table th { background: #edf2f8; }
+    .code-example {
+        background: #f2f2f2;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 12px;
+        overflow-x: auto;
+        font-family: monospace;
+        white-space: pre;
+    }
+    .storage {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin: 15px 0;
+    }
+    .storage-group {
+        border: 2px solid #7891b2;
+        background: #edf3fa;
+        border-radius: 8px;
+        padding: 14px;
+        min-width: 180px;
+        text-align: center;
+    }
+    .storage-file {
+        background: #fff;
+        border: 1px solid #7891b2;
+        border-radius: 5px;
+        padding: 10px;
+        margin: 9px 0;
+    }
+    .disk {
+        border: 2px solid #567c9c;
+        border-radius: 50%;
+        width: 90px;
+        height: 90px;
+        margin: 12px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #dceaf2;
+        font-weight: bold;
+    }
+    .comparison {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .comparison > div {
+        border: 1px solid #cbd3df;
+        border-radius: 7px;
+        padding: 14px;
+    }
+    @media (max-width: 700px) {
+        .grid, .comparison { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+
+<body>
+<header>
+    <h1>DB Physical Design — Overview</h1>
+</header>
+
+<main>
+<a href="../index.html">← Back to course notes</a>
+<p class="subtitle">Database Systems · Physical Database Design</p>
+
+<section id="overview">
+<h2>1. Introduction to Physical Database Design</h2>
+
+<p>After completing the logical database model, the next stage is <strong>physical database design</strong>.</p>
+
+<p>At the logical level, the database structure has already been defined through entities, attributes, relationships, identifiers, and constraints. Physical design focuses on implementing this structure using a specific Database Management System (DBMS).</p>
+
+<p>The DBMS is the software used to create, manage, store, and access the database.</p>
+
+<div class="definition">
+    <strong>Physical database design:</strong> The process of translating a logical database model into an actual database implementation, considering the features of the selected DBMS, storage organization, performance, security, and configuration.
+</div>
+
+<h3>1.1 Logical design vs. physical design</h3>
+
+<div class="diagram">
+    <div class="diagram-title">From logical model to physical database</div>
+    <div class="flow">
+        <div class="node">
+            <strong>Logical Model</strong>
+            <small>Entities</small>
+            <small>Relationships</small>
+            <small>Attributes</small>
+            <small>Unique identifiers</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>Physical Design</strong>
+            <small>Tables</small>
+            <small>Columns</small>
+            <small>Indexes</small>
+            <small>Constraints</small>
+            <small>Storage configuration</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>Database</strong>
+            <small>Implemented in a DBMS</small>
+        </div>
+    </div>
+</div>
+
+<h3>1.2 Why is physical design necessary?</h3>
+
+<p>A logical model describes what information must be stored and how the information is related. However, it does not fully specify how the database will be physically organized.</p>
+
+<p>Physical design addresses questions such as:</p>
+<ul>
+    <li>Which DBMS should be used?</li>
+    <li>How will the data be stored?</li>
+    <li>Which indexes are required?</li>
+    <li>How will files and storage spaces be organized?</li>
+    <li>How will constraints and referential integrity be implemented?</li>
+    <li>What security and configuration settings are necessary?</li>
+    <li>How can data access be made efficient?</li>
+</ul>
+</section>
+
+<section id="dbms-selection">
+<h2>2. Selection of a DBMS</h2>
+
+<p>Before implementing a database, an appropriate Database Management System must be selected.</p>
+
+<p>The selected DBMS must satisfy both the current and future requirements of the organization. It must also support the business rules and integrity requirements identified during logical modeling.</p>
+
+<p>The lecture identifies four major considerations:</p>
+<ol>
+    <li>Organization's business rules.</li>
+    <li>Technical aspects.</li>
+    <li>Development tools.</li>
+    <li>Economical factors.</li>
+</ol>
+
+<h3>2.1 Organization's business rules</h3>
+
+<p>The DBMS must support the organization's business requirements, including the rules that govern how data is stored, modified, and accessed.</p>
+
+<p>Once logical modeling has been completed, the business rules should already be identified. The selected DBMS must provide mechanisms to implement them.</p>
+
+<p>Important considerations include:</p>
+<ul>
+    <li><strong>Current requirements:</strong> The DBMS must support the organization's present database needs.</li>
+    <li><strong>Future requirements:</strong> The system should accommodate expected changes and growth.</li>
+    <li><strong>Constraints:</strong> It must support the rules that restrict invalid data.</li>
+    <li><strong>Integrity rules:</strong> It must help ensure that stored information remains correct and consistent.</li>
+</ul>
+
+<div class="important">
+    <strong>Example:</strong> If an organization requires that every order reference an existing customer, the selected DBMS must support the implementation of foreign keys and referential integrity.
+</div>
+
+<h3>2.2 Technical aspects</h3>
+
+<p>Technical factors determine whether the DBMS is compatible with the organization's infrastructure and operational requirements.</p>
+
+<p>The lecture identifies several technical considerations:</p>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Factor</th><th>Considerations</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Database model</td>
+            <td>Determine whether a relational, hierarchical, object-oriented, or another type of DBMS is required.</td>
+        </tr>
+        <tr>
+            <td>Storage requirements</td>
+            <td>Estimate the amount of storage needed for the database.</td>
+        </tr>
+        <tr>
+            <td>Access paths</td>
+            <td>Determine how users and applications need to access the stored data.</td>
+        </tr>
+        <tr>
+            <td>Connectivity</td>
+            <td>Determine how users and applications will connect to the database.</td>
+        </tr>
+        <tr>
+            <td>Interfaces</td>
+            <td>Consider the interfaces through which users and applications interact with the database and how they will be developed.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>2.3 Development tools</h3>
+
+<p>The development environment and architectural components must also be considered when selecting a DBMS.</p>
+
+<p>Examples include:</p>
+<ul>
+    <li>Development tools used to create and maintain the database.</li>
+    <li>Client-server architecture.</li>
+    <li>Middleware components.</li>
+    <li>Security mechanisms.</li>
+    <li>Authentication components.</li>
+</ul>
+
+<div class="diagram">
+    <div class="diagram-title">Example of a client-server architecture</div>
+    <div class="flow">
+        <div class="node">
+            <strong>Client</strong>
+            <small>User interface</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>Middleware</strong>
+            <small>Authentication</small>
+            <small>Security</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>Database Server</strong>
+            <small>DBMS</small>
+            <small>Stored data</small>
+        </div>
+    </div>
+    <p>Middleware can provide an additional architectural layer between applications and the database, for example, to support security or authentication.</p>
+</div>
+
+<h3>2.4 Economical factors</h3>
+
+<p>The financial implications of selecting and implementing a DBMS must also be evaluated.</p>
+
+<p>The lecture identifies the following economic considerations:</p>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Factor</th><th>What should be evaluated?</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Hardware</td>
+            <td>The hardware required to operate the DBMS, particularly when substantial computing resources are necessary.</td>
+        </tr>
+        <tr>
+            <td>Additional software</td>
+            <td>Other software components that may be required alongside the DBMS.</td>
+        </tr>
+        <tr>
+            <td>Licensing</td>
+            <td>The licensing structure and associated costs.</td>
+        </tr>
+        <tr>
+            <td>Migration</td>
+            <td>The cost of transferring data and applications from an existing system.</td>
+        </tr>
+        <tr>
+            <td>Training</td>
+            <td>The training required for users and technical personnel.</td>
+        </tr>
+        <tr>
+            <td>Maintenance</td>
+            <td>The ongoing cost of maintaining the database and its infrastructure.</td>
+        </tr>
+        <tr>
+            <td>Creation and conversion</td>
+            <td>The cost of creating the database or converting existing databases.</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="important">
+    <strong>Important:</strong> Selecting a DBMS is not only a technical decision. The organization must consider business requirements, infrastructure, development resources, licensing, migration, training, and maintenance.
+</div>
+
+<h3>2.5 Summary of DBMS selection criteria</h3>
+
+<div class="grid">
+    <div class="card">
+        <h4>Business rules</h4>
+        <ul>
+            <li>Current requirements</li>
+            <li>Future requirements</li>
+            <li>Constraints</li>
+            <li>Integrity rules</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h4>Technical aspects</h4>
+        <ul>
+            <li>Database type</li>
+            <li>Storage</li>
+            <li>Access paths</li>
+            <li>Connectivity</li>
+            <li>Interfaces</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h4>Development tools</h4>
+        <ul>
+            <li>Development environment</li>
+            <li>Client-server architecture</li>
+            <li>Middleware</li>
+            <li>Security and authentication</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h4>Economical factors</h4>
+        <ul>
+            <li>Hardware</li>
+            <li>Software and licenses</li>
+            <li>Migration</li>
+            <li>Training</li>
+            <li>Maintenance</li>
+        </ul>
+    </div>
+</div>
+</section>
+
+<section id="physical-overview">
+<h2>3. Overview of Physical Design</h2>
+
+<p>After selecting the DBMS, the actual physical database can be created.</p>
+
+<p>To implement the database correctly, the designer must understand the features and capabilities provided by the selected DBMS.</p>
+
+<h3>3.1 DBMS features to consider</h3>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Feature</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Indexing</td>
+            <td>Provides structures that support efficient data access.</td>
+        </tr>
+        <tr>
+            <td>Referential integrity</td>
+            <td>Maintains consistency between related tables.</td>
+        </tr>
+        <tr>
+            <td>Constraints</td>
+            <td>Enforces restrictions on stored values.</td>
+        </tr>
+        <tr>
+            <td>Data types</td>
+            <td>Defines the types of information supported by columns.</td>
+        </tr>
+        <tr>
+            <td>Configuration parameters</td>
+            <td>Controls the behavior and resource usage of the DBMS.</td>
+        </tr>
+        <tr>
+            <td>Memory management</td>
+            <td>Determines how the DBMS uses available memory.</td>
+        </tr>
+        <tr>
+            <td>Security</td>
+            <td>Provides mechanisms for controlling access to the database.</td>
+        </tr>
+        <tr>
+            <td>Disk access</td>
+            <td>Determines how information is stored and retrieved from physical storage.</td>
+        </tr>
+        <tr>
+            <td>Query language</td>
+            <td>Defines the language used to interact with the database.</td>
+        </tr>
+        <tr>
+            <td>Version</td>
+            <td>Identifies the particular version of the DBMS and its supported features.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>3.2 Physical storage requirements</h3>
+
+<p>Before the database can be created, the physical storage infrastructure must be available.</p>
+
+<p>Data must be stored in physical files, and the organization of these files affects how efficiently the database can access information.</p>
+
+<p>The lecture identifies three important aspects of data access organization:</p>
+<ul>
+    <li><strong>Indexes:</strong> Structures that support efficient retrieval of records.</li>
+    <li><strong>File organization:</strong> How data files are organized and stored.</li>
+    <li><strong>Relationships between files:</strong> How files are organized relative to one another to support efficient data access.</li>
+</ul>
+
+<div class="definition">
+    <strong>Physical storage:</strong> The actual storage infrastructure and file organization used by the DBMS to persist database information.
+</div>
+</section>
+
+<section id="tablespaces">
+<h2>4. Tablespaces</h2>
+
+<p>The lecture introduces the concept of tablespaces as part of physical database storage organization.</p>
+
+<p>In the presented example, a database uses separate storage areas for system information and user database information.</p>
+
+<p>The two types discussed are:</p>
+<ul>
+    <li>System Tablespace.</li>
+    <li>Data Tablespace.</li>
+</ul>
+
+<h3>4.1 System Tablespace</h3>
+
+<p>The <strong>System Tablespace</strong> stores information maintained by the DBMS itself.</p>
+
+<p>A DBMS can manage multiple databases. Therefore, it needs information about the databases that exist and the configuration associated with them.</p>
+
+<p>The System Tablespace stores information such as:</p>
+<ul>
+    <li>Information about databases managed by the DBMS.</li>
+    <li>Configuration information for the DBMS.</li>
+    <li>Properties associated with the databases that have been implemented.</li>
+    <li>System-level metadata maintained by the DBMS.</li>
+</ul>
+
+<div class="important">
+    <strong>Key idea:</strong> The System Tablespace is concerned with information used to manage and describe the database environment itself, rather than only the application data stored by users.
+</div>
+
+<h3>4.2 Data Tablespace</h3>
+
+<p>The <strong>Data Tablespace</strong> is concerned with the databases created and managed by the organization.</p>
+
+<p>It stores the data and structures associated with the databases that are implemented.</p>
+
+<p>The lecture explains that data can be organized into different files. For example:</p>
+<ul>
+    <li>The System Tablespace can be stored in one file.</li>
+    <li>The Data Tablespace can be stored in another file.</li>
+    <li>Different databases can be stored in separate files.</li>
+    <li>Files can be distributed across different physical disks.</li>
+</ul>
+
+<h3>4.3 System Tablespace vs. Data Tablespace</h3>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Characteristic</th><th>System Tablespace</th><th>Data Tablespace</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Main purpose</td>
+            <td>Stores information maintained by the DBMS.</td>
+            <td>Stores information associated with created databases.</td>
+        </tr>
+        <tr>
+            <td>Content</td>
+            <td>System configuration and database metadata.</td>
+            <td>Database structures and application data.</td>
+        </tr>
+        <tr>
+            <td>Management</td>
+            <td>Maintained by the DBMS.</td>
+            <td>Organized according to database storage requirements.</td>
+        </tr>
+        <tr>
+            <td>Storage</td>
+            <td>Can be placed in separate files.</td>
+            <td>Can use multiple files and storage locations.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>4.4 Physical storage organization example</h3>
+
+<p>The diagram on page 2 of the PDF illustrates a database containing a System Tablespace and a Data Tablespace. The System Tablespace is represented by one database file, while the Data Tablespace is represented by multiple files.</p>
+
+<div class="diagram">
+    <div class="diagram-title">Database storage organization</div>
+
+    <div class="storage">
+        <div class="storage-group">
+            <strong>System Tablespace</strong>
+            <div class="storage-file">
+                <strong>DBFILE1</strong>
+                <small>System tables</small>
+                <small>System indexes</small>
+            </div>
+            <div class="disk">Drive 1</div>
+        </div>
+
+        <div class="storage-group">
+            <strong>Data Tablespace</strong>
+            <div class="storage-file">
+                <strong>DBFILE2</strong>
+                <small>Tables</small>
+                <small>Indexes</small>
+                <small>Clusters</small>
+            </div>
+            <div class="storage-file">
+                <strong>DBFILE3</strong>
+                <small>Tables</small>
+                <small>Indexes</small>
+            </div>
+            <div class="disk">Drive 2</div>
+        </div>
+    </div>
+    <p class="subtitle">Conceptual representation based on the storage diagram on page 2 of the PDF.</p>
+</div>
+
+<h3>4.5 Why separate files and disks?</h3>
+
+<p>The lecture explains that files can be stored on different disks depending on the storage and performance capabilities of the available hardware.</p>
+
+<p>For example:</p>
+<ul>
+    <li>One disk may provide lower performance.</li>
+    <li>Another disk may provide higher performance.</li>
+    <li>Different database files can be assigned to different storage devices.</li>
+    <li>The physical organization can be adapted to the characteristics of the storage environment.</li>
+</ul>
+
+<div class="important">
+    <strong>Important:</strong> Physical storage organization is not necessarily limited to a single file or disk. A DBMS can use multiple files and storage devices to organize its databases.
+</div>
+</section>
+
+<section id="transformation">
+<h2>5. Transforming the Logical Model into the Physical Model</h2>
+
+<p>During physical design, the logical model acts as the blueprint for creating the actual database.</p>
+
+<p>The lecture explains how the elements of the logical model are translated into physical database structures.</p>
+
+<h3>5.1 Mapping logical elements to physical structures</h3>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Logical Model</th><th>Physical Database</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Entities</td><td>Tables</td></tr>
+        <tr><td>Attributes</td><td>Columns</td></tr>
+        <tr><td>Attribute domains</td><td>Data types</td></tr>
+        <tr><td>Unique identifiers</td><td>Primary keys and unique constraints</td></tr>
+        <tr><td>Relationships</td><td>Foreign keys and referential integrity constraints</td></tr>
+        <tr><td>Business rules</td><td>Database constraints</td></tr>
+    </tbody>
+</table>
+
+<div class="diagram">
+    <div class="diagram-title">Logical-to-physical transformation</div>
+    <div class="comparison">
+        <div>
+            <h4>Logical Model</h4>
+            <div class="node">
+                <strong>Entity</strong>
+                <small>Customer</small>
+            </div>
+            <div class="node">
+                <strong>Attributes</strong>
+                <small>Customer_ID</small>
+                <small>Name</small>
+                <small>Email</small>
+            </div>
+            <div class="node">
+                <strong>Relationship</strong>
+                <small>Customer places Order</small>
+            </div>
+        </div>
+        <div>
+            <h4>Physical Model</h4>
+            <div class="node">
+                <strong>Table</strong>
+                <small>CUSTOMER</small>
+            </div>
+            <div class="node">
+                <strong>Columns</strong>
+                <small>Customer_ID INT</small>
+                <small>Name VARCHAR</small>
+                <small>Email VARCHAR</small>
+            </div>
+            <div class="node">
+                <strong>Constraints</strong>
+                <small>PRIMARY KEY</small>
+                <small>FOREIGN KEY</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>5.2 Entities become tables</h3>
+
+<p>Each entity identified in the logical model is transformed into a table in the physical database.</p>
+
+<p>For example, the Customer entity becomes a CUSTOMER table.</p>
+
+<h3>5.3 Attributes become columns</h3>
+
+<p>Each attribute of an entity becomes a column in the corresponding table.</p>
+
+<p>For example, Customer_ID, Customer_Name, and Email become columns in the CUSTOMER table.</p>
+
+<h3>5.4 Data types are specified</h3>
+
+<p>Each column receives a data type based on its domain.</p>
+
+<p>The exact data type may vary depending on the selected DBMS. Therefore, the physical implementation must use the types supported by that DBMS.</p>
+
+<h3>5.5 Constraints are implemented</h3>
+
+<p>Constraints are created to enforce the rules defined in the logical model.</p>
+
+<p>Examples include:</p>
+<ul>
+    <li>Primary key constraints.</li>
+    <li>Foreign key constraints.</li>
+    <li>NOT NULL constraints.</li>
+    <li>Other integrity constraints.</li>
+</ul>
+
+<h3>5.6 Additional database objects</h3>
+
+<p>The lecture also identifies other objects that can be created during physical design:</p>
+
+<ul>
+    <li><strong>Views:</strong> Database objects that present data through defined queries.</li>
+    <li><strong>Indexes:</strong> Structures that support data retrieval.</li>
+    <li><strong>Other database objects:</strong> Additional structures supported by the selected DBMS.</li>
+</ul>
+
+<p>These objects do not necessarily need to be implemented all at once. Some constraints and indexes may be introduced later as the database evolves.</p>
+
+<div class="important">
+    <strong>Key idea:</strong> Physical implementation can be incremental. Tables and core structures may be created first, while some indexes, constraints, and other database objects can be implemented over time.
+</div>
+</section>
+
+<section id="complete-model">
+<h2>6. Complete Comparison: Logical and Physical Design</h2>
+
+<p>The diagram on page 3 of the PDF summarizes the relationship between logical and physical design.</p>
+
+<p>The logical model contains entities, relationships, attributes, and unique identifiers. The physical model translates these elements into tables, columns, integrity constraints, and additional database objects.</p>
+
+<div class="diagram">
+    <div class="diagram-title">Logical model vs. physical model</div>
+    <div class="comparison">
+        <div>
+            <h3>Logical</h3>
+            <div class="node">
+                <strong>Entities</strong>
+            </div>
+            <div class="node">
+                <strong>Relationships</strong>
+            </div>
+            <div class="node">
+                <strong>Attributes</strong>
+            </div>
+            <div class="node">
+                <strong>Unique Identifiers</strong>
+            </div>
+        </div>
+        <div>
+            <h3>Physical (as Tablespaces)</h3>
+            <div class="node">
+                <strong>Tables</strong>
+            </div>
+            <div class="node">
+                <strong>Integrity Constraints</strong>
+                <small>Primary Key</small>
+                <small>Foreign Key</small>
+                <small>Not Null</small>
+            </div>
+            <div class="node">
+                <strong>Columns</strong>
+            </div>
+            <div class="node">
+                <strong>Indexes</strong>
+            </div>
+            <div class="node">
+                <strong>Materialized Views</strong>
+            </div>
+            <div class="node">
+                <strong>Dimensions</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>6.1 Main differences</h3>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Logical Design</th><th>Physical Design</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Describes what information the database must represent.</td>
+            <td>Defines how the database is implemented.</td>
+        </tr>
+        <tr>
+            <td>Identifies entities and relationships.</td>
+            <td>Creates tables and foreign key constraints.</td>
+        </tr>
+        <tr>
+            <td>Defines attributes.</td>
+            <td>Creates columns with specific data types.</td>
+        </tr>
+        <tr>
+            <td>Defines unique identifiers.</td>
+            <td>Implements primary keys and uniqueness constraints.</td>
+        </tr>
+        <tr>
+            <td>Focuses on the data structure and business requirements.</td>
+            <td>Considers storage, performance, security, and DBMS features.</td>
+        </tr>
+        <tr>
+            <td>Generally independent of a specific DBMS.</td>
+            <td>Depends on the selected DBMS and its capabilities.</td>
+        </tr>
+    </tbody>
+</table>
+</section>
+
+<section id="workflow">
+<h2>7. Physical Design Workflow</h2>
+
+<p>The complete process described in the lecture can be summarized as follows:</p>
+
+<div class="diagram">
+    <div class="diagram-title">Physical database design process</div>
+    <div class="flow">
+        <div class="node">
+            <strong>1. Complete Logical Design</strong>
+            <small>Entities, attributes, relationships</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>2. Select DBMS</strong>
+            <small>Business, technical, development, economic factors</small>
+        </div>
+    </div>
+    <div class="flow">
+        <div class="node">
+            <strong>3. Review DBMS Features</strong>
+            <small>Indexes, constraints, security, configuration</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>4. Prepare Storage</strong>
+            <small>Files, tablespaces, disks</small>
+        </div>
+    </div>
+    <div class="flow">
+        <div class="node">
+            <strong>5. Create Tables</strong>
+            <small>Entities become tables</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>6. Implement Columns and Constraints</strong>
+            <small>Types, keys, integrity rules</small>
+        </div>
+    </div>
+    <div class="flow">
+        <div class="node">
+            <strong>7. Add Database Objects</strong>
+            <small>Views, indexes, and other objects</small>
+        </div>
+        <span class="arrow">→</span>
+        <div class="node">
+            <strong>Physical Database</strong>
+            <small>Implemented and configured</small>
+        </div>
+    </div>
+</div>
+</section>
+
+<section id="summary">
+<h2>8. Summary of Core Concepts</h2>
+
+<table class="data-table">
+    <thead>
+        <tr><th>Concept</th><th>Definition</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Physical database design</td><td>Implementation of the logical model using a specific DBMS and physical storage organization.</td></tr>
+        <tr><td>DBMS</td><td>Software used to create, manage, store, and access databases.</td></tr>
+        <tr><td>DBMS selection</td><td>Evaluation of business, technical, development, and economic requirements before implementation.</td></tr>
+        <tr><td>Business rules</td><td>Organizational requirements that the database must enforce.</td></tr>
+        <tr><td>Technical aspects</td><td>Database type, storage, access paths, connectivity, and interfaces.</td></tr>
+        <tr><td>Development tools</td><td>Tools and architectural components used to build and manage the database system.</td></tr>
+        <tr><td>Economical factors</td><td>Hardware, software, licensing, migration, training, and maintenance costs.</td></tr>
+        <tr><td>Physical storage</td><td>The files, disks, and storage organization used to persist database information.</td></tr>
+        <tr><td>System Tablespace</td><td>Storage area for information and configuration maintained by the DBMS.</td></tr>
+        <tr><td>Data Tablespace</td><td>Storage area associated with the databases created and managed by the organization.</td></tr>
+        <tr><td>Index</td><td>A database structure that supports efficient data access.</td></tr>
+        <tr><td>File organization</td><td>The arrangement of files used to store database information.</td></tr>
+        <tr><td>Physical implementation</td><td>Translation of entities into tables, attributes into columns, and logical rules into database constraints.</td></tr>
+        <tr><td>View</td><td>A database object that presents data through a defined query.</td></tr>
+        <tr><td>Materialized view</td><td>A database object that stores the result of a query, as supported by the DBMS.</td></tr>
+    </tbody>
+</table>
+</section>
+
+<section id="review">
+<h2>9. Review Questions</h2>
+<p>Try answering each question before expanding the answer.</p>
+
+<details>
+    <summary>1. What is physical database design?</summary>
+    <p>It is the process of implementing the logical database model using a specific DBMS, considering storage, performance, security, configuration, and database structures.</p>
+</details>
+
+<details>
+    <summary>2. What is the main difference between logical and physical design?</summary>
+    <p>Logical design defines what information must be stored and how it is related. Physical design determines how that structure is implemented in a particular DBMS.</p>
+</details>
+
+<details>
+    <summary>3. What is a DBMS?</summary>
+    <p>A Database Management System is software used to create, manage, store, and access databases.</p>
+</details>
+
+<details>
+    <summary>4. What are the four main considerations when selecting a DBMS?</summary>
+    <p>Organization's business rules, technical aspects, development tools, and economical factors.</p>
+</details>
+
+<details>
+    <summary>5. Why must a DBMS support future organizational requirements?</summary>
+    <p>Because the database must remain suitable as the organization's requirements change and grow over time.</p>
+</details>
+
+<details>
+    <summary>6. What are examples of business rules that a DBMS must support?</summary>
+    <p>Constraints and integrity rules that ensure data is stored correctly and accurately.</p>
+</details>
+
+<details>
+    <summary>7. What technical aspects should be considered?</summary>
+    <p>Database type, storage requirements, access paths, connectivity, and interfaces.</p>
+</details>
+
+<details>
+    <summary>8. What are examples of development tools and architectural components?</summary>
+    <p>Client-server architecture, middleware, security mechanisms, and authentication components.</p>
+</details>
+
+<details>
+    <summary>9. What economical factors should be evaluated?</summary>
+    <p>Hardware, additional software, licensing, migration, training, maintenance, database creation, and conversion costs.</p>
+</details>
+
+<details>
+    <summary>10. What should be understood about the selected DBMS before physical implementation?</summary>
+    <p>Its support for indexing, referential integrity, constraints, data types, configuration parameters, memory usage, security, disk access, and query language.</p>
+</details>
+
+<details>
+    <summary>11. What must be prepared before creating the physical database?</summary>
+    <p>The physical storage infrastructure must be available, including the necessary files and storage organization.</p>
+</details>
+
+<details>
+    <summary>12. What are the three storage-related aspects mentioned in the lecture?</summary>
+    <p>Indexes, file organization, and the organization of relationships between files to achieve efficient data access.</p>
+</details>
+
+<details>
+    <summary>13. What is a System Tablespace?</summary>
+    <p>It is a storage area containing information maintained by the DBMS itself, including system configuration and information about the databases managed by the DBMS.</p>
+</details>
+
+<details>
+    <summary>14. What is a Data Tablespace?</summary>
+    <p>It is a storage area concerned with the databases created and managed by the organization and the configuration applied to them.</p>
+</details>
+
+<details>
+    <summary>15. Why can a DBMS need a System Tablespace?</summary>
+    <p>Because it may manage multiple databases and needs to maintain information about their existence, configuration, and properties.</p>
+</details>
+
+<details>
+    <summary>16. Can database files be stored on different physical disks?</summary>
+    <p>Yes. The lecture explains that different files and databases can be separated and stored on different disks depending on the storage environment and performance capabilities.</p>
+</details>
+
+<details>
+    <summary>17. How are entities transformed during physical design?</summary>
+    <p>Entities become tables.</p>
+</details>
+
+<details>
+    <summary>18. How are attributes transformed during physical design?</summary>
+    <p>Attributes become columns in the corresponding tables.</p>
+</details>
+
+<details>
+    <summary>19. How are attribute domains implemented?</summary>
+    <p>They are mapped to data types supported by the selected DBMS.</p>
+</details>
+
+<details>
+    <summary>20. Which constraints are implemented during physical design?</summary>
+    <p>Constraints include primary keys, foreign keys, NOT NULL constraints, and other integrity rules.</p>
+</details>
+
+<details>
+    <summary>21. Which additional database objects can be created?</summary>
+    <p>Views, indexes, materialized views, dimensions, and other objects supported by the DBMS. The PDF's final diagram includes these physical-model elements.</p>
+</details>
+
+<details>
+    <summary>22. Must all constraints and indexes be implemented at the same time?</summary>
+    <p>No. The lecture explains that some constraints and indexes can be implemented later as the database evolves.</p>
+</details>
+</section>
+
+<section id="references">
+<h2>10. Reference</h2>
+
+<p>Aaron Sampson. <em>Generic Design and Modeling Databases: Logical and Physical Design.</em> Skillsoft Course.</p>
+
+<p class="subtitle">These notes follow the content and diagrams presented in the course PDF, “DB Physical Design: Overview”.</p>
+</section>
+
+</main>
+</body>
+</html>
