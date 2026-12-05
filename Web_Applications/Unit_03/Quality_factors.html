@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="..\..\style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Unit 3 - Website Quality Factors and Testing Strategies</title>
+</head>
+<body>
+<header>
+<h1>Website Quality Factors and Testing Strategies</h1>
+
+</header>
+<main><a href="..\index.html">← Back to Web Applications</a>
+
+<br>
+
+
+    <h2>1. Website Quality Factors</h2>
+
+    <p>
+        Website quality refers to the characteristics that determine whether
+        a website satisfies users' expectations and performs its intended
+        functions correctly.
+    </p>
+
+    <p>
+        A high-quality website should provide relevant information, be easy
+        to navigate, protect user data, respond quickly, and remain reliable
+        under different conditions.
+    </p>
+
+    <h3>1.1 Timeliness</h3>
+
+    <p>
+        Timeliness refers to how frequently and appropriately website content
+        is updated.
+    </p>
+
+    <p>
+        Information should be current and accurate, especially when the website
+        provides information that changes over time.
+    </p>
+
+    <p>Examples:</p>
+    <ul>
+        <li>News websites should publish recent information.</li>
+        <li>E-commerce websites should display updated product prices and availability.</li>
+        <li>University websites should maintain current academic calendars and schedules.</li>
+        <li>Documentation websites should reflect recent software versions.</li>
+    </ul>
+
+    <p>
+        Outdated information can reduce user confidence and lead to incorrect
+        decisions.
+    </p>
+
+    <h3>1.2 Structural Quality</h3>
+
+    <p>
+        Structural quality refers to how information and visual elements are
+        organized within the website.
+    </p>
+
+    <p>
+        A website should have a clear structure, avoid unnecessary visual
+        clutter, and present information in an organized and readable way.
+    </p>
+
+    <p>Important characteristics include:</p>
+    <ul>
+        <li>Clear headings and sections.</li>
+        <li>Consistent spacing and alignment.</li>
+        <li>Logical organization of information.</li>
+        <li>Readable typography.</li>
+        <li>Appropriate use of images and graphics.</li>
+        <li>Consistent visual elements across pages.</li>
+    </ul>
+
+    <h3>1.3 Content Quality</h3>
+
+    <p>
+        Content quality refers to the relevance, clarity, accuracy, and
+        usefulness of the information presented on a website.
+    </p>
+
+    <p>
+        Content should be understandable and appropriate for the target audience.
+        Users should be able to identify the information they need without
+        unnecessary complexity.
+    </p>
+
+    <p>Good content should be:</p>
+    <ul>
+        <li>Relevant to the website's purpose.</li>
+        <li>Accurate and understandable.</li>
+        <li>Well organized.</li>
+        <li>Written using appropriate language.</li>
+        <li>Free from unnecessary or misleading information.</li>
+    </ul>
+
+    <h3>1.4 Recoverability</h3>
+
+    <p>
+        Recoverability refers to the ability of a website or web application
+        to recover from failures while minimizing data loss and service
+        interruption.
+    </p>
+
+    <p>
+        A reliable application should have mechanisms to restore data and
+        resume normal operation after unexpected failures.
+    </p>
+
+    <p>Examples of recoverability mechanisms:</p>
+    <ul>
+        <li>Regular database backups.</li>
+        <li>Transaction logs.</li>
+        <li>Data recovery procedures.</li>
+        <li>Redundant servers.</li>
+        <li>Automatic service recovery.</li>
+        <li>Replication and failover mechanisms.</li>
+    </ul>
+
+    <p>
+        For example, if an e-commerce application crashes during a purchase,
+        the system should avoid losing confirmed transactions or creating
+        inconsistent payment and order records.
+    </p>
+
+    <h3>1.5 Security</h3>
+
+    <p>
+        Security refers to the mechanisms used to protect a website, its users,
+        and its data against unauthorized access and malicious activities.
+    </p>
+
+    <p>Important security aspects include:</p>
+    <ul>
+        <li><strong>Encryption:</strong> Protects information during transmission
+            and, when properly implemented, while stored.</li>
+        <li><strong>Authentication:</strong> Verifies the identity of users.</li>
+        <li><strong>Authorization:</strong> Determines which resources and actions
+            each user is allowed to access.</li>
+        <li><strong>Input validation:</strong> Prevents invalid or malicious data
+            from being processed incorrectly.</li>
+        <li><strong>Session security:</strong> Protects user sessions and prevents
+            unauthorized session access.</li>
+        <li><strong>Access control:</strong> Restricts access to sensitive
+            functionality and information.</li>
+    </ul>
+
+    <p>
+        For example, a banking website should encrypt communication, authenticate
+        customers, and prevent one customer from accessing another customer's
+        financial information.
+    </p>
+
+    <h3>1.6 Usability</h3>
+
+    <p>
+        Usability refers to how easily users can interact with a website and
+        accomplish their intended tasks.
+    </p>
+
+    <p>
+        A usable website should be intuitive, consistent, and easy to navigate.
+        Users should not need extensive instructions to perform common operations.
+    </p>
+
+    <p>Important characteristics:</p>
+    <ul>
+        <li>Clear navigation menus.</li>
+        <li>Understandable labels and buttons.</li>
+        <li>Consistent interface design.</li>
+        <li>Visible feedback after user actions.</li>
+        <li>Accessible forms and controls.</li>
+        <li>Clear error messages.</li>
+    </ul>
+
+    <h3>1.7 Performance</h3>
+
+    <p>
+        Performance refers to how efficiently a website responds to user
+        interactions and processes requests.
+    </p>
+
+    <p>
+        One important factor is page loading time. Users generally expect
+        pages and application features to respond without excessive delays.
+    </p>
+
+    <p>Performance can be evaluated through:</p>
+    <ul>
+        <li>Page loading time.</li>
+        <li>Server response time.</li>
+        <li>Request throughput.</li>
+        <li>Concurrent user capacity.</li>
+        <li>CPU and memory utilization.</li>
+        <li>Network usage.</li>
+    </ul>
+
+    <p>
+        Performance can be difficult to measure because it depends on several
+        variables, including the user's device, network connection, browser,
+        server resources, database response time, and current workload.
+    </p>
+
+    <p>
+        Therefore, performance testing should consider different environments
+        and workload conditions instead of relying on a single measurement.
+    </p>
+
+    <h2>2. Website Testing Strategies</h2>
+
+    <p>
+        Website testing is the process of evaluating a web application to
+        verify that it behaves correctly, satisfies its requirements, and
+        provides an acceptable experience under different conditions.
+    </p>
+
+    <p>
+        Testing helps identify defects before users encounter them and
+        verifies that the application works as expected.
+    </p>
+
+    <h3>Main testing strategies</h3>
+
+    <ol>
+        <li>Functionality testing.</li>
+        <li>Usability testing.</li>
+        <li>Interface testing.</li>
+        <li>Configuration and compatibility testing.</li>
+        <li>Performance testing.</li>
+        <li>Security testing.</li>
+        <li>End-to-end transaction testing.</li>
+        <li>Database testing.</li>
+    </ol>
+
+    <p>
+        Some validation activities can be supported directly by the framework.
+        For example, backend frameworks may provide request validation,
+        form validation, authentication, and automated testing utilities.
+    </p>
+
+    <p>
+        However, framework-level validation does not replace testing the
+        complete application. Developers must also verify the interaction
+        between components and the experience from the user's perspective.
+    </p>
+
+    <h2>3. Functionality Testing</h2>
+
+    <p>
+        Functionality testing verifies whether the website performs the
+        operations specified in its functional requirements.
+    </p>
+
+    <p>
+        The objective is to ensure that every feature behaves correctly
+        for valid inputs, invalid inputs, and different user interactions.
+    </p>
+
+    <h3>3.1 Link Testing</h3>
+
+    <p>
+        Links are an important part of website navigation. They should direct
+        users to the correct destinations and must not lead to unavailable
+        or incorrect resources.
+    </p>
+
+    <p>Types of links to test:</p>
+    <ul>
+        <li><strong>Internal links:</strong> Navigate between pages within
+            the same website.</li>
+        <li><strong>External links:</strong> Redirect users to other websites.</li>
+        <li><strong>Email links:</strong> Open an email application using
+            a mailto link.</li>
+        <li><strong>Broken links:</strong> Links that point to unavailable
+            or nonexistent resources.</li>
+        <li><strong>Mouse-over behavior:</strong> Verify that hover effects
+            and displayed text behave correctly when users move the pointer
+            over interactive elements.</li>
+    </ul>
+
+    <h3>3.2 Form Testing</h3>
+
+    <p>
+        Forms allow users to submit information to the application. They
+        must be tested to ensure that inputs are accepted, validated, and
+        processed correctly.
+    </p>
+
+    <p>Important test cases include:</p>
+
+    <ul>
+        <li>
+            <strong>Tab key navigation:</strong> Verify that users can move
+            between form fields using the keyboard's Tab key.
+        </li>
+        <li>
+            <strong>Boundary Value Analysis:</strong> Test values at the
+            boundaries of accepted input ranges.
+        </li>
+        <li>
+            <strong>Invalid inputs:</strong> Enter incorrect values and
+            verify that the application rejects them appropriately.
+        </li>
+        <li>
+            <strong>Error messages:</strong> Verify that error messages
+            clearly explain what went wrong.
+        </li>
+        <li>
+            <strong>Mandatory fields:</strong> Verify that required fields
+            cannot be submitted without valid values.
+        </li>
+        <li>
+            <strong>Optional fields:</strong> Verify that users can leave
+            optional fields empty.
+        </li>
+        <li>
+            <strong>Form updates:</strong> Verify that submitted information
+            is correctly saved and updated in the application.
+        </li>
+    </ul>
+
+    <h4>Example: Boundary Value Analysis</h4>
+
+    <p>
+        Suppose a registration form accepts an age between 18 and 65.
+        Testing only typical values is insufficient.
+    </p>
+
+    <p>We should test values around the boundaries:</p>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Input</th>
+                <th>Expected Result</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>17</td>
+                <td>Rejected: below minimum.</td>
+            </tr>
+            <tr>
+                <td>18</td>
+                <td>Accepted: minimum valid value.</td>
+            </tr>
+            <tr>
+                <td>19</td>
+                <td>Accepted.</td>
+            </tr>
+            <tr>
+                <td>64</td>
+                <td>Accepted.</td>
+            </tr>
+            <tr>
+                <td>65</td>
+                <td>Accepted: maximum valid value.</td>
+            </tr>
+            <tr>
+                <td>66</td>
+                <td>Rejected: above maximum.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>3.3 Cookie Testing</h3>
+
+    <p>
+        Cookies are small pieces of information stored by the browser and
+        associated with a website. They are commonly used to maintain sessions,
+        store preferences, and support application functionality.
+    </p>
+
+    <p>
+        Cookie testing verifies that the application behaves correctly when
+        cookies are created, stored, modified, deleted, or unavailable.
+    </p>
+
+    <p>Possible test cases include:</p>
+
+    <ul>
+        <li>Disable cookies in the browser and verify application behavior.</li>
+        <li>Selectively delete website cookies and verify session handling.</li>
+        <li>Modify or corrupt cookie values and verify that the application
+            handles them safely.</li>
+        <li>Verify that expired sessions are handled correctly.</li>
+        <li>Verify that users are redirected to authentication when a required
+            session is no longer valid.</li>
+    </ul>
+
+    <p>
+        Cookie testing is generally performed from the client side using
+        browser settings or developer tools.
+    </p>
+
+    <h3>3.4 Navigation Testing</h3>
+
+    <p>
+        Navigation testing verifies that users can move through the website
+        easily and consistently.
+    </p>
+
+    <p>Important aspects include:</p>
+
+    <ul>
+        <li>Consistent appearance across pages.</li>
+        <li>Clear navigation menus.</li>
+        <li>Logical organization of pages.</li>
+        <li>Working links and navigation controls.</li>
+        <li>Ability to return to the previous page.</li>
+        <li>Ability to return to the home page.</li>
+        <li>Correct browser navigation behavior.</li>
+    </ul>
+
+    <p>
+        Users should be able to understand where they are within the website
+        and how to reach other sections.
+    </p>
+
+    <h3>3.5 Content Testing</h3>
+
+    <p>
+        Content testing verifies that the information displayed by the website
+        is correct, understandable, relevant, and properly presented.
+    </p>
+
+    <p>Consider the following aspects:</p>
+
+    <ul>
+        <li>Information should be easy to read.</li>
+        <li>Content should be relevant to the website's purpose.</li>
+        <li>Text should use simple and understandable language.</li>
+        <li>Long paragraphs should be divided into smaller sections.</li>
+        <li>Headings should organize information logically.</li>
+        <li>Images and graphics should display correctly.</li>
+        <li>Images should have appropriate dimensions and proportions.</li>
+        <li>Text should not overlap with images or other interface elements.</li>
+    </ul>
+
+    <h2>4. Usability Testing</h2>
+
+    <p>
+        Usability testing evaluates how easily users can understand and
+        interact with a website.
+    </p>
+
+    <p>
+        It focuses on the user's experience rather than only verifying
+        whether individual functions work correctly.
+    </p>
+
+    <p>
+        A website can satisfy all its functional requirements and still
+        provide poor usability if users cannot understand how to use it.
+    </p>
+
+    <h3>Consistency of the GUI</h3>
+
+    <p>
+        GUI stands for Graphical User Interface. It includes the visual
+        components through which users interact with the application.
+    </p>
+
+    <p>
+        GUI consistency means that similar elements should look and behave
+        consistently throughout the website.
+    </p>
+
+    <p>Examples:</p>
+    <ul>
+        <li>Buttons with similar purposes should have consistent styles.</li>
+        <li>Navigation menus should remain in predictable locations.</li>
+        <li>Forms should use consistent labels and layouts.</li>
+        <li>Colors should have consistent meanings.</li>
+        <li>Error messages should follow a consistent visual format.</li>
+    </ul>
+
+    <p>
+        The objective is to provide an intuitive interface so that users
+        can interact with the application without unnecessary confusion.
+    </p>
+
+    <h2>5. Interface Testing</h2>
+
+    <p>
+        Interface testing verifies that different components of the system
+        communicate and exchange information correctly.
+    </p>
+
+    <p>
+        A web application commonly contains several layers, such as a web
+        server, an application server, and a database server. Each interaction
+        between these components must be tested.
+    </p>
+
+    <h3>5.1 Web Server and Application Server Interface</h3>
+
+    <p>
+        The web server receives HTTP requests and may forward them to the
+        application server for processing.
+    </p>
+
+    <p>
+        Testing should verify that requests are correctly forwarded and
+        responses are returned to the client.
+    </p>
+
+    <h3>5.2 Application Server and Database Server Interface</h3>
+
+    <p>
+        The application server communicates with the database to retrieve,
+        insert, update, and delete information.
+    </p>
+
+    <p>
+        This communication must be tested to verify that database operations
+        are correctly executed and that errors are handled appropriately.
+    </p>
+
+    <h3>Using an ORM for Database Interaction</h3>
+
+    <p>
+        ORM stands for Object-Relational Mapping. An ORM is a programming
+        technique or library that allows developers to interact with relational
+        databases using objects and programming-language structures instead
+        of writing every SQL query manually.
+    </p>
+
+    <p>
+        Examples include SQLAlchemy for Python and Django ORM.
+    </p>
+
+    <p>Example using SQLAlchemy:</p>
+
+    <pre><code>from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+engine = create_engine("sqlite:///app.db")
+
+with Session(engine) as session:
+    users = session.query(User).all()
+
+    for user in users:
+        print(user.name)</code></pre>
+
+    <p>
+        An ORM can simplify database access, but using one does not eliminate
+        the need for interface testing. The interaction between the application
+        and the actual database must still be verified.
+    </p>
+
+    <h3>Interface testing considerations</h3>
+
+    <ul>
+        <li>
+            <strong>Server interaction:</strong> Verify that components
+            communicate using the expected protocols and data formats.
+        </li>
+        <li>
+            <strong>Error handling:</strong> Verify that errors from one
+            component are handled correctly by dependent components.
+        </li>
+        <li>
+            <strong>Transaction interruption:</strong> Interrupt a transaction
+            and verify that the database does not remain in an inconsistent state.
+        </li>
+        <li>
+            <strong>Connection reset:</strong> Simulate a lost database or
+            network connection and verify that the application recovers
+            or reports the error appropriately.
+        </li>
+        <li>
+            <strong>Data exchange:</strong> Verify that the information sent
+            between components is complete and correctly formatted.
+        </li>
+    </ul>
+
+    <h2>6. Configuration and Compatibility Testing</h2>
+
+    <p>
+        Configuration and compatibility testing verifies that the website
+        works correctly under different hardware, software, network, and
+        browser configurations.
+    </p>
+
+    <p>
+        Users do not necessarily access a website using the same operating
+        system, browser, device, or network connection.
+    </p>
+
+    <p>
+        Therefore, the application must be tested under different environments.
+    </p>
+
+    <h3>Aspects to test</h3>
+
+    <ul>
+        <li>
+            <strong>Network connection:</strong> Test different connection
+            speeds and network conditions.
+        </li>
+        <li>
+            <strong>Operating system:</strong> Verify compatibility with
+            different operating systems.
+        </li>
+        <li>
+            <strong>Browser compatibility:</strong> Test browsers such as
+            Chrome, Firefox, Safari, and Edge.
+        </li>
+        <li>
+            <strong>Internet Service Provider (ISP):</strong> Consider
+            differences in network routing and connectivity.
+        </li>
+        <li>
+            <strong>Mobile browsing:</strong> Verify that the application
+            works on mobile devices and different screen sizes.
+        </li>
+        <li>
+            <strong>Printing options:</strong> Verify that pages and documents
+            are formatted correctly when printed.
+        </li>
+        <li>
+            <strong>Screen resolution:</strong> Check that the interface
+            adapts to different display sizes and resolutions.
+        </li>
+    </ul>
+
+    <h3>Example</h3>
+
+    <p>
+        A university website should be tested using different browsers and
+        devices to ensure that students can access their schedules and
+        academic information correctly.
+    </p>
+
+    <h2>7. Performance Testing</h2>
+
+    <p>
+        Performance testing evaluates how the application behaves in terms
+        of speed, responsiveness, stability, and resource consumption.
+    </p>
+
+    <p>
+        The objective is to determine whether the system can handle its
+        expected workload and identify performance bottlenecks.
+    </p>
+
+    <h3>7.1 Load Testing</h3>
+
+    <p>
+        Load testing evaluates system behavior under an expected or increasing
+        workload.
+    </p>
+
+    <p>Important questions include:</p>
+    <ul>
+        <li>How many users can access the website simultaneously?</li>
+        <li>How many requests can the server process per second?</li>
+        <li>How does response time change as the number of users increases?</li>
+        <li>Can the system handle expected peak traffic?</li>
+        <li>What happens when many users access large amounts of data?</li>
+    </ul>
+
+    <p>
+        For example, an online store may normally receive 100 concurrent users
+        but receive 5,000 concurrent users during a special promotion.
+        Load testing helps determine whether the application can handle
+        this increase.
+    </p>
+
+    <h3>7.2 Peak Load Testing</h3>
+
+    <p>
+        Peak load testing evaluates how the system behaves during periods
+        of unusually high traffic.
+    </p>
+
+    <p>
+        It helps identify whether the application can maintain acceptable
+        response times when many users access the system simultaneously.
+    </p>
+
+    <h3>7.3 Stress Testing</h3>
+
+    <p>
+        Stress testing evaluates the behavior of a system when it is exposed
+        to workloads beyond its expected operating capacity.
+    </p>
+
+    <p>
+        The objective is to identify the system's breaking point and observe
+        how it behaves under extreme conditions.
+    </p>
+
+    <p>Stress testing can evaluate:</p>
+    <ul>
+        <li>Continuous high request rates.</li>
+        <li>CPU utilization.</li>
+        <li>Memory consumption.</li>
+        <li>File handling and storage operations.</li>
+        <li>Network resource consumption.</li>
+        <li>Database connection limits.</li>
+        <li>System recovery after excessive load is removed.</li>
+    </ul>
+
+    <h3>7.4 Resource Monitoring</h3>
+
+    <p>
+        During performance and stress testing, it is important to monitor
+        the resources used by the application.
+    </p>
+
+    <ul>
+        <li><strong>CPU:</strong> Measures processor utilization.</li>
+        <li><strong>RAM:</strong> Measures physical memory consumption.</li>
+        <li><strong>Disk I/O:</strong> Measures storage read and write activity.</li>
+        <li><strong>Network:</strong> Measures data transfer and network utilization.</li>
+        <li><strong>Response time:</strong> Measures how long requests take to complete.</li>
+        <li><strong>Throughput:</strong> Measures how many requests or transactions
+            are processed within a given period.</li>
+    </ul>
+
+    <h3>7.5 Memory and Swap</h3>
+
+    <p>
+        When physical RAM is insufficient, an operating system can use part
+        of secondary storage as virtual memory. In many systems, this involves
+        a swap area or page file.
+    </p>
+
+    <p>
+        Swap allows the operating system to move less frequently used memory
+        pages from RAM to storage, freeing physical memory for other processes.
+    </p>
+
+    <p>
+        However, storage is generally much slower than RAM. Excessive swapping
+        can significantly reduce application performance.
+    </p>
+
+    <p>
+        For example, if a server is under heavy load and continuously moves
+        memory pages between RAM and disk, response times can increase
+        substantially.
+    </p>
+
+    <p>
+        This behavior can contribute to a condition known as thrashing,
+        where the system spends excessive time moving pages instead of
+        executing useful application work.
+    </p>
+
+    <h3>Difference Between Load and Stress Testing</h3>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Aspect</th>
+                <th>Load Testing</th>
+                <th>Stress Testing</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Objective</td>
+                <td>Evaluate performance under expected workloads.</td>
+                <td>Evaluate behavior beyond normal operating capacity.</td>
+            </tr>
+            <tr>
+                <td>Workload</td>
+                <td>Expected or gradually increasing load.</td>
+                <td>Extreme or excessive load.</td>
+            </tr>
+            <tr>
+                <td>Focus</td>
+                <td>Response time, throughput, and resource usage.</td>
+                <td>Breaking point, failure behavior, and recovery.</td>
+            </tr>
+            <tr>
+                <td>Expected result</td>
+                <td>Determine whether requirements are satisfied.</td>
+                <td>Identify limits and system weaknesses.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>8. Security Testing</h2>
+
+    <p>
+        Security testing evaluates whether the application protects its
+        information, users, and resources against unauthorized access
+        and attacks.
+    </p>
+
+    <p>
+        It verifies that authentication, authorization, encryption, and
+        other security mechanisms work correctly.
+    </p>
+
+    <h3>Important security test cases</h3>
+
+    <ul>
+        <li>
+            <strong>Authentication testing:</strong> Verify that only valid
+            users can authenticate successfully.
+        </li>
+        <li>
+            <strong>Authorization testing:</strong> Verify that users cannot
+            access resources outside their permissions.
+        </li>
+        <li>
+            <strong>Session testing:</strong> Verify session expiration,
+            logout, and session protection.
+        </li>
+        <li>
+            <strong>Input validation testing:</strong> Verify that malicious
+            or unexpected inputs are handled safely.
+        </li>
+        <li>
+            <strong>Encryption testing:</strong> Verify that sensitive data
+            is protected during transmission and storage.
+        </li>
+        <li>
+            <strong>Error handling:</strong> Verify that error messages do
+            not expose passwords, tokens, database details, or other sensitive
+            information.
+        </li>
+    </ul>
+
+    <h3>Examples of vulnerabilities to test</h3>
+
+    <ul>
+        <li>SQL Injection.</li>
+        <li>Cross-Site Scripting (XSS).</li>
+        <li>Cross-Site Request Forgery (CSRF).</li>
+        <li>Broken access control.</li>
+        <li>Session hijacking.</li>
+        <li>Insecure authentication mechanisms.</li>
+    </ul>
+
+    <h2>9. End-to-End Transaction Testing</h2>
+
+    <p>
+        End-to-end (E2E) testing verifies a complete user workflow, starting
+        from the initial user action and continuing through all the required
+        components until the expected result is returned.
+    </p>
+
+    <p>
+        Unlike testing a single function or component, E2E testing evaluates
+        whether the entire application workflow operates correctly.
+    </p>
+
+    <h3>Example: E-commerce purchase</h3>
+
+    <p>
+        Consider an online store where a user wants to purchase a product.
+        The test should verify the complete transaction.
+    </p>
+
+    <ol>
+        <li>The user opens the website.</li>
+        <li>The user authenticates.</li>
+        <li>The user searches for a product.</li>
+        <li>The user adds the product to the shopping cart.</li>
+        <li>The user enters shipping information.</li>
+        <li>The user proceeds to payment.</li>
+        <li>The application communicates with an external payment provider.</li>
+        <li>The payment provider returns the transaction result.</li>
+        <li>The application records the order.</li>
+        <li>The user receives a confirmation.</li>
+    </ol>
+
+    <p>
+        The test verifies that the entire workflow produces the expected
+        result, including the correct order status and payment information.
+    </p>
+
+    <h3>Why is E2E testing important?</h3>
+
+    <ul>
+        <li>Verifies complete user workflows.</li>
+        <li>Detects integration problems between different components.</li>
+        <li>Verifies communication with external services.</li>
+        <li>Ensures that data is correctly transferred between application layers.</li>
+        <li>Identifies problems that may not appear when testing components independently.</li>
+    </ul>
+
+    <p>
+        E2E testing is especially important for e-commerce applications
+        because they frequently depend on third-party services such as
+        payment gateways, shipping providers, and authentication services.
+    </p>
+
+    <h2>10. Database Testing</h2>
+
+    <p>
+        Database testing verifies that data is stored, retrieved, modified,
+        and maintained correctly.
+    </p>
+
+    <p>
+        It evaluates the correctness and reliability of database operations
+        and ensures that the database satisfies the application's requirements.
+    </p>
+
+    <h3>10.1 Data Integrity</h3>
+
+    <p>
+        Data integrity refers to the accuracy and validity of information
+        stored in the database.
+    </p>
+
+    <p>
+        The database should prevent invalid operations and maintain the
+        relationships between related records.
+    </p>
+
+    <p>Examples:</p>
+    <ul>
+        <li>Primary keys should uniquely identify records.</li>
+        <li>Foreign keys should reference valid records when constraints are enabled.</li>
+        <li>Required fields should not contain NULL values.</li>
+        <li>Data types should be respected.</li>
+    </ul>
+
+    <h3>10.2 Data Consistency</h3>
+
+    <p>
+        Data consistency means that information remains logically correct
+        across database operations and application components.
+    </p>
+
+    <p>
+        For example, if an order is marked as paid, the corresponding payment
+        information should reflect a successful transaction.
+    </p>
+
+    <p>
+        Database transactions and constraints help preserve consistency
+        when multiple operations must be executed together.
+    </p>
+
+    <h3>10.3 Data Validity</h3>
+
+    <p>
+        Data validity verifies that stored values follow the expected rules,
+        formats, and constraints.
+    </p>
+
+    <p>Examples:</p>
+    <ul>
+        <li>Email addresses should follow the expected format.</li>
+        <li>Product prices should not contain invalid values.</li>
+        <li>Dates should follow the expected format and constraints.</li>
+        <li>Required attributes should contain valid values.</li>
+    </ul>
+
+    <h3>10.4 Data Manipulation and Updates</h3>
+
+    <p>
+        Testing should verify that database operations work correctly,
+        including:
+    </p>
+
+    <ul>
+        <li><strong>INSERT:</strong> Creating new records.</li>
+        <li><strong>SELECT:</strong> Retrieving records.</li>
+        <li><strong>UPDATE:</strong> Modifying existing records.</li>
+        <li><strong>DELETE:</strong> Removing records.</li>
+    </ul>
+
+    <p>
+        Tests should verify that each operation produces the expected result
+        and does not modify unrelated information.
+    </p>
+
+    <h2>11. Database Testing in Multi-Application Environments</h2>
+
+    <p>
+        Database testing becomes more complex when a database is connected
+        to multiple applications instead of a single application.
+    </p>
+
+    <p>
+        For example, a database may be shared by:
+    </p>
+
+    <ul>
+        <li>A web application.</li>
+        <li>A mobile application.</li>
+        <li>An administrative dashboard.</li>
+        <li>An external API.</li>
+        <li>Background processing services.</li>
+    </ul>
+
+    <h3>Example architecture</h3>
+
+    <pre><code>           Web Application
+                  |
+                  |
+           Mobile Application
+                  |
+                  |
+          Administrative Panel
+                  |
+                  v
+             Backend / API
+                  |
+                  v
+               Database</code></pre>
+
+    <p>
+        Multiple clients can access and modify the same database through
+        backend services.
+    </p>
+
+    <p>
+        This creates additional testing requirements because different
+        applications may interact with the same records at the same time.
+    </p>
+
+    <h3>Important considerations</h3>
+
+    <ul>
+        <li>
+            <strong>Concurrent updates:</strong> Verify what happens when
+            multiple applications modify the same record simultaneously.
+        </li>
+        <li>
+            <strong>Data consistency:</strong> Verify that all applications
+            observe correct and consistent information.
+        </li>
+        <li>
+            <strong>Transaction management:</strong> Verify that operations
+            involving multiple records preserve database consistency.
+        </li>
+        <li>
+            <strong>Access control:</strong> Verify that each application
+            can only access the data and operations it is authorized to use.
+        </li>
+        <li>
+            <strong>API consistency:</strong> Verify that all clients use
+            the expected data formats and application rules.
+        </li>
+        <li>
+            <strong>Data synchronization:</strong> If applications use
+            separate databases or caches, verify that updates are propagated
+            correctly.
+        </li>
+    </ul>
+
+    <p>
+        A recommended architecture is to centralize access through a backend
+        API rather than allowing every client to connect directly to the
+        database.
+    </p>
+
+    <p>
+        This allows the backend to enforce validation, authentication,
+        authorization, and business rules consistently.
+    </p>
+
+    <h2>12. Summary: Testing Strategies</h2>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Testing Strategy</th>
+                <th>Objective</th>
+                <th>Examples</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Functionality Testing</td>
+                <td>Verify that application features work correctly.</td>
+                <td>Links, forms, cookies, navigation, content.</td>
+            </tr>
+            <tr>
+                <td>Usability Testing</td>
+                <td>Evaluate how easily users interact with the application.</td>
+                <td>GUI consistency, intuitive navigation, readable interfaces.</td>
+            </tr>
+            <tr>
+                <td>Interface Testing</td>
+                <td>Verify communication between application components.</td>
+                <td>Web server, application server, database connections.</td>
+            </tr>
+            <tr>
+                <td>Configuration and Compatibility Testing</td>
+                <td>Verify that the website works across different environments.</td>
+                <td>Browsers, operating systems, networks, mobile devices.</td>
+            </tr>
+            <tr>
+                <td>Performance Testing</td>
+                <td>Evaluate speed, responsiveness, and resource consumption.</td>
+                <td>Load testing, stress testing, peak traffic.</td>
+            </tr>
+            <tr>
+                <td>Security Testing</td>
+                <td>Verify protection against unauthorized access and attacks.</td>
+                <td>Authentication, authorization, encryption, input validation.</td>
+            </tr>
+            <tr>
+                <td>End-to-End Testing</td>
+                <td>Verify complete user workflows.</td>
+                <td>Login, checkout, payment, confirmation.</td>
+            </tr>
+            <tr>
+                <td>Database Testing</td>
+                <td>Verify correct storage and manipulation of information.</td>
+                <td>Integrity, consistency, validity, CRUD operations.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>13. Important Differences to Remember</h2>
+
+    <ul>
+        <li>
+            <strong>Functionality vs Usability:</strong> Functionality checks
+            whether a feature works; usability checks whether users can use
+            it easily.
+        </li>
+        <li>
+            <strong>Load vs Stress Testing:</strong> Load testing evaluates
+            expected workloads; stress testing evaluates behavior beyond
+            normal operating capacity.
+        </li>
+        <li>
+            <strong>Interface vs End-to-End Testing:</strong> Interface testing
+            checks communication between components; E2E testing checks the
+            complete user workflow.
+        </li>
+        <li>
+            <strong>Data Integrity vs Data Consistency:</strong> Integrity
+            concerns the validity and correctness of data; consistency
+            concerns whether data remains logically correct across operations.
+        </li>
+        <li>
+            <strong>Authentication vs Authorization:</strong> Authentication
+            verifies who the user is; authorization determines what the user
+            can do.
+        </li>
+        <li>
+            <strong>Recoverability vs Availability:</strong> Recoverability
+            concerns restoring service and minimizing data loss after failures;
+            availability concerns whether the service can be accessed when needed.
+        </li>
+    </ul>
+
+</body>
+</html>

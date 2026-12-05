@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="..\..\style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Backend Frameworks and Web Development</title>
+</head>
+
+<body>
+<header>
+<h1>Unit 2: Backend Frameworks </h1>
+</header>
+<main><a href="..\index.html">← Back to Web Applications</a>
+    <br>
+    <h1>Backend Frameworks</h1>
+
+    <h2>1. What Is a Framework?</h2>
+
+    <p>
+        A framework is a reusable software structure that provides a set of
+        components, services, tools, and conventions to facilitate the development
+        of applications.
+    </p>
+
+    <p>
+        A framework is not only a structure or skeleton for an application.
+        It also provides services that help developers implement, configure,
+        and operate an application.
+    </p>
+
+    <p>
+        The purpose of a framework is to reduce the amount of repetitive work
+        developers need to perform by providing common functionality that can
+        be reused across different applications.
+    </p>
+
+    <h3>Types of frameworks</h3>
+    <ul>
+        <li><strong>Software framework:</strong> A reusable foundation that provides
+            components and services for building software applications.</li>
+        <li><strong>Web framework:</strong> A framework specifically designed to
+            simplify web application development, including routing, HTTP handling,
+            database integration, sessions, and templates.</li>
+        <li><strong>Development framework:</strong> A collection of tools,
+            conventions, libraries, and services that supports the software
+            development process.</li>
+    </ul>
+
+    <p>
+        Not all frameworks provide absolutely every service required by an
+        application. Some frameworks provide a complete set of integrated
+        functionality, while others focus on a smaller set of responsibilities
+        and require additional libraries.
+    </p>
+
+    <h2>2. Evolution of Web Applications</h2>
+
+    <p>
+        Web development has evolved from simple HTML pages into interactive
+        applications that provide functionality similar to desktop software.
+        This evolution also changed the responsibilities of backend frameworks.
+    </p>
+
+    <h3>2.1 Static HTML Pages</h3>
+
+    <p>
+        In the early stages of the Web, websites were primarily composed of
+        static HTML pages. The server returned an HTML document, and the browser
+        displayed it to the user.
+    </p>
+
+    <p>
+        Each page was generally requested independently. When a user navigated
+        to another page, the browser requested another document from the server.
+    </p>
+
+    <p>Example of a basic HTML page:</p>
+
+    <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;My Website&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Welcome&lt;/h1&gt;
+    &lt;p&gt;This is a static HTML page.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <p>
+        Static pages are suitable for content that does not need to change
+        depending on users, databases, or application state.
+    </p>
+
+    <h3>2.2 CGI (Common Gateway Interface)</h3>
+
+    <p>
+        CGI is a standard mechanism that allows a web server to execute external
+        programs to generate dynamic responses.
+    </p>
+
+    <p>
+        Instead of returning a predefined HTML file, the server can execute a
+        program, pass it information about the HTTP request, and return the
+        program's output to the browser.
+    </p>
+
+    <p>A simplified CGI workflow is:</p>
+
+    <ol>
+        <li>The browser sends an HTTP request.</li>
+        <li>The web server receives the request.</li>
+        <li>The server executes a CGI program.</li>
+        <li>The CGI program processes the request and generates a response.</li>
+        <li>The web server returns the response to the browser.</li>
+    </ol>
+
+    <p>
+        CGI made it possible to generate dynamic web pages using programming
+        languages such as Perl, Python, and C.
+    </p>
+
+    <p>
+        A traditional limitation of CGI is that a new process is commonly created
+        for each request, which can introduce overhead under high traffic.
+        Later technologies introduced more efficient approaches to handling
+        dynamic requests.
+    </p>
+
+    <h3>2.3 PHP and Embedded Server-Side Code</h3>
+
+    <p>
+        PHP became popular as a server-side scripting language for web development.
+        One of its original advantages was the ability to embed executable code
+        directly inside HTML documents.
+    </p>
+
+    <p>
+        This made the learning curve relatively shallow for developers who
+        already understood HTML.
+    </p>
+
+    <p>Example:</p>
+
+    <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body&gt;
+    &lt;h1&gt;Welcome&lt;/h1&gt;
+
+    &lt;?php
+        $name = "Ana";
+        echo "Hello, " . $name;
+    ?&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <p>
+        The PHP code is executed on the server. The browser receives the resulting
+        HTML, not the original PHP source code.
+    </p>
+
+    <p>
+        This approach allowed developers to generate dynamic content and connect
+        web pages to databases.
+    </p>
+
+    <p>
+        However, mixing application logic and presentation in the same files can
+        become difficult to maintain as an application grows. Frameworks and
+        architectural patterns help organize these responsibilities.
+    </p>
+
+    <h2>3. RIA: Rich Internet Applications</h2>
+
+    <p>
+        RIA stands for Rich Internet Applications. These applications aim to
+        provide interactive experiences in a web browser that are closer to
+        traditional desktop applications.
+    </p>
+
+    <p>
+        RIAs became particularly popular during the 2000s. Their purpose was to
+        overcome the limitations of traditional web pages, where every interaction
+        frequently required a complete page reload.
+    </p>
+
+    <h3>Characteristics of RIA</h3>
+    <ul>
+        <li><strong>Interactive interfaces:</strong> Richer user interactions,
+            animations, and dynamic content.</li>
+        <li><strong>Asynchronous communication:</strong> The browser can communicate
+            with the server when necessary without reloading the entire page.</li>
+        <li><strong>Desktop-like experience:</strong> Applications can provide
+            features commonly associated with desktop software.</li>
+        <li><strong>Responsive interaction:</strong> Parts of the interface can
+            update independently based on user actions or server responses.</li>
+        <li><strong>Integrated functionality:</strong> Some RIA technologies
+            provided several components and services for building interactive
+            applications.</li>
+    </ul>
+
+    <h3>Technologies associated with RIA</h3>
+    <ul>
+        <li><strong>JavaScript:</strong> Enables dynamic behavior and interaction
+            within the browser.</li>
+        <li><strong>AJAX:</strong> Allows asynchronous communication between the
+            browser and server.</li>
+        <li><strong>Adobe Flash:</strong> Historically used for animations,
+            multimedia, and interactive browser applications.</li>
+        <li><strong>Microsoft Silverlight:</strong> A browser plugin technology
+            used to develop rich interactive applications.</li>
+    </ul>
+
+    <p>
+        Flash and Silverlight are now obsolete technologies for modern web
+        development. Their functionality was progressively replaced by native
+        browser capabilities, HTML5, CSS, and JavaScript.
+    </p>
+
+    <h3>3.1 AJAX</h3>
+
+    <p>
+        AJAX stands for Asynchronous JavaScript and XML. It is a technique that
+        allows a web page to exchange information with a server asynchronously.
+    </p>
+
+    <p>
+        Despite the word XML in its name, AJAX does not require XML. Modern
+        applications commonly exchange data using JSON.
+    </p>
+
+    <p>Example using the Fetch API:</p>
+
+    <pre><code>fetch("/api/users")
+    .then(response =&gt; response.json())
+    .then(data =&gt; {
+        console.log(data);
+    })
+    .catch(error =&gt; {
+        console.error(error);
+    });</code></pre>
+
+    <p>
+        In this example, the browser requests information from the backend.
+        The response is processed asynchronously, and the page does not need
+        to reload completely.
+    </p>
+
+    <h2>4. Single Page Applications (SPA)</h2>
+
+    <p>
+        A Single Page Application is a web application in which the browser
+        initially loads a main HTML document and subsequently updates the
+        interface dynamically as the user interacts with the application.
+    </p>
+
+    <p>
+        From the user's perspective, the application behaves as a continuous
+        interface rather than navigating through a completely new HTML document
+        for every interaction.
+    </p>
+
+    <p>
+        A SPA can change the displayed content, update the browser URL, and
+        retrieve additional information from the backend without performing
+        a full-page reload.
+    </p>
+
+    <h3>Characteristics</h3>
+    <ul>
+        <li>Dynamic interface updates.</li>
+        <li>Asynchronous communication with backend APIs.</li>
+        <li>Client-side routing can manage navigation between views.</li>
+        <li>Application state can be maintained between interactions.</li>
+        <li>Can provide an experience similar to desktop applications.</li>
+    </ul>
+
+    <h3>Examples of frontend frameworks and libraries</h3>
+    <ul>
+        <li>React</li>
+        <li>Angular</li>
+        <li>Vue.js</li>
+    </ul>
+
+    <p>
+        These technologies are commonly used to build SPA interfaces, although
+        they can also support other rendering approaches.
+    </p>
+
+    <h2>5. Progressive Web Applications (PWA)</h2>
+
+    <p>
+        A Progressive Web Application is a web application that uses modern
+        browser capabilities to provide an experience closer to a native
+        application.
+    </p>
+
+    <p>Common PWA capabilities include:</p>
+    <ul>
+        <li><strong>Installability:</strong> Users can install the application
+            from a supported browser.</li>
+        <li><strong>Offline functionality:</strong> Service workers can cache
+            resources and support selected functionality without an internet
+            connection.</li>
+        <li><strong>Responsive design:</strong> The interface adapts to different
+            screen sizes.</li>
+        <li><strong>Notifications:</strong> Supported browsers can provide push
+            notifications with the appropriate permissions and infrastructure.</li>
+        <li><strong>App-like experience:</strong> The application can run in a
+            standalone window rather than a conventional browser tab.</li>
+    </ul>
+
+    <p>
+        A PWA is not necessarily a SPA. They describe different concepts:
+        SPA refers to an application navigation and rendering architecture,
+        while PWA refers to capabilities that improve the web application
+        experience.
+    </p>
+
+    <h2>6. Modern Web Frameworks</h2>
+
+    <p>
+        Modern web frameworks enable developers to build interactive interfaces,
+        backend services, and applications that communicate through APIs.
+    </p>
+
+    <p>
+        They aim to alleviate the overhead associated with common web development
+        tasks by providing reusable components, predefined structures, and
+        common services.
+    </p>
+
+    <h3>Common functionality provided by web frameworks</h3>
+    <ul>
+        <li><strong>Routing:</strong> Maps incoming requests or URLs to specific
+            application functions.</li>
+        <li><strong>Database integration:</strong> Provides tools to connect to
+            databases and perform data operations.</li>
+        <li><strong>Templates:</strong> Allows dynamic generation of HTML pages
+            using data provided by the backend.</li>
+        <li><strong>Sessions:</strong> Maintains information about users across
+            multiple HTTP requests.</li>
+        <li><strong>Authentication:</strong> Provides mechanisms to identify
+            users.</li>
+        <li><strong>Authorization:</strong> Controls what authenticated users
+            are allowed to access.</li>
+        <li><strong>Request and response handling:</strong> Simplifies processing
+            HTTP requests and generating responses.</li>
+        <li><strong>Input validation:</strong> Helps verify that received data
+            follows the expected format and constraints.</li>
+        <li><strong>Error handling:</strong> Provides mechanisms for managing
+            application errors.</li>
+        <li><strong>Security:</strong> Some frameworks include protections against
+            common vulnerabilities, such as CSRF, depending on their configuration.</li>
+        <li><strong>API development:</strong> Facilitates the creation of endpoints
+            that exchange structured data, commonly JSON.</li>
+    </ul>
+
+    <h2>7. Backend Frameworks and Database Access</h2>
+
+    <p>
+        The backend is responsible for processing application logic, managing
+        data, handling authentication, and communicating with external services.
+    </p>
+
+    <p>
+        Consider an application with multiple pages that need to access the same
+        database.
+    </p>
+
+    <p>
+        If every page independently implements database connections, queries,
+        validation, and error handling, the application becomes difficult to
+        maintain.
+    </p>
+
+    <p>
+        A backend framework provides a centralized structure for handling these
+        responsibilities.
+    </p>
+
+    <h3>Example: Application without a framework</h3>
+    <p>
+        Imagine that three different pages need to retrieve user information.
+        Each page might independently implement:
+    </p>
+    <ul>
+        <li>Database connection configuration.</li>
+        <li>SQL queries.</li>
+        <li>Input validation.</li>
+        <li>Error handling.</li>
+        <li>Response generation.</li>
+    </ul>
+
+    <p>
+        This produces duplicated code and makes changes more difficult.
+    </p>
+
+    <h3>Example: Application using a backend framework</h3>
+    <p>
+        A backend framework can centralize database access and expose reusable
+        functions or services.
+    </p>
+
+    <p>A simplified architecture could look like this:</p>
+
+    <pre><code>                Client / Browser
+                       |
+                       v
+                 HTTP Requests
+                       |
+                       v
+                Backend Framework
+                       |
+             +---------+---------+
+             |         |         |
+             v         v         v
+           Route    Service   Validation
+             |
+             v
+          Repository
+             |
+             v
+           Database</code></pre>
+
+    <p>
+        The framework handles common request processing, while the application
+        organizes its own business logic and data access.
+    </p>
+
+    <p>
+        This separation makes it easier to reuse code, test individual components,
+        and maintain the application.
+    </p>
+
+    <h2>8. Node.js as a Backend Platform</h2>
+
+    <p>
+        Node.js is a JavaScript runtime environment that allows JavaScript code
+        to execute outside the browser, particularly on servers.
+    </p>
+
+    <p>
+        Node.js is not itself a web framework. It provides the runtime and APIs
+        required to build backend applications.
+    </p>
+
+    <p>
+        Developers can use Node.js directly or combine it with web frameworks
+        such as Express, Fastify, or NestJS.
+    </p>
+
+    <h3>Example: Node.js and Express</h3>
+
+    <p>
+        Express is a web framework for Node.js. It simplifies the implementation
+        of HTTP servers, routes, middleware, and request handling.
+    </p>
+
+    <pre><code>const express = require("express");
+
+const app = express();
+
+app.get("/hello/:name", (req, res) =&gt; {
+    const name = req.params.name;
+    res.send(`Hello, ${name}`);
+});
+
+app.listen(5000, () =&gt; {
+    console.log("Server running on port 5000");
+});</code></pre>
+
+    <p>
+        This application creates an HTTP server that listens on port 5000.
+        When a request is sent to <code>/hello/Ana</code>, the server extracts
+        the value of the URL parameter and returns a response.
+    </p>
+
+    <h2>9. Design Principles Used by Frameworks</h2>
+
+    <h3>9.1 DRY: Don't Repeat Yourself</h3>
+
+    <p>
+        DRY stands for Don't Repeat Yourself. It is a software development
+        principle focused on reducing the duplication of information and logic
+        within a system.
+    </p>
+
+    <p>
+        The objective is to avoid implementing the same logic repeatedly in
+        different parts of an application.
+    </p>
+
+    <p>
+        If a particular operation is implemented in several places, modifying
+        that operation requires updating every duplicated implementation.
+        This increases the probability of inconsistencies and errors.
+    </p>
+
+    <h4>Example without DRY</h4>
+    <pre><code>def calculate_price_a(quantity, price):
+    return quantity * price
+
+def calculate_price_b(quantity, price):
+    return quantity * price</code></pre>
+
+    <p>
+        Both functions implement exactly the same logic.
+    </p>
+
+    <h4>Example following DRY</h4>
+    <pre><code>def calculate_price(quantity, price):
+    return quantity * price
+
+total_a = calculate_price(2, 10)
+total_b = calculate_price(5, 20)</code></pre>
+
+    <p>
+        The calculation is defined once and reused wherever necessary.
+    </p>
+
+    <p>
+        DRY is especially important in web applications because multiple routes,
+        services, and components may need to perform the same operations.
+    </p>
+
+    <p>
+        DRY is not simply about eliminating every repeated line of code. It is
+        primarily about avoiding duplicated knowledge, rules, and logic.
+        Unnecessary abstraction can also make software harder to maintain.
+    </p>
+
+    <h3>9.2 Convention Over Configuration</h3>
+
+    <p>
+        Convention Over Configuration is a software design principle that favors
+        following predefined conventions instead of explicitly configuring
+        every aspect of an application.
+    </p>
+
+    <p>
+        A framework defines default names, directory structures, behaviors,
+        and configuration rules. Developers can follow these conventions to
+        reduce the amount of configuration required.
+    </p>
+
+    <p>
+        If developers follow the framework's expected conventions, many
+        components can work together automatically.
+    </p>
+
+    <h4>Example</h4>
+    <p>
+        Imagine a framework that expects database models to be stored inside
+        a directory named <code>models</code>.
+    </p>
+
+    <p>
+        If the developer follows that convention, the framework may automatically
+        discover those models without requiring additional configuration.
+    </p>
+
+    <p>
+        If the developer chooses a different directory structure, explicit
+        configuration may be necessary.
+    </p>
+
+    <p>Advantages:</p>
+    <ul>
+        <li>Less repetitive configuration.</li>
+        <li>More consistent project structures.</li>
+        <li>Faster initial development.</li>
+        <li>Developers familiar with the framework can understand projects more easily.</li>
+    </ul>
+
+    <p>
+        A possible disadvantage is that developers must understand the framework's
+        conventions. When they need to implement behavior that differs from the
+        defaults, additional configuration may be required.
+    </p>
+
+    <h3>9.3 Dynamic Languages</h3>
+
+    <p>
+        Some frameworks are developed using dynamic programming languages.
+        In these languages, certain decisions about types and operations are
+        evaluated at runtime rather than being fully determined at compile time.
+    </p>
+
+    <p>Examples include:</p>
+    <ul>
+        <li>Python</li>
+        <li>Ruby</li>
+        <li>JavaScript</li>
+    </ul>
+
+    <p>
+        These languages are commonly used in web development because they provide
+        flexible programming models and extensive ecosystems of libraries
+        and frameworks.
+    </p>
+
+    <p>
+        Scala is a statically typed language, so it should not be classified
+        as a dynamic language. However, it is also used for backend development
+        and web applications.
+    </p>
+
+    <h2>10. Examples of Backend Web Frameworks</h2>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Framework</th>
+                <th>Language</th>
+                <th>Main Characteristics</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Django</td>
+                <td>Python</td>
+                <td>Full-featured framework with ORM, authentication,
+                    administration, routing, and security features.</td>
+            </tr>
+            <tr>
+                <td>Flask</td>
+                <td>Python</td>
+                <td>Lightweight framework that provides core web functionality
+                    and allows developers to add extensions as needed.</td>
+            </tr>
+            <tr>
+                <td>FastAPI</td>
+                <td>Python</td>
+                <td>Modern framework for building APIs, with type annotations,
+                    validation, and automatic API documentation.</td>
+            </tr>
+            <tr>
+                <td>Express</td>
+                <td>JavaScript</td>
+                <td>Minimal web framework for Node.js that simplifies routing
+                    and middleware.</td>
+            </tr>
+            <tr>
+                <td>NestJS</td>
+                <td>TypeScript / JavaScript</td>
+                <td>Structured backend framework with modules, dependency
+                    injection, controllers, and providers.</td>
+            </tr>
+            <tr>
+                <td>Ruby on Rails</td>
+                <td>Ruby</td>
+                <td>Full-stack framework known for Convention Over Configuration
+                    and DRY.</td>
+            </tr>
+            <tr>
+                <td>Spring Boot</td>
+                <td>Java</td>
+                <td>Framework for developing Java applications and backend
+                    services with dependency injection and auto-configuration.</td>
+            </tr>
+            <tr>
+                <td>ASP.NET Core</td>
+                <td>C#</td>
+                <td>Framework for building web applications, APIs, and backend
+                    services in the .NET ecosystem.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>11. Practical Example: Testing a Backend Endpoint with cURL</h2>
+
+    <p>
+        cURL is a command-line tool used to transfer data to or from a server
+        through protocols such as HTTP and HTTPS.
+    </p>
+
+    <p>
+        It is useful for testing backend endpoints without needing to build
+        a frontend application.
+    </p>
+
+    <p>Consider the following Flask application:</p>
+
+    <pre><code>from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/hello/&lt;name&gt;")
+def hello(name):
+    return f"Hello, {name}!"
+
+if __name__ == "__main__":
+    app.run(port=5000, debug=True)</code></pre>
+
+    <p>
+        The application defines a route that accepts a variable called
+        <code>name</code> in the URL.
+    </p>
+
+    <p>Start the Flask server and execute:</p>
+
+    <pre><code>curl -i http://127.0.0.1:5000/hello/Ana</code></pre>
+
+    <h3>Understanding the command</h3>
+    <ul>
+        <li><code>curl</code>: Executes an HTTP request from the command line.</li>
+        <li><code>-i</code>: Includes the HTTP response headers in the output.</li>
+        <li><code>http://</code>: Specifies the HTTP protocol.</li>
+        <li><code>127.0.0.1</code>: Refers to the local machine (localhost).</li>
+        <li><code>5000</code>: The port where the Flask server is listening.</li>
+        <li><code>/hello/Ana</code>: The requested route, where Ana is the URL parameter.</li>
+    </ul>
+
+    <h3>Expected response</h3>
+    <pre><code>HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+Hello, Ana!</code></pre>
+
+    <p>
+        The status code <code>200 OK</code> indicates that the server successfully
+        processed the request.
+    </p>
+
+    <p>
+        The response body contains the text generated by the Flask route.
+    </p>
+
+    <h2>12. Summary: Main Concepts</h2>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Concept</th>
+                <th>Definition</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Framework</td>
+                <td>A reusable structure with components, services, and conventions
+                    that facilitates application development.</td>
+            </tr>
+            <tr>
+                <td>Web Framework</td>
+                <td>A framework designed to simplify web application development.</td>
+            </tr>
+            <tr>
+                <td>CGI</td>
+                <td>A mechanism that allows web servers to execute external programs
+                    to generate dynamic responses.</td>
+            </tr>
+            <tr>
+                <td>PHP</td>
+                <td>A server-side scripting language that can embed executable code
+                    inside HTML.</td>
+            </tr>
+            <tr>
+                <td>RIA</td>
+                <td>Rich Internet Applications provide interactive, desktop-like
+                    experiences through web technologies.</td>
+            </tr>
+            <tr>
+                <td>AJAX</td>
+                <td>A technique for asynchronous communication between browser
+                    and server.</td>
+            </tr>
+            <tr>
+                <td>SPA</td>
+                <td>A web application that dynamically updates its interface
+                    without requiring a complete page reload for every navigation.</td>
+            </tr>
+            <tr>
+                <td>PWA</td>
+                <td>A web application that uses browser capabilities to provide
+                    installability and other app-like features.</td>
+            </tr>
+            <tr>
+                <td>Backend</td>
+                <td>The server-side part of an application responsible for business
+                    logic, data processing, and external communication.</td>
+            </tr>
+            <tr>
+                <td>Node.js</td>
+                <td>A JavaScript runtime that allows JavaScript to execute outside
+                    the browser.</td>
+            </tr>
+            <tr>
+                <td>DRY</td>
+                <td>A principle focused on avoiding duplicated knowledge and logic.</td>
+            </tr>
+            <tr>
+                <td>Convention Over Configuration</td>
+                <td>A principle that favors predefined conventions over explicit
+                    configuration for every application component.</td>
+            </tr>
+            <tr>
+                <td>cURL</td>
+                <td>A command-line tool for making HTTP requests and testing APIs.</td>
+            </tr>
+        </tbody>
+    </table>
+
+</body>
+</html>

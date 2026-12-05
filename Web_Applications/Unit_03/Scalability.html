@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="..\..\style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Unit 3 - Scalability</title>
+</head>
+<body>
+<header>
+<h1>Scalability</h1>
+
+</header>
+<main><a href="..\index.html">← Back to Web Applications</a>
+
+<br>
+
+
+    <h2>1. What Is Scalability?</h2>
+
+    <p>
+        Scalability is the ability of a system to handle an increasing workload
+        by adding resources or reorganizing its architecture while maintaining
+        acceptable performance and availability.
+    </p>
+
+    <p>
+        A scalable application should be able to support an increasing number
+        of users, requests, transactions, or data without requiring a complete
+        redesign every time its workload grows.
+    </p>
+
+    <p>For example, an application initially supports:</p>
+    <ul>
+        <li>100 concurrent users.</li>
+        <li>One application server.</li>
+        <li>One database server.</li>
+    </ul>
+
+    <p>
+        As the application becomes more popular, it might need to support
+        10,000 concurrent users. The original architecture may no longer
+        provide sufficient processing capacity.
+    </p>
+
+    <p>
+        Scalability strategies allow us to increase the system's capacity
+        to accommodate this growth.
+    </p>
+
+    <h2>2. Vertical Scaling (Scaling Up)</h2>
+
+    <p>
+        Vertical scaling consists of increasing the hardware resources of an
+        existing server without changing the number of nodes.
+    </p>
+
+    <p>
+        Instead of distributing the workload across multiple machines, we
+        improve the capabilities of the current machine.
+    </p>
+
+    <h3>Resources that can be increased</h3>
+    <ul>
+        <li><strong>CPU:</strong> Add more processing cores or use a more
+            powerful processor.</li>
+        <li><strong>RAM:</strong> Increase the available memory to support
+            more processes and concurrent requests.</li>
+        <li><strong>Storage:</strong> Use faster or larger storage devices,
+            such as SSDs.</li>
+        <li><strong>Network capacity:</strong> Increase available network
+            bandwidth.</li>
+    </ul>
+
+    <h3>Example</h3>
+    <p>
+        Suppose an application runs on a server with 4 CPU cores and 8 GB
+        of RAM. If the workload increases, we can upgrade the machine to
+        16 CPU cores and 64 GB of RAM.
+    </p>
+
+    <pre><code>Before vertical scaling:
+
+    Application Server
+    CPU: 4 cores
+    RAM: 8 GB
+    Storage: 100 GB
+
+After vertical scaling:
+
+    Application Server
+    CPU: 16 cores
+    RAM: 64 GB
+    Storage: 500 GB</code></pre>
+
+    <h3>Advantages</h3>
+    <ul>
+        <li>Simple to implement in many environments.</li>
+        <li>Does not require distributing the application across multiple nodes.</li>
+        <li>Usually requires fewer architectural changes.</li>
+        <li>Can simplify data consistency and application management.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li><strong>Limited scalability:</strong> A server has a maximum
+            hardware capacity.</li>
+        <li><strong>Cost:</strong> High-performance hardware can become expensive.</li>
+        <li><strong>Single point of failure:</strong> If the server fails,
+            the entire application may become unavailable.</li>
+        <li><strong>Downtime:</strong> Hardware upgrades can require maintenance
+            or server replacement.</li>
+    </ul>
+
+    <p>
+        Vertical scaling is often the simplest first step, but it eventually
+        reaches a hardware and economic limit.
+    </p>
+
+    <h2>3. Vertical Partitioning</h2>
+
+    <p>
+        Vertical partitioning consists of increasing the number of nodes by
+        distributing different tasks or functions across separate nodes.
+    </p>
+
+    <p>
+        Each node performs a different responsibility. Instead of replicating
+        the same application across multiple machines, we separate the system
+        into components that handle different tasks.
+    </p>
+
+    <h3>Example</h3>
+
+    <p>
+        Consider an application that initially runs all its components on
+        a single server:
+    </p>
+
+    <pre><code>             Single Server
+                   |
+        +----------+----------+
+        |          |          |
+      Web App   Database   File Storage</code></pre>
+
+    <p>
+        We can distribute these responsibilities across separate servers:
+    </p>
+
+    <pre><code>             Application Architecture
+
+        +-------------+    +-------------+
+        | Web Server  |    | Database    |
+        |             |    | Server      |
+        +-------------+    +-------------+
+                |
+                |
+        +----------------+
+        | File Storage   |
+        | Server         |
+        +----------------+</code></pre>
+
+    <p>Each node has a different responsibility:</p>
+    <ul>
+        <li><strong>Web server:</strong> Handles HTTP requests and application logic.</li>
+        <li><strong>Database server:</strong> Stores and retrieves application data.</li>
+        <li><strong>File storage server:</strong> Manages uploaded files and documents.</li>
+    </ul>
+
+    <h3>Characteristics</h3>
+    <ul>
+        <li>The number of nodes increases.</li>
+        <li>Each node performs a separate task.</li>
+        <li>Nodes are functionally different.</li>
+        <li>Responsibilities are distributed across the architecture.</li>
+    </ul>
+
+    <p>
+        Vertical partitioning reduces the workload handled by an individual
+        machine by separating application responsibilities.
+    </p>
+
+    <h3>Advantages</h3>
+    <ul>
+        <li>Each component can be optimized for its specific responsibility.</li>
+        <li>Resources can be allocated according to the needs of each component.</li>
+        <li>Some components can be upgraded independently.</li>
+        <li>Separating responsibilities can improve maintainability.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li>Communication between nodes introduces network overhead.</li>
+        <li>The architecture becomes more complex.</li>
+        <li>Failure of an individual component can affect dependent components.</li>
+        <li>Each component may still have its own scalability limit.</li>
+    </ul>
+
+    <h2>4. Horizontal Scaling (Scaling Out)</h2>
+
+    <p>
+        Horizontal scaling consists of increasing the number of nodes by
+        replicating the same application server across multiple machines.
+    </p>
+
+    <p>
+        Instead of making one server more powerful, we add more servers that
+        perform the same tasks.
+    </p>
+
+    <p>
+        Each application server is configured to execute the same application
+        and can process requests independently.
+    </p>
+
+    <h3>Example</h3>
+
+    <p>
+        Suppose an application initially runs on one application server.
+        As the number of users increases, the server becomes overloaded.
+    </p>
+
+    <p>
+        We can add more application server instances and distribute incoming
+        requests among them.
+    </p>
+
+    <pre><code>                  Users
+                    |
+                    v
+              Load Balancer
+                    |
+          +---------+---------+
+          |         |         |
+          v         v         v
+       App       App       App
+      Server 1  Server 2  Server 3</code></pre>
+
+    <p>
+        Each server performs the same tasks and provides the same application
+        functionality.
+    </p>
+
+    <h3>Characteristics</h3>
+    <ul>
+        <li>The number of nodes increases.</li>
+        <li>Nodes are replicated.</li>
+        <li>Each node performs the same tasks.</li>
+        <li>Nodes are functionally identical from the application's perspective.</li>
+        <li>A collection of nodes works together to handle the workload.</li>
+    </ul>
+
+    <h3>Advantages</h3>
+    <ul>
+        <li>Capacity can be increased by adding more servers.</li>
+        <li>Workloads can be distributed among multiple nodes.</li>
+        <li>Individual server failures can be tolerated if redundancy and
+            health management are properly configured.</li>
+        <li>It is suitable for applications with large numbers of concurrent users.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li>Requires load balancing or another request distribution mechanism.</li>
+        <li>Introduces additional infrastructure and operational complexity.</li>
+        <li>Application state must be managed carefully.</li>
+        <li>Shared resources, such as databases, can become bottlenecks.</li>
+    </ul>
+
+    <p>
+        Horizontal scaling is especially useful for applications that need
+        to support increasing traffic without depending on a single powerful
+        server.
+    </p>
+
+    <h2>5. Load Balancing</h2>
+
+    <p>
+        A load balancer is a component that distributes incoming requests
+        across multiple application servers.
+    </p>
+
+    <p>
+        When a request arrives, the load balancer determines which available
+        server should receive it.
+    </p>
+
+    <p>
+        The objective is to distribute workloads efficiently, avoid overloading
+        individual servers, and improve the availability of the application.
+    </p>
+
+    <h3>Basic architecture</h3>
+
+    <pre><code>                 Client Requests
+                       |
+                       v
+                 Load Balancer
+                       |
+          +------------+------------+
+          |            |            |
+          v            v            v
+      App Server 1 App Server 2 App Server 3
+          |            |            |
+          +------------+------------+
+                       |
+                       v
+                    Database</code></pre>
+
+    <p>
+        The client communicates with the load balancer instead of selecting
+        an application server directly.
+    </p>
+
+    <p>
+        The load balancer forwards the request to one of the available servers.
+        The selected server processes the request and returns a response.
+    </p>
+
+    <h3>Load balancing algorithms</h3>
+
+    <ul>
+        <li>
+            <strong>Round Robin:</strong> Requests are distributed sequentially
+            among the available servers.
+        </li>
+        <li>
+            <strong>Weighted Round Robin:</strong> Servers receive different
+            numbers of requests depending on their assigned weights or capacities.
+        </li>
+        <li>
+            <strong>Least Connections:</strong> A request is sent to the server
+            with the fewest active connections.
+        </li>
+        <li>
+            <strong>IP Hash:</strong> The client's IP address is used to determine
+            which server receives the request.
+        </li>
+        <li>
+            <strong>Least Response Time:</strong> Requests are directed toward
+            servers with favorable response-time and connection metrics.
+        </li>
+    </ul>
+
+    <h2>6. Types of Load Balancers</h2>
+
+    <h3>Hardware Load Balancers</h3>
+
+    <p>
+        A hardware load balancer is a dedicated physical device designed
+        to distribute network traffic.
+    </p>
+
+    <p>
+        It can provide high performance and specialized networking capabilities.
+        Hardware load balancers are commonly found in enterprise infrastructure.
+    </p>
+
+    <p>
+        Routers and other network appliances can provide traffic distribution
+        capabilities, although a router is not automatically a load balancer.
+    </p>
+
+    <h3>Software Load Balancers</h3>
+
+    <p>
+        A software load balancer is an application or service that distributes
+        requests among multiple servers.
+    </p>
+
+    <p>
+        Software load balancers are generally more customizable because their
+        behavior can be configured through software.
+    </p>
+
+    <p>Examples include:</p>
+    <ul>
+        <li>HAProxy</li>
+        <li>NGINX</li>
+        <li>Envoy</li>
+        <li>Traefik</li>
+    </ul>
+
+    <p>
+        Software load balancing can be implemented on ordinary servers or
+        virtual machines, reducing the need for dedicated physical hardware.
+    </p>
+
+    <h3>HTTP Load Balancing and HTTP Accelerators</h3>
+
+    <p>
+        HTTP load balancing distributes HTTP requests across multiple web
+        servers.
+    </p>
+
+    <p>
+        HTTP accelerators are components designed to improve the performance
+        of HTTP applications. They can use techniques such as caching,
+        connection management, compression, and request optimization.
+    </p>
+
+    <p>
+        An HTTP accelerator can be combined with a load balancer, although
+        they have different primary responsibilities.
+    </p>
+
+    <h2>7. Load Balancer Redundancy and High Availability</h2>
+
+    <p>
+        A load balancer can itself become a single point of failure.
+        If the only load balancer stops working, clients may no longer
+        be able to reach the application servers.
+    </p>
+
+    <p>
+        To avoid this problem, an architecture can use multiple load balancers.
+        These can be configured using Active-Passive or Active-Active strategies.
+    </p>
+
+    <h3>7.1 Active-Passive Configuration</h3>
+
+    <p>
+        In an Active-Passive configuration, one load balancer handles incoming
+        requests while another remains available as a backup.
+    </p>
+
+    <p>
+        If the active load balancer fails, the passive load balancer takes over.
+    </p>
+
+    <pre><code>                 Client Requests
+                       |
+                       v
+                Active Load Balancer
+                       |
+                  Application
+                    Servers
+
+                Passive Load Balancer
+                    (Standby)</code></pre>
+
+    <p>Characteristics:</p>
+    <ul>
+        <li>Only one load balancer actively handles traffic under normal conditions.</li>
+        <li>The secondary load balancer waits as a backup.</li>
+        <li>Failover mechanisms detect failures and transfer responsibility.</li>
+        <li>Some resources remain unused during normal operation.</li>
+    </ul>
+
+    <h3>7.2 Active-Active Configuration</h3>
+
+    <p>
+        In an Active-Active configuration, multiple load balancers operate
+        simultaneously and handle incoming traffic.
+    </p>
+
+    <p>
+        Both load balancers participate in distributing requests. If one
+        fails, the remaining load balancer or balancers can continue
+        handling traffic, provided sufficient capacity is available.
+    </p>
+
+    <pre><code>                  Client Requests
+                        |
+               +--------+--------+
+               |                 |
+               v                 v
+          Load Balancer 1   Load Balancer 2
+               |                 |
+               +--------+--------+
+                        |
+                Application Servers</code></pre>
+
+    <p>Characteristics:</p>
+    <ul>
+        <li>Multiple load balancers actively process requests.</li>
+        <li>Resources are used simultaneously.</li>
+        <li>Traffic can be distributed across the load balancers.</li>
+        <li>Failure of one load balancer does not necessarily interrupt the service.</li>
+    </ul>
+
+    <p>
+        Both configurations require a mechanism that allows clients or the
+        network to reach an available load balancer. Examples include virtual
+        IP addresses, DNS-based routing, and external network infrastructure.
+    </p>
+
+    <h2>8. Database Replication</h2>
+
+    <p>
+        Database replication consists of maintaining copies of data across
+        multiple database servers.
+    </p>
+
+    <p>
+        It is commonly used to improve read scalability, availability,
+        and fault tolerance.
+    </p>
+
+    <p>
+        A common architecture uses one primary database (master) and one or
+        more replicas (slaves).
+    </p>
+
+    <ul>
+        <li><strong>Master / Primary:</strong> Receives write operations and
+            maintains the authoritative data.</li>
+        <li><strong>Slave / Replica:</strong> Receives replicated changes from
+            the primary database and can serve read requests, depending on
+            the replication configuration.</li>
+    </ul>
+
+    <p>
+        The terms primary and replica are more commonly used in modern
+        database documentation than master and slave.
+    </p>
+
+    <h3>Basic replication architecture</h3>
+
+    <pre><code>                 Application
+                      |
+                      v
+               Primary Database
+                      |
+            Replication Process
+                /         \
+               v           v
+         Replica 1     Replica 2</code></pre>
+
+    <p>
+        The application sends write operations to the primary database.
+        Changes are then propagated to the replicas.
+    </p>
+
+    <h2>9. Asynchronous Replication</h2>
+
+    <p>
+        Asynchronous replication means that the primary database does not
+        wait for replicas to confirm that they have received or applied
+        the changes before responding to the client.
+    </p>
+
+    <h3>Workflow</h3>
+    <ol>
+        <li>The application sends a write request to the primary database.</li>
+        <li>The primary database updates its own data.</li>
+        <li>The primary confirms the operation to the client.</li>
+        <li>Replication occurs from the primary to the replicas asynchronously.</li>
+    </ol>
+
+    <pre><code>Application
+     |
+     | WRITE
+     v
+Primary Database
+     |
+     | Update successful
+     v
+Application receives response
+
+     |
+     | Asynchronous replication
+     v
+Replica Database(s)</code></pre>
+
+    <h3>Advantages</h3>
+    <ul>
+        <li>Faster response times for write operations.</li>
+        <li>The primary does not need to wait for every replica.</li>
+        <li>Can support geographically distributed replicas.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li>Replicas may temporarily contain outdated data.</li>
+        <li>Replication lag can cause inconsistent reads.</li>
+        <li>If the primary fails before changes are replicated, some recent
+            transactions may be lost during recovery or failover.</li>
+    </ul>
+
+    <p>
+        This is an example of eventual consistency: replicas are expected
+        to converge toward the primary's data, but they may not be identical
+        at every moment.
+    </p>
+
+    <h2>10. Synchronous Replication</h2>
+
+    <p>
+        Synchronous replication means that the primary waits for the required
+        replicas to acknowledge the replication operation before confirming
+        the transaction to the client.
+    </p>
+
+    <h3>Workflow</h3>
+    <ol>
+        <li>The application sends a write request to the primary database.</li>
+        <li>The primary updates its data.</li>
+        <li>The primary sends the changes to the replicas.</li>
+        <li>The required replicas acknowledge the operation.</li>
+        <li>The primary confirms the transaction to the client.</li>
+    </ol>
+
+    <pre><code>Application
+     |
+     | WRITE
+     v
+Primary Database
+     |
+     | Replicate changes
+     +--------------------+
+     |                    |
+     v                    v
+ Replica 1             Replica 2
+     |                    |
+     +---------+----------+
+               |
+       Acknowledgments
+               |
+               v
+     Primary confirms write
+               |
+               v
+          Application</code></pre>
+
+    <h3>Advantages</h3>
+    <ul>
+        <li>Provides stronger consistency guarantees.</li>
+        <li>Can reduce the risk of losing acknowledged transactions.</li>
+        <li>Useful when maintaining replicated data is critical.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li>Slower response times because the primary must wait for acknowledgments.</li>
+        <li>Network latency affects transaction performance.</li>
+        <li>Replica failures or communication problems can delay or block writes,
+            depending on the configuration.</li>
+    </ul>
+
+    <p>
+        Important: Synchronous replication does not always mean every replica
+        has applied the transaction to its data files before the client receives
+        a response. Some database systems acknowledge durable receipt of the
+        transaction log rather than completed application of the changes.
+    </p>
+
+    <h2>11. Replication at the RDBMS Level</h2>
+
+    <p>
+        RDBMS stands for Relational Database Management System. It is software
+        used to create, manage, and query relational databases.
+    </p>
+
+    <p>
+        Examples include PostgreSQL, MySQL, Oracle Database, and Microsoft SQL Server.
+    </p>
+
+    <p>
+        Replication at the RDBMS level uses replication capabilities provided
+        natively by the database management system or through supported
+        database-specific tools.
+    </p>
+
+    <p>
+        The database system manages the replication process, rather than
+        requiring the application to manually copy every change.
+    </p>
+
+    <h3>Application responsibilities</h3>
+
+    <p>A common architecture follows these rules:</p>
+    <ul>
+        <li><strong>Writes:</strong> Send write operations to the primary database.</li>
+        <li><strong>Reads:</strong> Send ordinary read operations to replicas.</li>
+        <li><strong>Critical reads:</strong> Send reads requiring the latest committed
+            data to the primary database.</li>
+    </ul>
+
+    <p>
+        For example, after a user updates their account information, the
+        application may read the updated information from the primary database
+        to avoid receiving stale data from a replica.
+    </p>
+
+    <h3>Advantages</h3>
+    <ul>
+        <li>Uses database-native replication mechanisms.</li>
+        <li>Can provide efficient and reliable replication.</li>
+        <li>May support advanced features such as transaction log replication,
+            monitoring, and failover.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li>Configuration depends on the selected RDBMS.</li>
+        <li>Database administration becomes more complex.</li>
+        <li>The application may need routing logic to distinguish reads and writes.</li>
+    </ul>
+
+    <h2>12. Replication at the Driver Level</h2>
+
+    <p>
+        Replication at the driver level uses a database driver or middleware
+        component to distribute database operations across multiple database
+        connections.
+    </p>
+
+    <p>
+        The driver acts as an intermediary between the application and the
+        database servers.
+    </p>
+
+    <h3>Typical responsibilities</h3>
+    <ul>
+        <li>Send writes to the primary or to all configured databases, depending
+            on the replication strategy.</li>
+        <li>Distribute read operations across available database connections.</li>
+        <li>Route critical reads to the primary database.</li>
+    </ul>
+
+    <h3>Advantages</h3>
+    <ul>
+        <li>Can provide a database-independent routing abstraction.</li>
+        <li>May work with multiple database systems when compatible drivers exist.</li>
+        <li>Allows applications to centralize some read/write routing logic.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li>It may be slower because the driver adds an additional processing layer.</li>
+        <li>It may be less reliable if the driver cannot correctly manage failures,
+            transactions, or replication states.</li>
+        <li>The driver often has limited knowledge of the actual data and database
+            consistency requirements.</li>
+        <li>Some operations, such as complex transactions, may require special handling.</li>
+    </ul>
+
+    <p>
+        The driver may know whether a query is a read or write, but it does not
+        necessarily understand the application's business rules or whether a
+        particular read requires strongly consistent data.
+    </p>
+
+    <h2>13. Real Application Cluster (RAC)</h2>
+
+    <p>
+        Real Application Clusters (RAC) is an Oracle Database architecture
+        that allows multiple database server instances to access a shared
+        database.
+    </p>
+
+    <p>
+        Instead of maintaining separate database copies through conventional
+        primary-replica replication, the instances work together to access
+        the same database storage.
+    </p>
+
+    <h3>Architecture</h3>
+
+    <pre><code>          Application Connections
+                    |
+          +---------+---------+
+          |         |         |
+          v         v         v
+       Database  Database  Database
+       Instance  Instance  Instance
+          1         2         3
+          |         |         |
+          +---------+---------+
+                    |
+                    v
+             Shared Storage
+                 (SAN)</code></pre>
+
+    <p>
+        SAN stands for Storage Area Network. It provides shared block-level
+        storage that can be accessed by multiple database servers.
+    </p>
+
+    <p>
+        All database instances access the same underlying database files.
+        The architecture requires coordination mechanisms and a clustered
+        filesystem or storage management technology designed for shared access.
+    </p>
+
+    <h3>Characteristics</h3>
+    <ul>
+        <li>Multiple database instances operate as a cluster.</li>
+        <li>Instances access common database storage.</li>
+        <li>Workloads can be distributed across instances.</li>
+        <li>Cluster coordination is required to maintain consistency.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li>Infrastructure can be expensive.</li>
+        <li>Requires specialized administration and configuration.</li>
+        <li>Licensing costs can be significant.</li>
+        <li>It is a vendor-specific architecture rather than a general-purpose
+            database replication technique.</li>
+    </ul>
+
+    <p>
+        Oracle RAC is an Oracle-specific clustering solution. It should not
+        be confused with ordinary master-replica replication.
+    </p>
+
+    <h2>14. Database Replication Recommendations</h2>
+
+    <p>
+        When selecting a replication strategy, it is useful to prefer database
+        systems that provide native support for replication when their features
+        satisfy the application's requirements.
+    </p>
+
+    <p>Important considerations include:</p>
+    <ul>
+        <li>Whether the database supports primary-replica replication natively.</li>
+        <li>Whether synchronous or asynchronous replication is required.</li>
+        <li>How replication lag is monitored.</li>
+        <li>How failover is handled when the primary becomes unavailable.</li>
+        <li>Whether the application needs strong consistency for particular reads.</li>
+        <li>Whether the system can tolerate temporary unavailability during failures.</li>
+    </ul>
+
+    <p>
+        The application should implement an appropriate write and read routing
+        strategy. Critical reads should not be sent to replicas if replication
+        lag could produce incorrect results.
+    </p>
+
+    <h2>15. Vertical Database Partitioning</h2>
+
+    <p>
+        Vertical database partitioning consists of separating a database by
+        columns or groups of tables and distributing those parts across
+        different databases or database servers.
+    </p>
+
+    <p>
+        It is also commonly called database sharding by functionality or
+        database decomposition, depending on the architecture.
+    </p>
+
+    <h3>Example: Separating tables by responsibility</h3>
+
+    <p>
+        Suppose an application has one database containing the following tables:
+    </p>
+
+    <pre><code>Original Database
+    |
+    +-- Users
+    +-- Products
+    +-- Orders
+    +-- Payments
+    +-- Inventory
+    +-- Notifications</code></pre>
+
+    <p>
+        We can distribute groups of tables into separate databases according
+        to their responsibilities.
+    </p>
+
+    <pre><code>Application Cluster
+        |
+        +--------------------+
+        |                    |
+        v                    v
+   Database Cluster 1   Database Cluster 2
+        |                    |
+   +----+------+        +----+------+
+   |           |        |           |
+ Users       Orders   Payments   Inventory
+ Products             Notifications</code></pre>
+
+    <p>For example:</p>
+    <ul>
+        <li><strong>Database Cluster 1:</strong> Stores users, products, and orders.</li>
+        <li><strong>Database Cluster 2:</strong> Stores payments, inventory, and notifications.</li>
+    </ul>
+
+    <h3>Advantages</h3>
+    <ul>
+        <li>Separates different data responsibilities.</li>
+        <li>Allows databases to be optimized independently.</li>
+        <li>Reduces the workload handled by a single database server.</li>
+        <li>Can support independent scaling of different application domains.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li>Cross-database SQL joins become more complicated.</li>
+        <li>Referential integrity across separate databases cannot generally
+            be enforced using ordinary foreign keys.</li>
+        <li>Transactions involving multiple databases become more complex.</li>
+        <li>Application logic may need to coordinate operations across databases.</li>
+        <li>Each database can still reach its own capacity limit.</li>
+    </ul>
+
+    <p>
+        For example, if the application needs to retrieve information from
+        the Users database and the Payments database simultaneously, it may
+        need to perform separate queries and combine the results in the
+        application layer.
+    </p>
+
+    <p>
+        This is one reason why vertical partitioning introduces architectural
+        complexity.
+    </p>
+
+    <h2>16. Horizontal Database Partitioning</h2>
+
+    <p>
+        Horizontal database partitioning divides a table into multiple subsets
+        of rows. Each subset contains the same columns but stores different
+        records.
+    </p>
+
+    <p>
+        This is commonly called horizontal sharding when the subsets are
+        distributed across independent database servers.
+    </p>
+
+    <h3>Why is horizontal partitioning important?</h3>
+
+    <p>
+        Imagine a database table containing 3 million user records.
+        As the application grows, storing and processing all records on
+        one database server may become inefficient or exceed the server's
+        available capacity.
+    </p>
+
+    <p>
+        We can divide the records into multiple database partitions.
+        Each database stores a subset of the rows.
+    </p>
+
+    <h3>Example</h3>
+
+    <p>Suppose the original Users table contains 3 million records:</p>
+
+    <pre><code>Users Table
+    |
+    +-- User 1
+    +-- User 2
+    +-- User 3
+    ...
+    +-- User 3,000,000</code></pre>
+
+    <p>
+        We can distribute the records across three database servers:
+    </p>
+
+    <pre><code>              Users Database
+                     |
+           +---------+---------+
+           |         |         |
+           v         v         v
+        Database  Database  Database
+           1         2         3
+           |         |         |
+       Users 1   Users 2   Users 3
+       Million   Million   Million
+       Rows      Rows      Rows</code></pre>
+
+    <p>
+        Each database contains the same table structure but stores different
+        user records.
+    </p>
+
+    <h3>Partitioning strategies</h3>
+
+    <ul>
+        <li>
+            <strong>Range-based partitioning:</strong> Records are assigned
+            according to ranges of values, such as user IDs.
+        </li>
+        <li>
+            <strong>Hash-based partitioning:</strong> A hash function determines
+            which database stores each record.
+        </li>
+        <li>
+            <strong>List-based partitioning:</strong> Records are assigned
+            according to predefined categories or values.
+        </li>
+        <li>
+            <strong>Geographical partitioning:</strong> Records are distributed
+            according to the geographical region associated with them.
+        </li>
+    </ul>
+
+    <h3>Example: Hash-based sharding</h3>
+
+    <pre><code>shard_number = hash(user_id) % 3
+
+if shard_number == 0:
+    database = database_1
+elif shard_number == 1:
+    database = database_2
+else:
+    database = database_3</code></pre>
+
+    <p>
+        The application uses the user's ID to determine which database
+        contains the corresponding record.
+    </p>
+
+    <h3>Advantages</h3>
+    <ul>
+        <li>Distributes large datasets across multiple servers.</li>
+        <li>Reduces the amount of data managed by each individual database.</li>
+        <li>Can increase storage and processing capacity.</li>
+        <li>Allows different partitions to operate independently.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li>Queries involving records from different partitions become more complex.</li>
+        <li>Global SQL joins may require application-level processing or
+            specialized distributed database support.</li>
+        <li>Rebalancing data when adding or removing shards can be difficult.</li>
+        <li>Maintaining relationships and referential integrity across shards
+            requires additional coordination.</li>
+        <li>The application needs a strategy to locate the correct partition.</li>
+    </ul>
+
+    <h2>17. Proxy Layer for Database Partitioning</h2>
+
+    <p>
+        When data is distributed across multiple database servers, the
+        application needs to know where each record is stored.
+    </p>
+
+    <p>
+        A proxy or routing layer can act as an intermediary between the
+        application and the database servers.
+    </p>
+
+    <h3>Architecture</h3>
+
+    <pre><code>              Application
+                   |
+                   v
+             Database Proxy
+                   |
+          +--------+--------+
+          |        |        |
+          v        v        v
+       Shard 1  Shard 2  Shard 3</code></pre>
+
+    <p>
+        The proxy receives database requests, determines the appropriate
+        destination, and forwards the query to the corresponding shard.
+    </p>
+
+    <p>Its responsibilities may include:</p>
+    <ul>
+        <li>Routing queries to the correct database.</li>
+        <li>Managing connections to database servers.</li>
+        <li>Distributing requests when appropriate.</li>
+        <li>Abstracting some database topology details from the application.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li>Introduces another component that must be maintained.</li>
+        <li>Can become a bottleneck if it does not scale appropriately.</li>
+        <li>Complex queries across multiple shards may still require additional processing.</li>
+        <li>Some SQL operations, such as global joins and unions, may need to
+            be coordinated or performed in the application layer.</li>
+    </ul>
+
+    <p>
+        A proxy does not automatically solve every distributed query problem.
+        The architecture still needs a clear partitioning strategy and rules
+        for handling operations across shards.
+    </p>
+
+    <h2>18. Combining Vertical and Horizontal Database Partitioning</h2>
+
+    <p>
+        Vertical and horizontal partitioning can be combined to distribute
+        data according to both its responsibility and its volume.
+    </p>
+
+    <p>
+        First, the database can be separated into different functional groups.
+        Then, each group can be horizontally partitioned if its dataset
+        becomes too large.
+    </p>
+
+    <h3>Example</h3>
+
+    <p>
+        Consider an e-commerce application that separates its data into
+        different functional databases:
+    </p>
+
+    <pre><code>                 Application Cluster
+                         |
+             +-----------+-----------+
+             |                       |
+             v                       v
+        User Database          Order Database
+             |                       |
+       +-----+-----+           +-----+-----+
+       |     |     |           |     |     |
+       v     v     v           v     v     v
+     Shard Shard Shard       Shard Shard Shard
+       1     2     3           1     2     3</code></pre>
+
+    <p>
+        The User Database is vertically separated from the Order Database
+        because they represent different responsibilities.
+    </p>
+
+    <p>
+        Each database is then horizontally partitioned into multiple shards
+        to distribute its records.
+    </p>
+
+    <h3>Advantages</h3>
+    <ul>
+        <li>Supports independent scaling of different data domains.</li>
+        <li>Distributes large datasets across multiple database servers.</li>
+        <li>Allows different partitioning strategies for different types of data.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li>Increases architectural complexity.</li>
+        <li>Requires more sophisticated data routing.</li>
+        <li>Cross-database queries and transactions become more difficult.</li>
+        <li>Monitoring, backups, and recovery require coordination across databases.</li>
+    </ul>
+
+    <h2>19. Separation of User Sets</h2>
+
+    <p>
+        At this stage, instead of considering the application as one deployment
+        serving every user, we consider each deployment as an independent set
+        serving a specific collection of users.
+    </p>
+
+    <p>
+        This approach distributes users across separate application deployments.
+        Each deployment can have its own application servers and database
+        infrastructure.
+    </p>
+
+    <h3>Basic architecture</h3>
+
+    <pre><code>                    Users
+                      |
+                      v
+                Global Redirector
+                      |
+           +----------+----------+
+           |                     |
+           v                     v
+      Deployment 1          Deployment 2
+           |                     |
+      +----+----+           +----+----+
+      |         |           |         |
+      v         v           v         v
+   App       Database     App       Database
+   Cluster   Cluster      Cluster   Cluster
+      |         |           |         |
+   User Set A              User Set B</code></pre>
+
+    <h3>Global Redirector</h3>
+
+    <p>
+        A global redirector is a component that directs incoming users or
+        requests toward the appropriate deployment.
+    </p>
+
+    <p>
+        It can determine the destination based on criteria such as:
+    </p>
+
+    <ul>
+        <li>User identity.</li>
+        <li>Geographical location.</li>
+        <li>Tenant or organization.</li>
+        <li>Application capacity.</li>
+        <li>Deployment availability.</li>
+    </ul>
+
+    <p>
+        For example, an application may have two independent deployments.
+        Users belonging to group A are directed to deployment 1, while
+        users belonging to group B are directed to deployment 2.
+    </p>
+
+    <p>
+        This approach can reduce the workload handled by each deployment
+        and provide greater isolation between user groups.
+    </p>
+
+    <h3>Advantages</h3>
+    <ul>
+        <li>Each deployment serves a smaller collection of users.</li>
+        <li>Deployments can be managed independently.</li>
+        <li>Failures in one deployment may have a more limited impact.</li>
+        <li>Capacity can be increased by creating additional deployments.</li>
+        <li>Can support geographical distribution and tenant isolation.</li>
+    </ul>
+
+    <h3>Disadvantages</h3>
+    <ul>
+        <li>Requires a mechanism to identify and route users correctly.</li>
+        <li>Infrastructure and operational costs increase.</li>
+        <li>Managing application versions across deployments can be complex.</li>
+        <li>Data synchronization may be necessary if users share information
+            across deployments.</li>
+        <li>The global redirector itself must be highly available.</li>
+    </ul>
+
+    <h2>20. Comparison of Scalability Strategies</h2>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Strategy</th>
+                <th>What Changes?</th>
+                <th>Node Characteristics</th>
+                <th>Main Objective</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Vertical Scaling</td>
+                <td>Hardware resources of an existing server.</td>
+                <td>Same number of nodes.</td>
+                <td>Increase the capacity of one machine.</td>
+            </tr>
+            <tr>
+                <td>Vertical Partitioning</td>
+                <td>Responsibilities are distributed across nodes.</td>
+                <td>Nodes perform different tasks.</td>
+                <td>Separate application functions.</td>
+            </tr>
+            <tr>
+                <td>Horizontal Scaling</td>
+                <td>Number of replicated application servers.</td>
+                <td>Nodes perform the same tasks.</td>
+                <td>Distribute incoming workload.</td>
+            </tr>
+            <tr>
+                <td>Database Replication</td>
+                <td>Copies of data are maintained across servers.</td>
+                <td>Primary and replica roles.</td>
+                <td>Improve read scalability and availability.</td>
+            </tr>
+            <tr>
+                <td>Vertical DB Partitioning</td>
+                <td>Tables or columns are separated.</td>
+                <td>Different databases store different data responsibilities.</td>
+                <td>Separate data domains.</td>
+            </tr>
+            <tr>
+                <td>Horizontal DB Partitioning</td>
+                <td>Rows are distributed across partitions.</td>
+                <td>Partitions store different subsets of records.</td>
+                <td>Distribute large datasets.</td>
+            </tr>
+            <tr>
+                <td>Separation of User Sets</td>
+                <td>Users are assigned to separate deployments.</td>
+                <td>Each deployment serves a user group.</td>
+                <td>Isolate and distribute application workloads.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>21. Final Considerations</h2>
+
+    <ul>
+        <li>
+            Vertical scaling increases the resources of one server, but its
+            capacity is limited by hardware and cost.
+        </li>
+        <li>
+            Vertical partitioning separates application responsibilities
+            across different nodes.
+        </li>
+        <li>
+            Horizontal scaling replicates application servers and uses
+            load balancing to distribute requests.
+        </li>
+        <li>
+            Load balancers must also be protected against failure through
+            redundancy and high-availability configurations.
+        </li>
+        <li>
+            Asynchronous replication improves write response times but can
+            expose clients to stale data.
+        </li>
+        <li>
+            Synchronous replication provides stronger consistency guarantees
+            at the cost of additional latency and availability trade-offs.
+        </li>
+        <li>
+            Database replication creates copies of data, while database
+            partitioning divides data into separate subsets.
+        </li>
+        <li>
+            Vertical database partitioning separates data by responsibility;
+            horizontal partitioning distributes records.
+        </li>
+        <li>
+            A proxy or routing layer can simplify communication with distributed
+            databases, but does not eliminate the complexity of cross-shard queries.
+        </li>
+        <li>
+            Separation of user sets distributes users across independent
+            deployments through a global routing mechanism.
+        </li>
+    </ul>
+
+</body>
+</html>

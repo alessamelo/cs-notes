@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="..\..\style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Unit 3 - Docker</title>
+</head>
+<body>
+<header>
+<h1>Docker</h1>
+
+</header>
+<main><a href="..\index.html">← Back to Web Applications</a>
+
+<br>
+    <h2>1. What is Docker?</h2>
+    <p>
+        Docker is a platform used to develop, package, distribute, and run applications
+        inside containers. Containers provide isolated environments in which an
+        application and its dependencies can execute consistently across different
+        systems.
+    </p>
+    <p>
+        Instead of installing every dependency directly on the host operating system,
+        developers can package the application, its libraries, runtime, and configuration
+        into a Docker image. This image can then be used to create containers.
+    </p>
+
+    <h3>Why use Docker?</h3>
+    <ul>
+        <li><strong>Portability:</strong> Applications can run in different environments
+            using the same image, provided the host supports the required architecture
+            and runtime features.</li>
+        <li><strong>Isolation:</strong> Containers isolate processes, filesystems, and
+            network resources from other containers and the host.</li>
+        <li><strong>Reproducibility:</strong> The same image can be used to create
+            consistent application environments.</li>
+        <li><strong>Resource efficiency:</strong> Containers share the host operating
+            system kernel instead of requiring a complete guest operating system for
+            every application.</li>
+        <li><strong>Scalability:</strong> Multiple instances of an application can be
+            created to handle additional workloads.</li>
+    </ul>
+
+    <h2>2. Docker Architecture and Terminology</h2>
+
+    <h3>Docker Engine</h3>
+    <p>
+        Docker Engine is the core technology responsible for building and running
+        containers. It includes the Docker daemon, an API, and the Docker CLI.
+    </p>
+    <ul>
+        <li><strong>Docker daemon (dockerd):</strong> Manages Docker objects such as
+            images, containers, networks, and volumes.</li>
+        <li><strong>Docker CLI:</strong> Allows users to interact with Docker through
+            commands such as <code>docker build</code>, <code>docker run</code>, and
+            <code>docker pull</code>.</li>
+        <li><strong>Docker API:</strong> Provides an interface through which clients
+            communicate with the Docker daemon.</li>
+    </ul>
+
+    <h3>Container</h3>
+    <p>
+        A container is a running instance of a Docker image. It is an isolated process
+        with its own filesystem view, network configuration, and resource constraints.
+    </p>
+    <p>
+        A container is not a complete virtual machine. It shares the host operating
+        system kernel, which makes it generally lighter than a virtual machine.
+    </p>
+    <p>
+        Multiple containers can run on the same host, even when they execute different
+        applications or services.
+    </p>
+
+    <h3>Node</h3>
+    <p>
+        In Docker Swarm, a node is a Docker Engine instance participating in the swarm.
+        A node can be a physical machine or a virtual machine.
+    </p>
+    <p>There are two main types of nodes:</p>
+    <ul>
+        <li><strong>Manager node:</strong> Maintains the swarm's desired state,
+            coordinates the cluster, and schedules services on nodes. It can also
+            execute workloads.</li>
+        <li><strong>Worker node:</strong> Receives and executes tasks assigned by
+            manager nodes. It does not participate in managing the swarm state.</li>
+    </ul>
+
+    <h3>Swarm</h3>
+    <p>
+        Docker Swarm is Docker's native container orchestration system. A swarm is a
+        cluster of Docker Engines (nodes) that work together to deploy and manage
+        services.
+    </p>
+    <p>Swarm provides features such as:</p>
+    <ul>
+        <li><strong>Service orchestration:</strong> Defines and manages applications
+            running across the cluster.</li>
+        <li><strong>Scaling:</strong> Allows the number of service replicas to be
+            increased or decreased.</li>
+        <li><strong>Load balancing:</strong> Distributes incoming traffic among
+            available service tasks.</li>
+        <li><strong>Desired state management:</strong> Attempts to maintain the
+            specified number of running replicas.</li>
+        <li><strong>Fault recovery:</strong> Can reschedule tasks when a node or
+            container becomes unavailable.</li>
+    </ul>
+
+    <h3>Service and Task in Docker Swarm</h3>
+    <p>
+        A service defines the desired state of an application in a swarm. It specifies
+        which image to use, how many replicas should run, which ports should be
+        published, and other deployment settings.
+    </p>
+    <p>
+        A task is an individual unit of work created by a service. Each task runs a
+        container on a swarm node.
+    </p>
+    <p>
+        For example, a service configured with three replicas attempts to maintain
+        three running container instances across the available nodes.
+    </p>
+
+    <h2>3. Docker and Microservices</h2>
+    <p>
+        Docker is frequently used to deploy applications following a microservices
+        architecture. However, a container and a microservice are not the same thing.
+    </p>
+    <ul>
+        <li><strong>Container:</strong> A technology for packaging and running an
+            application in an isolated environment.</li>
+        <li><strong>Microservice:</strong> An architectural approach in which an
+            application is divided into small, independently deployable services,
+            each responsible for a specific business capability.</li>
+    </ul>
+    <p>
+        A container can host a microservice, but the concepts are different. A
+        microservice could also run without Docker, and a container could run an
+        application that is not designed as a microservice.
+    </p>
+
+    <h3>Example: Application with multiple services</h3>
+    <p>
+        Consider an application that provides an AI-powered chatbot. Instead of
+        running everything in one container, the application can be divided into
+        independent services:
+    </p>
+    <ul>
+        <li><strong>Frontend container:</strong> Hosts the web interface.</li>
+        <li><strong>Backend container:</strong> Handles API requests and business logic.</li>
+        <li><strong>AI agent container:</strong> Executes the chatbot's agent logic
+            and communicates with an LLM.</li>
+        <li><strong>Database container:</strong> Stores user information and
+            application data.</li>
+        <li><strong>Cache container:</strong> Stores temporary information to improve
+            performance.</li>
+    </ul>
+    <p>
+        Each service can have its own container and communicate with the others
+        through a network. This separation allows services to be developed,
+        maintained, scaled, and deployed independently.
+    </p>
+    <p>
+        It is not mandatory to use exactly one container per microservice. Some
+        architectures use multiple containers for a single service, while others
+        run several closely related processes together when appropriate.
+    </p>
+
+    <h2>4. Docker Images</h2>
+    <p>
+        A Docker image is a read-only template used to create containers. It contains
+        the application, its dependencies, runtime, filesystem, and configuration
+        required to start the application.
+    </p>
+    <p>
+        An image is composed of a series of layers stacked on top of each other.
+        Each layer represents filesystem changes introduced during the image build.
+    </p>
+
+    <h3>Image layers</h3>
+    <p>
+        Docker images use a layered filesystem. Layers can be reused between images,
+        reducing storage requirements and making image distribution more efficient.
+    </p>
+    <p>For example, an image could contain the following layers:</p>
+    <ol>
+        <li>Base operating system filesystem.</li>
+        <li>Python runtime.</li>
+        <li>Application dependencies.</li>
+        <li>Application source code.</li>
+        <li>Configuration and startup instructions.</li>
+    </ol>
+    <p>
+        Image layers are immutable. When a container is created, Docker adds a
+        writable container layer on top of the image layers. Changes made while the
+        container runs are stored in this writable layer, not in the original image.
+    </p>
+    <p>
+        Therefore, an image itself does not maintain the runtime state of a container.
+        If a container is deleted, changes stored only in its writable layer are
+        normally lost.
+    </p>
+
+    <h3>What if we want to modify an existing image?</h3>
+    <p>
+        Suppose we have an image containing Python, but we want to add additional
+        libraries or files.
+    </p>
+    <p>There are two common approaches:</p>
+
+    <h4>Approach 1: Modify a container and commit the changes</h4>
+    <ol>
+        <li>Download or select an existing image.</li>
+        <li>Create a container from that image.</li>
+        <li>Execute commands inside the running container to modify its environment.</li>
+        <li>Use <code>docker commit</code> to create a new image from the container's
+            current filesystem state.</li>
+    </ol>
+    <pre><code># Download a Python image
+docker pull python:3.12
+
+# Create and enter a container
+docker run -it --name my-python python:3.12 bash
+
+# Inside the container, install a library
+pip install requests
+
+# Exit the container
+exit
+
+# Create a new image from the modified container
+docker commit my-python python-custom:1.0
+
+# Run a container from the new image
+docker run -it python-custom:1.0 python</code></pre>
+    <p>
+        This approach is useful for experimentation, but it does not document the
+        modifications in a reproducible way. The resulting image may be difficult
+        to rebuild later.
+    </p>
+
+    <h4>Approach 2: Build a new image using a Dockerfile</h4>
+    <p>
+        This is the recommended approach for maintaining reproducible images.
+        Instead of manually modifying a container, we describe the required changes
+        in a Dockerfile and build a new image.
+    </p>
+
+    <h2>5. Dockerfile</h2>
+    <p>
+        A Dockerfile is a text document containing instructions that Docker uses
+        to automatically build an image.
+    </p>
+    <p>
+        It describes the steps required to construct the application environment,
+        such as selecting a base image, copying files, installing dependencies,
+        defining environment variables, and specifying the startup command.
+    </p>
+
+    <h3>Common Dockerfile instructions</h3>
+    <ul>
+        <li><code>FROM</code>: Specifies the base image.</li>
+        <li><code>WORKDIR</code>: Sets the working directory inside the image.</li>
+        <li><code>COPY</code>: Copies files from the build context into the image.</li>
+        <li><code>ADD</code>: Copies files and supports additional operations, such as
+            extracting local archives.</li>
+        <li><code>RUN</code>: Executes commands during the image build process.</li>
+        <li><code>ENV</code>: Defines environment variables.</li>
+        <li><code>EXPOSE</code>: Documents the port on which the application is
+            expected to listen. It does not publish the port to the host by itself.</li>
+        <li><code>CMD</code>: Defines the default command executed when a container
+            starts.</li>
+        <li><code>ENTRYPOINT</code>: Defines the main executable of the container.</li>
+        <li><code>ARG</code>: Defines build-time variables.</li>
+        <li><code>USER</code>: Specifies the user used to execute subsequent
+            instructions and the application.</li>
+        <li><code>VOLUME</code>: Declares a mount point for persistent or externally
+            managed data.</li>
+    </ul>
+
+    <h3>Example: Building a Python image</h3>
+    <p>Suppose our project has the following structure:</p>
+    <pre><code>my-project/
+    ├── app.py
+    ├── requirements.txt
+    └── Dockerfile</code></pre>
+
+    <p>Dockerfile:</p>
+    <pre><code># Select the base image
+FROM python:3.12-slim
+
+# Set the working directory
+WORKDIR /app
+
+# Copy dependency definitions
+COPY requirements.txt .
+
+# Install dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application files
+COPY . .
+
+# Document the application port
+EXPOSE 8000
+
+# Start the application
+CMD ["python", "app.py"]</code></pre>
+
+    <p>Build the image:</p>
+    <pre><code>docker build -t my-python-app:1.0 .</code></pre>
+    <p>
+        The <code>-t</code> option assigns a name and tag to the image. The dot
+        indicates that the current directory is the build context, meaning Docker
+        can access the files in that directory when building the image.
+    </p>
+    <p>Run a container from the image:</p>
+    <pre><code>docker run my-python-app:1.0</code></pre>
+
+    <h2>6. Docker Registry and Docker Hub</h2>
+
+    <h3>Docker Registry</h3>
+    <p>
+        A Docker registry is a hosted service that stores and distributes Docker
+        images. Images are organized into repositories, and repositories can contain
+        multiple image versions identified by tags.
+    </p>
+    <p>
+        A registry allows developers to upload images and retrieve them from
+        different machines or environments.
+    </p>
+
+    <h3>Docker Hub</h3>
+    <p>
+        Docker Hub is Docker's default public registry service. It provides a web
+        interface for browsing repositories and managing images.
+    </p>
+    <p>Docker Hub allows users to:</p>
+    <ul>
+        <li>Find publicly available images.</li>
+        <li>Create repositories for their own images.</li>
+        <li>Upload and download images.</li>
+        <li>Maintain public and private repositories.</li>
+        <li>Distribute images to other developers or deployment environments.</li>
+    </ul>
+    <p>
+        Docker Hub is not the only registry. Other options include GitHub Container
+        Registry (GHCR), Amazon Elastic Container Registry (ECR), and Google Artifact
+        Registry.
+    </p>
+    <p>
+        GitHub can store Docker images through GitHub Container Registry. This is
+        different from storing the application's source code in a normal GitHub
+        repository.
+    </p>
+
+    <h3>Docker image workflow</h3>
+    <p>A typical workflow is:</p>
+    <ol>
+        <li>Build an image locally.</li>
+        <li>Tag the image with the registry and repository name.</li>
+        <li>Authenticate with the registry.</li>
+        <li>Push the image to the registry.</li>
+        <li>Pull the image from another machine or deployment environment.</li>
+    </ol>
+
+    <pre><code># Build an image
+docker build -t myapp:1.0 .
+
+# Tag the image for Docker Hub
+docker tag myapp:1.0 username/myapp:1.0
+
+# Authenticate
+docker login
+
+# Upload the image
+docker push username/myapp:1.0
+
+# Download the image on another machine
+docker pull username/myapp:1.0</code></pre>
+
+    <h3>Docker search and pull</h3>
+    <p>
+        The <code>docker search</code> command searches Docker Hub repositories
+        from the command line.
+    </p>
+    <pre><code>docker search python</code></pre>
+    <p>
+        The <code>docker pull</code> command downloads an image from a registry.
+        If no registry is specified, Docker normally uses Docker Hub.
+    </p>
+    <pre><code>docker pull python:3.12</code></pre>
+    <p>
+        The <code>python:3.12</code> reference identifies the Python repository
+        and the <code>3.12</code> tag.
+    </p>
+
+    <h2>7. Docker Machine and Virtual Machines</h2>
+    <p>
+        A virtual machine (VM) is a software-based computer that runs its own
+        operating system on virtualized hardware. A hypervisor manages the virtual
+        machines and allocates resources such as CPU, memory, and storage.
+    </p>
+    <p>
+        Docker containers are different: they share the host operating system kernel
+        rather than requiring a separate guest kernel for every container.
+    </p>
+    <p>
+        Historically, Docker Machine was a tool used to provision and manage Docker
+        hosts on local or cloud virtual machines. It is now considered a legacy
+        tool and is not required for ordinary modern Docker Engine installations.
+    </p>
+
+    <h3>Virtual Machines vs Containers</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Virtual Machine</th>
+                <th>Container</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Operating system</td>
+                <td>Includes a guest operating system</td>
+                <td>Shares the host kernel</td>
+            </tr>
+            <tr>
+                <td>Resource usage</td>
+                <td>Generally higher</td>
+                <td>Generally lower</td>
+            </tr>
+            <tr>
+                <td>Startup time</td>
+                <td>Usually slower</td>
+                <td>Usually faster</td>
+            </tr>
+            <tr>
+                <td>Isolation</td>
+                <td>Hardware-level virtualization</td>
+                <td>Operating-system-level isolation</td>
+            </tr>
+            <tr>
+                <td>Typical use</td>
+                <td>Running different operating systems</td>
+                <td>Packaging and deploying applications</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>8. Docker Compose</h2>
+    <p>
+        Docker Compose is a tool for defining and managing multi-container
+        applications. It uses a YAML configuration file, usually named
+        <code>compose.yaml</code> or <code>docker-compose.yml</code>.
+    </p>
+    <p>
+        Compose does not simply contain several Dockerfiles. Instead, it defines
+        services and their configuration. Each service can use an existing image
+        or specify a build context containing a Dockerfile.
+    </p>
+    <p>Compose can configure:</p>
+    <ul>
+        <li>Services and their container images.</li>
+        <li>Build instructions.</li>
+        <li>Networks for communication between services.</li>
+        <li>Volumes for persistent data.</li>
+        <li>Port mappings.</li>
+        <li>Environment variables.</li>
+        <li>Service dependencies and startup configuration.</li>
+    </ul>
+
+    <h3>Example: Backend and database</h3>
+    <p>Suppose an application requires a Python backend and a PostgreSQL database.</p>
+    <p>compose.yaml:</p>
+    <pre><code>services:
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      - database
+
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: example
+      POSTGRES_DB: myapp
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:</code></pre>
+
+    <p>Start the application:</p>
+    <pre><code>docker compose up</code></pre>
+
+    <p>Run the application in the background:</p>
+    <pre><code>docker compose up -d</code></pre>
+
+    <p>Stop and remove the containers and network:</p>
+    <pre><code>docker compose down</code></pre>
+
+    <p>
+        The named volume <code>postgres_data</code> preserves database data even
+        when the database container is removed. The volume is not removed by the
+        ordinary <code>docker compose down</code> command.
+    </p>
+    <p>
+        Notice that the backend can communicate with the database using the service
+        name <code>database</code> as its hostname. Both services belong to the
+        Compose network created for the application.
+    </p>
+    <p>
+        <code>depends_on</code> controls startup ordering, but does not necessarily
+        guarantee that the database is ready to accept connections. Applications
+        should handle connection retries or use appropriate health checks.
+    </p>
+
+    <h2>9. Docker Networking and Port Mapping</h2>
+    <p>
+        Containers can run independently while communicating through Docker
+        networks. Each container can have its own network interface and IP address
+        within its Docker network.
+    </p>
+    <p>
+        Containers connected to the same user-defined network can generally
+        communicate using their container or service names.
+    </p>
+
+    <h3>Why do we need port mapping?</h3>
+    <p>
+        Suppose an application runs inside a container and listens on port
+        <code>8000</code>. By default, that port is not automatically accessible
+        from the host machine.
+    </p>
+    <p>
+        We can publish the container port to a port on the host using the
+        <code>-p</code> option.
+    </p>
+
+    <pre><code>docker run -p 8080:8000 my-python-app</code></pre>
+
+    <p>The syntax is:</p>
+    <pre><code>-p HOST_PORT:CONTAINER_PORT</code></pre>
+
+    <ul>
+        <li><strong>Host port (8080):</strong> The port used to access the application
+            from the host machine.</li>
+        <li><strong>Container port (8000):</strong> The port on which the application
+            listens inside the container.</li>
+    </ul>
+
+    <p>
+        In this example, users access the application through
+        <code>http://localhost:8080</code>, while the application listens internally
+        on port <code>8000</code>.
+    </p>
+
+    <h3>What happens if two containers use the same port?</h3>
+    <p>
+        Two containers can listen on the same internal port because they have
+        separate network environments.
+    </p>
+    <p>
+        However, two containers generally cannot publish the same host IP address
+        and host port combination simultaneously. Docker will report a port
+        allocation conflict.
+    </p>
+
+    <p>For example, these commands can run simultaneously:</p>
+    <pre><code># First container
+docker run -d -p 8080:8000 --name app1 my-python-app
+
+# Second container
+docker run -d -p 8081:8000 --name app2 my-python-app</code></pre>
+
+    <p>
+        Both applications listen on port <code>8000</code> inside their respective
+        containers, but they are accessible through different host ports:
+    </p>
+    <ul>
+        <li>First application: <code>http://localhost:8080</code></li>
+        <li>Second application: <code>http://localhost:8081</code></li>
+    </ul>
+    <p>
+        If we attempted to publish both containers using host port
+        <code>8080</code> on the same host IP, Docker would report a conflict.
+    </p>
+
+    <h3>Important distinction: EXPOSE vs -p</h3>
+    <ul>
+        <li><code>EXPOSE 8000</code> in a Dockerfile documents the port expected
+            to be used by the application.</li>
+        <li><code>-p 8080:8000</code> publishes a port from the container to the host.</li>
+    </ul>
+    <p>
+        Writing <code>EXPOSE</code> does not automatically make a container's
+        application accessible from the host.
+    </p>
+
+    <h2>10. Managing Containers</h2>
+    <p>Some common Docker commands are:</p>
+
+    <h3>Creating and running containers</h3>
+    <pre><code># Run a container
+docker run image_name
+
+# Run in detached mode
+docker run -d image_name
+
+# Run interactively
+docker run -it image_name bash
+
+# Assign a name
+docker run --name my-container image_name
+
+# Publish a port
+docker run -p 8080:8000 image_name
+
+# Automatically remove the container after it stops
+docker run --rm image_name</code></pre>
+
+    <h3>Listing containers</h3>
+    <pre><code># List running containers
+docker ps
+
+# List all containers, including stopped ones
+docker ps -a</code></pre>
+
+    <h3>Stopping and starting containers</h3>
+    <pre><code># Stop a running container
+docker stop my-container
+
+# Start an existing stopped container
+docker start my-container
+
+# Restart a container
+docker restart my-container</code></pre>
+
+    <h3>Removing containers and images</h3>
+    <pre><code># Remove a stopped container
+docker rm my-container
+
+# Remove an image
+docker rmi my-image</code></pre>
+
+    <h3>Viewing logs and accessing a container</h3>
+    <pre><code># Display container logs
+docker logs my-container
+
+# Follow logs continuously
+docker logs -f my-container
+
+# Execute a command inside a running container
+docker exec -it my-container bash</code></pre>
+
+    <h3>What does --rm do?</h3>
+    <p>
+        The <code>--rm</code> option automatically removes the container when its
+        main process exits and the container stops.
+    </p>
+    <p>
+        It does not mean that the container is removed immediately when the user
+        presses Ctrl+C in every situation. The container is removed after its
+        main process terminates.
+    </p>
+    <p>
+        The option removes the container, not the original image. Data stored in
+        the container's writable layer is lost when the container is removed,
+        but data stored in a separate volume can persist.
+    </p>
+
+    <h2>11. Docker Where to Start?</h2>
+    <p>A basic Docker workflow can be divided into the following steps:</p>
+    <ol>
+        <li><strong>Install Docker:</strong> Install Docker Desktop on Windows or
+            macOS, or Docker Engine on a supported Linux environment.</li>
+        <li><strong>Find or create an image:</strong> Download an existing image
+            from a registry or create a Dockerfile.</li>
+        <li><strong>Build the image:</strong> Use <code>docker build</code> to
+            construct the image from the Dockerfile.</li>
+        <li><strong>Run a container:</strong> Use <code>docker run</code> to create
+            and start a container.</li>
+        <li><strong>Configure networking:</strong> Publish ports or connect
+            containers through a Docker network.</li>
+        <li><strong>Manage persistent data:</strong> Use volumes when data must
+            survive container removal.</li>
+        <li><strong>Use Compose:</strong> Define and run applications containing
+            multiple services.</li>
+        <li><strong>Distribute images:</strong> Push images to a registry so they
+            can be retrieved by other machines or deployment environments.</li>
+        <li><strong>Orchestrate at scale:</strong> Use an orchestration platform
+            such as Docker Swarm or Kubernetes when managing distributed services.</li>
+    </ol>
+
+    <h2>12. Portability and Limitations</h2>
+    <p>
+        Docker makes user-space environments repeatable. An image packages the
+        application and many of its dependencies so that the environment can be
+        recreated across supported systems.
+    </p>
+    <p>
+        However, Docker does not guarantee identical host kernels, CPU architectures,
+        hardware capabilities, or performance across machines.
+    </p>
+    <p>Some important portability considerations include:</p>
+    <ul>
+        <li><strong>Operating system kernel:</strong> Linux containers require a
+            compatible Linux kernel. On Windows and macOS, Docker Desktop commonly
+            uses a Linux virtual machine to run Linux containers.</li>
+        <li><strong>CPU architecture:</strong> An image built for AMD64 may not run
+            natively on ARM64 without an appropriate image variant or emulation.</li>
+        <li><strong>Hardware dependencies:</strong> Applications that require GPUs
+            or specialized hardware need compatible drivers and runtime
+            configuration on the host.</li>
+        <li><strong>External dependencies:</strong> Network services, databases,
+            credentials, environment variables, and mounted files must still be
+            configured correctly.</li>
+        <li><strong>Persistent data:</strong> Container filesystems are not a
+            replacement for persistent storage. Volumes or external storage should
+            be used when data must survive container recreation.</li>
+    </ul>
+    <p>
+        Therefore, Docker improves consistency and portability, but it does not
+        make every application completely independent of its host environment.
+    </p>
+
+    <h2>13. Summary: Important Concepts</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Concept</th>
+                <th>Definition</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Docker Engine</td>
+                <td>The core platform responsible for building and running containers.</td>
+            </tr>
+            <tr>
+                <td>Image</td>
+                <td>A read-only template used to create containers.</td>
+            </tr>
+            <tr>
+                <td>Container</td>
+                <td>A running instance of an image.</td>
+            </tr>
+            <tr>
+                <td>Dockerfile</td>
+                <td>A text file containing instructions to build an image.</td>
+            </tr>
+            <tr>
+                <td>Registry</td>
+                <td>A service that stores and distributes Docker images.</td>
+            </tr>
+            <tr>
+                <td>Docker Hub</td>
+                <td>Docker's default registry service.</td>
+            </tr>
+            <tr>
+                <td>Docker Compose</td>
+                <td>A tool for defining and managing multi-container applications.</td>
+            </tr>
+            <tr>
+                <td>Node</td>
+                <td>A Docker Engine instance participating in a swarm.</td>
+            </tr>
+            <tr>
+                <td>Swarm</td>
+                <td>A cluster of Docker Engines that orchestrates services.</td>
+            </tr>
+            <tr>
+                <td>Service</td>
+                <td>A definition of the desired state of an application in Swarm.</td>
+            </tr>
+            <tr>
+                <td>Volume</td>
+                <td>Persistent storage managed by Docker.</td>
+            </tr>
+            <tr>
+                <td>Port mapping</td>
+                <td>A mechanism that publishes a container port through a host port.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>14. Main Differences to Remember</h2>
+    <ul>
+        <li>An image is a template; a container is an instance created from that template.</li>
+        <li>A Dockerfile describes how to build an image; it is not itself an image.</li>
+        <li>A registry stores images; Docker Hub is one example of a registry.</li>
+        <li>A container is not necessarily a microservice. A microservice is an
+            architectural concept.</li>
+        <li>Docker Compose manages multiple services on a host or across a configured
+            Docker environment; Docker Swarm orchestrates services across a cluster
+            of Docker Engine nodes.</li>
+        <li>A node is a machine running Docker Engine; a swarm is a cluster of nodes.</li>
+        <li><code>EXPOSE</code> documents a container port; <code>-p</code> publishes
+            it to the host.</li>
+        <li><code>--rm</code> removes the container after its main process exits,
+            not the image.</li>
+        <li>Containers share the host kernel, whereas virtual machines run a guest
+            operating system.</li>
+    </ul>
+</body>
+</html>
