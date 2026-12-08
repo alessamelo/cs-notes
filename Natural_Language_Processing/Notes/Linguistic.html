@@ -1,0 +1,853 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Natural Language Processing — Linguistics and NLP Techniques</title>
+<style>
+    .concept-flow {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 20px 0;
+    }
+    .concept-step {
+        border: 1px solid #888;
+        border-radius: 8px;
+        padding: 12px;
+        text-align: center;
+    }
+    .concept-arrow {
+        text-align: center;
+        font-weight: bold;
+    }
+    .concept-box {
+        border: 1px solid #888;
+        border-radius: 8px;
+        padding: 14px;
+        margin: 14px 0;
+    }
+</style>
+</head>
+<body>
+<header class="page-header">
+<h1>Natural Language Processing — Linguistics and NLP Techniques</h1>
+<p>Class 2 — January 30, 2026</p>
+</header>
+<main>
+<a href="../index.html">← Back to course notes</a>
+<div class="page-layout">
+<aside class="contents">
+<h3>Contents</h3>
+<a href="#introduction">1. Introduction to NLP</a>
+<a href="#meaning">2. Meaning and Context</a>
+<a href="#linguistics">3. Linguistic Foundations</a>
+<a href="#semantics">4. Semantics</a>
+<a href="#syntax">5. Syntax and Structure</a>
+<a href="#pragmatics">6. Pragmatics</a>
+<a href="#symbolism">7. Symbolism and Reference</a>
+<a href="#techniques">8. NLP Techniques</a>
+<a href="#tokenization">9. Tokenization</a>
+<a href="#parsing">10. Parsing</a>
+<a href="#sentiment">11. Sentiment Analysis</a>
+<a href="#language-models">12. Language Models</a>
+<a href="#transformers">13. Transformers</a>
+<a href="#embeddings">14. Embeddings</a>
+<a href="#philosophy">15. Philosophical Challenges</a>
+<a href="#ethics">16. Ethical Implications</a>
+<a href="#context">17. Cultural and Temporal Context</a>
+<a href="#applications">18. NLP Applications</a>
+<a href="#beyond-text">19. NLP Beyond Text</a>
+<a href="#future">20. Future Directions</a>
+<a href="#takeaways">21. Key Takeaways</a>
+</aside>
+<div class="notes-content">
+
+<section id="introduction">
+<h2>1. Introduction to Natural Language Processing</h2>
+<p>Natural Language Processing (NLP) is a field of Artificial Intelligence that studies how computers can process, analyze, interpret, and generate natural language.</p>
+<p><strong>Natural language</strong> refers to the languages humans use for everyday communication, such as English, Spanish, and Japanese.</p>
+
+<h3>1.1. NLP Is Not Limited to Text</h3>
+<p>NLP includes different modalities of language and communication:</p>
+<ul>
+<li><strong>Text:</strong> Written documents, messages, and digital content.</li>
+<li><strong>Speech:</strong> Spoken language captured as audio.</li>
+<li><strong>Audio signals:</strong> Acoustic information that can be analyzed to extract linguistic features.</li>
+<li><strong>Multimodal data:</strong> Combinations of text, audio, images, and video.</li>
+</ul>
+<p>Language can therefore be represented and processed in multiple forms.</p>
+
+<h3>1.2. What Does NLP Enable?</h3>
+<p>NLP systems aim to enable machines to:</p>
+<ul>
+<li>Understand linguistic patterns.</li>
+<li>Interpret the meaning of text or speech.</li>
+<li>Analyze language and extract information.</li>
+<li>Generate natural-language responses.</li>
+</ul>
+
+<h3>1.3. Why Is NLP Important?</h3>
+<p>Computers traditionally operate using formal instructions and structured representations. NLP provides methods for processing the complexity and variability of human language.</p>
+<p>It supports applications such as:</p>
+<ul>
+<li>Chatbots and conversational agents.</li>
+<li>Text summarization.</li>
+<li>Question answering.</li>
+<li>Information retrieval.</li>
+<li>Recommendation systems.</li>
+<li>Machine translation.</li>
+</ul>
+</section>
+
+<section id="meaning">
+<h2>2. Meaning and Context in Language</h2>
+<p>Language meaning is often <strong>context-dependent</strong>. A word or expression may have different interpretations depending on the situation in which it is used.</p>
+
+<h3>2.1. Example: The Word "Red"</h3>
+<p>The word <strong>red</strong> can have different meanings depending on context.</p>
+<ul>
+<li>In a traffic light, red commonly indicates that vehicles must stop.</li>
+<li>In another context, red may describe a color, an emotion, a political association, or a symbolic meaning.</li>
+</ul>
+<p>The word itself does not always provide enough information to determine the intended meaning.</p>
+
+<h3>2.2. Cultural Context</h3>
+<p>Language is influenced by culture, social conventions, and shared knowledge.</p>
+<ul>
+<li>The same word can have different meanings across cultures.</li>
+<li>Some expressions are understandable in one region but unfamiliar in another.</li>
+<li>Idioms and colloquial expressions often cannot be interpreted literally.</li>
+</ul>
+
+<h3>2.3. Example: "No seas malito"</h3>
+<p>Consider the Spanish expression:</p>
+<blockquote>
+<p>"No seas malito."</p>
+</blockquote>
+<p>A literal interpretation might suggest that someone is being asked not to be bad. However, in colloquial usage, it can function as a polite or softened request.</p>
+<p>Depending on context, its intended meaning may be closer to:</p>
+<ul>
+<li>"Please help me."</li>
+<li"Could you do me a favor?"</li>
+<li"A polite request for assistance."</li>
+</ul>
+<p>This example demonstrates the difference between literal meaning and intended meaning.</p>
+
+<h3>2.4. How Language Models Handle Context</h3>
+<p>Modern Large Language Models (LLMs) use several mechanisms to process contextual information:</p>
+<ul>
+<li><strong>Embeddings:</strong> Represent tokens as numerical vectors containing learned information about their usage.</li>
+<li><strong>Transformers:</strong> Use attention mechanisms to model relationships between tokens in context.</li>
+<li><strong>Large-scale training data:</strong> Provides examples of how words and expressions are used in different situations.</li>
+</ul>
+<p>These models can infer likely intent from context and recognize common linguistic patterns.</p>
+<p>However, statistical pattern recognition is not equivalent to human conscious understanding. A model can produce a contextually appropriate response without experiencing the meaning of the expression as a human does.</p>
+</section>
+
+<section id="linguistics">
+<h2>3. Linguistic Foundations</h2>
+<p>Linguistics is the scientific study of language. It provides concepts that help explain how language is structured, how meaning is conveyed, and how people communicate.</p>
+<p>Understanding linguistic foundations helps NLP systems process more than isolated words.</p>
+
+<h3>3.1. Levels of Language Structure</h3>
+<table>
+<thead>
+<tr><th>Level</th><th>Focus</th><th>Example</th></tr>
+</thead>
+<tbody>
+<tr><td>Morphology</td><td>Internal structure and formation of words.</td><td>happy → unhappy</td></tr>
+<tr><td>Syntax</td><td>Rules governing word order and sentence construction.</td><td>Subject–verb–object relationships.</td></tr>
+<tr><td>Semantics</td><td>Meaning of words, phrases, and sentences.</td><td>The meaning of "The dog runs."</td></tr>
+<tr><td>Pragmatics</td><td>Meaning influenced by context and speaker intention.</td><td>"Can you open the door?" as a request.</td></tr>
+<tr><td>Discourse</td><td>Relationships and coherence across multiple sentences.</td><td>Understanding how a paragraph develops an idea.</td></tr>
+</tbody>
+</table>
+
+<h3>3.2. Morphology</h3>
+<p><strong>Morphology</strong> studies how words are formed and how their internal components contribute to meaning.</p>
+<p>It examines elements such as:</p>
+<ul>
+<li>Roots and stems.</li>
+<li>Prefixes.</li>
+<li>Suffixes.</li>
+<li>Inflectional and derivational forms.</li>
+</ul>
+<p>Example:</p>
+<pre><code>happy
+un + happy = unhappy</code></pre>
+<p>The prefix <code>un-</code> changes the meaning of the original word.</p>
+
+<h3>3.3. Discourse</h3>
+<p><strong>Discourse</strong> studies how sentences connect to form coherent texts or conversations.</p>
+<p>It considers:</p>
+<ul>
+<li>Relationships between sentences.</li>
+<li>Coherence and logical flow.</li>
+<li>References to previously mentioned entities.</li>
+<li>How information develops across a conversation.</li>
+</ul>
+<p>For example, understanding the pronoun "she" in a paragraph may require identifying a person mentioned in an earlier sentence.</p>
+</section>
+
+<section id="semantics">
+<h2>4. Semantics</h2>
+<p><strong>Semantics</strong> is the study of meaning in language. It examines how words, phrases, and sentences convey information.</p>
+<p>Semantics focuses on:</p>
+<ul>
+<li>Literal meaning.</li>
+<li>Relationships between words.</li>
+<li>Meaning expressed by sentences.</li>
+<li>How linguistic expressions refer to concepts or entities.</li>
+</ul>
+
+<h3>4.1. Example</h3>
+<p>Consider the sentence:</p>
+<blockquote>
+<p>"The cat is sleeping."</p>
+</blockquote>
+<p>Its semantic content describes an entity (the cat) and a state or action (sleeping).</p>
+<p>Semantics studies what the sentence expresses, independently of additional conversational context.</p>
+
+<h3>4.2. Semantics vs. Context</h3>
+<p>Literal meaning is not always sufficient to determine what a speaker intends. Contextual interpretation is also necessary.</p>
+<p>This distinction leads to pragmatics, which studies how context affects meaning.</p>
+</section>
+
+<section id="syntax">
+<h2>5. Syntax and Structure</h2>
+<p><strong>Syntax</strong> refers to the rules governing how words are arranged to form phrases, clauses, and sentences.</p>
+<p>It determines:</p>
+<ul>
+<li>Word order.</li>
+<li>Grammatical relationships.</li>
+<li>How sentences are constructed.</li>
+<li>How different sentence components relate to one another.</li>
+</ul>
+<p>Syntax answers the question: <strong>How is a sentence constructed?</strong></p>
+
+<h3>5.1. Hierarchical Structure</h3>
+<p>Sentences are not simply flat sequences of words. They have hierarchical structures.</p>
+<div class="concept-flow">
+<div class="concept-step"><strong>Words</strong><br>Individual linguistic units</div>
+<div class="concept-arrow">↓</div>
+<div class="concept-step"><strong>Phrases</strong><br>Groups of words functioning as units</div>
+<div class="concept-arrow">↓</div>
+<div class="concept-step"><strong>Clauses</strong><br>Structures containing a subject and predicate</div>
+<div class="concept-arrow">↓</div>
+<div class="concept-step"><strong>Sentences</strong><br>Complete grammatical constructions</div>
+</div>
+
+<h3>5.2. Word, Phrase, Clause, and Sentence</h3>
+<ul>
+<li><strong>Word:</strong> A linguistic unit with a grammatical role and, in many cases, meaning.</li>
+<li><strong>Phrase:</strong> A group of words functioning as a unit. It does not necessarily contain a subject and a predicate.</li>
+<li><strong>Clause:</strong> A grammatical structure containing a subject and a predicate. It may be independent or dependent.</li>
+<li><strong>Sentence:</strong> A complete grammatical construction consisting of one or more clauses.</li>
+</ul>
+
+<h3>5.3. Parts of Speech</h3>
+<table>
+<thead>
+<tr><th>Part of speech</th><th>Function</th><th>Example</th></tr>
+</thead>
+<tbody>
+<tr><td>Nouns</td><td>Name people, places, things, or concepts.</td><td>Student, city, computer</td></tr>
+<tr><td>Pronouns</td><td>Replace or refer to nouns.</td><td>She, they, it</td></tr>
+<tr><td>Verbs</td><td>Express actions or states.</td><td>Run, think, exist</td></tr>
+<tr><td>Adjectives</td><td>Describe or modify nouns.</td><td>Beautiful, large, intelligent</td></tr>
+<tr><td>Adverbs</td><td>Modify verbs, adjectives, or other adverbs.</td><td>Quickly, very, carefully</td></tr>
+<tr><td>Prepositions</td><td>Express relationships such as location, time, or direction.</td><td>In, at, under</td></tr>
+<tr><td>Conjunctions</td><td>Connect words, phrases, or clauses.</td><td>And, but, because</td></tr>
+</tbody>
+</table>
+
+<h3>5.4. Meaning Differences Based on Structure</h3>
+<p>Small structural changes can affect the interpretation of a sentence.</p>
+<p>Example:</p>
+<ul>
+<li><strong>"I'm at the office."</strong> Usually indicates that someone is at their workplace or office location.</li>
+<li><strong>"I'm in the office."</strong> Emphasizes being physically inside the office.</li>
+</ul>
+<p>Prepositions and grammatical structure contribute to how a message is interpreted.</p>
+</section>
+
+<section id="pragmatics">
+<h2>6. Pragmatics</h2>
+<p><strong>Pragmatics</strong> studies how context influences the interpretation of language.</p>
+<p>It focuses on what speakers intend to communicate, not only on the literal meaning of their words.</p>
+<p>Pragmatics considers:</p>
+<ul>
+<li>Implicit meaning.</li>
+<li>Speaker intention.</li>
+<li>Social conventions.</li>
+<li>Situational context.</li>
+<li>Shared knowledge between participants.</li>
+</ul>
+
+<h3>6.1. Example: "Can You Pass the Salt?"</h3>
+<blockquote>
+<p>"Can you pass the salt?"</p>
+</blockquote>
+<p>Literally, this sentence asks whether someone has the ability to pass the salt.</p>
+<p>In an ordinary dining situation, however, it is understood as a polite request.</p>
+<p>The listener interprets the intended action using context and social conventions.</p>
+
+<h3>6.2. Semantics vs. Syntax vs. Pragmatics</h3>
+<table>
+<thead>
+<tr><th>Concept</th><th>Main question</th><th>Focus</th></tr>
+</thead>
+<tbody>
+<tr><td>Syntax</td><td>How is the sentence structured?</td><td>Grammar and word relationships.</td></tr>
+<tr><td>Semantics</td><td>What does the sentence mean?</td><td>Literal and compositional meaning.</td></tr>
+<tr><td>Pragmatics</td><td>What does the speaker intend?</td><td>Context and implied meaning.</td></tr>
+</tbody>
+</table>
+<p>These areas are related but describe different aspects of language processing.</p>
+</section>
+
+<section id="symbolism">
+<h2>7. Symbolism and Reference</h2>
+<p>Language uses symbols to represent objects, actions, concepts, and ideas.</p>
+<p>The relationship between a linguistic expression and what it refers to is important for understanding meaning.</p>
+
+<h3>7.1. Example: The Word "Tree"</h3>
+<p>The word <strong>tree</strong> is a linguistic symbol. It is not itself a physical tree.</p>
+<p>Instead, the word refers to a concept or category of objects in the real world.</p>
+<p>NLP systems must learn relationships between linguistic expressions and the concepts or entities they represent.</p>
+
+<h3>7.2. Why Reference Matters</h3>
+<p>Consider the sentence:</p>
+<blockquote>
+<p>"Maria bought a laptop. She uses it every day."</p>
+</blockquote>
+<p>To interpret the second sentence correctly, a system needs to identify that:</p>
+<ul>
+<li>"She" refers to Maria.</li>
+<li>"It" refers to the laptop.</li>
+</ul>
+<p>This is related to coreference resolution, an NLP task that identifies expressions referring to the same entity.</p>
+</section>
+
+<section id="techniques">
+<h2>8. NLP Techniques</h2>
+<p>NLP uses different computational techniques to transform language into representations that machines can analyze.</p>
+<p>Some techniques focus on preprocessing, others on linguistic structure, classification, or language generation.</p>
+<table>
+<thead>
+<tr><th>Technique</th><th>Main purpose</th></tr>
+</thead>
+<tbody>
+<tr><td>Tokenization</td><td>Divide text into smaller units.</td></tr>
+<tr><td>Parsing</td><td>Identify grammatical structure.</td></tr>
+<tr><td>Sentiment analysis</td><td>Identify opinions and emotional polarity.</td></tr>
+<tr><td>Language modeling</td><td>Estimate probabilities of token sequences.</td></tr>
+<tr><td>Embeddings</td><td>Represent tokens or text as numerical vectors.</td></tr>
+<tr><td>Text classification</td><td>Assign categories to text.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="tokenization">
+<h2>9. Tokenization</h2>
+<p>A <strong>token</strong> is a unit of text used by an NLP system.</p>
+<p><strong>Tokenization</strong> is the process of dividing text into smaller units called tokens.</p>
+
+<h3>9.1. Types of Tokens</h3>
+<p>Depending on the tokenizer and model, tokens can represent:</p>
+<ul>
+<li><strong>Words:</strong> Complete words or punctuation-separated units.</li>
+<li><strong>Subwords:</strong> Parts of words.</li>
+<li><strong>Characters:</strong> Individual characters or bytes in some tokenization systems.</li>
+</ul>
+
+<h3>9.2. Example</h3>
+<p>Consider the sentence:</p>
+<pre><code>"Natural language processing is useful."</code></pre>
+<p>A word-level tokenizer might produce:</p>
+<pre><code>["Natural", "language", "processing", "is", "useful", "."]</code></pre>
+<p>A subword tokenizer may divide some words into smaller units, depending on its vocabulary.</p>
+
+<h3>9.3. Why Use Subword Tokenization?</h3>
+<p>Subword tokenization helps handle:</p>
+<ul>
+<li>Rare words.</li>
+<li>New or previously unseen words.</li>
+<li>Morphological variations.</li>
+<li>Large vocabularies.</li>
+</ul>
+<p>For example, a tokenizer may represent an unfamiliar word using smaller known subword units instead of requiring the entire word to exist in its vocabulary.</p>
+
+<h3>9.4. Subword Algorithms</h3>
+<p>Common subword tokenization approaches include:</p>
+<ul>
+<li><strong>Byte Pair Encoding (BPE):</strong> Builds subword units by iteratively merging frequent adjacent symbol pairs.</li>
+<li><strong>WordPiece:</strong> Learns subword vocabulary units using a likelihood-based approach.</li>
+<li><strong>Unigram Language Model:</strong> Uses a probabilistic vocabulary model and selects tokenizations based on their likelihood.</li>
+</ul>
+<p>Subwords are not simply selected manually as prefixes and suffixes. Their vocabulary is learned from data using algorithmic procedures.</p>
+</section>
+
+<section id="parsing">
+<h2>10. Parsing</h2>
+<p><strong>Parsing</strong> is the process of identifying the grammatical structure of a sentence.</p>
+<p>It can identify:</p>
+<ul>
+<li>Subject relationships.</li>
+<li>Object relationships.</li>
+<li>Verb relationships.</li>
+<li>Dependency structures.</li>
+<li>Constituent or phrase structures.</li>
+</ul>
+
+<h3>10.1. Example</h3>
+<p>Consider:</p>
+<blockquote>
+<p>"The student reads a book."</p>
+</blockquote>
+<p>A parser can identify:</p>
+<ul>
+<li><strong>Subject:</strong> The student.</li>
+<li><strong>Verb:</strong> Reads.</li>
+<li><strong>Object:</strong> A book.</li>
+</ul>
+<p>Parsing is closely related to syntax because it identifies how sentence components are grammatically connected.</p>
+</section>
+
+<section id="sentiment">
+<h2>11. Sentiment Analysis</h2>
+<p><strong>Sentiment analysis</strong> is an NLP task that identifies opinions, attitudes, and emotional polarity expressed in text.</p>
+<p>A common classification setup uses three categories:</p>
+<ul>
+<li><strong>Positive:</strong> Expresses satisfaction or favorable opinions.</li>
+<li><strong>Negative:</strong> Expresses dissatisfaction or unfavorable opinions.</li>
+<li><strong>Neutral:</strong> Does not express a clearly positive or negative sentiment.</li>
+</ul>
+
+<h3>11.1. Example</h3>
+<table>
+<thead>
+<tr><th>Text</th><th>Possible sentiment</th></tr>
+</thead>
+<tbody>
+<tr><td>"This product is excellent."</td><td>Positive</td></tr>
+<tr><td>"The service was terrible."</td><td>Negative</td></tr>
+<tr><td>"The package arrived yesterday."</td><td>Neutral</td></tr>
+</tbody>
+</table>
+<p>Sentiment analysis can be applied to product reviews, customer feedback, social media, and survey responses.</p>
+<p>However, sarcasm, irony, and cultural context can make sentiment classification difficult.</p>
+</section>
+
+<section id="language-models">
+<h2>12. Language Models</h2>
+<p>A <strong>language model</strong> estimates the probability of sequences of tokens or predicts likely next tokens based on previous context.</p>
+<p>Language models learn statistical patterns from language data.</p>
+
+<h3>12.1. Main Applications</h3>
+<ul>
+<li>Predicting the next token.</li>
+<li>Generating text.</li>
+<li>Capturing grammatical patterns.</li>
+<li>Modeling relationships between words and phrases.</li>
+<li>Supporting text completion and conversational systems.</li>
+</ul>
+
+<h3>12.2. Rule-Based Models</h3>
+<p>Earlier NLP systems often relied on explicitly defined grammatical rules and manually constructed dictionaries.</p>
+<p>For example, a rule-based system might use predefined patterns to identify sentence structures or classify specific words.</p>
+<p><strong>Limitations:</strong></p>
+<ul>
+<li>Rules are difficult to maintain as language evolves.</li>
+<li>Systems may not generalize well to unseen expressions.</li>
+<li>Large collections of rules become difficult to manage.</li>
+<li>Implicit meaning and contextual variation are difficult to represent manually.</li>
+</ul>
+
+<h3>12.3. Machine Learning in NLP</h3>
+<p>Modern NLP systems increasingly use machine learning to learn language patterns from data.</p>
+<ul>
+<li>Models learn statistical relationships instead of relying exclusively on manually defined rules.</li>
+<li>They can generalize to expressions not explicitly included in training examples.</li>
+<li>Performance depends on training data, architecture, objectives, and evaluation methods.</li>
+</ul>
+<p>More data does not automatically guarantee better performance. Data quality, diversity, and model design also matter.</p>
+</section>
+
+<section id="transformers">
+<h2>13. Transformers</h2>
+<p><strong>Transformers</strong> are neural network architectures that use attention mechanisms to process relationships between tokens.</p>
+<p>They became a major architecture in modern NLP and support many language models.</p>
+<p>Examples include:</p>
+<ul>
+<li><strong>BERT:</strong> A Transformer-based encoder model designed to learn contextual representations.</li>
+<li><strong>GPT:</strong> A family of Transformer-based generative models that predict subsequent tokens.</li>
+</ul>
+
+<h3>13.1. Key Characteristics</h3>
+<ul>
+<li><strong>Attention mechanisms:</strong> Allow the model to assign different importance to tokens when processing context.</li>
+<li><strong>Context-aware representations:</strong> A token's representation can depend on surrounding tokens.</li>
+<li><strong>Parallel processing:</strong> Unlike traditional recurrent architectures, Transformer layers can process token positions in parallel during training.</li>
+</ul>
+
+<h3>13.2. Why Are Transformers Important?</h3>
+<p>Traditional sequential models process information step by step, which can make long-range dependencies difficult to capture.</p>
+<p>Transformers use attention to model relationships between tokens across a sequence more directly.</p>
+<p>They are widely used in:</p>
+<ul>
+<li>Text classification.</li>
+<li>Machine translation.</li>
+<li>Question answering.</li>
+<li>Text generation.</li>
+<li>Summarization.</li>
+</ul>
+<p>Transformers have become dominant in many modern NLP applications, although rule-based systems, statistical methods, CNNs, and recurrent networks remain useful in some tasks.</p>
+</section>
+
+<section id="embeddings">
+<h2>14. Embeddings and Vector Representations</h2>
+<p>Machines cannot directly perform mathematical operations on words as symbolic linguistic objects. NLP systems therefore use numerical representations.</p>
+<p>An <strong>embedding</strong> maps a token, word, sentence, or other input into a numerical vector.</p>
+
+<h3>14.1. Vector Representation</h3>
+<p>A word can be represented as a vector in a multidimensional space.</p>
+<p>For example, a simplified embedding might look like:</p>
+<pre><code>word = "computer"
+
+embedding = [0.21, -0.45, 0.73, 0.12, ...]</code></pre>
+<p>Each dimension contains a learned numerical value. In modern neural models, individual dimensions generally do not correspond to simple human-readable concepts.</p>
+
+<h3>14.2. Embedding Dimensionality vs. Vocabulary Size</h3>
+<p>A common question is whether using subwords reduces embedding dimensionality.</p>
+<p><strong>Answer: No, not necessarily.</strong></p>
+<p>These are two different concepts:</p>
+<ul>
+<li><strong>Vocabulary size:</strong> The number of tokens that the tokenizer can represent.</li>
+<li><strong>Embedding dimension:</strong> The number of numerical values used to represent each token.</li>
+</ul>
+<p>For example:</p>
+<pre><code>Vocabulary size = 30,000 tokens
+Embedding dimension = 768</code></pre>
+<p>Each token is represented by a vector with 768 dimensions, while the vocabulary contains 30,000 possible tokens.</p>
+<p>Subword tokenization can reduce vocabulary requirements and help represent rare or unseen words, but it does not inherently reduce the vector dimension.</p>
+
+<h3>14.3. Word Similarity in Vector Spaces</h3>
+<p>Embeddings can be compared using mathematical similarity measures.</p>
+<p>One common measure is <strong>cosine similarity</strong>, which measures the angle between two vectors.</p>
+<p>For vectors A and B:</p>
+<pre><code>cosine_similarity(A, B) =
+    (A · B) / (||A|| × ||B||)</code></pre>
+<p>Where:</p>
+<ul>
+<li><code>A · B</code> is the dot product.</li>
+<li><code>||A||</code> is the magnitude of vector A.</li>
+<li><code>||B||</code> is the magnitude of vector B.</li>
+</ul>
+<p>Cosine similarity focuses on vector direction rather than absolute magnitude.</p>
+<p>Words with similar usage patterns may have embeddings with similar directions, depending on the model and training process.</p>
+
+<h3>14.4. Comparing Vectors of Different Dimensions</h3>
+<p>Standard vector operations such as the dot product require vectors with compatible dimensions.</p>
+<p>For example:</p>
+<pre><code>A = [0.2, 0.5, 0.7]
+B = [0.1, 0.4, 0.8]
+
+A · B  # Valid: both vectors have 3 dimensions</code></pre>
+<p>However, comparing a three-dimensional vector with a five-dimensional vector using a standard dot product is not directly possible.</p>
+<p>For sequences of different lengths, specialized alignment techniques can be used.</p>
+<p><strong>Dynamic Time Warping (DTW)</strong> aligns time-dependent sequences that may have different lengths by finding a low-cost alignment path.</p>
+<p>DTW is commonly used in time-series and speech-processing applications. It is not a standard replacement for cosine similarity between word embeddings.</p>
+
+<h3>14.5. Why Advanced Language Models Are Needed</h3>
+<p>Language is dynamic, context-dependent, and capable of producing an enormous number of expressions.</p>
+<p>Fixed dictionaries and manually defined rules are insufficient for many real-world language-processing tasks.</p>
+<p>Advanced language models help address these challenges through learned representations and contextual processing.</p>
+</section>
+
+<section id="philosophy">
+<h2>15. Philosophical Challenges of NLP</h2>
+<p>NLP is not only a computational problem. It also raises questions about meaning, interpretation, knowledge, and the relationship between language and reality.</p>
+
+<h3>15.1. Philosophy of Language</h3>
+<p>The philosophy of language studies:</p>
+<ul>
+<li>How meaning is derived.</li>
+<li>How words relate to the real world.</li>
+<li>How humans understand and communicate thoughts.</li>
+<li>The relationship between language, mind, and reality.</li>
+</ul>
+<p>This perspective is relevant to NLP because language processing requires more than identifying words and grammatical structures. Systems must also handle meaning, reference, and context.</p>
+
+<h3>15.2. Ambiguity</h3>
+<p><strong>Ambiguity</strong> occurs when a word, phrase, or sentence has more than one possible interpretation.</p>
+<p>For example:</p>
+<blockquote>
+<p>"I saw the man with the telescope."</p>
+</blockquote>
+<p>This sentence may mean:</p>
+<ul>
+<li>The speaker used a telescope to see the man.</li>
+<li>The man had a telescope.</li>
+</ul>
+<p>The grammatical structure allows multiple interpretations.</p>
+
+<h3>15.3. Vagueness</h3>
+<p><strong>Vagueness</strong> occurs when the boundaries of a concept are not precisely defined.</p>
+<p>For example, words such as "tall," "young," or "expensive" do not have universal numerical boundaries.</p>
+<p>Ambiguity and vagueness are different:</p>
+<ul>
+<li>Ambiguity involves multiple distinct interpretations.</li>
+<li>Vagueness involves unclear boundaries within a concept.</li>
+</ul>
+
+<h3>15.4. Infinite Compositionality</h3>
+<p>Human language is productive: a finite vocabulary and a finite set of grammatical rules can generate an effectively unlimited number of sentences.</p>
+<p>This creates challenges for:</p>
+<ul>
+<li>Static dictionaries.</li>
+<li>Fixed rule-based systems.</li>
+<li>Models that rely heavily on memorized examples.</li>
+</ul>
+<p>Language constantly evolves through new expressions, combinations, and usages.</p>
+
+<h3>15.5. Do Programmers Manually Update a Language Model's Dictionary?</h3>
+<p>Modern neural language models generally do not rely on a manually maintained dictionary containing explicit definitions for every word.</p>
+<p>Instead:</p>
+<ul>
+<li>The tokenizer has a vocabulary that is normally fixed for a particular model version.</li>
+<li>The model learns numerical representations and linguistic patterns during training.</li>
+<li>Context influences how tokens are represented and interpreted.</li>
+</ul>
+<p>A model's vocabulary can be changed through tokenizer redesign and model training or adaptation, but this is not equivalent to simply adding a dictionary definition.</p>
+</section>
+
+<section id="ethics">
+<h2>16. Ethical Implications of NLP</h2>
+<p>Creating NLP systems raises important ethical questions because language influences communication, opinions, decisions, and social interactions.</p>
+
+<h3>16.1. Human–Machine Interaction</h3>
+<p>Machines can generate language that appears polite, aggressive, supportive, or offensive.</p>
+<p>However, generating language associated with an emotion does not mean that the machine experiences that emotion as a human does.</p>
+<p>From a technical perspective:</p>
+<ul>
+<li>Prompts provide instructions or input context.</li>
+<li>The model processes these inputs using learned parameters and computational operations.</li>
+<li>The resulting output may influence users or other systems.</li>
+</ul>
+<p>This makes responsible system design important.</p>
+
+<h3>16.2. Bias in Language Models</h3>
+<p>Language models learn from training data. If that data contains social biases or harmful stereotypes, the model may reproduce or amplify them.</p>
+<p>Potential consequences include:</p>
+<ul>
+<li>Reinforcing stereotypes.</li>
+<li>Discriminating against groups.</li>
+<li>Producing unfair classifications.</li>
+<li>Generating misleading or harmful content.</li>
+</ul>
+
+<h3>16.3. Characteristics of Responsible NLP Systems</h3>
+<p>Responsible NLP development should consider:</p>
+<ul>
+<li><strong>Fairness:</strong> Avoid unjustified differences in treatment across groups.</li>
+<li><strong>Transparency:</strong> Communicate system capabilities and limitations.</li>
+<li><strong>Accountability:</strong> Define responsibility for system outcomes.</li>
+<li><strong>Bias evaluation:</strong> Test models for systematic errors and unfair patterns.</li>
+<li><strong>Human oversight:</strong> Keep people involved in consequential decisions.</li>
+</ul>
+
+<h3>16.4. Example: NLP as a Judge</h3>
+<p>Imagine an NLP system used to assist with legal decisions or evaluate legal documents.</p>
+<p>Potential risks include:</p>
+<ul>
+<li>Hidden biases in training data.</li>
+<li>Over-reliance on automated judgments.</li>
+<li>Failure to consider important contextual details.</li>
+<li>Limited transparency about why a particular output was generated.</li>
+</ul>
+<p>Such systems should not replace legal reasoning or human responsibility. Human oversight and rigorous validation are essential.</p>
+</section>
+
+<section id="context">
+<h2>17. Cultural and Temporal Context</h2>
+<p>Language interpretation depends on more than vocabulary and grammar. It is also influenced by culture, geography, time, and social conventions.</p>
+
+<h3>17.1. Cultural Context</h3>
+<p>Words and expressions can vary across regions.</p>
+<p>Example:</p>
+<ul>
+<li>In Spain, <strong>"caña"</strong> can refer to a small serving of beer.</li>
+<li>In Ecuador, <strong>"biela"</strong> is a colloquial term commonly used for beer.</li>
+</ul>
+<p>A language model must account for regional vocabulary and usage to interpret expressions correctly.</p>
+
+<h3>17.2. Temporal Context</h3>
+<p>Language also changes over time.</p>
+<ul>
+<li>Words can acquire new meanings.</li>
+<li>Slang and colloquial expressions evolve.</li>
+<li>References may depend on historical events or current situations.</li>
+</ul>
+<p>A model trained on older data may not recognize newer expressions or changes in meaning.</p>
+
+<h3>17.3. Contextual Challenges</h3>
+<p>Without sufficient context, NLP systems may:</p>
+<ul>
+<li>Misinterpret regional expressions.</li>
+<li>Fail to recognize speaker intent.</li>
+<li>Confuse literal and figurative language.</li>
+<li>Produce responses that are grammatically correct but contextually inappropriate.</li>
+</ul>
+<p><strong>Key idea:</strong> Language is cultural, contextual, and dynamic. Effective NLP requires more than learning vocabulary and grammatical rules.</p>
+</section>
+
+<section id="applications">
+<h2>18. Applications of NLP</h2>
+<p>NLP is used across many domains to extract information, automate communication, and analyze large collections of text.</p>
+
+<h3>18.1. Healthcare</h3>
+<ul>
+<li>Analysis of clinical notes and medical records.</li>
+<li>Patient–doctor communication support.</li>
+<li>Information extraction from medical documents.</li>
+<li>Support for predictive models and risk assessment.</li>
+<li>Assistance with personalized healthcare workflows.</li>
+</ul>
+<p>NLP can transform unstructured medical text into structured information that supports further analysis. Such systems require careful validation and should not replace clinical judgment.</p>
+
+<h3>18.2. Education</h3>
+<ul>
+<li>Automated tutoring systems.</li>
+<li>Feedback on student writing.</li>
+<li>Personalized learning support.</li>
+<li>Question-answering systems.</li>
+<li>Educational content summarization.</li>
+</ul>
+
+<h3>18.3. Business</h3>
+<ul>
+<li>Sentiment analysis of customer feedback.</li>
+<li>Opinion mining from reviews and social media.</li>
+<li>Customer support automation through chatbots.</li>
+<li>Market trend analysis.</li>
+<li>Information extraction from business documents.</li>
+</ul>
+<p>These applications help organizations analyze customer opinions and identify patterns in communication.</p>
+</section>
+
+<section id="beyond-text">
+<h2>19. NLP Beyond Text</h2>
+<p>NLP techniques can be extended to other types of sequential or symbolic data when they are transformed into suitable representations.</p>
+
+<h3>19.1. Time Series to Language</h3>
+<p>A time series contains observations collected over time.</p>
+<p>It can sometimes be transformed into a symbolic sequence, where numerical patterns are represented using discrete symbols.</p>
+<p>Once represented as a sequence of symbols, some NLP techniques can be adapted to analyze it.</p>
+
+<h3>19.2. Time Series to Images</h3>
+<p>Time-series data can also be transformed into images using suitable visualization or encoding techniques.</p>
+<p>These representations can then be processed using image-based machine learning approaches, including:</p>
+<ul>
+<li>Convolutional Neural Networks (CNNs).</li>
+<li>Image classification methods.</li>
+<li>Computer vision techniques.</li>
+</ul>
+
+<h3>19.3. Biological Data</h3>
+<p>Biological information often contains sequential structures that can be represented symbolically.</p>
+<p>Examples include:</p>
+<ul>
+<li><strong>DNA:</strong> Sequences of nucleotides.</li>
+<li><strong>RNA:</strong> Sequences of nucleotides involved in biological processes.</li>
+<li><strong>Proteins:</strong> Sequences of amino acids.</li>
+</ul>
+<p>These sequences can be represented as text-like symbolic data and analyzed using sequence-processing methods, including techniques adapted from NLP.</p>
+<p>Other approaches can represent biological sequences as numerical signals or images for machine learning models.</p>
+<p><strong>Important:</strong> Applying NLP techniques to biological sequences does not mean that biological sequences are natural human language. The methods are adapted because both types of data can have sequential and symbolic structure.</p>
+</section>
+
+<section id="future">
+<h2>20. Future Directions of NLP</h2>
+<p>NLP continues to evolve as models become more capable and applications expand across different domains.</p>
+
+<h3>20.1. Multilingual Capabilities</h3>
+<p>Future systems aim to improve language processing across multiple languages.</p>
+<ul>
+<li>Supporting more languages.</li>
+<li>Improving low-resource language processing.</li>
+<li>Strengthening cross-lingual understanding.</li>
+<li>Reducing performance differences between languages.</li>
+</ul>
+
+<h3>20.2. Explainable and Ethical AI</h3>
+<p>As NLP systems influence more decisions, it becomes important to understand and evaluate their behavior.</p>
+<ul>
+<li>Developing more interpretable systems.</li>
+<li>Improving transparency.</li>
+<li>Reducing harmful biases.</li>
+<li>Strengthening accountability.</li>
+<li>Incorporating ethical principles into system design.</li>
+</ul>
+
+<h3>20.3. Improved Real-World Context Understanding</h3>
+<p>Future NLP systems aim to improve their ability to model:</p>
+<ul>
+<li>Cultural and social context.</li>
+<li>Temporal information.</li>
+<li>Regional language variations.</li>
+<li>Real-world knowledge.</li>
+<li>Long-range relationships across conversations and documents.</li>
+</ul>
+
+<h3>20.4. Contributions from Cognitive Science and Philosophy</h3>
+<p>Studying how humans process language and construct meaning can provide ideas for improving computational models.</p>
+<p>These disciplines can contribute to:</p>
+<ul>
+<li>Better language representations.</li>
+<li>More effective contextual models.</li>
+<li>Improved interpretation of meaning.</li>
+<li>More reliable human–machine interaction.</li>
+</ul>
+<p>The goal is not necessarily to replace human intelligence, but to develop systems that extend and support human capabilities.</p>
+
+<h3>20.5. The Future of Human–Machine Interaction</h3>
+<p>Natural language is increasingly becoming an interface for interacting with intelligent systems.</p>
+<p>Future applications may combine:</p>
+<ul>
+<li>Text and speech.</li>
+<li>Visual information.</li>
+<li>Multilingual communication.</li>
+<li>Context-aware dialogue.</li>
+<li>Automated reasoning and information retrieval.</li>
+</ul>
+</section>
+
+<section id="takeaways">
+<h2>21. Key Takeaways</h2>
+<ul>
+<li><strong>NLP</strong> enables machines to process, analyze, interpret, and generate human language.</li>
+<li><strong>Language meaning</strong> depends on context, culture, and shared knowledge.</li>
+<li><strong>Morphology, syntax, semantics, pragmatics, and discourse</strong> describe different levels of linguistic structure and interpretation.</li>
+<li><strong>Tokenization</strong> divides text into words, subwords, or other token units.</li>
+<li><strong>Parsing</strong> identifies grammatical relationships within sentences.</li>
+<li><strong>Sentiment analysis</strong> identifies opinions and emotional polarity in text.</li>
+<li><strong>Language models</strong> estimate probabilities of token sequences and support text generation.</li>
+<li><strong>Transformers</strong> use attention mechanisms to model contextual relationships between tokens.</li>
+<li><strong>Embeddings</strong> represent tokens or text as numerical vectors.</li>
+<li><strong>Embedding dimensionality and vocabulary size</strong> are different concepts.</li>
+<li><strong>Ethical NLP</strong> requires attention to bias, fairness, transparency, and human oversight.</li>
+<li><strong>NLP applications</strong> extend across healthcare, education, business, and biological data analysis.</li>
+</ul>
+<p><strong>Core idea:</strong> NLP is the intersection of computer science, linguistics, mathematics, and artificial intelligence. Its central challenge is not simply processing words, but modeling how language represents meaning, structure, context, and human communication.</p>
+</section>
+
+</div>
+</div>
+</main>
+</body>
+</html>
