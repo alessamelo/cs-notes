@@ -1,0 +1,721 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Machine Learning — Decision Trees and Ensemble Learning</title>
+<style>
+    .diagram {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        margin: 20px 0;
+    }
+    .diagram-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .diagram-box {
+        border: 1px solid #888;
+        border-radius: 6px;
+        padding: 12px 16px;
+        text-align: center;
+    }
+    .diagram-arrow {
+        font-size: 20px;
+        text-align: center;
+    }
+    .diagram-note {
+        font-size: 0.9em;
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+<header class="page-header">
+<h1>Machine Learning — Decision Trees and Ensemble Learning</h1>
+</header>
+<main>
+<a href="../index.html">← Back to course notes</a>
+<div class="page-layout">
+<aside class="contents">
+<h3>Contents</h3>
+<a href="#decision-tree">1. Decision Trees</a>
+<a href="#structure">2. Tree Structure</a>
+<a href="#splitting">3. Splitting Process</a>
+<a href="#gini">4. Gini Impurity</a>
+<a href="#example">5. Gini Example</a>
+<a href="#split-quality">6. Evaluating a Split</a>
+<a href="#overfitting">7. Overfitting in Decision Trees</a>
+<a href="#outliers">8. Outliers and Noisy Labels</a>
+<a href="#pruning">9. Controlling Tree Complexity</a>
+<a href="#regression">10. Decision Tree Regression</a>
+<a href="#ensemble">11. Ensemble Learning</a>
+<a href="#bagging">12. Bagging</a>
+<a href="#pasting">13. Pasting</a>
+<a href="#aggregation">14. Prediction Aggregation</a>
+<a href="#voting">15. Voting</a>
+<a href="#random-forest">16. Random Forest</a>
+<a href="#comparison">17. Bagging vs. Pasting vs. Voting</a>
+<a href="#implementation">18. Python Implementation</a>
+</aside>
+<div class="notes-content">
+
+<section id="decision-tree">
+<h2>1. Decision Trees</h2>
+<p>A <strong>Decision Tree</strong> is a supervised machine learning algorithm used for classification and regression.</p>
+<p>It learns a sequence of decision rules that recursively divide the dataset into smaller groups.</p>
+<p>For classification, the objective is to create groups that are increasingly homogeneous with respect to their class labels.</p>
+<p>For regression, the objective is to create groups with similar numerical target values.</p>
+<h3>How Does It Work?</h3>
+<ol>
+<li>The root node initially contains all training observations.</li>
+<li>The algorithm evaluates possible features and split thresholds.</li>
+<li>It selects a split that improves the homogeneity of the resulting groups.</li>
+<li>The observations are separated into child nodes according to the selected condition.</li>
+<li>The process is repeated recursively for each child node.</li>
+<li>The algorithm stops when a stopping criterion is reached.</li>
+</ol>
+<p>Common stopping criteria include:</p>
+<ul>
+<li>Maximum tree depth.</li>
+<li>Minimum number of observations required to split a node.</li>
+<li>Minimum number of observations allowed in a leaf.</li>
+<li>No split produces sufficient improvement.</li>
+<li>The node is already pure.</li>
+</ul>
+</section>
+
+<section id="structure">
+<h2>2. Decision Tree Structure</h2>
+<p>A Decision Tree contains several types of nodes.</p>
+<ul>
+<li><strong>Root Node:</strong> The initial node containing the complete training dataset.</li>
+<li><strong>Internal Node:</strong> A node that applies a decision rule to divide observations.</li>
+<li><strong>Branch:</strong> A path connecting nodes and representing the result of a decision.</li>
+<li><strong>Leaf Node:</strong> A terminal node that produces the final prediction.</li>
+</ul>
+<h3>Example</h3>
+<p>Suppose we have a classification dataset containing 40 observations and three classes.</p>
+<p>The initial class distribution is:</p>
+<p><code>samples = 40</code></p>
+<p><code>values = [12, 12, 16]</code></p>
+<p>Here, <code>values</code> represents the number of observations belonging to each class.</p>
+<div class="diagram">
+    <div class="diagram-box">
+        <strong>Root Node</strong><br>
+        samples = 40<br>
+        values = [12, 12, 16]
+    </div>
+    <div class="diagram-arrow">↓ Split: x1 ≤ 3</div>
+    <div class="diagram-row">
+        <div class="diagram-box">
+            <strong>Left Child</strong><br>
+            samples = 12<br>
+            values = [12, 0, 0]<br>
+            Class 0
+        </div>
+        <div class="diagram-box">
+            <strong>Right Child</strong><br>
+            samples = 28<br>
+            values = [0, 12, 16]
+        </div>
+    </div>
+    <div class="diagram-arrow">Right Child: Split x2 ≤ 4</div>
+    <div class="diagram-row">
+        <div class="diagram-box">
+            <strong>Left Leaf</strong><br>
+            samples = 16<br>
+            values = [0, 0, 16]<br>
+            Class 2
+        </div>
+        <div class="diagram-box">
+            <strong>Right Leaf</strong><br>
+            samples = 12<br>
+            values = [0, 12, 0]<br>
+            Class 1
+        </div>
+    </div>
+</div>
+<p>The final leaves contain only observations from one class. Therefore, all three leaves are pure.</p>
+<h3>What Does a Pure Node Mean?</h3>
+<p>A node is <strong>pure</strong> when all observations in that node belong to the same class.</p>
+<p>For example:</p>
+<p><code>values = [12, 0, 0]</code></p>
+<p>All 12 observations belong to Class 0, so the node is pure.</p>
+<p>A pure node has zero Gini impurity.</p>
+</section>
+
+<section id="splitting">
+<h2>3. The Splitting Process</h2>
+<p>At each internal node, the algorithm searches for a feature and threshold that produce the best partition according to a selected splitting criterion.</p>
+<h3>Example</h3>
+<p>Suppose the dataset contains these features:</p>
+<ul>
+<li><code>x1</code>: Age.</li>
+<li><code>x2</code>: Number of previous transactions.</li>
+<li><code>x3</code>: Network traffic volume.</li>
+</ul>
+<p>The algorithm evaluates possible conditions, such as:</p>
+<ul>
+<li><code>x1 ≤ 25</code></li>
+<li><code>x1 ≤ 40</code></li>
+<li><code>x2 ≤ 3</code></li>
+<li><code>x3 ≤ 100</code></li>
+</ul>
+<p>It calculates the quality of the resulting partitions and selects the best candidate.</p>
+<p><strong>Important:</strong> A standard Decision Tree does not simply choose a random feature. It evaluates candidate splits. Random feature selection is used in algorithms such as Random Forests.</p>
+<h3>Recursive Splitting</h3>
+<p>The selected split creates two child nodes. Each child can then be divided again using another feature and threshold.</p>
+<p>This process creates a hierarchical structure of decision rules.</p>
+</section>
+
+<section id="gini">
+<h2>4. Gini Impurity</h2>
+<p><strong>Gini Impurity</strong> is a criterion used by Decision Trees to measure how mixed the classes are within a node.</p>
+<p>For a node i:</p>
+<p><code>Gini(i) = 1 - Σ p(i,k)²</code></p>
+<p>Where:</p>
+<ul>
+<li><strong>i:</strong> Current node.</li>
+<li><strong>k:</strong> A class label.</li>
+<li><strong>p(i,k):</strong> Proportion of observations belonging to class k in node i.</li>
+</ul>
+<p>The class proportion is calculated as:</p>
+<p><code>p(i,k) = n(i,k) / n(i)</code></p>
+<ul>
+<li><strong>n(i,k):</strong> Number of observations of class k in node i.</li>
+<li><strong>n(i):</strong> Total number of observations in node i.</li>
+</ul>
+<h3>Interpretation</h3>
+<ul>
+<li><strong>Gini = 0:</strong> The node is completely pure.</li>
+<li><strong>Higher Gini:</strong> The node contains a more mixed class distribution.</li>
+<li><strong>Maximum Gini:</strong> Occurs when all classes have equal proportions.</li>
+</ul>
+<p>For a problem with C classes, the maximum Gini impurity is:</p>
+<p><code>Gini_max = 1 - 1/C</code></p>
+</section>
+
+<section id="example">
+<h2>5. Calculating Gini Impurity</h2>
+<p>Suppose a node contains 12 observations:</p>
+<ul>
+<li>Class 0: 12 observations.</li>
+<li>Class 1: 0 observations.</li>
+<li>Class 2: 0 observations.</li>
+</ul>
+<p>First, calculate the class proportions:</p>
+<p><code>p(0) = 12/12 = 1</code></p>
+<p><code>p(1) = 0/12 = 0</code></p>
+<p><code>p(2) = 0/12 = 0</code></p>
+<p>Then calculate the impurity:</p>
+<p><code>Gini = 1 - (1² + 0² + 0²)</code></p>
+<p><code>Gini = 1 - 1 = 0</code></p>
+<p>The node is pure because all observations belong to Class 0.</p>
+<h3>Example with Mixed Classes</h3>
+<p>Suppose another node contains:</p>
+<ul>
+<li>Class 0: 6 observations.</li>
+<li>Class 1: 3 observations.</li>
+<li>Class 2: 3 observations.</li>
+</ul>
+<p>Total = 12 observations.</p>
+<p><code>p(0) = 6/12 = 0.5</code></p>
+<p><code>p(1) = 3/12 = 0.25</code></p>
+<p><code>p(2) = 3/12 = 0.25</code></p>
+<p><code>Gini = 1 - (0.5² + 0.25² + 0.25²)</code></p>
+<p><code>Gini = 1 - 0.375 = 0.625</code></p>
+<p>This node is less pure than the previous one.</p>
+</section>
+
+<section id="split-quality">
+<h2>6. Evaluating a Split</h2>
+<p>The algorithm does not evaluate only the impurity of the parent node. It evaluates how much the split reduces impurity in the resulting child nodes.</p>
+<h3>Weighted Impurity</h3>
+<p>Suppose a parent node is divided into two child nodes.</p>
+<p>The weighted impurity after splitting is:</p>
+<p><code>Gini_split = (nL/n) × Gini(L) + (nR/n) × Gini(R)</code></p>
+<ul>
+<li><strong>n:</strong> Number of observations in the parent node.</li>
+<li><strong>nL:</strong> Number of observations in the left child.</li>
+<li><strong>nR:</strong> Number of observations in the right child.</li>
+<li><strong>Gini(L):</strong> Impurity of the left child.</li>
+<li><strong>Gini(R):</strong> Impurity of the right child.</li>
+</ul>
+<h3>Impurity Reduction</h3>
+<p>The quality of the split can be measured by the decrease in impurity:</p>
+<p><code>ΔGini = Gini(parent) - Gini_split</code></p>
+<p>A larger reduction indicates a better split according to the Gini criterion.</p>
+<h3>Decision Tree Objective</h3>
+<p>For classification, the algorithm evaluates candidate feature-threshold combinations and selects the one that maximizes impurity reduction, equivalently minimizing the weighted child impurity.</p>
+<p>This process is repeated at each node.</p>
+<p><strong>Note:</strong> Exact split-search procedures depend on the Decision Tree implementation. Scikit-learn's classification trees commonly use the Gini criterion by default.</p>
+</section>
+
+<section id="overfitting">
+<h2>7. Overfitting in Decision Trees</h2>
+<p>Decision Trees can easily overfit when they grow too deep or create too many small leaves.</p>
+<p>A tree can continue splitting the dataset to isolate individual observations, including noise and outliers.</p>
+<h3>Example</h3>
+<p>Imagine a dataset containing two main groups, each with 21 observations.</p>
+<ul>
+<li>Group 1: 21 observations.</li>
+<li>Group 2: 21 observations.</li>
+</ul>
+<p>Suppose each group contains one observation that is located near the other group in feature space.</p>
+<p>These observations may be outliers or incorrectly labeled examples.</p>
+<p>A sufficiently complex tree can create additional splits to isolate them and obtain purer leaves.</p>
+<h3>What Is the Problem?</h3>
+<p>The tree may learn a very specific rule that correctly classifies the unusual training observations but does not generalize to new observations.</p>
+<p>For example, a new observation located near an isolated outlier may follow a narrow branch and receive a prediction that does not represent the broader pattern of the data.</p>
+<p>The model does not automatically recognize that an observation is an outlier. It simply applies the learned decision rules.</p>
+<h3>Why Does This Happen?</h3>
+<ul>
+<li>Decision Trees can create increasingly specific decision boundaries.</li>
+<li>Outliers can encourage unnecessary splits.</li>
+<li>Incorrect labels can cause the model to learn misleading rules.</li>
+<li>Very small leaves may represent noise instead of meaningful patterns.</li>
+</ul>
+</section>
+
+<section id="outliers">
+<h2>8. Outliers and Noisy Labels</h2>
+<p>An outlier is an observation that differs substantially from the general distribution of the data.</p>
+<p>A noisy label occurs when an observation has an incorrect or unreliable target class.</p>
+<p>These concepts are related but not identical: an outlier can have a correct label, and an incorrectly labeled observation does not necessarily have unusual feature values.</p>
+<h3>What Happens When a New Observation Is Near an Outlier?</h3>
+<p>A Decision Tree predicts by following its learned feature-threshold conditions from the root to a leaf.</p>
+<p>It does not compare the new observation with individual training points in the same way as K-NN.</p>
+<p>Therefore, a new observation near an outlier may be classified according to the leaf it reaches, even if that leaf contains very few observations.</p>
+<h3>Possible Solutions</h3>
+<ol>
+<li><strong>Inspect suspicious observations:</strong> Check whether the outlier is a measurement error or a valid rare case.</li>
+<li><strong>Verify labels:</strong> Investigate potentially incorrect class assignments.</li>
+<li><strong>Increase minimum leaf size:</strong> Prevent the tree from creating leaves with very few observations.</li>
+<li><strong>Limit tree depth:</strong> Reduce the number of successive decision rules.</li>
+<li><strong>Prune the tree:</strong> Remove branches that provide little generalization benefit.</li>
+<li><strong>Collect more representative data:</strong> Improve coverage of the underlying data distribution.</li>
+</ol>
+<p><strong>Important:</strong> Do not automatically delete outliers. Some rare observations may be legitimate and important, particularly in applications such as cybersecurity and fraud detection.</p>
+</section>
+
+<section id="pruning">
+<h2>9. Controlling Decision Tree Complexity</h2>
+<p>Several hyperparameters can control the size and complexity of a Decision Tree.</p>
+<table>
+<thead>
+<tr><th>Parameter</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td>max_depth</td><td>Limits the maximum depth of the tree.</td></tr>
+<tr><td>min_samples_split</td><td>Minimum number of observations required to split an internal node.</td></tr>
+<tr><td>min_samples_leaf</td><td>Minimum number of observations required in each leaf.</td></tr>
+<tr><td>max_leaf_nodes</td><td>Limits the maximum number of leaf nodes.</td></tr>
+<tr><td>min_impurity_decrease</td><td>Requires a minimum impurity reduction before performing a split.</td></tr>
+<tr><td>ccp_alpha</td><td>Controls cost-complexity pruning.</td></tr>
+</tbody>
+</table>
+<h3>Pre-Pruning</h3>
+<p><strong>Pre-pruning</strong> limits tree growth during training.</p>
+<p>Examples include:</p>
+<ul>
+<li>Setting a maximum depth.</li>
+<li>Requiring a minimum number of observations to split.</li>
+<li>Requiring a minimum number of observations in each leaf.</li>
+</ul>
+<h3>Post-Pruning</h3>
+<p><strong>Post-pruning</strong> first builds a larger tree and then removes branches that provide insufficient improvement.</p>
+<p>Cost-complexity pruning balances the tree's predictive error against its complexity.</p>
+<p>In scikit-learn, <code>ccp_alpha</code> controls the strength of this pruning process.</p>
+</section>
+
+<section id="regression">
+<h2>10. Decision Tree Regression</h2>
+<p>Decision Trees can also solve regression problems.</p>
+<p>Instead of predicting a class label, a regression tree predicts a numerical value.</p>
+<p>Each leaf typically predicts the mean target value of the training observations assigned to that leaf.</p>
+<h3>Example</h3>
+<p>A tree predicting house prices might divide observations using conditions such as:</p>
+<ul>
+<li>Area ≤ 100 m².</li>
+<li>Number of bedrooms ≤ 3.</li>
+<li>Age of property ≤ 20 years.</li>
+</ul>
+<p>Each final leaf produces a numerical prediction.</p>
+<h3>Splitting Criterion</h3>
+<p>Regression trees commonly select splits that reduce the weighted mean squared error or another regression impurity measure.</p>
+<p>Unlike classification trees, they do not use Gini impurity to evaluate their splits.</p>
+</section>
+
+<section id="ensemble">
+<h2>11. Ensemble Learning</h2>
+<p><strong>Ensemble Learning</strong> combines multiple machine learning models to produce a prediction that can be more reliable than an individual model.</p>
+<p>The central idea is to use the predictions of several models instead of depending on only one.</p>
+<h3>Why Use Ensembles?</h3>
+<ul>
+<li>Reduce prediction variance.</li>
+<li>Improve predictive performance.</li>
+<li>Increase robustness to variations in training data.</li>
+<li>Combine different model behaviors.</li>
+</ul>
+<h3>Common Ensemble Methods</h3>
+<ul>
+<li><strong>Bagging:</strong> Trains multiple models using different samples of the training dataset.</li>
+<li><strong>Pasting:</strong> Similar to Bagging, but samples observations without replacement.</li>
+<li><strong>Boosting:</strong> Trains models sequentially, with later models focusing on errors made by earlier models.</li>
+<li><strong>Voting:</strong> Combines predictions from multiple models using voting rules.</li>
+<li><strong>Stacking:</strong> Uses another model, called a meta-model, to combine the predictions of base models.</li>
+</ul>
+</section>
+
+<section id="bagging">
+<h2>12. Bagging — Bootstrap Aggregating</h2>
+<p><strong>Bagging</strong> stands for Bootstrap Aggregating.</p>
+<p>It trains multiple models independently using different bootstrap samples of the original training dataset.</p>
+<p>Bootstrap sampling selects observations <strong>with replacement</strong>.</p>
+<p>This means the same observation can be selected multiple times in one sample, while another observation may not be selected at all.</p>
+<h3>Steps of Bagging</h3>
+<ol>
+<li>Start with the original training dataset.</li>
+<li>Generate multiple bootstrap samples by randomly selecting observations with replacement.</li>
+<li>Train a separate model on each bootstrap sample.</li>
+<li>Collect predictions from all trained models.</li>
+<li>Aggregate the predictions to produce the final output.</li>
+</ol>
+<h3>Architecture</h3>
+<div class="diagram">
+    <div class="diagram-box">Original Training Dataset</div>
+    <div class="diagram-arrow">↓ Bootstrap Sampling</div>
+    <div class="diagram-row">
+        <div class="diagram-box">Sample 1</div>
+        <div class="diagram-box">Sample 2</div>
+        <div class="diagram-box">Sample 3</div>
+    </div>
+    <div class="diagram-arrow">↓</div>
+    <div class="diagram-row">
+        <div class="diagram-box">Model 1</div>
+        <div class="diagram-box">Model 2</div>
+        <div class="diagram-box">Model 3</div>
+    </div>
+    <div class="diagram-arrow">↓ Predictions</div>
+    <div class="diagram-box">Aggregation</div>
+    <div class="diagram-arrow">↓</div>
+    <div class="diagram-box">Final Prediction</div>
+</div>
+<h3>Bootstrap Sampling Example</h3>
+<p>Suppose the original dataset contains observations:</p>
+<p><code>[A, B, C, D, E]</code></p>
+<p>Possible bootstrap samples are:</p>
+<ul>
+<li>Sample 1: [A, B, B, D, E]</li>
+<li>Sample 2: [A, A, C, D, D]</li>
+<li>Sample 3: [B, C, C, D, E]</li>
+</ul>
+<p>Each sample has the same number of observations as the original dataset, but some observations are repeated and others are omitted.</p>
+<h3>Important Properties</h3>
+<ul>
+<li>Models are trained independently and can often be trained in parallel.</li>
+<li>Different bootstrap samples introduce variation between models.</li>
+<li>Aggregation can reduce variance and improve stability.</li>
+<li>Bagging is especially effective with high-variance models such as Decision Trees.</li>
+</ul>
+<p><strong>Note:</strong> Standard Bagging samples observations, not features. Feature subsampling is an additional strategy used by methods such as Random Forests.</p>
+</section>
+
+<section id="pasting">
+<h2>13. Pasting</h2>
+<p><strong>Pasting</strong> is an ensemble technique similar to Bagging, but it samples observations <strong>without replacement</strong>.</p>
+<h3>How It Works</h3>
+<ol>
+<li>Start with the original training dataset.</li>
+<li>Generate multiple random subsets without replacement.</li>
+<li>Train a separate model on each subset.</li>
+<li>Collect predictions from the models.</li>
+<li>Aggregate the predictions.</li>
+</ol>
+<h3>Example</h3>
+<p>Original dataset:</p>
+<p><code>[A, B, C, D, E, F]</code></p>
+<p>Possible subsets:</p>
+<ul>
+<li>Sample 1: [A, B, D, E]</li>
+<li>Sample 2: [B, C, E, F]</li>
+<li>Sample 3: [A, C, D, F]</li>
+</ul>
+<p>Within each sample, an observation cannot appear more than once.</p>
+<h3>Bagging vs. Pasting</h3>
+<table>
+<thead>
+<tr><th>Characteristic</th><th>Bagging</th><th>Pasting</th></tr>
+</thead>
+<tbody>
+<tr><td>Sampling</td><td>With replacement</td><td>Without replacement</td></tr>
+<tr><td>Repeated observations in one sample</td><td>Possible</td><td>Not possible</td></tr>
+<tr><td>Observations omitted from a sample</td><td>Possible</td><td>Possible</td></tr>
+<tr><td>Model training</td><td>Independent</td><td>Independent</td></tr>
+<tr><td>Aggregation</td><td>Voting or averaging</td><td>Voting or averaging</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="aggregation">
+<h2>14. Prediction Aggregation</h2>
+<p>After training multiple models, their predictions must be combined.</p>
+<p>The aggregation method depends on the type of problem.</p>
+<h3>Classification</h3>
+<p>For classification, the most common approach is <strong>majority voting</strong>.</p>
+<p>Each model predicts a class, and the class receiving the most votes becomes the final prediction.</p>
+<p>Example:</p>
+<ul>
+<li>Model 1 predicts Class A.</li>
+<li>Model 2 predicts Class B.</li>
+<li>Model 3 predicts Class A.</li>
+</ul>
+<p>Final prediction: Class A.</p>
+<h3>Regression</h3>
+<p>For regression, the predictions are commonly combined using their arithmetic mean.</p>
+<p><code>ŷ = (1/M) × Σ ŷₘ</code></p>
+<ul>
+<li><strong>M:</strong> Number of models.</li>
+<li><strong>ŷₘ:</strong> Prediction of model m.</li>
+</ul>
+<p>Example:</p>
+<ul>
+<li>Model 1 predicts 100.</li>
+<li>Model 2 predicts 110.</li>
+<li>Model 3 predicts 120.</li>
+</ul>
+<p><code>Final Prediction = (100 + 110 + 120) / 3 = 110</code></p>
+</section>
+
+<section id="voting">
+<h2>15. Voting</h2>
+<p><strong>Voting</strong> is an ensemble strategy that combines predictions from multiple models.</p>
+<p>Unlike Bagging, which specifically generates models using bootstrap samples of the training data, Voting can combine different algorithms trained on the same dataset.</p>
+<h3>Hard Voting</h3>
+<p>Each model predicts a class label. The final prediction is the class receiving the majority of votes.</p>
+<h3>Soft Voting</h3>
+<p>Each model provides class probabilities. The probabilities are averaged, and the class with the highest average probability is selected.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr><th>Model</th><th>Probability A</th><th>Probability B</th></tr>
+</thead>
+<tbody>
+<tr><td>Model 1</td><td>0.80</td><td>0.20</td></tr>
+<tr><td>Model 2</td><td>0.40</td><td>0.60</td></tr>
+<tr><td>Model 3</td><td>0.70</td><td>0.30</td></tr>
+<tr><th>Average</th><th>0.63</th><th>0.37</th></tr>
+</tbody>
+</table>
+<p>The final prediction is Class A because it has the highest average probability.</p>
+<h3>Important Distinction</h3>
+<ul>
+<li>Bagging is a training strategy based on sampling training observations.</li>
+<li>Voting is a strategy for combining model predictions.</li>
+<li>Bagging commonly uses voting for classification and averaging for regression.</li>
+<li>Voting can combine heterogeneous models, such as Decision Trees, Logistic Regression, and Support Vector Machines.</li>
+</ul>
+</section>
+
+<section id="random-forest">
+<h2>16. Random Forest</h2>
+<p><strong>Random Forest</strong> is an ensemble learning algorithm that combines multiple Decision Trees.</p>
+<p>It uses two sources of randomness:</p>
+<ol>
+<li><strong>Bootstrap sampling:</strong> Each tree is trained on a different bootstrap sample of the training observations.</li>
+<li><strong>Feature subsampling:</strong> At each split, the tree considers only a randomly selected subset of available features.</li>
+</ol>
+<h3>How It Works</h3>
+<ol>
+<li>Generate multiple bootstrap samples from the training dataset.</li>
+<li>Train one Decision Tree on each sample.</li>
+<li>At each split, consider a random subset of features.</li>
+<li>Grow the trees according to the selected stopping criteria.</li>
+<li>Aggregate predictions from all trees.</li>
+</ol>
+<div class="diagram">
+    <div class="diagram-box">Original Dataset</div>
+    <div class="diagram-arrow">↓ Bootstrap Sampling</div>
+    <div class="diagram-row">
+        <div class="diagram-box">Sample 1</div>
+        <div class="diagram-box">Sample 2</div>
+        <div class="diagram-box">Sample 3</div>
+    </div>
+    <div class="diagram-arrow">↓</div>
+    <div class="diagram-row">
+        <div class="diagram-box">Tree 1</div>
+        <div class="diagram-box">Tree 2</div>
+        <div class="diagram-box">Tree 3</div>
+    </div>
+    <div class="diagram-arrow">↓</div>
+    <div class="diagram-box">Majority Vote / Average</div>
+    <div class="diagram-arrow">↓</div>
+    <div class="diagram-box">Final Prediction</div>
+</div>
+<h3>Advantages</h3>
+<ul>
+<li>Reduces variance compared with a single unrestricted Decision Tree.</li>
+<li>Can handle nonlinear relationships.</li>
+<li>Can model complex feature interactions.</li>
+<li>Usually provides more stable predictions than an individual tree.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li>Requires more memory and computation than a single Decision Tree.</li>
+<li>Less interpretable than an individual tree.</li>
+<li>Can be slower during inference because multiple trees must be evaluated.</li>
+</ul>
+</section>
+
+<section id="comparison">
+<h2>17. Bagging vs. Pasting vs. Voting</h2>
+<table>
+<thead>
+<tr><th>Method</th><th>Main Idea</th><th>Training Data</th><th>Aggregation</th></tr>
+</thead>
+<tbody>
+<tr><td>Bagging</td><td>Train models on bootstrap samples</td><td>Sampling with replacement</td><td>Voting or averaging</td></tr>
+<tr><td>Pasting</td><td>Train models on random subsets</td><td>Sampling without replacement</td><td>Voting or averaging</td></tr>
+<tr><td>Voting</td><td>Combine predictions from different models</td><td>Can use the same training dataset</td><td>Hard or soft voting</td></tr>
+<tr><td>Random Forest</td><td>Combine randomized Decision Trees</td><td>Bootstrap samples and feature subsampling</td><td>Voting or averaging</td></tr>
+</tbody>
+</table>
+<p>These methods are related but describe different parts of an ensemble system. Bagging and Pasting determine how training subsets are created, while Voting describes how predictions are combined.</p>
+</section>
+
+<section id="implementation">
+<h2>18. Python Implementation</h2>
+<h3>Decision Tree Classifier</h3>
+<pre><code>from sklearn.tree import DecisionTreeClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+tree = DecisionTreeClassifier(
+    criterion="gini",
+    max_depth=5,
+    min_samples_leaf=5,
+    random_state=42
+)
+
+tree.fit(X_train, y_train)
+
+y_pred = tree.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))</code></pre>
+<h3>Visualizing a Decision Tree</h3>
+<pre><code>from sklearn.tree import plot_tree
+import matplotlib.pyplot as plt
+
+plt.figure(figsize=(16, 8))
+
+plot_tree(
+    tree,
+    feature_names=X.columns,
+    class_names=True,
+    filled=True,
+    rounded=True
+)
+
+plt.show()</code></pre>
+<h3>Bagging Classifier</h3>
+<pre><code>from sklearn.ensemble import BaggingClassifier
+from sklearn.tree import DecisionTreeClassifier
+
+bagging = BaggingClassifier(
+    estimator=DecisionTreeClassifier(),
+    n_estimators=100,
+    max_samples=1.0,
+    bootstrap=True,
+    random_state=42,
+    n_jobs=-1
+)
+
+bagging.fit(X_train, y_train)
+
+y_pred = bagging.predict(X_test)</code></pre>
+<h3>Pasting Classifier</h3>
+<pre><code>pasting = BaggingClassifier(
+    estimator=DecisionTreeClassifier(),
+    n_estimators=100,
+    max_samples=0.8,
+    bootstrap=False,
+    random_state=42,
+    n_jobs=-1
+)
+
+pasting.fit(X_train, y_train)
+
+y_pred = pasting.predict(X_test)</code></pre>
+<h3>Voting Classifier</h3>
+<pre><code>from sklearn.ensemble import VotingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.svm import SVC
+
+voting = VotingClassifier(
+    estimators=[
+        ("logistic", LogisticRegression(max_iter=1000)),
+        ("tree", DecisionTreeClassifier(max_depth=5)),
+        ("svm", SVC(probability=True))
+    ],
+    voting="soft"
+)
+
+voting.fit(X_train, y_train)
+
+y_pred = voting.predict(X_test)</code></pre>
+<h3>Random Forest Classifier</h3>
+<pre><code>from sklearn.ensemble import RandomForestClassifier
+
+forest = RandomForestClassifier(
+    n_estimators=100,
+    max_depth=10,
+    min_samples_leaf=2,
+    max_features="sqrt",
+    random_state=42,
+    n_jobs=-1
+)
+
+forest.fit(X_train, y_train)
+
+y_pred = forest.predict(X_test)</code></pre>
+<p><strong>Implementation note:</strong> These examples assume the features have already been appropriately preprocessed. Categorical variables may require encoding, and missing values must be handled according to the estimator's capabilities.</p>
+</section>
+
+<section>
+<h2>Key Takeaways</h2>
+<ul>
+<li>Decision Trees are supervised algorithms used for classification and regression.</li>
+<li>Each split is selected according to a criterion that evaluates the quality of the resulting groups.</li>
+<li>Gini impurity measures class heterogeneity within a node.</li>
+<li>Pure classification leaves contain observations from only one class.</li>
+<li>Deep trees and very small leaves can cause overfitting.</li>
+<li>Outliers and incorrect labels can lead to unnecessary splits.</li>
+<li>Pre-pruning and post-pruning help control tree complexity.</li>
+<li>Ensemble Learning combines multiple models to improve prediction stability or performance.</li>
+<li>Bagging uses sampling with replacement; Pasting uses sampling without replacement.</li>
+<li>Voting combines predictions, while Random Forest combines randomized Decision Trees.</li>
+</ul>
+</section>
+
+</div>
+</div>
+</main>
+</body>
+</html>

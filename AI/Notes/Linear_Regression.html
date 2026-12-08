@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Machine Learning — Linear Regression and Data Preprocessing</title>
+<style>
+    .diagram {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        margin: 20px 0;
+    }
+    .diagram-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .diagram-box {
+        border: 1px solid #888;
+        border-radius: 6px;
+        padding: 12px 18px;
+        text-align: center;
+    }
+    .diagram-arrow {
+        font-size: 20px;
+        text-align: center;
+    }
+    .diagram-note {
+        font-size: 0.9em;
+        text-align: center;
+    }
+    .matrix {
+        border-collapse: collapse;
+        margin: 12px 0;
+        text-align: center;
+    }
+    .matrix th, .matrix td {
+        border: 1px solid #888;
+        padding: 8px 14px;
+    }
+</style>
+</head>
+<body>
+<header class="page-header">
+<h1>Machine Learning — Linear Regression and Data Preprocessing</h1>
+</header>
+<main>
+<a href="../index.html">← Back to course notes</a>
+<div class="page-layout">
+<aside class="contents">
+<h3>Contents</h3>
+<a href="#regression">1. Linear Regression</a>
+<a href="#simple">2. Simple Linear Regression</a>
+<a href="#multiple">3. Multiple Linear Regression</a>
+<a href="#parameters">4. Model Parameters</a>
+<a href="#prediction">5. Prediction and Residuals</a>
+<a href="#mse">6. Mean Squared Error</a>
+<a href="#preprocessing">7. Data Preprocessing</a>
+<a href="#unique">8. Unique Values</a>
+<a href="#label">9. Label Encoding</a>
+<a href="#onehot">10. One-Hot Encoding</a>
+<a href="#comparison">11. Encoding Comparison</a>
+<a href="#workflow">12. Practical Workflow</a>
+</aside>
+<div class="notes-content">
+
+<section id="regression">
+<h2>1. Linear Regression</h2>
+<p><strong>Linear Regression</strong> is a supervised machine learning algorithm used to predict a continuous numerical value based on one or more independent variables.</p>
+<p>It learns a linear relationship between input features (X) and a target variable (y).</p>
+<ul>
+<li><strong>Independent variables (X):</strong> Features used to make predictions.</li>
+<li><strong>Dependent variable (y):</strong> The numerical value the model attempts to predict.</li>
+<li><strong>Prediction (ŷ):</strong> The value estimated by the model.</li>
+</ul>
+<p>Examples include predicting house prices, salaries, temperatures, or sales.</p>
+</section>
+
+<section id="simple">
+<h2>2. Simple Linear Regression</h2>
+<p>Simple Linear Regression uses <strong>one independent variable (x)</strong> to predict one dependent variable (y).</p>
+<p>Its mathematical model is:</p>
+<p><code>ŷ = b₀ + b₁x</code></p>
+<ul>
+<li><strong>ŷ:</strong> Predicted value.</li>
+<li><strong>b₀:</strong> Intercept. The predicted value when x = 0.</li>
+<li><strong>b₁:</strong> Slope. How much the prediction changes when x increases by one unit.</li>
+<li><strong>x:</strong> Independent variable.</li>
+</ul>
+<h3>Example: House Price Prediction</h3>
+<p>Suppose we want to predict a house's price using only its area in square meters.</p>
+<p><code>Price = 20,000 + 1,500 × Area</code></p>
+<p>For a house with an area of 100 m²:</p>
+<p><code>Price = 20,000 + 1,500 × 100 = 170,000</code></p>
+<p>The predicted price is 170,000 monetary units.</p>
+<p>The model learns the intercept and slope from the training data.</p>
+</section>
+
+<section id="multiple">
+<h2>3. Multiple Linear Regression</h2>
+<p>Multiple Linear Regression uses <strong>two or more independent variables</strong> to predict one dependent variable.</p>
+<p>Its mathematical model is:</p>
+<p><code>ŷ = b₀ + b₁x₁ + b₂x₂ + ... + bₚxₚ</code></p>
+<ul>
+<li><strong>b₀:</strong> Intercept.</li>
+<li><strong>b₁, b₂, ..., bₚ:</strong> Coefficients learned by the model.</li>
+<li><strong>x₁, x₂, ..., xₚ:</strong> Independent variables.</li>
+<li><strong>p:</strong> Number of input features.</li>
+</ul>
+<h3>Example: House Price Prediction</h3>
+<p>A house price can depend on several characteristics:</p>
+<ul>
+<li>Area in square meters.</li>
+<li>Number of bedrooms.</li>
+<li>Number of bathrooms.</li>
+<li>Location.</li>
+</ul>
+<p>A simplified model could be:</p>
+<p><code>Price = b₀ + b₁(Area) + b₂(Bedrooms) + b₃(Bathrooms)</code></p>
+<p>Each coefficient represents the estimated change in the prediction associated with a one-unit increase in its corresponding feature, <strong>holding the other features constant</strong>.</p>
+</section>
+
+<section id="parameters">
+<h2>4. Model Parameters</h2>
+<p>Linear Regression learns its parameters during training by finding coefficients that minimize a loss function, commonly the sum of squared residuals.</p>
+<p>For a simple linear model:</p>
+<p><code>ŷ = b₀ + b₁x</code></p>
+<ul>
+<li><strong>Intercept (b₀):</strong> Adjusts the baseline prediction.</li>
+<li><strong>Coefficient (b₁):</strong> Controls the contribution of the input variable.</li>
+</ul>
+<p>In multiple regression, each independent variable has its own coefficient.</p>
+<p>Unlike hyperparameters such as the learning rate or number of neighbors in K-NN, regression coefficients are learned from the training data.</p>
+</section>
+
+<section id="prediction">
+<h2>5. Prediction and Residuals</h2>
+<p>After training, the model can predict values for new observations.</p>
+<p>A <strong>residual</strong> is the difference between an observed value and its predicted value.</p>
+<p><code>Residual = yᵢ - ŷᵢ</code></p>
+<ul>
+<li><strong>yᵢ:</strong> Actual observed value.</li>
+<li><strong>ŷᵢ:</strong> Predicted value.</li>
+</ul>
+<p>A positive residual means the model underestimated the actual value. A negative residual means it overestimated it.</p>
+<p>Linear Regression using the least-squares method attempts to minimize the sum of squared residuals.</p>
+</section>
+
+<section id="mse">
+<h2>6. Mean Squared Error (MSE)</h2>
+<p><strong>Mean Squared Error (MSE)</strong> is a regression loss function and evaluation metric that measures the average squared difference between actual and predicted values.</p>
+<p><code>MSE = (1/n) × Σ(yᵢ - ŷᵢ)²</code></p>
+<ul>
+<li><strong>n:</strong> Number of observations.</li>
+<li><strong>yᵢ:</strong> Actual value of observation i.</li>
+<li><strong>ŷᵢ:</strong> Predicted value of observation i.</li>
+<li><strong>(yᵢ - ŷᵢ)²:</strong> Squared prediction error.</li>
+</ul>
+<h3>Example</h3>
+<p>Suppose the actual values are [10, 20, 30] and the model predicts [12, 18, 33].</p>
+<p>The squared errors are:</p>
+<ul>
+<li>(10 - 12)² = 4</li>
+<li>(20 - 18)² = 4</li>
+<li>(30 - 33)² = 9</li>
+</ul>
+<p><code>MSE = (4 + 4 + 9) / 3 = 5.67</code></p>
+<h3>Interpreting MSE</h3>
+<ul>
+<li>A lower MSE indicates smaller average squared prediction errors.</li>
+<li>An MSE of zero means all predictions are exact.</li>
+<li>Squaring gives larger errors more influence.</li>
+<li>MSE is expressed in squared units of the target variable.</li>
+</ul>
+<p><strong>Important:</strong> MSE should be evaluated on data that was not used to fit the model when measuring generalization performance. A low training MSE alone does not guarantee good predictions on new data.</p>
+</section>
+
+<section id="preprocessing">
+<h2>7. Data Preprocessing</h2>
+<p>Data preprocessing prepares raw data so that machine learning algorithms can use it effectively.</p>
+<p>One common task is converting categorical variables into numerical representations.</p>
+<h3>Numerical vs. Categorical Variables</h3>
+<ul>
+<li><strong>Numerical:</strong> Represent quantities, such as age, salary, or house area.</li>
+<li><strong>Categorical:</strong> Represent groups or labels, such as color, city, or product type.</li>
+</ul>
+<p>Many machine learning algorithms require numerical input. Therefore, categorical features often need to be encoded before training.</p>
+</section>
+
+<section id="unique">
+<h2>8. Unique Values — pandas</h2>
+<p>The <code>unique()</code> method returns the distinct values found in a pandas Series.</p>
+<pre><code>df["color"].unique()</code></pre>
+<p>Example output:</p>
+<pre><code>array(["red", "green", "blue"], dtype=object)</code></pre>
+<p>This is useful for:</p>
+<ul>
+<li>Identifying the categories in a categorical feature.</li>
+<li>Checking whether unexpected values exist.</li>
+<li>Understanding the data before encoding it.</li>
+</ul>
+<p>To count the occurrences of each category, use:</p>
+<pre><code>df["color"].value_counts()</code></pre>
+</section>
+
+<section id="label">
+<h2>9. Label Encoding</h2>
+<p><strong>Label Encoding</strong> converts each category into an integer.</p>
+<p>Example:</p>
+<table>
+<thead>
+<tr><th>Original Category</th><th>Encoded Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Red</td><td>0</td></tr>
+<tr><td>Green</td><td>1</td></tr>
+<tr><td>Blue</td><td>2</td></tr>
+</tbody>
+</table>
+<p>In scikit-learn:</p>
+<pre><code>from sklearn.preprocessing import LabelEncoder
+
+encoder = LabelEncoder()
+df["color_encoded"] = encoder.fit_transform(df["color"])</code></pre>
+<h3>Important Considerations</h3>
+<ul>
+<li>Integer values can imply an order that does not actually exist.</li>
+<li>For nominal categories such as colors or cities, assigning 0, 1, and 2 may create a misleading numerical relationship for some models.</li>
+<li>For genuinely ordinal categories, an explicitly defined order can be appropriate.</li>
+</ul>
+<p>For example, education levels can be encoded according to their order: Primary = 0, Secondary = 1, University = 2.</p>
+<p><strong>Note:</strong> In scikit-learn, <code>LabelEncoder</code> is primarily intended for encoding target labels (y). For input features (X), consider <code>OrdinalEncoder</code> for ordinal categories or <code>OneHotEncoder</code> for nominal categories.</p>
+</section>
+
+<section id="onehot">
+<h2>10. One-Hot Encoding</h2>
+<p><strong>One-Hot Encoding</strong> converts a categorical feature into multiple binary columns, one for each category.</p>
+<p>Example: a column containing red, green, and blue.</p>
+<table>
+<thead>
+<tr>
+<th>Original Color</th>
+<th>color_red</th>
+<th>color_green</th>
+<th>color_blue</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Red</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>Green</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>Blue</td><td>0</td><td>0</td><td>1</td></tr>
+</tbody>
+</table>
+<p>Each row has a value of 1 in the column corresponding to its category and 0 in the other columns.</p>
+<h3>Using pandas</h3>
+<pre><code>import pandas as pd
+
+df_encoded = pd.get_dummies(
+    df,
+    columns=["color"],
+    dtype=int
+)</code></pre>
+<p>To encode a single Series:</p>
+<pre><code>pd.get_dummies(df["color"], dtype=int)</code></pre>
+<h3>Advantages</h3>
+<ul>
+<li>Does not introduce an artificial numerical order between nominal categories.</li>
+<li>Works well with many linear models and other algorithms.</li>
+<li>Makes categorical information available in numerical form.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li>Creates additional columns.</li>
+<li>Can increase dimensionality when a feature has many categories.</li>
+<li>Unseen categories at inference time must be handled appropriately.</li>
+</ul>
+</section>
+
+<section id="comparison">
+<h2>11. Encoding Comparison</h2>
+<table>
+<thead>
+<tr><th>Method</th><th>Representation</th><th>Typical Use</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>Label Encoding</td>
+<td>One integer per category</td>
+<td>Target labels; sometimes ordinal data</td>
+</tr>
+<tr>
+<td>Ordinal Encoding</td>
+<td>Integer values following a defined order</td>
+<td>Ordered categories</td>
+</tr>
+<tr>
+<td>One-Hot Encoding</td>
+<td>One binary column per category</td>
+<td>Nominal categories</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> If a feature represents shirt size (Small, Medium, Large), ordinal encoding can preserve the natural order. If it represents color (Red, Green, Blue), one-hot encoding avoids suggesting that one color is numerically greater than another.</p>
+</section>
+
+<section id="workflow">
+<h2>12. Practical Workflow</h2>
+<p>A basic workflow for preparing categorical data and training a Linear Regression model could be:</p>
+<ol>
+<li>Inspect the dataset and identify numerical and categorical features.</li>
+<li>Use <code>unique()</code> and <code>value_counts()</code> to inspect categorical values.</li>
+<li>Separate the input features (X) from the target (y).</li>
+<li>Split the data into training and testing sets.</li>
+<li>Encode categorical features using an appropriate method.</li>
+<li>Fit the regression model using the training data.</li>
+<li>Predict values for the test data.</li>
+<li>Evaluate predictions using metrics such as MSE, MAE, and R².</li>
+</ol>
+<h3>Example with scikit-learn</h3>
+<pre><code>import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import mean_squared_error
+
+X = df[["area", "bedrooms", "location"]]
+y = df["price"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+preprocessor = ColumnTransformer(
+    transformers=[
+        ("categorical", OneHotEncoder(handle_unknown="ignore"),
+         ["location"])
+    ],
+    remainder="passthrough"
+)
+
+model = Pipeline([
+    ("preprocessing", preprocessor),
+    ("regression", LinearRegression())
+])
+
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+mse = mean_squared_error(y_test, y_pred)
+print("MSE:", mse)</code></pre>
+<p>Using a pipeline ensures that preprocessing is fitted on the training data and then consistently applied to test data and future observations. This helps prevent data leakage.</p>
+</section>
+
+<section>
+<h2>Key Takeaways</h2>
+<ul>
+<li>Simple Linear Regression uses one independent variable; Multiple Linear Regression uses two or more.</li>
+<li>Regression predicts continuous numerical values.</li>
+<li>MSE measures average squared prediction error.</li>
+<li><code>unique()</code> helps inspect the categories in a pandas Series.</li>
+<li>Label Encoding maps categories to integers, while One-Hot Encoding creates binary columns.</li>
+<li>Choose an encoding method based on whether categories are nominal or ordinal.</li>
+<li>Fit preprocessing transformations only on training data to avoid data leakage.</li>
+</ul>
+</section>
+
+</div>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,857 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Machine Learning — Activation Functions</title>
+<style>
+    .diagram {
+        margin: 20px 0;
+        padding: 16px;
+        border: 1px solid #cbd3df;
+        border-radius: 8px;
+        overflow-x: auto;
+    }
+    .diagram figcaption {
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 14px;
+    }
+    .diagram .level {
+        border: 1px solid #8299b7;
+        border-radius: 6px;
+        padding: 10px;
+        margin: 7px auto;
+        text-align: center;
+        max-width: 620px;
+        background: #edf2f8;
+    }
+    .diagram .arrow {
+        text-align: center;
+        margin: 4px;
+        font-size: 20px;
+    }
+    .diagram .branches {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .diagram .branch {
+        flex: 1;
+        min-width: 180px;
+        max-width: 280px;
+        padding: 12px;
+        border: 1px solid #8299b7;
+        border-radius: 6px;
+        background: #edf2f8;
+        text-align: center;
+    }
+    .diagram .network {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        min-width: 520px;
+        gap: 15px;
+        padding: 15px 0;
+    }
+    .diagram .layer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+    }
+    .diagram .neuron {
+        width: 36px;
+        height: 36px;
+        line-height: 36px;
+        border: 1px solid #8299b7;
+        border-radius: 50%;
+        background: #edf2f8;
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+<h1>Machine Learning — Activation Functions</h1>
+</header>
+
+<main>
+<a href="../index.html">← Back to course notes</a>
+
+<div class="page-layout">
+
+<aside class="contents">
+<h3>Contents</h3>
+<a href="#introduction">Introduction</a>
+<a href="#sigmoid">Sigmoid</a>
+<a href="#softmax">Softmax</a>
+<a href="#comparison">Comparison</a>
+<a href="#bias">Bias</a>
+<a href="#notation">MLP Mathematical Notation</a>
+<a href="#dimensions">Matrix Dimensions</a>
+<a href="#penguins">Penguin Classifier</a>
+<a href="#prediction">Final Prediction</a>
+<a href="#summary">Key Takeaways</a>
+</aside>
+
+<div class="notes-content">
+
+<section id="introduction">
+<h2>1. Introduction to Activation Functions</h2>
+
+<p>An activation function is a mathematical function applied to the weighted sum of a neuron's inputs.</p>
+
+<p>Its main purpose is to introduce nonlinearity into a neural network, allowing it to learn complex relationships between input features and output variables.</p>
+
+<h3>General Neuron Operation</h3>
+
+<pre>
+z = W*X + b
+
+a = f(z)
+</pre>
+
+<p>Where:</p>
+<ul>
+    <li><strong>X:</strong> Input values.</li>
+    <li><strong>W:</strong> Weights associated with the inputs.</li>
+    <li><strong>b:</strong> Bias.</li>
+    <li><strong>z:</strong> Weighted sum before activation.</li>
+    <li><strong>f:</strong> Activation function.</li>
+    <li><strong>a:</strong> Activated output.</li>
+</ul>
+
+<p>Different activation functions produce different output ranges and are selected according to the role of each layer and the learning task.</p>
+
+</section>
+
+<section id="sigmoid">
+<h2>2. Sigmoid Function</h2>
+
+<p>The sigmoid function transforms any real-valued input into a value between 0 and 1.</p>
+
+<h3>Mathematical Definition</h3>
+
+<pre>
+sigmoid(z) = 1 / (1 + e^(-z))
+</pre>
+
+<h3>Main Characteristics</h3>
+
+<ul>
+    <li>Output range: (0, 1).</li>
+    <li>When the input is zero, the output is 0.5.</li>
+    <li>Positive inputs produce outputs greater than 0.5.</li>
+    <li>Negative inputs produce outputs smaller than 0.5.</li>
+    <li>It is a continuous and differentiable function.</li>
+</ul>
+
+<h3>Why is 0.5 important?</h3>
+
+<p>In binary classification, sigmoid can represent the estimated probability of the positive class.</p>
+
+<p>For example, using a threshold of 0.5:</p>
+
+<table>
+<thead>
+<tr>
+    <th>Sigmoid Output</th>
+    <th>Prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td>0.85</td>
+    <td>Positive (1)</td>
+</tr>
+<tr>
+    <td>0.70</td>
+    <td>Positive (1)</td>
+</tr>
+<tr>
+    <td>0.50</td>
+    <td>Depends on the threshold convention</td>
+</tr>
+<tr>
+    <td>0.20</td>
+    <td>Negative (0)</td>
+</tr>
+<tr>
+    <td>0.05</td>
+    <td>Negative (0)</td>
+</tr>
+</tbody>
+</table>
+
+<p>This is why sigmoid is commonly associated with binary or yes/no classification problems.</p>
+
+<p><strong>Example:</strong> Predicting whether a patient has diabetes (1) or does not have diabetes (0).</p>
+
+<h3>Interpretation</h3>
+
+<p>If the output is 0.85, the model estimates an 85% probability for the positive class, assuming the model's probabilities are appropriately calibrated.</p>
+
+<p>Sigmoid does not automatically make a decision. A classification threshold is applied to convert the probability into a class label.</p>
+
+</section>
+
+<section id="softmax">
+<h2>3. Softmax Function</h2>
+
+<p>Softmax is an activation function commonly used in the output layer of multiclass classification neural networks.</p>
+
+<p>It transforms a vector of raw output scores, called logits, into a probability distribution across the available classes.</p>
+
+<h3>Mathematical Definition</h3>
+
+<pre>
+softmax(zi) = exp(zi) / sum(exp(zj))
+</pre>
+
+<p>Where:</p>
+<ul>
+    <li><strong>zi:</strong> Logit corresponding to class i.</li>
+    <li><strong>exp(zi):</strong> Exponential of the logit.</li>
+    <li><strong>Sum(exp(zj)):</strong> Sum of exponentials across all classes.</li>
+</ul>
+
+<h3>Main Characteristics</h3>
+
+<ul>
+    <li>Every output probability is between 0 and 1.</li>
+    <li>The probabilities across all classes sum to 1.</li>
+    <li>It considers all output logits jointly.</li>
+    <li>It is continuous and differentiable.</li>
+    <li>The highest probability identifies the predicted class.</li>
+</ul>
+
+<h3>Important: Softmax and the Value 0.5</h3>
+
+<p>Unlike sigmoid, Softmax does not have a fixed output of 0.5 when its input is zero.</p>
+
+<p>For example, if three classes have logits equal to zero:</p>
+
+<pre>
+Logits = [0, 0, 0]
+
+Softmax = [0.333, 0.333, 0.333]
+</pre>
+
+<p>Each class receives approximately 33.3% probability because all classes have equal scores.</p>
+
+<p>The resulting probability depends on the values of all logits, not on an individual input being zero.</p>
+
+<h3>Example</h3>
+
+<p>Suppose the output layer generates the following logits:</p>
+
+<pre>
+Logits = [1.0, 2.0, 0.5]
+
+Softmax = [0.231, 0.629, 0.140]
+</pre>
+
+<p>The second class has the highest probability and is therefore selected as the prediction.</p>
+
+</section>
+
+<section id="comparison">
+<h2>4. Sigmoid vs. Softmax</h2>
+
+<table>
+<thead>
+<tr>
+    <th>Characteristic</th>
+    <th>Sigmoid</th>
+    <th>Softmax</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td>Output range</td>
+    <td>(0, 1)</td>
+    <td>(0, 1) per class</td>
+</tr>
+<tr>
+    <td>Output sum</td>
+    <td>Not necessarily 1</td>
+    <td>Always 1</td>
+</tr>
+<tr>
+    <td>Typical application</td>
+    <td>Binary classification</td>
+    <td>Multiclass classification</td>
+</tr>
+<tr>
+    <td>Input zero</td>
+    <td>Output = 0.5</td>
+    <td>Depends on all logits</td>
+</tr>
+<tr>
+    <td>Class relationship</td>
+    <td>Independent output probabilities</td>
+    <td>Mutually competing probabilities</td>
+</tr>
+<tr>
+    <td>Differentiable</td>
+    <td>Yes</td>
+    <td>Yes</td>
+</tr>
+</tbody>
+</table>
+
+<h3>Which one should be used?</h3>
+
+<ul>
+    <li><strong>Sigmoid:</strong> Binary classification or multilabel classification, where each class can be independently present or absent.</li>
+    <li><strong>Softmax:</strong> Multiclass classification where each observation belongs to one mutually exclusive class.</li>
+</ul>
+
+<p>For example:</p>
+
+<ul>
+    <li>Diabetes / No Diabetes: Sigmoid.</li>
+    <li>Penguin species (Adelie / Chinstrap / Gentoo): Softmax.</li>
+    <li>Image containing multiple independent objects: Sigmoid outputs for multilabel classification.</li>
+</ul>
+
+<p><strong>Important:</strong> Softmax does not independently activate each class. Every output is calculated relative to all the other output scores.</p>
+
+</section>
+
+<section id="bias">
+<h2>5. What is Bias in a Neural Network?</h2>
+
+<p>Bias is a learnable parameter added to the weighted sum of a neuron.</p>
+
+<p>It allows the neuron to shift its activation function, providing more flexibility when learning relationships from data.</p>
+
+<h3>Without Bias</h3>
+
+<pre>
+z = W*X
+</pre>
+
+<p>The neuron has no independent offset. For a linear transformation, the resulting decision boundary is constrained to pass through the origin.</p>
+
+<h3>With Bias</h3>
+
+<pre>
+z = W*X + b
+</pre>
+
+<p>The bias shifts the weighted sum before applying the activation function.</p>
+
+<h3>Example using ReLU</h3>
+
+<pre>
+ReLU(z) = max(0, z)
+</pre>
+
+<p>Suppose the weighted sum is:</p>
+
+<pre>
+W*X = -2
+</pre>
+
+<p>Without bias:</p>
+
+<pre>
+ReLU(-2) = 0
+</pre>
+
+<p>With a bias of 3:</p>
+
+<pre>
+ReLU(-2 + 3) = ReLU(1) = 1
+</pre>
+
+<p>The bias changes the input to the activation function and allows the neuron to produce a different output.</p>
+
+<h3>Why is Bias Important?</h3>
+
+<ul>
+    <li>Provides an additional degree of freedom to the neuron.</li>
+    <li>Allows activation thresholds to shift.</li>
+    <li>Prevents the model from being unnecessarily constrained to transformations passing through the origin.</li>
+    <li>Helps the network learn more flexible relationships.</li>
+</ul>
+
+<h3>Bias and Matrix Dimensions</h3>
+
+<p>For a batch of observations, bias is commonly represented as a vector with one value per neuron.</p>
+
+<p>For example, if a hidden layer has 100 neurons:</p>
+
+<pre>
+Bias shape = [1, 100]
+</pre>
+
+<p>Each neuron has its own bias value.</p>
+
+</section>
+
+<section id="notation">
+<h2>6. Mathematical Notation of an MLP</h2>
+
+<p>Consider a neural network with two hidden layers and one output layer.</p>
+
+<h3>First Hidden Layer</h3>
+
+<pre>
+H1 = f(W1*X + b1)
+</pre>
+
+<h3>Second Hidden Layer</h3>
+
+<pre>
+H2 = f(W2*H1 + b2)
+</pre>
+
+<h3>Output Layer</h3>
+
+<pre>
+Y = g(W3*H2 + b3)
+</pre>
+
+<p>Where:</p>
+
+<ul>
+    <li><strong>X:</strong> Input vector.</li>
+    <li><strong>W1, W2, W3:</strong> Weight matrices.</li>
+    <li><strong>b1, b2, b3:</strong> Bias vectors.</li>
+    <li><strong>H1, H2:</strong> Hidden layer outputs.</li>
+    <li><strong>f:</strong> Hidden layer activation function, such as ReLU.</li>
+    <li><strong>g:</strong> Output activation function, such as Softmax.</li>
+    <li><strong>Y:</strong> Final output probabilities.</li>
+</ul>
+
+<p>For a multiclass classification task, the output layer commonly uses Softmax.</p>
+
+<figure class="diagram">
+<figcaption>MLP Forward Propagation</figcaption>
+<div class="level">
+    <strong>Input Vector X</strong>
+    <p>6 input features</p>
+</div>
+<div class="arrow">↓</div>
+<div class="level">
+    <strong>Hidden Layer 1</strong>
+    <p>H1 = ReLU(W1*X + b1)</p>
+    <p>100 neurons</p>
+</div>
+<div class="arrow">↓</div>
+<div class="level">
+    <strong>Hidden Layer 2</strong>
+    <p>H2 = ReLU(W2*H1 + b2)</p>
+    <p>100 neurons</p>
+</div>
+<div class="arrow">↓</div>
+<div class="level">
+    <strong>Output Layer</strong>
+    <p>Y = Softmax(W3*H2 + b3)</p>
+    <p>3 output neurons</p>
+</div>
+</figure>
+
+</section>
+
+<section id="dimensions">
+<h2>7. Understanding Matrix Dimensions</h2>
+
+<p>Neural networks use matrix multiplication to process multiple connections between neurons efficiently.</p>
+
+<h3>Matrix Multiplication Rule</h3>
+
+<p>For two matrices to be multiplied:</p>
+
+<pre>
+[m, n] × [n, s] = [m, s]
+</pre>
+
+<p>The inner dimensions must match. The resulting matrix has the outer dimensions.</p>
+
+<p>In a neural network:</p>
+<ul>
+    <li><strong>m:</strong> Number of observations in the batch.</li>
+    <li><strong>n:</strong> Number of input features or neurons in the previous layer.</li>
+    <li><strong>s:</strong> Number of neurons in the current layer.</li>
+</ul>
+
+<h3>Example: First Hidden Layer</h3>
+
+<p>Suppose we have:</p>
+
+<ul>
+    <li>One observation.</li>
+    <li>Six input features.</li>
+    <li>One hundred neurons in the first hidden layer.</li>
+</ul>
+
+<p>Input matrix:</p>
+
+<pre>
+X = [1, 6]
+</pre>
+
+<p>Weight matrix:</p>
+
+<pre>
+W1 = [6, 100]
+</pre>
+
+<p>Matrix multiplication:</p>
+
+<pre>
+[1, 6] × [6, 100] = [1, 100]
+</pre>
+
+<p>The result contains one output value for each of the 100 neurons.</p>
+
+<h3>Add Bias</h3>
+
+<p>The bias vector has one value per neuron:</p>
+
+<pre>
+b1 = [1, 100]
+</pre>
+
+<p>Element-wise addition:</p>
+
+<pre>
+[1, 100] + [1, 100] = [1, 100]
+</pre>
+
+<p>The resulting matrix is then passed through ReLU.</p>
+
+<pre>
+H1 = ReLU(X*W1 + b1)
+
+H1 = [1, 100]
+</pre>
+
+<h3>Second Hidden Layer</h3>
+
+<p>The first hidden layer produces 100 outputs, which become the input to the second hidden layer.</p>
+
+<pre>
+H1 = [1, 100]
+
+W2 = [100, 100]
+
+[1, 100] × [100, 100] = [1, 100]
+</pre>
+
+<p>Add the second bias:</p>
+
+<pre>
+b2 = [1, 100]
+
+[1, 100] + [1, 100] = [1, 100]
+</pre>
+
+<p>Apply ReLU:</p>
+
+<pre>
+H2 = ReLU(H1*W2 + b2)
+
+H2 = [1, 100]
+</pre>
+
+<h3>Output Layer</h3>
+
+<p>Suppose the classification problem has three possible classes.</p>
+
+<p>The output layer therefore contains three neurons.</p>
+
+<pre>
+H2 = [1, 100]
+
+W3 = [100, 3]
+
+[1, 100] × [100, 3] = [1, 3]
+</pre>
+
+<p>Add the output bias:</p>
+
+<pre>
+b3 = [1, 3]
+
+[1, 3] + [1, 3] = [1, 3]
+</pre>
+
+<p>Finally, apply Softmax:</p>
+
+<pre>
+Y = Softmax(H2*W3 + b3)
+
+Y = [1, 3]
+</pre>
+
+<h3>Complete Dimension Summary</h3>
+
+<table>
+<thead>
+<tr>
+    <th>Operation</th>
+    <th>Dimensions</th>
+    <th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td>Input</td>
+    <td>X</td>
+    <td>[1, 6]</td>
+</tr>
+<tr>
+    <td>First weights</td>
+    <td>W1</td>
+    <td>[6, 100]</td>
+</tr>
+<tr>
+    <td>First multiplication</td>
+    <td>[1, 6] × [6, 100]</td>
+    <td>[1, 100]</td>
+</tr>
+<tr>
+    <td>First bias</td>
+    <td>b1</td>
+    <td>[1, 100]</td>
+</tr>
+<tr>
+    <td>First hidden output</td>
+    <td>ReLU</td>
+    <td>[1, 100]</td>
+</tr>
+<tr>
+    <td>Second weights</td>
+    <td>W2</td>
+    <td>[100, 100]</td>
+</tr>
+<tr>
+    <td>Second hidden output</td>
+    <td>ReLU</td>
+    <td>[1, 100]</td>
+</tr>
+<tr>
+    <td>Output weights</td>
+    <td>W3</td>
+    <td>[100, 3]</td>
+</tr>
+<tr>
+    <td>Output multiplication</td>
+    <td>[1, 100] × [100, 3]</td>
+    <td>[1, 3]</td>
+</tr>
+<tr>
+    <td>Output bias</td>
+    <td>b3</td>
+    <td>[1, 3]</td>
+</tr>
+<tr>
+    <td>Final probabilities</td>
+    <td>Softmax</td>
+    <td>[1, 3]</td>
+</tr>
+</tbody>
+</table>
+
+<p><strong>Important:</strong> The dimensions above assume one observation (batch size = 1). If the batch contains 32 observations, the input shape becomes [32, 6] and the output shape becomes [32, 3]. Bias is broadcast across the observations.</p>
+
+</section>
+
+<section id="penguins">
+<h2>8. Example: Penguin Species Classifier</h2>
+
+<p>Consider an MLP designed to classify penguins into three species.</p>
+
+<h3>Input Features</h3>
+
+<p>Suppose the dataset contains six numerical input features describing each penguin.</p>
+
+<p>For example:</p>
+<ul>
+    <li>Bill length.</li>
+    <li>Bill depth.</li>
+    <li>Flipper length.</li>
+    <li>Body mass.</li>
+    <li>Additional numerical characteristics.</li>
+</ul>
+
+<p>The input vector is:</p>
+
+<pre>
+X = [1, 6]
+</pre>
+
+<p>One observation with six features.</p>
+
+<h3>Network Architecture</h3>
+
+<ul>
+    <li>Input layer: 6 features.</li>
+    <li>Hidden layer 1: 100 neurons.</li>
+    <li>Hidden layer 2: 100 neurons.</li>
+    <li>Output layer: 3 neurons.</li>
+</ul>
+
+<p>The output neurons represent the three possible species.</p>
+
+<figure class="diagram">
+<figcaption>Penguin Classification Network</figcaption>
+<div class="network">
+    <div class="layer">
+        <div class="layer-label">Input</div>
+        <span class="neuron">6</span>
+        <p>Features</p>
+    </div>
+    <div class="layer">
+        <div class="layer-label">Hidden 1</div>
+        <span class="neuron">100</span>
+        <p>ReLU</p>
+    </div>
+    <div class="layer">
+        <div class="layer-label">Hidden 2</div>
+        <span class="neuron">100</span>
+        <p>ReLU</p>
+    </div>
+    <div class="layer">
+        <div class="layer-label">Output</div>
+        <span class="neuron">3</span>
+        <p>Softmax</p>
+    </div>
+</div>
+</figure>
+
+</section>
+
+<section id="prediction">
+<h2>9. Interpreting the Final Prediction</h2>
+
+<p>After forward propagation, the output layer produces three probabilities, one for each species.</p>
+
+<p>The class order must remain consistent between the training labels, output neurons, and prediction interpretation.</p>
+
+<h3>Class Ordering</h3>
+
+<p>For example, the classes could be ordered alphabetically:</p>
+
+<pre>
+[A, B, C]
+
+A = Adelie
+B = Chinstrap
+C = Gentoo
+</pre>
+
+<p>This ordering must be established during preprocessing and preserved during training and inference.</p>
+
+<h3>Example Output</h3>
+
+<pre>
+Classes:
+[A, B, C]
+
+Probabilities:
+[0.05, 0.85, 0.10]
+</pre>
+
+<table>
+<thead>
+<tr>
+    <th>Class</th>
+    <th>Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td>A — Adelie</td>
+    <td>0.05</td>
+</tr>
+<tr>
+    <td>B — Chinstrap</td>
+    <td>0.85</td>
+</tr>
+<tr>
+    <td>C — Gentoo</td>
+    <td>0.10</td>
+</tr>
+</tbody>
+</table>
+
+<p>The highest probability is 0.85, corresponding to class B.</p>
+
+<p><strong>Final prediction: Chinstrap.</strong></p>
+
+<h3>Argmax</h3>
+
+<p>The predicted class is selected using the argmax operation.</p>
+
+<pre>
+predicted_index = argmax([0.05, 0.85, 0.10])
+
+predicted_index = 1
+
+predicted_class = classes[1]
+
+predicted_class = "Chinstrap"
+</pre>
+
+<p>In Python, indexes start at zero. Therefore, the second probability corresponds to index 1.</p>
+
+<h3>Scikit-learn Example</h3>
+
+<pre>
+import numpy as np
+
+probabilities = np.array([0.05, 0.85, 0.10])
+
+classes = ["Adelie", "Chinstrap", "Gentoo"]
+
+predicted_index = np.argmax(probabilities)
+
+predicted_class = classes[predicted_index]
+
+print(predicted_class)
+</pre>
+
+<p>Output:</p>
+
+<pre>
+Chinstrap
+</pre>
+
+<p><strong>Important:</strong> Alphabetical ordering is not a mathematical requirement. What matters is that the mapping between output neurons and class labels remains consistent.</p>
+
+</section>
+
+<section id="summary">
+<h2>10. Key Takeaways</h2>
+
+<ul>
+    <li><strong>Activation Functions:</strong> Introduce nonlinearity into neural networks.</li>
+    <li><strong>Sigmoid:</strong> Maps one score into a value between 0 and 1; commonly used for binary classification.</li>
+    <li><strong>Softmax:</strong> Converts multiple logits into a probability distribution for mutually exclusive multiclass classification.</li>
+    <li><strong>Bias:</strong> A learnable offset added to the weighted sum of each neuron.</li>
+    <li><strong>Weights:</strong> Control the contribution of each input connection.</li>
+    <li><strong>ReLU:</strong> Returns the maximum between zero and the input.</li>
+    <li><strong>Matrix Multiplication:</strong> Combines inputs with weights to calculate neuron outputs.</li>
+    <li><strong>Forward Propagation:</strong> Passes information from input to output.</li>
+    <li><strong>Argmax:</strong> Selects the class with the highest predicted probability.</li>
+    <li><strong>Class Ordering:</strong> Must remain consistent throughout training and prediction.</li>
+</ul>
+
+</section>
+
+</div>
+</div>
+</main>
+</body>
+</html>

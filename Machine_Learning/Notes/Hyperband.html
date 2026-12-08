@@ -1,0 +1,389 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Machine Learning — Hyperband Optimization</title>
+<style>
+    .optimization-flow {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 20px 0;
+    }
+    .flow-step {
+        border: 1px solid #888;
+        border-radius: 8px;
+        padding: 12px;
+        text-align: center;
+    }
+    .flow-arrow {
+        text-align: center;
+        font-weight: bold;
+    }
+    .bracket {
+        border: 1px solid #888;
+        border-radius: 8px;
+        padding: 14px;
+        margin: 14px 0;
+    }
+</style>
+</head>
+<body>
+<header class="page-header">
+<h1>Machine Learning — Hyperband Optimization</h1>
+</header>
+<main>
+<a href="../index.html">← Back to course notes</a>
+<div class="page-layout">
+<aside class="contents">
+<h3>Contents</h3>
+<a href="#introduction">1. Introduction</a>
+<a href="#traditional">2. Traditional Optimization Methods</a>
+<a href="#hyperband">3. What is Hyperband?</a>
+<a href="#resources">4. Resource Allocation</a>
+<a href="#successive">5. Successive Halving</a>
+<a href="#brackets">6. Brackets</a>
+<a href="#parameters">7. Main Parameters</a>
+<a href="#example">8. Practical Example</a>
+<a href="#limitations">9. Advantages and Limitations</a>
+<a href="#takeaways">10. Key Takeaways</a>
+</aside>
+<div class="notes-content">
+
+<section id="introduction">
+<h2>1. Introduction to Hyperparameter Optimization</h2>
+<p>Hyperparameter optimization is the process of finding suitable hyperparameter configurations for a machine learning model.</p>
+<p>Different configurations can produce different model performances and computational costs.</p>
+<p>Traditional methods such as Grid Search and Random Search evaluate multiple configurations, but they do not necessarily allocate computational resources according to how promising each configuration appears.</p>
+<p>Hyperband addresses this problem by combining random configuration sampling with adaptive resource allocation.</p>
+</section>
+
+<section id="traditional">
+<h2>2. Traditional Optimization Methods</h2>
+
+<h3>2.1. Grid Search</h3>
+<p>Grid Search systematically evaluates every possible combination of hyperparameter values defined in a search grid.</p>
+<p>Example:</p>
+<pre><code>learning_rate = [0.001, 0.01, 0.1]
+max_depth = [5, 10, 15]
+n_estimators = [100, 200]</code></pre>
+<p>The total number of configurations is:</p>
+<pre><code>3 × 3 × 2 = 18 configurations</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>Systematically explores the predefined search space.</li>
+<li>Easy to implement and understand.</li>
+</ul>
+<p><strong>Limitations:</strong></p>
+<ul>
+<li>Can become computationally expensive as the number of hyperparameters increases.</li>
+<li>Evaluates every combination even if some configurations perform poorly.</li>
+<li>Its results depend on the values selected for the grid.</li>
+</ul>
+
+<h3>2.2. Random Search</h3>
+<p>Random Search samples hyperparameter configurations randomly from predefined distributions or ranges.</p>
+<p>Instead of evaluating every possible combination, it evaluates a fixed number of randomly selected configurations.</p>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>Can explore a large search space with fewer evaluations than Grid Search.</li>
+<li>Works with continuous, integer, and categorical hyperparameters.</li>
+<li>Can discover promising configurations outside a small predefined grid.</li>
+</ul>
+<p><strong>Limitations:</strong></p>
+<ul>
+<li>Does not use previous results to guide future configurations.</li>
+<li>Can spend resources evaluating unpromising configurations.</li>
+<li>Does not automatically allocate more training resources to promising candidates.</li>
+</ul>
+
+<h3>2.3. Comparison</h3>
+<table>
+<thead>
+<tr><th>Method</th><th>Search strategy</th><th>Resource allocation</th></tr>
+</thead>
+<tbody>
+<tr><td>Grid Search</td><td>Evaluates all predefined combinations</td><td>Usually the same evaluation budget per configuration</td></tr>
+<tr><td>Random Search</td><td>Randomly samples configurations</td><td>Usually the same evaluation budget per configuration</td></tr>
+<tr><td>Hyperband</td><td>Randomly samples configurations and progressively eliminates weaker candidates</td><td>Allocates more resources to surviving configurations</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="hyperband">
+<h2>3. What is Hyperband?</h2>
+<p>Hyperband is a hyperparameter optimization algorithm that uses <strong>adaptive resource allocation</strong> to search efficiently for good configurations.</p>
+<p>Its main idea is to initially evaluate many configurations using a small resource budget, eliminate weaker candidates, and allocate more resources to the configurations that perform better.</p>
+<p>It combines two strategies:</p>
+<ul>
+<li><strong>Exploration:</strong> Evaluate many different configurations.</li>
+<li><strong>Exploitation:</strong> Allocate more resources to the most promising configurations.</li>
+</ul>
+
+<h3>3.1. Hyperband as a competition</h3>
+<p>Hyperband can be understood as a competition between candidate models.</p>
+<p>Each configuration receives an initial resource budget. After evaluation, weaker configurations are eliminated, while the strongest candidates advance to the next round.</p>
+<div class="optimization-flow">
+<div class="flow-step"><strong>Initial population</strong><br>Many randomly sampled configurations</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-step"><strong>First evaluation</strong><br>Each configuration receives a small resource budget</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-step"><strong>Elimination</strong><br>Remove weaker configurations</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-step"><strong>Additional resources</strong><br>Surviving configurations receive more resources</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-step"><strong>Final candidate</strong><br>Select the best-performing configuration</div>
+</div>
+<p>The process reduces the amount of computation spent on configurations that appear less promising.</p>
+</section>
+
+<section id="resources">
+<h2>4. Resource Allocation</h2>
+<p>Hyperband does not necessarily use the same resource definition for every model. The resource must be something that can be increased progressively during evaluation.</p>
+
+<h3>4.1. Examples of resources</h3>
+<table>
+<thead>
+<tr><th>Model</th><th>Possible resource</th></tr>
+</thead>
+<tbody>
+<tr><td>Neural Networks</td><td>Training epochs or training steps</td></tr>
+<tr><td>Random Forest</td><td>Number of trees, if the implementation supports incremental resource allocation</td></tr>
+<tr><td>Gradient Boosting</td><td>Number of boosting iterations or trees</td></tr>
+<tr><td>Dataset-based training</td><td>Number or fraction of training samples</td></tr>
+</tbody>
+</table>
+
+<h3>4.2. Maximum resource budget (R)</h3>
+<p><code>R</code> represents the maximum resource budget available to one configuration in a bracket.</p>
+<p>For a neural network:</p>
+<pre><code>R = 81 epochs</code></pre>
+<p>This means that a configuration can receive up to 81 training epochs.</p>
+
+<h3>4.3. Minimum resource budget (r)</h3>
+<p><code>r</code> represents the minimum resource allocation used to begin evaluating configurations.</p>
+<p>For example:</p>
+<pre><code>r = 1 epoch</code></pre>
+<p>Configurations initially receive only one epoch before their performance is compared.</p>
+
+<h3>4.4. Epochs</h3>
+<p>An epoch is one complete pass through the training dataset.</p>
+<p>If a neural network trains for 20 epochs, it processes the training dataset 20 times.</p>
+<p>More epochs do not automatically guarantee better performance. Excessive training can lead to overfitting.</p>
+
+<h3>4.5. Dataset sampling</h3>
+<p>Some successive-halving implementations can allocate resources by increasing the amount of training data used in each stage.</p>
+<p>For example:</p>
+<ul>
+<li>First stage: use 10% of the training data.</li>
+<li>Second stage: use 30% of the training data.</li>
+<li>Final stage: use 100% of the training data.</li>
+</ul>
+<p>Dataset sampling is an alternative resource strategy, not a mandatory Hyperband parameter. The selected resource must be supported by the training algorithm and implementation.</p>
+</section>
+
+<section id="successive">
+<h2>5. Successive Halving</h2>
+<p><strong>Successive Halving</strong> is the core resource-allocation procedure used by Hyperband.</p>
+<p>It starts with several candidate configurations, evaluates them using a limited resource budget, eliminates weaker candidates, and increases the resources allocated to the survivors.</p>
+
+<h3>5.1. Reduction factor (η)</h3>
+<p>The reduction factor, commonly represented by the Greek letter eta (<code>η</code>), determines approximately how many candidates are eliminated at each stage.</p>
+<p>For example:</p>
+<pre><code>η = 3</code></pre>
+<p>Approximately one-third of the candidates survive each round.</p>
+<p>The number of surviving configurations is approximately:</p>
+<pre><code>Survivors = Current configurations / η</code></pre>
+<p>For example, if 81 configurations are evaluated:</p>
+<pre><code>81 / 3 = 27 survivors</code></pre>
+
+<h3>5.2. Example of Successive Halving</h3>
+<p>Suppose we start with 81 neural network configurations, use a maximum budget of 81 epochs, and set the reduction factor to 3.</p>
+<table>
+<thead>
+<tr><th>Stage</th><th>Configurations</th><th>Epochs per configuration</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>81</td><td>1</td></tr>
+<tr><td>2</td><td>27</td><td>3</td></tr>
+<tr><td>3</td><td>9</td><td>9</td></tr>
+<tr><td>4</td><td>3</td><td>27</td></tr>
+<tr><td>5</td><td>1</td><td>81</td></tr>
+</tbody>
+</table>
+<p>At every stage, weaker configurations are removed and the surviving configurations receive a larger resource budget.</p>
+<p>This table illustrates one successive-halving schedule. Hyperband runs multiple schedules, called brackets, with different initial population sizes and resource allocations.</p>
+
+<h3>5.3. Important distinction</h3>
+<p>Successive Halving does not directly identify which individual hyperparameter is bad. It evaluates the performance of the complete configuration.</p>
+<p>For example, a configuration with a learning rate of 0.1 may perform poorly during early training. Hyperband may eliminate it based on its overall validation performance, but it does not independently prove that the learning rate caused the poor result.</p>
+</section>
+
+<section id="brackets">
+<h2>6. Brackets</h2>
+<p>A <strong>bracket</strong> is one successive-halving schedule within Hyperband.</p>
+<p>Different brackets begin with different numbers of configurations and allocate different amounts of resources during their stages.</p>
+<p>This allows Hyperband to explore different trade-offs between:</p>
+<ul>
+<li>Testing many configurations with very little initial training.</li>
+<li>Testing fewer configurations with more resources from the beginning.</li>
+</ul>
+
+<h3>6.1. Bracket parameter (s)</h3>
+<p>The parameter <code>s</code> identifies the bracket and determines the number of successive-halving stages.</p>
+<p>In the standard Hyperband formulation:</p>
+<pre><code>s_max = floor(log_η(R / r))</code></pre>
+<p>Where:</p>
+<ul>
+<li><code>R</code>: Maximum resource budget.</li>
+<li><code>r</code>: Minimum resource budget.</li>
+<li><code>η</code>: Reduction factor.</li>
+<li><code>s_max</code>: Maximum bracket index.</li>
+</ul>
+
+<h3>6.2. Number of configurations per bracket</h3>
+<p>The standard formulation uses the following expression for the initial number of configurations in a bracket:</p>
+<pre><code>n = ceil(
+    (s_max + 1) / (s + 1) * η^s
+)</code></pre>
+<p>Here, <code>s</code> is the bracket index, and <code>n</code> is the initial number of configurations in that bracket.</p>
+
+<h3>6.3. Initial resource allocation</h3>
+<p>The initial resource allocation per configuration is:</p>
+<pre><code>b = R * η^(-s)</code></pre>
+<p>As the stages advance, the resource budget increases approximately by a factor of <code>η</code> at each stage.</p>
+
+<h3>6.4. Number of rounds</h3>
+<p>The number of successive-halving rounds for a bracket is:</p>
+<pre><code>Rounds = s + 1</code></pre>
+<p>The standard formulation uses the following expressions for the configurations and resource allocations at each stage:</p>
+<pre><code>n_i = floor(n * η^(-i))
+
+b_i = b * η^i</code></pre>
+<p>Where:</p>
+<ul>
+<li><code>i</code>: Stage index, starting at zero.</li>
+<li><code>n_i</code>: Number of configurations evaluated at stage i.</li>
+<li><code>b_i</code>: Resource budget per configuration at stage i.</li>
+</ul>
+<p>Rounding and implementation details can affect the exact number of configurations and resource allocations.</p>
+</section>
+
+<section id="parameters">
+<h2>7. Main Hyperband Parameters</h2>
+<table>
+<thead>
+<tr><th>Parameter</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>R</code></td><td>Maximum resource budget per configuration.</td></tr>
+<tr><td><code>r</code></td><td>Minimum resource budget for initial evaluations.</td></tr>
+<tr><td><code>η</code></td><td>Reduction factor controlling how many configurations survive each stage.</td></tr>
+<tr><td><code>s</code></td><td>Bracket index determining the successive-halving schedule.</td></tr>
+<tr><td><code>s_max</code></td><td>Maximum bracket index.</td></tr>
+<tr><td><code>n</code></td><td>Initial number of configurations in a bracket.</td></tr>
+<tr><td><code>b</code></td><td>Initial resource allocation per configuration in a bracket.</td></tr>
+</tbody>
+</table>
+<p><strong>Note:</strong> The variable <code>n</code> is used here for the number of configurations. It should not be confused with the number of trees or another model hyperparameter.</p>
+</section>
+
+<section id="example">
+<h2>8. Practical Example: Calculating a Hyperband Bracket</h2>
+<p>Suppose we want to optimize a neural network using the following values:</p>
+<pre><code>R = 81
+r = 1
+η = 3</code></pre>
+
+<h3>8.1. Calculate the maximum bracket index</h3>
+<pre><code>s_max = floor(log_3(81 / 1))
+
+s_max = floor(log_3(81))
+
+s_max = 4</code></pre>
+<p>Therefore, the possible bracket indices are:</p>
+<pre><code>s = 0, 1, 2, 3, 4</code></pre>
+
+<h3>8.2. Calculate the initial configurations</h3>
+<p>For bracket <code>s = 4</code>:</p>
+<pre><code>n = ceil(
+    (4 + 1) / (4 + 1) * 3^4
+)
+
+n = 81 configurations</code></pre>
+
+<h3>8.3. Calculate the initial resource allocation</h3>
+<pre><code>b = 81 * 3^(-4)
+
+b = 1 epoch</code></pre>
+
+<h3>8.4. Successive-halving schedule</h3>
+<table>
+<thead>
+<tr><th>Stage</th><th>Configurations</th><th>Epochs per configuration</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>81</td><td>1</td></tr>
+<tr><td>1</td><td>27</td><td>3</td></tr>
+<tr><td>2</td><td>9</td><td>9</td></tr>
+<tr><td>3</td><td>3</td><td>27</td></tr>
+<tr><td>4</td><td>1</td><td>81</td></tr>
+</tbody>
+</table>
+<p>This bracket starts with many configurations and progressively allocates more training epochs to the survivors.</p>
+<p>Other brackets use different initial configurations and resource budgets. Hyperband runs these different brackets to explore different resource-allocation strategies.</p>
+</section>
+
+<section id="limitations">
+<h2>9. Advantages and Limitations</h2>
+
+<h3>Advantages</h3>
+<ul>
+<li>Efficiently allocates computational resources.</li>
+<li>Evaluates many configurations with small initial budgets.</li>
+<li>Eliminates weak candidates before they consume the maximum budget.</li>
+<li>Can work well with neural networks and iterative training procedures.</li>
+<li>Reduces wasted computation when early performance is predictive of final performance.</li>
+</ul>
+
+<h3>Limitations</h3>
+<ul>
+<li>Requires a meaningful resource budget, such as epochs or training iterations.</li>
+<li>Early evaluations may not reliably predict final performance.</li>
+<li>Promising configurations can be eliminated before they have enough training time.</li>
+<li>Performance depends on the reduction factor and resource allocation strategy.</li>
+<li>Not every model supports incremental resource allocation naturally.</li>
+</ul>
+
+<h3>9.1. When to use Hyperband</h3>
+<ul>
+<li>There are many candidate hyperparameter configurations.</li>
+<li>Model training is computationally expensive.</li>
+<li>Training can be evaluated at intermediate stages.</li>
+<li>Early performance provides useful information about final performance.</li>
+<li>Efficient use of a limited computational budget is important.</li>
+</ul>
+</section>
+
+<section id="takeaways">
+<h2>10. Key Takeaways</h2>
+<ul>
+<li><strong>Grid Search:</strong> Evaluates every combination in a predefined search grid.</li>
+<li><strong>Random Search:</strong> Randomly samples configurations without using previous results to guide the next selection.</li>
+<li><strong>Hyperband:</strong> Combines random configuration sampling with adaptive resource allocation.</li>
+<li><strong>Successive Halving:</strong> Eliminates weaker configurations and increases the resources allocated to survivors.</li>
+<li><strong>Reduction factor (η):</strong> Controls the approximate fraction of candidates that survive each stage.</li>
+<li><strong>Brackets:</strong> Define different successive-halving schedules with different initial configurations and resource budgets.</li>
+</ul>
+<p><strong>Core idea:</strong> Start with many configurations using limited resources, eliminate weaker candidates, and progressively allocate more computational resources to the most promising configurations.</p>
+</section>
+
+</div>
+</div>
+</main>
+</body>
+</html>

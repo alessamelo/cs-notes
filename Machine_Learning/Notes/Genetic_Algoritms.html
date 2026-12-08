@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../assets/icon.png">
+<title>Machine Learning — Genetic Algorithms</title>
+<style>
+    .evolution {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 20px 0;
+    }
+    .generation {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid #888;
+        border-radius: 8px;
+    }
+    .individual {
+        border: 1px solid #888;
+        border-radius: 6px;
+        padding: 10px;
+        text-align: center;
+        min-width: 100px;
+    }
+    .evolution-arrow {
+        text-align: center;
+        font-weight: bold;
+    }
+    .operator {
+        border: 1px solid #888;
+        border-radius: 8px;
+        padding: 12px;
+        margin: 12px 0;
+    }
+</style>
+</head>
+<body>
+<header class="page-header">
+<h1>Machine Learning — Genetic Algorithms</h1>
+</header>
+<main>
+<a href="../index.html">← Back to course notes</a>
+<div class="page-layout">
+<aside class="contents">
+<h3>Contents</h3>
+<a href="#introduction">1. Introduction</a>
+<a href="#components">2. Main Components</a>
+<a href="#procedure">3. Genetic Algorithm Procedure</a>
+<a href="#example">4. Random Forest Example</a>
+<a href="#fitness">5. Fitness Function</a>
+<a href="#termination">6. Stopping Criteria</a>
+<a href="#advantages">7. Advantages and Limitations</a>
+<a href="#takeaways">8. Key Takeaways</a>
+</aside>
+<div class="notes-content">
+
+<section id="introduction">
+<h2>1. Introduction to Genetic Algorithms</h2>
+<p>Genetic Algorithms (GAs) are optimization algorithms inspired by biological evolution and natural selection.</p>
+<p>They are used to search for good solutions to optimization problems, including machine learning hyperparameter optimization.</p>
+<p>The main idea is to maintain a population of candidate solutions, evaluate their quality, and generate new candidates through selection, crossover, and mutation.</p>
+<p>In hyperparameter optimization:</p>
+<ul>
+<li><strong>Individual:</strong> A machine learning model configuration.</li>
+<li><strong>Population:</strong> A collection of different configurations.</li>
+<li><strong>Fitness:</strong> The performance of each configuration according to an evaluation metric.</li>
+<li><strong>Generation:</strong> One iteration of the evolutionary process.</li>
+</ul>
+<p>Better-performing configurations have a higher probability of contributing to the next generation. However, weaker configurations may also be selected to maintain diversity, depending on the selection strategy.</p>
+</section>
+
+<section id="components">
+<h2>2. Main Components</h2>
+
+<div class="operator">
+<h3>2.1. Selection</h3>
+<p>Selection determines which individuals become parents based on their fitness.</p>
+<p>Configurations with better fitness generally have a higher probability of being selected.</p>
+<p>Common selection methods include:</p>
+<ul>
+<li><strong>Tournament selection:</strong> Randomly selects a group of individuals and chooses the best one.</li>
+<li><strong>Roulette-wheel selection:</strong> Assigns selection probabilities based on fitness values.</li>
+<li><strong>Rank selection:</strong> Assigns selection probabilities according to individuals' ranking.</li>
+</ul>
+<p>Selection encourages the propagation of useful characteristics across generations.</p>
+</div>
+
+<div class="operator">
+<h3>2.2. Crossover (Recombination)</h3>
+<p>Crossover combines the hyperparameters of two parent individuals to generate new individuals called offspring or children.</p>
+<p>For example:</p>
+<pre><code>Parent A:
+n_estimators = 100
+max_depth = 10
+
+Parent B:
+n_estimators = 300
+max_depth = 20
+
+Child:
+n_estimators = 100
+max_depth = 20</code></pre>
+<p>The child inherits one hyperparameter from each parent.</p>
+<p>Different crossover strategies can combine values in different ways, depending on whether the variables are numerical or categorical.</p>
+</div>
+
+<div class="operator">
+<h3>2.3. Mutation</h3>
+<p>Mutation introduces random changes to one or more hyperparameters of an offspring.</p>
+<p>Its purpose is to introduce new characteristics and maintain diversity in the population.</p>
+<p>For example:</p>
+<pre><code>Before mutation:
+n_estimators = 100
+max_depth = 10
+
+After mutation:
+n_estimators = 150
+max_depth = 10</code></pre>
+<p>Mutation can:</p>
+<ul>
+<li>Increase or decrease numerical hyperparameter values.</li>
+<li>Replace categorical values with other valid options.</li>
+<li>Introduce configurations that crossover alone might not generate.</li>
+</ul>
+<p>Mutation should respect the valid search space. For example, the number of trees cannot be negative.</p>
+</div>
+</section>
+
+<section id="procedure">
+<h2>3. Genetic Algorithm Procedure</h2>
+<p>A genetic algorithm follows an iterative evolutionary process.</p>
+
+<ol>
+<li><strong>Define the optimization problem:</strong> Specify the objective function, hyperparameters, search ranges, and number of generations.</li>
+<li><strong>Initialize the population:</strong> Generate an initial population of random hyperparameter configurations.</li>
+<li><strong>Evaluate fitness:</strong> Train and evaluate each configuration using the selected validation metric.</li>
+<li><strong>Select parents:</strong> Choose individuals according to their fitness.</li>
+<li><strong>Apply crossover:</strong> Combine parent characteristics to generate offspring.</li>
+<li><strong>Apply mutation:</strong> Randomly modify some offspring's hyperparameters.</li>
+<li><strong>Evaluate offspring:</strong> Train and calculate the fitness of the new configurations.</li>
+<li><strong>Create the next generation:</strong> Select individuals from the current population and offspring according to the replacement strategy.</li>
+<li><strong>Repeat:</strong> Continue the evolutionary cycle until a stopping condition is reached.</li>
+<li><strong>Return the best solution:</strong> Select the individual with the best recorded fitness.</li>
+</ol>
+
+<h3>3.1. Evolutionary cycle</h3>
+<div class="evolution">
+<div class="generation">
+<div class="individual"><strong>Individual A</strong><br>Configuration 1</div>
+<div class="individual"><strong>Individual B</strong><br>Configuration 2</div>
+<div class="individual"><strong>Individual C</strong><br>Configuration 3</div>
+<div class="individual"><strong>Individual D</strong><br>Configuration 4</div>
+</div>
+<div class="evolution-arrow">↓ Fitness Evaluation</div>
+<div class="generation">
+<div class="individual"><strong>Parent A</strong><br>Selected</div>
+<div class="individual"><strong>Parent B</strong><br>Selected</div>
+</div>
+<div class="evolution-arrow">↓ Crossover</div>
+<div class="generation">
+<div class="individual"><strong>Child 1</strong><br>New combination</div>
+<div class="individual"><strong>Child 2</strong><br>New combination</div>
+</div>
+<div class="evolution-arrow">↓ Mutation</div>
+<div class="generation">
+<div class="individual"><strong>Mutated Child 1</strong><br>Modified values</div>
+<div class="individual"><strong>Child 2</strong><br>Unchanged</div>
+</div>
+<div class="evolution-arrow">↓ Evaluation and Replacement</div>
+<div class="generation">
+<div class="individual"><strong>Next Generation</strong><br>New population</div>
+</div>
+</div>
+<p>The process repeats. The population changes over generations as new candidate configurations are evaluated and selected.</p>
+</section>
+
+<section id="example">
+<h2>4. Example: Optimizing a Random Forest</h2>
+<p>Suppose we want to optimize a Random Forest classifier using a Genetic Algorithm.</p>
+
+<h3>4.1. Define the search space</h3>
+<table>
+<thead>
+<tr><th>Hyperparameter</th><th>Type</th><th>Search range</th></tr>
+</thead>
+<tbody>
+<tr><td><code>n_estimators</code></td><td>Integer</td><td>50–500</td></tr>
+<tr><td><code>max_depth</code></td><td>Integer</td><td>3–30</td></tr>
+<tr><td><code>min_samples_split</code></td><td>Integer</td><td>2–20</td></tr>
+<tr><td><code>max_features</code></td><td>Categorical or numerical</td><td>sqrt, log2, or a valid fraction</td></tr>
+</tbody>
+</table>
+<p>Each individual represents one possible combination of these hyperparameters.</p>
+
+<h3>4.2. Initial population</h3>
+<p>Suppose we generate four random configurations:</p>
+<table>
+<thead>
+<tr><th>Individual</th><th>Trees</th><th>Max depth</th><th>Min samples split</th></tr>
+</thead>
+<tbody>
+<tr><td>A</td><td>100</td><td>10</td><td>2</td></tr>
+<tr><td>B</td><td>300</td><td>20</td><td>5</td></tr>
+<tr><td>C</td><td>200</td><td>15</td><td>4</td></tr>
+<tr><td>D</td><td>400</td><td>25</td><td>10</td></tr>
+</tbody>
+</table>
+
+<h3>4.3. Fitness evaluation</h3>
+<p>Each configuration is trained and evaluated using the same validation procedure.</p>
+<p>Suppose we use validation accuracy as the fitness function:</p>
+<table>
+<thead>
+<tr><th>Individual</th><th>Validation accuracy</th></tr>
+</thead>
+<tbody>
+<tr><td>A</td><td>0.82</td></tr>
+<tr><td>B</td><td>0.91</td></tr>
+<tr><td>C</td><td>0.87</td></tr>
+<tr><td>D</td><td>0.85</td></tr>
+</tbody>
+</table>
+<p>Individual B has the highest fitness in this example.</p>
+
+<h3>4.4. Selection and crossover</h3>
+<p>Suppose individuals B and C are selected as parents.</p>
+<pre><code>Parent B:
+n_estimators = 300
+max_depth = 20
+min_samples_split = 5
+
+Parent C:
+n_estimators = 200
+max_depth = 15
+min_samples_split = 4
+
+Possible Child:
+n_estimators = 300
+max_depth = 15
+min_samples_split = 5</code></pre>
+
+<h3>4.5. Mutation</h3>
+<p>A mutation can modify one or more values:</p>
+<pre><code>Before mutation:
+n_estimators = 300
+max_depth = 15
+min_samples_split = 5
+
+After mutation:
+n_estimators = 350
+max_depth = 15
+min_samples_split = 5</code></pre>
+<p>The new individual is evaluated to determine whether it is a useful candidate for the next generation.</p>
+<p>This process continues until the algorithm reaches its stopping condition.</p>
+</section>
+
+<section id="fitness">
+<h2>5. Fitness Function</h2>
+<p>The fitness function measures the quality of each individual. In machine learning, it is usually based on a validation metric.</p>
+<p>For a classification problem, possible metrics include:</p>
+<ul>
+<li>Accuracy.</li>
+<li>Precision.</li>
+<li>Recall.</li>
+<li>F1-score.</li>
+<li>Area Under the ROC Curve (ROC-AUC).</li>
+</ul>
+<p>For regression problems, possible metrics include:</p>
+<ul>
+<li>Mean Absolute Error (MAE).</li>
+<li>Mean Squared Error (MSE).</li>
+<li>Root Mean Squared Error (RMSE).</li>
+<li>R-squared.</li>
+</ul>
+<p>The optimization direction depends on the metric:</p>
+<ul>
+<li>Maximize accuracy, F1-score, or ROC-AUC.</li>
+<li>Minimize MAE, MSE, or RMSE.</li>
+</ul>
+<p>For imbalanced classification, accuracy may be misleading. F1-score, precision, recall, or other suitable metrics may provide a more informative objective.</p>
+
+<h3>5.1. Multi-objective optimization</h3>
+<p>Genetic Algorithms can also optimize multiple objectives simultaneously.</p>
+<p>For example:</p>
+<ul>
+<li>Maximize F1-score.</li>
+<li>Minimize inference time.</li>
+<li>Minimize model complexity.</li>
+</ul>
+<p>Instead of returning only one solution, a multi-objective algorithm can identify a Pareto front: solutions for which improving one objective requires worsening another.</p>
+</section>
+
+<section id="termination">
+<h2>6. Stopping Criteria</h2>
+<p>The evolutionary process needs a condition that determines when to stop.</p>
+<p>Common stopping criteria include:</p>
+<ul>
+<li><strong>Maximum generations:</strong> Stop after a predefined number of generations.</li>
+<li><strong>Maximum evaluations:</strong> Stop after evaluating a fixed number of configurations.</li>
+<li><strong>Computational budget:</strong> Stop when the available training time or resources are exhausted.</li>
+<li><strong>Target fitness:</strong> Stop when a desired performance level is reached.</li>
+<li><strong>No improvement:</strong> Stop when the best fitness does not improve over several generations.</li>
+</ul>
+<p>The best individual found during the entire search should be tracked. The best configuration in the final generation is not necessarily the best configuration ever evaluated.</p>
+</section>
+
+<section id="advantages">
+<h2>7. Advantages and Limitations</h2>
+
+<h3>Advantages</h3>
+<ul>
+<li>Can explore complex and irregular search spaces.</li>
+<li>Supports continuous, integer, and categorical hyperparameters.</li>
+<li>Uses crossover and mutation to generate new configurations.</li>
+<li>Maintains a population of candidate solutions.</li>
+<li>Can be extended to multi-objective optimization.</li>
+</ul>
+
+<h3>Limitations</h3>
+<ul>
+<li>Can be computationally expensive because many configurations must be evaluated.</li>
+<li>Does not guarantee finding the global optimum.</li>
+<li>Performance depends on population size, selection strategy, crossover, and mutation rates.</li>
+<li>May converge prematurely if population diversity decreases.</li>
+<li>Requires careful design of the search space and fitness function.</li>
+</ul>
+</section>
+
+<section id="takeaways">
+<h2>8. Key Takeaways</h2>
+<ul>
+<li>Genetic Algorithms are population-based optimization methods inspired by biological evolution.</li>
+<li>Each individual represents a candidate solution, such as a set of model hyperparameters.</li>
+<li>Selection chooses parents based on fitness.</li>
+<li>Crossover combines characteristics from parents to create offspring.</li>
+<li>Mutation introduces random changes and helps maintain diversity.</li>
+<li>The process repeats across generations to search for better configurations.</li>
+<li>Evolution does not guarantee continuous improvement or a globally optimal solution.</li>
+</ul>
+<p><strong>Core idea:</strong> Evaluate a population of candidate configurations, select promising individuals, combine and mutate them, and repeat the process to search for better solutions.</p>
+</section>
+
+</div>
+</div>
+</main>
+</body>
+</html>
