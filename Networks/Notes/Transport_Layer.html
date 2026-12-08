@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ports, TCP reliability, flow and congestion control, UDP and QUIC.">
+    <title>Transport Layer · Computer Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Networks</a></li><li aria-current="page">Transport Layer</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Networks · Unit 2: The Protocol Stack</p>
+    <h1>Transport Layer</h1>
+    <p class="lede">Ports, TCP reliability, flow and congestion control, UDP and QUIC.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.3</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>IP delivers packets between <em>hosts</em>, unreliably. The transport layer delivers data between
+<em>processes</em> and, in the case of TCP, turns the unreliable network into a reliable byte stream. This
+note covers ports and sockets, TCP's connection management, reliability, flow and congestion control, UDP,
+and QUIC.</p>
+<h2 id="transport-functions">1. Responsibilities</h2>
+<ul>
+<li><strong>Multiplexing/demultiplexing</strong>: many applications share one IP address; port numbers
+direct each segment to the right process.</li>
+<li>Optionally: reliable and ordered delivery, flow control, congestion control.</li>
+<li>The transport layer runs only in end hosts; routers never look at it (except middleboxes such as NAT and
+firewalls).</li>
+</ul>
+<h2 id="ports-and-sockets">2. Ports and sockets</h2>
+<p>A port is a 16-bit number: well-known ports 0–1023 (22 SSH, 53 DNS, 80 HTTP, 443 HTTPS), registered ports
+1024–49151, and dynamic/ephemeral ports above, chosen by the OS for clients. A <strong>socket</strong> is the
+operating-system endpoint an application uses to send and receive. A TCP connection is identified by the
+4-tuple (source IP, source port, destination IP, destination port), so a web server can serve thousands of
+clients on port 443 at once. Socket programming is shown in
+<a href="Network_Programming.html">Network Programming</a>.</p>
+<h2 id="tcp">3. TCP: Transmission Control Protocol</h2>
+<p>TCP provides a <strong>connection-oriented, reliable, ordered, full-duplex byte stream</strong> with flow
+and congestion control. Key header fields: source and destination ports, sequence number, acknowledgment
+number, flags (SYN, ACK, FIN, RST, PSH, URG), receive window, checksum.</p>
+<h3 id="handshake">Connection establishment and termination</h3>
+<div class="flow">
+<div class="entity"><strong>Client → SYN</strong><small>seq = x</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Server → SYN-ACK</strong><small>seq = y, ack = x+1</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Client → ACK</strong><small>ack = y+1</small></div>
+</div>
+<p>The <strong>three-way handshake</strong> synchronises the initial sequence numbers (chosen randomly to
+resist spoofing and confusion with old connections) and costs one RTT before data flows. Closing uses FIN
+segments in each direction (often four segments); the side that closes first waits in TIME_WAIT for 2×MSL
+so that delayed segments do not corrupt a new connection. RST aborts a connection immediately.</p>
+<h3 id="reliability">Reliability: sequence numbers, acknowledgments, retransmission</h3>
+<ul>
+<li>Sequence numbers count <em>bytes</em>; the ACK number is the next byte expected (cumulative
+acknowledgment).</li>
+<li>A sender retransmits a segment when its <strong>retransmission timer</strong> expires. The timeout is set
+from a smoothed RTT estimate and its variability:
+\(\text{RTO} = \text{SRTT} + 4\cdot\text{RTTVAR}\) (RFC 6298).</li>
+<li><strong>Fast retransmit</strong>: three duplicate ACKs indicate a lost segment, which is resent without
+waiting for the timeout.</li>
+<li>Selective acknowledgments (SACK) report non-contiguous received blocks; the checksum detects
+corruption; the receiver reorders and deduplicates using sequence numbers.</li>
+</ul>
+<h3 id="flow-control">Flow control and the sliding window</h3>
+<p>The receiver advertises a <strong>receive window</strong> (free buffer space). The sender may have at most
+that many unacknowledged bytes in flight, so a fast sender cannot overflow a slow receiver. Because many
+bytes can be in flight, the maximum throughput of one connection is about</p>
+<div class="formula">\[ \text{throughput} \le \frac{\text{window}}{\text{RTT}} \]</div>
+<p>With a 64 KiB window and 100 ms RTT that is only ≈ 5.2 Mb/s, which is why TCP's window-scale option
+allows windows up to 1 GiB.</p>
+<h3 id="congestion-control">Congestion control</h3>
+<p>Flow control protects the receiver; <strong>congestion control</strong> protects the network. The sender
+keeps a congestion window <em>cwnd</em> and sends at most min(cwnd, rwnd) unacknowledged bytes.</p>
+<ul>
+<li><strong>Slow start</strong>: cwnd starts small (typically 10 segments) and doubles each RTT until a
+threshold (ssthresh) or a loss.</li>
+<li><strong>Congestion avoidance</strong>: cwnd grows by about one segment per RTT (additive increase).</li>
+<li><strong>On loss</strong>: halve cwnd after triple duplicate ACKs (multiplicative decrease, fast recovery);
+after a timeout, restart from slow start.</li>
+</ul>
+<p>This AIMD ("additive increase, multiplicative decrease") behaviour produces the TCP "sawtooth" and shares
+bandwidth roughly fairly among flows. Linux uses <strong>CUBIC</strong> by default; Google's
+<strong>BBR</strong> estimates bottleneck bandwidth and RTT instead of treating loss as the main signal.</p>
+<h2 id="udp">4. UDP: User Datagram Protocol</h2>
+<p>UDP adds only ports and a checksum to IP (an 8-byte header). It is connectionless, unreliable and
+unordered, with no flow or congestion control. That is an advantage when:</p>
+<ul>
+<li>timeliness matters more than completeness (voice, video calls, online games);</li>
+<li>exchanges are a single request and response (DNS, DHCP, NTP);</li>
+<li>the application implements its own reliability (QUIC).</li>
+</ul>
+<h2 id="tcp-vs-udp">5. TCP vs. UDP</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>TCP</th><th>UDP</th></tr></thead>
+<tbody>
+<tr><td>Connection</td><td>Handshake before data</td><td>None</td></tr>
+<tr><td>Reliability and order</td><td>Guaranteed (or the connection fails)</td><td>None</td></tr>
+<tr><td>Data unit</td><td>Byte stream (no message boundaries)</td><td>Datagrams (boundaries preserved)</td></tr>
+<tr><td>Flow / congestion control</td><td>Yes / yes</td><td>No / no</td></tr>
+<tr><td>Header</td><td>20–60 bytes</td><td>8 bytes</td></tr>
+<tr><td>Typical uses</td><td>Web (HTTP/1.1, HTTP/2), e-mail, SSH, file transfer</td><td>DNS, streaming media, VoIP, games, QUIC</td></tr>
+</tbody></table></div>
+<h2 id="quic">6. QUIC and modern transport</h2>
+<p>QUIC (RFC 9000, 2021), developed at Google and standardised by the IETF, runs over UDP and is the
+transport of HTTP/3. It integrates TLS 1.3 encryption into the transport handshake (one RTT for a new
+connection, zero RTT when resuming), multiplexes independent streams so that a lost packet only stalls its
+own stream (avoiding TCP's head-of-line blocking), and identifies connections by connection IDs so they
+survive a change of IP address (switching from Wi-Fi to mobile data). Implementing it in user space also
+lets it evolve faster than kernel TCP.</p>
+<h2 id="exercises">7. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<p>A file transfer runs over a path with 1 Gb/s bottleneck bandwidth and 40 ms RTT. What window size is
+needed to fill the link? What happens to throughput if a loss halves the window?</p>
+<details><summary>Answer</summary>
+<p>The bandwidth–delay product is \(10^9 \times 0.04 = 4\times10^7\) bits = 5 MB, so the window must be at
+least 5 MB (window scaling required). Halving the window halves the instantaneous throughput to about
+500 Mb/s until congestion avoidance grows it back, one segment per RTT.</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Kurose, J. F. &amp; Ross, K. W. <em>Computer Networking</em>, 8th ed., ch. 3.</li>
+<li>Eddy, W. (ed.). <a href="https://www.rfc-editor.org/rfc/rfc9293">RFC 9293: Transmission Control Protocol</a>, 2022; Postel, J. <a href="https://www.rfc-editor.org/rfc/rfc768">RFC 768: User Datagram Protocol</a>, 1980.</li>
+<li>Allman, M., Paxson, V. &amp; Blanton, E. <a href="https://www.rfc-editor.org/rfc/rfc5681">RFC 5681: TCP Congestion Control</a>, 2009; Paxson, V. et al. <a href="https://www.rfc-editor.org/rfc/rfc6298">RFC 6298: Computing TCP's Retransmission Timer</a>, 2011.</li>
+<li>Iyengar, J. &amp; Thomson, M. (eds.). <a href="https://www.rfc-editor.org/rfc/rfc9000">RFC 9000: QUIC</a>, 2021.</li>
+<li>Cardwell, N. et al. BBR: congestion-based congestion control. <em>ACM Queue</em> 14(5), 2016.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Network_Layer.html" rel="prev"><small>← Previous</small><span>Network Layer</span></a><a class="next" href="Application_Layer.html" rel="next"><small>Next →</small><span>Application Layer</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#transport-functions">1. Responsibilities</a></li><li><a href="#ports-and-sockets">2. Ports and sockets</a></li><li><a href="#tcp">3. TCP: Transmission Control Protocol</a><ol><li><a href="#handshake">Connection establishment and termination</a></li><li><a href="#reliability">Reliability: sequence numbers, acknowledgments, retransmission</a></li><li><a href="#flow-control">Flow control and the sliding window</a></li><li><a href="#congestion-control">Congestion control</a></li></ol></li><li><a href="#udp">4. UDP: User Datagram Protocol</a></li><li><a href="#tcp-vs-udp">5. TCP vs. UDP</a></li><li><a href="#quic">6. QUIC and modern transport</a></li><li><a href="#exercises">7. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

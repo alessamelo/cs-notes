@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Classification, NER, QA, summarization, evaluation and serving NLP models.">
+    <title>NLP Applications and Deployment · Natural Language Processing · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Natural Language Processing</a></li><li aria-current="page">NLP Applications and Deployment</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Natural Language Processing · Unit 7: Large Language Models and Retrieval</p>
+    <h1>NLP Applications and Deployment</h1>
+    <p class="lede">Classification, NER, QA, summarization, evaluation and serving NLP models.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 7.3</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>This note surveys the main NLP tasks (what each one is, how it is framed, the usual approaches and
+metrics) and then the engineering needed to put an NLP model into production: reproducible pipelines,
+serving with FastAPI and Docker, monitoring, privacy and efficient inference.</p>
+<h2 id="tasks">1. Core NLP tasks</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Task</th><th>Framing</th><th>Typical approach today</th><th>Metrics</th></tr></thead>
+<tbody>
+<tr><td><strong>Text classification</strong></td><td>Document → label (topic, spam, intent)</td><td>TF-IDF + linear model as baseline; fine-tuned encoder (BERT-family); zero-shot LLM</td><td>Accuracy, macro-F1</td></tr>
+<tr><td><strong>Sentiment analysis</strong></td><td>Text → polarity (or aspect-level opinions)</td><td>Fine-tuned encoder; aspect-based models for "the screen is great but the battery is poor"</td><td>Macro-F1</td></tr>
+<tr><td><strong>Named entity recognition</strong></td><td>Token sequence → tags (PER, ORG, LOC…) in BIO format</td><td>Token classification with an encoder; spaCy pipelines</td><td>Entity-level precision, recall, F1</td></tr>
+<tr><td><strong>Question answering</strong></td><td>Extractive (find the answer span in a passage) or generative</td><td>Encoder with span head (SQuAD-style); RAG with an LLM</td><td>Exact match, token F1</td></tr>
+<tr><td><strong>Summarisation</strong></td><td>Extractive (select sentences) or abstractive (write new text)</td><td>Encoder–decoder (BART, T5) or LLM</td><td>ROUGE, faithfulness checks, human rating</td></tr>
+<tr><td><strong>Machine translation</strong></td><td>Sequence → sequence in another language</td><td><a href="Transformers.html">Transformer</a> encoder–decoder; multilingual models; LLMs</td><td>BLEU, chrF, COMET</td></tr>
+<tr><td><strong>Text generation and dialogue</strong></td><td>Context → continuation or reply</td><td>Instruction-tuned LLMs with retrieval and tools</td><td>Human evaluation, task success</td></tr>
+</tbody></table></div>
+<pre data-lang="python" tabindex="0"><code class="language-python">import spacy                       # python -m spacy download es_core_news_sm
+nlp = spacy.load("es_core_news_sm")
+doc = nlp("Alessa estudia en Yachay Tech, en Urcuquí, Ecuador.")
+print([(ent.text, ent.label_) for ent in doc.ents])
+# e.g. [('Alessa', 'PER'), ('Yachay Tech', 'ORG'), ('Urcuquí', 'LOC'), ('Ecuador', 'LOC')]
+# (labels depend on the model version; small models make mistakes on rare names)</code></pre>
+<h2 id="speech-multimodal">2. Speech, multimodal and multilingual NLP</h2>
+<ul>
+<li><strong>Speech recognition</strong> (speech-to-text): Transformer models trained on large audio corpora, such
+as Whisper, transcribe and translate many languages; quality varies with accent, noise and language
+resources. Text-to-speech does the reverse.</li>
+<li><strong>Multimodal models</strong> combine text with images or audio: CLIP learns a shared embedding space
+for images and captions; vision-language models answer questions about images and documents.</li>
+<li><strong>Multilingual and low-resource NLP</strong>: multilingual models (mBERT, XLM-R, many LLMs) transfer
+knowledge across languages, but performance drops for languages with little digital text, including many
+Indigenous languages of the Americas such as Kichwa. Tokenisers also split such languages into more tokens,
+raising cost. Community data collection and evaluation in the target language are essential.</li>
+</ul>
+<h2 id="pipelines">3. Reproducible NLP pipelines</h2>
+<ul>
+<li>Version data, code and models together (Git plus DVC or a model registry); record the exact model
+revision of any downloaded checkpoint.</li>
+<li>Fix random seeds, log hyperparameters and metrics (MLflow, Weights &amp; Biases), and keep a frozen test
+set that is never used for tuning.</li>
+<li>Apply the <em>same</em> preprocessing and tokeniser at training and inference time; package them with the
+model (scikit-learn <code>Pipeline</code>, Hugging Face tokenizer saved next to the weights).</li>
+</ul>
+<h2 id="serving">4. Serving a model with FastAPI and Docker</h2>
+<pre data-lang="python" tabindex="0"><code class="language-python"># app.py — uvicorn app:app --host 0.0.0.0 --port 8000
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+from transformers import pipeline
+
+app = FastAPI(title="Sentiment API")
+clf = pipeline("sentiment-analysis",
+               model="distilbert-base-uncased-finetuned-sst-2-english")   # load once at start-up
+
+class Request(BaseModel):
+    texts: list[str] = Field(..., min_length=1, max_length=64)
+
+class Prediction(BaseModel):
+    label: str
+    score: float
+
+@app.post("/predict", response_model=list[Prediction])
+def predict(req: Request) -&gt; list[Prediction]:
+    return [Prediction(label=r["label"], score=round(r["score"], 4)) for r in clf(req.texts)]
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}</code></pre>
+<pre data-lang="dockerfile" tabindex="0"><code class="language-dockerfile">FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py .
+EXPOSE 8000
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+<p>Load the model once at start-up, not per request; validate input sizes; batch requests when throughput
+matters. Bake the model into the image or mount it from a volume so containers do not download it on every
+start. The <a href="../../Databases/Notes/Class12.html">FastAPI</a> and
+<a href="../../Web_Applications/Unit_03/Docker.html">Docker</a> notes cover these tools in depth.</p>
+<h2 id="monitoring">5. Monitoring LLM and NLP applications</h2>
+<ul>
+<li>Operational metrics: latency percentiles (p50, p95), error rates, throughput, GPU memory.</li>
+<li>Cost: tokens in and out per request for API models; cache repeated prompts and responses.</li>
+<li>Quality: sample and review outputs, collect user feedback, detect <strong>data drift</strong> (new topics,
+slang, languages) and re-evaluate on fresh labelled data.</li>
+<li>Tracing tools (LangSmith, Langfuse, OpenTelemetry) record each step of RAG and agent pipelines.</li>
+</ul>
+<h2 id="privacy">6. Data privacy and security</h2>
+<p>Text often contains personal data. Minimise what is collected and logged, redact identifiers (names,
+national ID numbers, emails) before sending text to third-party APIs, check the provider's data-retention
+terms, restrict access to logs, and comply with applicable law (for example Ecuador's Ley Orgánica de
+Protección de Datos Personales of 2021, or the GDPR for EU data). Protect LLM applications against prompt
+injection and against leaking system prompts or retrieved private documents.</p>
+<h2 id="efficient-inference">7. Efficient inference</h2>
+<ul>
+<li><strong>Smaller models</strong>: distillation (DistilBERT keeps most of BERT's accuracy with 40 % fewer
+parameters), or choose the smallest model that meets the quality bar.</li>
+<li><strong>Quantisation</strong> to INT8/INT4 and optimised runtimes (ONNX Runtime, TensorRT, llama.cpp).</li>
+<li><strong>Batching</strong> and, for LLMs, continuous batching and KV-cache management (vLLM).</li>
+<li><strong>Caching</strong> embeddings and frequent answers; streaming tokens to the user to reduce perceived
+latency.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Jurafsky, D. &amp; Martin, J. H. <a href="https://web.stanford.edu/~jurafsky/slp3/">Speech and Language Processing</a>, 3rd ed. draft (sequence labelling, QA, summarisation, MT, ASR chapters).</li>
+<li>Radford, A. et al. Robust speech recognition via large-scale weak supervision (Whisper). <em>ICML</em>, 2023.</li>
+<li>Sanh, V. et al. DistilBERT, a distilled version of BERT. 2019. <a href="https://arxiv.org/abs/1910.01108">arXiv:1910.01108</a></li>
+<li>Kwon, W. et al. Efficient memory management for LLM serving with PagedAttention (vLLM). <em>SOSP</em>, 2023.</li>
+<li>Documentation: <a href="https://spacy.io/usage">spaCy</a>, <a href="https://fastapi.tiangolo.com/">FastAPI</a>, <a href="https://huggingface.co/docs/transformers">Hugging Face Transformers</a>, <a href="https://mlflow.org/docs/latest/index.html">MLflow</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Semantic_Search_and_RAG.html" rel="prev"><small>← Previous</small><span>Semantic Search and RAG</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#tasks">1. Core NLP tasks</a></li><li><a href="#speech-multimodal">2. Speech, multimodal and multilingual NLP</a></li><li><a href="#pipelines">3. Reproducible NLP pipelines</a></li><li><a href="#serving">4. Serving a model with FastAPI and Docker</a></li><li><a href="#monitoring">5. Monitoring LLM and NLP applications</a></li><li><a href="#privacy">6. Data privacy and security</a></li><li><a href="#efficient-inference">7. Efficient inference</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

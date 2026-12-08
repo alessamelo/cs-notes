@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Composables, layouts, modifiers, state, hoisting, theming and accessibility.">
+    <title>Jetpack Compose · Mobile Application Development · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Mobile Application Development</a></li><li aria-current="page">Jetpack Compose</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Mobile Application Development · Unit 2: Android Projects and User Interfaces</p>
+    <h1>Jetpack Compose</h1>
+    <p class="lede">Composables, layouts, modifiers, state, hoisting, theming and accessibility.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 2.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Jetpack Compose is Android's modern toolkit for building user interfaces in Kotlin. Instead of creating
+view objects and mutating them, you describe what the screen should look like for a given state, and Compose
+updates the screen when the state changes. This note covers composables, layouts, modifiers, Material 3
+components, input, state and recomposition, state hoisting, theming, adaptive layouts, animation and
+accessibility.</p>
+<h2 id="declarative-ui">1. Declarative UI</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Imperative (XML views)</th><th>Declarative (Compose)</th></tr></thead>
+<tbody>
+<tr><td>Create widgets, then change them: <code>textView.setText(...)</code></td><td>Call functions that emit UI from data: <code>Text(name)</code></td></tr>
+<tr><td>UI state can drift from data state</td><td>UI is a function of state: \(UI = f(state)\)</td></tr>
+<tr><td>Layouts in XML, logic in Kotlin</td><td>Everything in Kotlin</td></tr>
+</tbody></table></div>
+<h2 id="composables">2. Composable functions</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent { NotesTheme { Greeting(name = "Ana") } }
+    }
+}
+
+@Composable
+fun Greeting(name: String, modifier: Modifier = Modifier) {
+    Text(text = "Hello, $name!", style = MaterialTheme.typography.headlineSmall, modifier = modifier)
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GreetingPreview() { NotesTheme { Greeting("Preview") } }</code></pre>
+<p>A <code>@Composable</code> function emits UI and returns nothing. Conventions: names in PascalCase, take a
+<code>modifier</code> parameter with a default, and keep composables free of side effects because Compose may
+call them many times, in any order, or skip them.</p>
+<h2 id="layouts">3. Layouts: Column, Row, Box and lazy lists</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">@Composable
+fun NoteRow(note: Note, onToggle: () -&gt; Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Checkbox(checked = note.done, onCheckedChange = { onToggle() })
+        Column(Modifier.weight(1f)) {                 // takes the remaining width
+            Text(note.title, style = MaterialTheme.typography.titleMedium)
+            Text(note.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+fun NoteList(notes: List&lt;Note&gt;, onToggle: (Note) -&gt; Unit) {
+    LazyColumn {                                      // composes only visible items
+        items(notes, key = { it.id }) { note -&gt; NoteRow(note) { onToggle(note) } }
+    }
+}</code></pre>
+<p><code>Column</code> stacks children vertically, <code>Row</code> horizontally, <code>Box</code> on top of each
+other. Use <code>LazyColumn</code>/<code>LazyRow</code>/<code>LazyVerticalGrid</code> for long or unbounded lists;
+stable <code>key</code>s let Compose keep item state and animate changes correctly.</p>
+<h2 id="modifiers">4. Modifiers and layout constraints</h2>
+<p>Modifiers decorate a composable: size, padding, background, click handling, semantics. They are applied
+in order, so order matters:</p>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">Modifier.padding(16.dp).background(Color.Yellow)   // padding outside the yellow area
+Modifier.background(Color.Yellow).padding(16.dp)   // yellow area includes the padding
+Modifier.size(48.dp).clip(CircleShape).clickable { onClick() }</code></pre>
+<p>Layout happens in one pass: each parent passes <strong>constraints</strong> (minimum and maximum width and
+height) down, children choose a size within them, and parents place their children. Use density-independent
+pixels (<code>dp</code>) for sizes and scalable pixels (<code>sp</code>) for text.</p>
+<h2 id="components">5. Material Design 3 components</h2>
+<p>Material 3 provides ready-made components that follow Google's design system: <code>Scaffold</code> (screen
+structure with top bar, bottom bar, floating action button and snackbar host), <code>TopAppBar</code>,
+<code>NavigationBar</code>, <code>Card</code>, <code>Button</code>/<code>OutlinedButton</code>/<code>TextButton</code>,
+<code>AlertDialog</code>, <code>ModalBottomSheet</code>. Build your own reusable components by composing these
+and exposing parameters for content and callbacks.</p>
+<h2 id="inputs">6. User input and forms</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">@Composable
+fun LoginForm(onSubmit: (String, String) -&gt; Unit) {
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    val emailError = email.isNotEmpty() &amp;&amp; !email.contains('@')
+
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = email, onValueChange = { email = it },
+            label = { Text("Email") }, isError = emailError,
+            supportingText = { if (emailError) Text("Enter a valid email") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+        )
+        OutlinedTextField(
+            value = password, onValueChange = { password = it },
+            label = { Text("Password") },
+            visualTransformation = PasswordVisualTransformation()
+        )
+        Button(onClick = { onSubmit(email, password) }, enabled = !emailError &amp;&amp; password.length &gt;= 8) {
+            Text("Sign in")
+        }
+    }
+}</code></pre>
+<h2 id="state">7. State and recomposition</h2>
+<p>When a <code>State</code> object read by a composable changes, Compose <strong>recomposes</strong>: it re-runs
+the composables that read it and updates only what changed.</p>
+<ul>
+<li><code>mutableStateOf(x)</code> creates observable state; <code>remember</code> keeps it across recompositions;
+<code>rememberSaveable</code> also survives configuration changes and process death (for simple values).</li>
+<li>Recomposition can happen often (every frame during animations), so composables must be fast and must
+not start work directly: use <strong>effects</strong> such as <code>LaunchedEffect(key)</code> for coroutines tied
+to the composition, and <code>derivedStateOf</code> to avoid recomputing expensive values.</li>
+<li>Collect flows from a ViewModel with <code>collectAsStateWithLifecycle()</code>.</li>
+</ul>
+<h2 id="state-hoisting">8. State hoisting and unidirectional data flow</h2>
+<p><strong>State hoisting</strong> moves state up to the caller, making a composable stateless: it receives
+the value and an event callback.</p>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">@Composable
+fun Counter(count: Int, onIncrement: () -&gt; Unit) {        // stateless: easy to preview and test
+    Button(onClick = onIncrement) { Text("Clicked $count times") }
+}
+
+@Composable
+fun CounterScreen(viewModel: CounterViewModel = viewModel()) {
+    val count by viewModel.count.collectAsStateWithLifecycle()
+    Counter(count = count, onIncrement = viewModel::increment)
+}</code></pre>
+<p>This gives <strong>unidirectional data flow</strong>: state flows down (ViewModel → screen → components),
+events flow up (component → callback → ViewModel). There is a single source of truth for each piece of
+state.</p>
+<h2 id="theming">9. Themes, colours, typography and dark mode</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">@Composable
+fun NotesTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -&gt; Unit) {
+    val colors = when {
+        Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.S -&gt;            // Android 12+: dynamic colour
+            if (darkTheme) dynamicDarkColorScheme(LocalContext.current)
+            else dynamicLightColorScheme(LocalContext.current)
+        darkTheme -&gt; darkColorScheme(primary = Color(0xFFF2A1B3))
+        else -&gt; lightColorScheme(primary = Color(0xFFD96A83))
+    }
+    MaterialTheme(colorScheme = colors, typography = Typography(), content = content)
+}</code></pre>
+<p>Use theme roles (<code>MaterialTheme.colorScheme.primary</code>, <code>surface</code>, <code>onSurface</code>) rather
+than hard-coded colours so dark mode and dynamic colour work automatically.</p>
+<h2 id="responsive-layouts">10. Responsive and adaptive layouts</h2>
+<p>Android runs on phones, foldables, tablets, Chromebooks and in split-screen. Use <strong>window size
+classes</strong> (compact, medium, expanded) to choose a layout: a bottom navigation bar and a single pane on
+compact widths; a navigation rail and list–detail panes on expanded widths. <code>BoxWithConstraints</code>
+adapts a component to the space it actually receives.</p>
+<h2 id="animations">11. Animations</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">AnimatedVisibility(visible = showDetails) { DetailsCard() }         // enter/exit transitions
+val size by animateDpAsState(if (expanded) 200.dp else 80.dp, label = "size")
+Crossfade(targetState = screen, label = "screen") { current -&gt; ScreenContent(current) }</code></pre>
+<p>Keep animations short and meaningful, and respect the system "remove animations" setting.</p>
+<h2 id="accessibility">12. Accessibility</h2>
+<ul>
+<li>Give icons and images a <code>contentDescription</code> (or <code>null</code> if decorative).</li>
+<li>Touch targets of at least 48 × 48 dp; Material components enforce this.</li>
+<li>Use <code>sp</code> for text and test with large font sizes; check contrast (WCAG 4.5:1 for body text).</li>
+<li>Merge related elements for screen readers with <code>Modifier.semantics(mergeDescendants = true)</code>, and
+test with TalkBack and the Accessibility Scanner.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Android Developers. <a href="https://developer.android.com/develop/ui/compose/mental-model">Thinking in Compose</a>; <a href="https://developer.android.com/develop/ui/compose/state">State and Jetpack Compose</a>; <a href="https://developer.android.com/develop/ui/compose/layouts">Layouts</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/develop/ui/compose/designsystems/material3">Material Design 3 in Compose</a>; <a href="https://developer.android.com/develop/ui/compose/layouts/adaptive">Adaptive layouts</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/develop/ui/compose/accessibility">Accessibility in Compose</a>.</li>
+<li>W3C. <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines 2.2</a> (contrast and target size guidance).</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Android_Project_Setup.html" rel="prev"><small>← Previous</small><span>Android Studio and Project Structure</span></a><a class="next" href="Architecture_and_Room.html" rel="next"><small>Next →</small><span>Navigation, MVVM and Room</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#declarative-ui">1. Declarative UI</a></li><li><a href="#composables">2. Composable functions</a></li><li><a href="#layouts">3. Layouts: Column, Row, Box and lazy lists</a></li><li><a href="#modifiers">4. Modifiers and layout constraints</a></li><li><a href="#components">5. Material Design 3 components</a></li><li><a href="#inputs">6. User input and forms</a></li><li><a href="#state">7. State and recomposition</a></li><li><a href="#state-hoisting">8. State hoisting and unidirectional data flow</a></li><li><a href="#theming">9. Themes, colours, typography and dark mode</a></li><li><a href="#responsive-layouts">10. Responsive and adaptive layouts</a></li><li><a href="#animations">11. Animations</a></li><li><a href="#accessibility">12. Accessibility</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

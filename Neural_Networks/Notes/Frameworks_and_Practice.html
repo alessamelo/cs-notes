@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PyTorch, Keras, GPUs, saving and serving models, reproducible experiments.">
+    <title>Frameworks and Practice · Neural Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Neural Networks</a></li><li aria-current="page">Frameworks and Practice</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Neural Networks · Unit 6: Frameworks, Implementation and Research</p>
+    <h1>Frameworks and Practice</h1>
+    <p class="lede">PyTorch, Keras, GPUs, saving and serving models, reproducible experiments.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 6.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>This note covers the tools used to build neural networks in practice: PyTorch and TensorFlow/Keras,
+training on GPUs, saving and deploying models, and the experimental discipline that makes results
+reproducible and publishable. For scikit-learn pipelines see the
+<a href="../../Machine_Learning/Notes/Regularization.html">Machine Learning course</a>; for writing up results
+see <a href="Paper_considerations.html">Paper Writing Recommendations</a>.</p>
+<h2 id="pytorch">1. PyTorch: tensors, autograd and modules</h2>
+<ul>
+<li><strong>Tensors</strong> are n-dimensional arrays (like NumPy) that can live on a GPU
+(<code>x.to("cuda")</code>).</li>
+<li><strong>Autograd</strong> records operations on tensors with <code>requires_grad=True</code> and computes
+gradients with <code>loss.backward()</code>.</li>
+<li><strong><code>nn.Module</code></strong> groups layers and parameters; <code>Dataset</code> and
+<code>DataLoader</code> handle batching and shuffling.</li>
+</ul>
+<pre data-lang="python" tabindex="0"><code class="language-python">import torch, torch.nn as nn
+from torch.utils.data import DataLoader, TensorDataset
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+torch.manual_seed(0)
+
+X = torch.randn(1000, 20); y = (X[:, 0] + X[:, 1] &gt; 0).long()       # toy data
+train = DataLoader(TensorDataset(X[:800], y[:800]), batch_size=64, shuffle=True)
+val_X, val_y = X[800:].to(device), y[800:].to(device)
+
+model = nn.Sequential(nn.Linear(20, 64), nn.ReLU(), nn.Dropout(0.2), nn.Linear(64, 2)).to(device)
+loss_fn = nn.CrossEntropyLoss()
+opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
+
+for epoch in range(20):
+    model.train()                                  # enables dropout
+    for xb, yb in train:
+        xb, yb = xb.to(device), yb.to(device)
+        opt.zero_grad()                            # gradients accumulate unless reset
+        loss = loss_fn(model(xb), yb)
+        loss.backward()
+        opt.step()
+    model.eval()                                   # disables dropout, uses BN running stats
+    with torch.no_grad():
+        acc = (model(val_X).argmax(1) == val_y).float().mean().item()
+print(f"validation accuracy: {acc:.3f}")</code></pre>
+<div class="warning" data-label="Common mistakes">
+<ul>
+<li>Forgetting <code>opt.zero_grad()</code>, so gradients from previous batches add up.</li>
+<li>Forgetting <code>model.eval()</code> and <code>torch.no_grad()</code> during evaluation.</li>
+<li>Applying softmax before <code>CrossEntropyLoss</code>, which already includes it.</li>
+<li>Model and data on different devices ("expected all tensors to be on the same device").</li>
+</ul>
+</div>
+<h2 id="tensorflow-keras">2. TensorFlow and Keras</h2>
+<pre data-lang="python" tabindex="0"><code class="language-python">import keras
+from keras import layers
+
+model = keras.Sequential([
+    keras.Input(shape=(20,)),
+    layers.Dense(64, activation="relu"),
+    layers.Dropout(0.2),
+    layers.Dense(2, activation="softmax"),
+])
+model.compile(optimizer=keras.optimizers.AdamW(1e-3),
+              loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+# X_train: (n, 20) float array, y_train: (n,) integer labels
+history = model.fit(X_train, y_train, validation_split=0.2, epochs=20, batch_size=64,
+                    callbacks=[keras.callbacks.EarlyStopping(patience=3, restore_best_weights=True)])</code></pre>
+<p>Keras offers a high-level <code>compile</code>/<code>fit</code> API with callbacks; since Keras 3 it can run on
+TensorFlow, JAX or PyTorch backends. PyTorch gives more explicit control and dominates research; both are
+widely used in industry.</p>
+<h2 id="gpu-training">3. GPU acceleration</h2>
+<ul>
+<li>GPUs perform the large matrix multiplications of neural networks in parallel (see
+<a href="../../Computers_Architecture/Notes/Graphics_and_GPUs.html">Graphics Hardware and GPUs</a>).</li>
+<li>GPU memory (VRAM) limits model size × batch size; reduce the batch, use gradient accumulation, or
+<strong>mixed precision</strong> (<code>torch.autocast</code> with BF16/FP16), which roughly halves memory and speeds
+up training on tensor cores.</li>
+<li>Keep the GPU busy: use several <code>DataLoader</code> workers and <code>pin_memory=True</code>; avoid moving
+tensors back to the CPU inside the training loop (e.g. calling <code>.item()</code> every step).</li>
+<li>Free options for students: Google Colab and Kaggle notebooks provide GPUs with time limits.</li>
+</ul>
+<h2 id="saving-deploying">4. Saving, loading and deploying models</h2>
+<pre data-lang="python" tabindex="0"><code class="language-python">torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "epoch": epoch}, "checkpoint.pt")
+
+ckpt = torch.load("checkpoint.pt", map_location="cpu")
+model.load_state_dict(ckpt["model"])        # the model class must be defined identically
+model.eval()
+
+# portable inference format
+torch.onnx.export(model, torch.randn(1, 20), "model.onnx", input_names=["x"], output_names=["logits"])</code></pre>
+<ul>
+<li>Save the <code>state_dict</code> (weights) rather than pickling the whole model object.</li>
+<li>For deployment, export to ONNX or TorchScript, or save Keras models in the <code>.keras</code> format, and
+serve them behind an API (see <a href="../../Natural_Language_Processing/Notes/NLP_Applications.html#serving">serving
+with FastAPI and Docker</a>), with TensorFlow Lite or ONNX Runtime Mobile for phones.</li>
+<li>Store the preprocessing parameters (normalisation statistics, vocabulary) with the model, and version
+both.</li>
+</ul>
+<h2 id="reproducibility">5. Experimental design and reproducibility</h2>
+<ul>
+<li><strong>Separate data properly</strong>: train / validation / test, split before any preprocessing; group or
+time-based splits when examples are related.</li>
+<li><strong>Baselines first</strong>: a simple model (logistic regression, a small CNN, the last value for time
+series) shows whether complexity is justified.</li>
+<li><strong>Seeds and variance</strong>: set seeds (<code>torch.manual_seed</code>, NumPy, Python) and report the mean and
+standard deviation over several runs; GPU operations can remain slightly non-deterministic.</li>
+<li><strong>Ablations</strong>: remove one component at a time to show what actually contributes.</li>
+<li><strong>Track everything</strong>: code version (Git commit), configuration, data version, metrics and
+hardware (MLflow, Weights &amp; Biases, TensorBoard).</li>
+<li><strong>Statistical comparison</strong>: differences smaller than run-to-run variation are not evidence of
+improvement.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li><a href="https://pytorch.org/tutorials/beginner/basics/intro.html">PyTorch: Learn the Basics</a> and <a href="https://pytorch.org/docs/stable/notes/randomness.html">Reproducibility</a> notes.</li>
+<li><a href="https://keras.io/getting_started/">Keras documentation</a>; <a href="https://www.tensorflow.org/learn">TensorFlow learning resources</a>.</li>
+<li>Micikevicius, P. et al. Mixed precision training. <em>ICLR</em>, 2018.</li>
+<li>Pineau, J. et al. Improving reproducibility in machine learning research. <em>JMLR</em> 22, 2021.</li>
+<li><a href="https://onnxruntime.ai/docs/">ONNX Runtime documentation</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Advanced_Architectures.html" rel="prev"><small>← Previous</small><span>Advanced Neural Network Architectures</span></a><a class="next" href="Paper_considerations.html" rel="next"><small>Next →</small><span>Paper Writing Recommendations</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#pytorch">1. PyTorch: tensors, autograd and modules</a></li><li><a href="#tensorflow-keras">2. TensorFlow and Keras</a></li><li><a href="#gpu-training">3. GPU acceleration</a></li><li><a href="#saving-deploying">4. Saving, loading and deploying models</a></li><li><a href="#reproducibility">5. Experimental design and reproducibility</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

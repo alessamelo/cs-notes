@@ -1,577 +1,206 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Database Systems — Python, FastAPI, Pydantic and ORM</title>
-<style>
-    /* Additional styles for custom components only. Common HTML tags use the shared stylesheet. */
-    .subtitle { color:#666; margin-bottom:25px; }
-    .definition { background:#f0f0f0; border-left:4px solid #555; padding:14px; margin:15px 0; }
-    .important { background:#fff4d6; border-left:4px solid #c28b00; padding:14px; margin:15px 0; }
-    .success { background:#e8f3e9; border-left:4px solid #4b8b55; padding:14px; margin:15px 0; }
-    .diagram { border:1px solid #cbd3df; border-radius:8px; padding:16px; margin:20px 0; overflow-x:auto; }
-    .diagram-title { text-align:center; font-weight:bold; margin-bottom:15px; }
-    .entity { border:1px solid #7891b2; border-radius:6px; background:#edf3fa; padding:12px; text-align:center; min-width:125px; }
-    .entity strong,.entity small { display:block; }
-    .entity small { color:#555; }
-    .entity-flow { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin:14px 0; }
-    .arrow { font-size:1.25rem; font-weight:bold; color:#345b88; }
-    .example-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-    .example-card { border:1px solid #cbd3df; border-radius:7px; padding:12px; }
-    .example-card h4 { margin-top:0; }
-    .attribute-list { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:12px 0; }
-    .attribute { background:#e5eff3; border:1px solid #7296a5; border-radius:18px; padding:8px 13px; text-align:center; }
-    .tag { display:inline-block; background:#e5eff3; border:1px solid #7296a5; border-radius:15px; padding:3px 9px; margin:2px; }
-    @media(max-width:700px) { .example-grid { grid-template-columns:1fr; } }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Bias–variance, L1/L2, cross-validation and classification metrics.">
+    <title>Regularization and Model Evaluation · Machine Learning · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
-<header>
-    <h1>Database Systems — Python, FastAPI, Pydantic and ORM</h1>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Machine Learning</a></li><li aria-current="page">Regularization and Model Evaluation</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Machine Learning · Unit 1: Data and Model Fundamentals</p>
+    <h1>Regularization and Model Evaluation</h1>
+    <p class="lede">Bias–variance, L1/L2, cross-validation and classification metrics.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.2</span></div>
 </header>
-
-<main>
-<a href="../index.html">← Back to course notes</a>
-<p class="subtitle">Database Systems · Python Backend · API Development · Data Validation</p>
-
-<h2>1. From SQL commands to a Python backend</h2>
-<p>In a traditional database exercise, a developer writes SQL statements to create tables, insert records, retrieve data and update rows. In a Python backend, libraries can represent these operations as Python objects and functions.</p>
-<div class="definition">
-    <strong>Important distinction:</strong> FastAPI and Pydantic are not database engines or ORM frameworks. FastAPI builds HTTP APIs, Pydantic validates and serializes data, and an ORM such as SQLAlchemy maps Python classes to relational tables and performs database operations.
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>A model is useful only if it performs well on data it has <em>not</em> seen. This note explains why
+training error is a poor guide to that, how regularization limits a model's complexity, and how to
+measure generalization honestly with validation sets, cross-validation and the right metric.</p>
+<div class="note-box" data-label="Note">
+<p>This page replaces a file that, in the original repository, was an accidental copy of the
+<a href="../../Databases/Notes/Class12.html">Databases note on FastAPI and ORMs</a>. That note is still
+available in the Databases course.</p>
 </div>
-<table>
-    <tr><th>Technology</th><th>Main responsibility</th><th>Typical use</th></tr>
-    <tr><td>Python <code>sqlite3</code></td><td>Database connectivity</td><td>Execute SQL through Python's standard library</td></tr>
-    <tr><td>SQLAlchemy ORM</td><td>Object-relational mapping</td><td>Work with database rows as Python objects</td></tr>
-    <tr><td>FastAPI</td><td>HTTP API framework</td><td>Define endpoints such as GET, POST, PUT and DELETE</td></tr>
-    <tr><td>Pydantic</td><td>Validation and serialization</td><td>Check incoming data and shape API responses</td></tr>
-</table>
-
-<h2>2. How the components work together</h2>
-<div class="diagram">
-    <div class="diagram-title">Request-to-database flow</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Client</strong><small>Browser / app</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>FastAPI</strong><small>HTTP endpoint</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Pydantic</strong><small>Validate input</small></div>
-    </div>
-    <div class="entity-flow">
-        <span class="arrow">↓</span>
-        <div class="entity"><strong>Application logic</strong><small>Business rules</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>SQLAlchemy ORM</strong><small>Python objects</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Database</strong><small>SQLite / PostgreSQL</small></div>
-    </div>
-    <div class="entity-flow">
-        <span class="arrow">←</span>
-        <div class="entity"><strong>Response model</strong><small>Pydantic serialization</small></div>
-        <span class="arrow">←</span>
-        <div class="entity"><strong>FastAPI response</strong><small>JSON + HTTP status</small></div>
-    </div>
+<h2 id="generalization">1. Generalization, overfitting and underfitting</h2>
+<p>Training minimises the <strong>empirical risk</strong>, the average loss on the training set
+\(\{(x_i, y_i)\}_{i=1}^n\):</p>
+<div class="formula">\[ \hat{R}(f) = \frac{1}{n}\sum_{i=1}^{n} L\big(y_i, f(x_i)\big) \]</div>
+<p>What we actually care about is the <strong>expected risk</strong>
+\(R(f) = \mathbb{E}_{(x,y)\sim\mathcal{D}}[L(y, f(x))]\) on the unknown data distribution
+\(\mathcal{D}\). The gap \(R(f) - \hat{R}(f)\) grows with model flexibility and shrinks with more data.</p>
+<ul>
+<li><strong>Underfitting</strong>: the model is too simple to capture the pattern. Training and validation
+errors are both high.</li>
+<li><strong>Overfitting</strong>: the model memorises noise in the training set. Training error is low but
+validation error is much higher.</li>
+</ul>
+<h3 id="bias-variance">The bias–variance decomposition</h3>
+<p>For squared loss and data generated as \(y = f(x) + \varepsilon\) with noise variance \(\sigma^2\), the
+expected error of a learned model \(\hat f\) at a point \(x\), averaged over training sets, splits into
+three parts:</p>
+<div class="formula">\[ \mathbb{E}\big[(y - \hat f(x))^2\big] = \underbrace{\big(\mathbb{E}[\hat f(x)] - f(x)\big)^2}_{\text{bias}^2} + \underbrace{\operatorname{Var}\big[\hat f(x)\big]}_{\text{variance}} + \underbrace{\sigma^2}_{\text{irreducible}} \]</div>
+<p>Simple models have high bias and low variance; flexible models have low bias and high variance.
+Regularization deliberately accepts a little more bias to remove a lot of variance.</p>
+<div class="warning" data-label="Theory vs. practice">
+<p>The decomposition is exact only for squared loss. For classification losses there is no equally clean
+split, but the intuition (flexibility trades bias for variance) still guides model selection. Very large
+neural networks can also show "double descent", where test error falls again past the interpolation
+point, so the classic U-shaped curve is an empirical tendency, not a law.</p>
 </div>
+<h2 id="regularization">2. Regularization</h2>
+<p>Regularization adds a penalty \(\Omega(w)\) on the parameters to the training objective, controlled
+by a strength \(\lambda \ge 0\):</p>
+<div class="formula">\[ \min_{w}\; \frac{1}{n}\sum_{i=1}^{n} L\big(y_i, f_w(x_i)\big) + \lambda\,\Omega(w) \]</div>
+<h3 id="ridge">L2 regularization (ridge, weight decay)</h3>
+<p>\(\Omega(w) = \lVert w\rVert_2^2 = \sum_j w_j^2\). For linear regression this gives ridge regression,
+which has a closed form:</p>
+<div class="formula">\[ \hat{w}_{\text{ridge}} = (X^\top X + \lambda I)^{-1} X^\top y \]</div>
+<p>Adding \(\lambda I\) makes the matrix invertible even when features are collinear, and shrinks all
+coefficients smoothly towards zero without making any of them exactly zero.</p>
+<h3 id="lasso">L1 regularization (lasso)</h3>
+<p>\(\Omega(w) = \lVert w\rVert_1 = \sum_j |w_j|\). The corners of the L1 ball lie on the axes, so the
+optimum often has some coefficients <em>exactly</em> zero: lasso performs feature selection. There is no
+closed form; it is solved by coordinate descent.</p>
+<h3 id="elastic-net">Elastic net</h3>
+<p>\(\Omega(w) = \alpha\lVert w\rVert_1 + (1-\alpha)\lVert w\rVert_2^2\) combines both. It keeps the
+sparsity of L1 while behaving better when several features are strongly correlated (lasso tends to keep
+one of them arbitrarily).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Penalty</th><th>Effect on weights</th><th>When to use</th></tr></thead>
+<tbody>
+<tr><td>L2 (ridge)</td><td>Shrinks all weights; none become zero</td><td>Many small effects, collinear features</td></tr>
+<tr><td>L1 (lasso)</td><td>Sets many weights to exactly zero</td><td>You expect few relevant features</td></tr>
+<tr><td>Elastic net</td><td>Sparse, but keeps groups of correlated features</td><td>High-dimensional, correlated data</td></tr>
+</tbody></table></div>
+<h3 id="other-regularizers">Other forms of regularization</h3>
+<ul>
+<li><strong>Early stopping</strong>: stop training when validation loss stops improving.</li>
+<li><strong>Dropout</strong> (neural networks): randomly zero activations during training.</li>
+<li><strong>Data augmentation</strong>: create label-preserving variants of training examples.</li>
+<li><strong>Limiting capacity</strong>: tree depth, number of leaves, polynomial degree.</li>
+</ul>
+<div class="important" data-label="Scale your features">
+<p>L1 and L2 penalties depend on the size of each coefficient, which depends on the units of each feature.
+Standardise features (zero mean, unit variance) before fitting a penalised model, and fit the scaler on
+the training data only.</p>
+</div>
+<h2 id="validation">3. Validation and cross-validation</h2>
+<p>Hyperparameters such as \(\lambda\) must be chosen on data the model was not trained on, and the final
+estimate must come from data that was not used to choose them. The standard split is:</p>
+<div class="flow">
+<div class="entity"><strong>Training set</strong><small>fit parameters</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Validation set</strong><small>choose hyperparameters</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Test set</strong><small>report final performance once</small></div>
+</div>
+<p>With little data, <strong>k-fold cross-validation</strong> reuses every example for both purposes: split the
+training data into \(k\) folds, train on \(k-1\) and validate on the remaining one, rotate, and average:</p>
+<div class="formula">\[ \text{CV}_k = \frac{1}{k}\sum_{j=1}^{k} \text{Err}_j \]</div>
+<ul>
+<li><strong>Stratified k-fold</strong> keeps class proportions in every fold (use it for classification).</li>
+<li><strong>Grouped k-fold</strong> keeps all samples of one group (patient, user) in the same fold.</li>
+<li><strong>Time-series split</strong> always validates on data that comes after the training data.</li>
+<li><strong>Nested cross-validation</strong> wraps hyperparameter search inside an outer loop to obtain an
+unbiased estimate of the whole procedure.</li>
+</ul>
+<div class="warning" data-label="Common mistake: data leakage">
+<p>Any step that learns from data (scaling, imputation, feature selection, oversampling) must be fitted
+inside each training fold. Fitting it on the full dataset first lets information from the validation fold
+leak into training and makes the score optimistic. A scikit-learn <code>Pipeline</code> prevents this.</p>
+</div>
+<h2 id="metrics">4. Evaluation metrics</h2>
+<h3 id="regression-metrics">Regression</h3>
+<div class="formula">\[ \text{MSE} = \frac{1}{n}\sum_i (y_i - \hat y_i)^2,\qquad \text{MAE} = \frac{1}{n}\sum_i |y_i - \hat y_i|,\qquad R^2 = 1 - \frac{\sum_i (y_i - \hat y_i)^2}{\sum_i (y_i - \bar y)^2} \]</div>
+<p>MSE punishes large errors heavily; MAE is more robust to outliers; \(R^2\) compares the model with the
+constant predictor \(\bar y\) (it can be negative on test data).</p>
+<h3 id="classification-metrics">Classification</h3>
+<p>From the confusion matrix (TP, FP, TN, FN):</p>
+<div class="formula">\[ \text{Precision} = \frac{TP}{TP+FP},\qquad \text{Recall} = \frac{TP}{TP+FN},\qquad F_1 = \frac{2\,\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}} \]</div>
+<ul>
+<li><strong>Accuracy</strong> is misleading with imbalanced classes: predicting "no fraud" for every
+transaction can be 99.9 % accurate and useless.</li>
+<li><strong>Precision</strong> matters when false alarms are costly; <strong>recall</strong> when misses are
+costly (screening for disease).</li>
+<li><strong>ROC-AUC</strong> measures ranking quality across all thresholds; <strong>PR-AUC</strong> is more
+informative when positives are rare.</li>
+<li>For several classes, <strong>macro</strong> averaging weights every class equally and
+<strong>weighted</strong> averaging weights by class frequency.</li>
+</ul>
+<h2 id="implementation">5. Implementation in scikit-learn</h2>
+<p>The pipeline below standardises features and searches the regularization strength of a logistic
+regression with stratified 5-fold cross-validation. In scikit-learn the parameter <code>C</code> is the
+<em>inverse</em> of \(\lambda\): smaller <code>C</code> means stronger regularization.</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, GridSearchCV, StratifiedKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report
+
+X, y = load_breast_cancer(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=42)
+
+pipe = make_pipeline(StandardScaler(),
+                     LogisticRegression(penalty="l2", max_iter=5000))
+grid = GridSearchCV(pipe,
+                    param_grid={"logisticregression__C": [0.01, 0.1, 1, 10, 100]},
+                    cv=StratifiedKFold(n_splits=5, shuffle=True, random_state=42),
+                    scoring="f1")
+grid.fit(X_train, y_train)            # scaler is refit inside every fold
+
+print(grid.best_params_, round(grid.best_score_, 3))
+print(classification_report(y_test, grid.predict(X_test)))   # test set used once</code></pre>
+<p>Swapping <code>penalty="l1"</code> (with <code>solver="liblinear"</code> or <code>"saga"</code>) and
+inspecting <code>grid.best_estimator_[-1].coef_</code> shows how many coefficients the lasso sets to zero.</p>
+<h2 id="exercises">6. Exercises</h2>
+<div class="exercise" data-label="Exercise 1">
+<p>A model reaches 99 % training accuracy and 71 % validation accuracy. Name two changes you would try
+and explain which term of the bias–variance decomposition each one targets.</p>
+<details><summary>Solution</summary>
+<p>The large gap signals high variance. Increasing regularization (larger \(\lambda\) / smaller
+<code>C</code>), collecting more data, early stopping or reducing capacity all reduce variance at the cost
+of a small increase in bias.</p></details>
+</div>
+<div class="exercise" data-label="Exercise 2">
+<p>A disease affects 2 % of patients. Classifier A has 98 % accuracy and 0 % recall; classifier B has
+90 % accuracy and 85 % recall. Which would you deploy for screening, and which metric should you report?</p>
+<details><summary>Solution</summary>
+<p>A predicts "healthy" for everyone. B is far more useful for screening. Report recall (and precision or
+PR-AUC), not accuracy, because the classes are highly imbalanced.</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
 <ol>
-    <li>A client sends an HTTP request containing JSON data.</li>
-    <li>FastAPI receives the request and uses the declared Pydantic model to validate the data.</li>
-    <li>The endpoint executes application logic and uses the ORM to interact with the database.</li>
-    <li>The database returns records, which the ORM represents as Python objects.</li>
-    <li>FastAPI uses a response model to serialize the result as JSON.</li>
+<li>Hastie, T., Tibshirani, R. &amp; Friedman, J. <em>The Elements of Statistical Learning</em>, 2nd ed., Springer, 2009, ch. 3 and 7.</li>
+<li>Tibshirani, R. Regression shrinkage and selection via the lasso. <em>J. R. Stat. Soc. B</em> 58(1), 267–288, 1996.</li>
+<li>Zou, H. &amp; Hastie, T. Regularization and variable selection via the elastic net. <em>J. R. Stat. Soc. B</em> 67(2), 301–320, 2005.</li>
+<li>Belkin, M. et al. Reconciling modern machine-learning practice and the classical bias–variance trade-off. <em>PNAS</em> 116(32), 2019. <a href="https://doi.org/10.1073/pnas.1903070116">doi:10.1073/pnas.1903070116</a></li>
+<li>scikit-learn User Guide: <a href="https://scikit-learn.org/stable/modules/cross_validation.html">Cross-validation</a> and <a href="https://scikit-learn.org/stable/modules/model_evaluation.html">Metrics and scoring</a>.</li>
 </ol>
-
-<h2>3. Project setup</h2>
-<h3>Install the libraries</h3>
-<pre>python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-# macOS / Linux
-source .venv/bin/activate
-
-pip install fastapi "uvicorn[standard]" sqlalchemy</pre>
-<p>FastAPI installs Pydantic as a dependency. SQLAlchemy is included because it is the ORM responsible for mapping Python classes to database tables.</p>
-<h3>Suggested project structure</h3>
-<pre>student_api/
-│
-├── main.py
-├── database.py
-├── models.py
-├── schemas.py
-└── requirements.txt</pre>
-<table>
-    <tr><th>File</th><th>Responsibility</th></tr>
-    <tr><td><code>main.py</code></td><td>FastAPI application and endpoints</td></tr>
-    <tr><td><code>database.py</code></td><td>Database engine, connection and session configuration</td></tr>
-    <tr><td><code>models.py</code></td><td>SQLAlchemy table mappings</td></tr>
-    <tr><td><code>schemas.py</code></td><td>Pydantic request and response models</td></tr>
-</table>
-
-<h2>4. Pydantic: defining and validating data</h2>
-<p>Pydantic uses Python type annotations to define the expected structure of data. When data is validated, Pydantic checks types and constraints and produces a model instance.</p>
-<h3>Basic model</h3>
-<pre>from pydantic import BaseModel
-
-class StudentInput(BaseModel):
-    name: str
-    age: int
-    major: str
-
-student = StudentInput(
-    name="Alice",
-    age=21,
-    major="Computer Science"
-)
-
-print(student.name)
-print(student.model_dump())</pre>
-<div class="definition">
-    <strong>BaseModel:</strong> the base class used to define Pydantic data models. Its fields are declared with Python annotations.
-</div>
-<h3>Validation constraints with Field</h3>
-<pre>from pydantic import BaseModel, Field
-
-class StudentInput(BaseModel):
-    name: str = Field(min_length=2, max_length=80)
-    age: int = Field(ge=16, le=100)
-    email: str</pre>
-<table>
-    <tr><th>Constraint</th><th>Meaning</th><th>Example</th></tr>
-    <tr><td><code>min_length</code></td><td>Minimum string length</td><td><code>Field(min_length=2)</code></td></tr>
-    <tr><td><code>max_length</code></td><td>Maximum string length</td><td><code>Field(max_length=80)</code></td></tr>
-    <tr><td><code>ge</code></td><td>Greater than or equal to</td><td><code>Field(ge=16)</code></td></tr>
-    <tr><td><code>le</code></td><td>Less than or equal to</td><td><code>Field(le=100)</code></td></tr>
-    <tr><td><code>gt</code></td><td>Strictly greater than</td><td><code>Field(gt=0)</code></td></tr>
-    <tr><td><code>lt</code></td><td>Strictly less than</td><td><code>Field(lt=100)</code></td></tr>
-</table>
-<h3>Required, optional and default values</h3>
-<pre>from pydantic import BaseModel
-
-class StudentInput(BaseModel):
-    name: str                  # Required
-    age: int                   # Required
-    major: str = "Undeclared"  # Optional; has a default
-    scholarship: bool = False # Optional; has a default</pre>
-<div class="important">
-    <strong>Do not confuse these declarations:</strong> <code>field: str | None</code> allows a null value but is still required unless a default is supplied. <code>field: str | None = None</code> allows the field to be omitted.
-</div>
-<h3>Separate input and output schemas</h3>
-<pre>from pydantic import BaseModel, ConfigDict
-
-class StudentCreate(BaseModel):
-    name: str
-    age: int
-    major: str
-
-class StudentResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    age: int
-    major: str</pre>
-<p>The creation schema does not request an ID because the database generates it. The response schema includes the ID because it is part of the stored record.</p>
-<h3>Useful Pydantic operations</h3>
-<table>
-    <tr><th>Operation</th><th>Purpose</th></tr>
-    <tr><td><code>model_dump()</code></td><td>Convert a model into a Python dictionary.</td></tr>
-    <tr><td><code>model_dump_json()</code></td><td>Serialize a model as a JSON string.</td></tr>
-    <tr><td><code>model_validate(data)</code></td><td>Validate data and create a model instance.</td></tr>
-    <tr><td><code>model_copy()</code></td><td>Create a copy of a model.</td></tr>
-</table>
-
-<h2>5. SQLAlchemy ORM: database operations using Python objects</h2>
-<p>An ORM maps database tables to Python classes and table rows to object instances. You can create, retrieve, modify and delete records through Python expressions instead of writing SQL statements directly.</p>
-<div class="important">
-    <strong>Conceptual distinction:</strong> the ORM does not eliminate SQL from the system. SQLAlchemy generates SQL and sends it to the database. It allows the application developer to express many operations using Python classes and methods.
-</div>
-<h3>5.1 Configure the database — database.py</h3>
-<pre>from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
-
-DATABASE_URL = "sqlite:///./students.db"
-
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False}
-)
-
-SessionLocal = sessionmaker(
-    bind=engine,
-    autoflush=False,
-    autocommit=False
-)
-
-class Base(DeclarativeBase):
-    pass</pre>
-<table>
-    <tr><th>Element</th><th>Purpose</th></tr>
-    <tr><td><code>create_engine()</code></td><td>Creates the database engine and manages connectivity.</td></tr>
-    <tr><td><code>DATABASE_URL</code></td><td>Specifies which database and connection configuration to use.</td></tr>
-    <tr><td><code>SessionLocal</code></td><td>Factory that creates database sessions.</td></tr>
-    <tr><td><code>DeclarativeBase</code></td><td>Base class for mapped ORM models.</td></tr>
-    <tr><td><code>check_same_thread=False</code></td><td>SQLite connection option commonly used with synchronous FastAPI endpoints.</td></tr>
-</table>
-<p>For SQLite, <code>sqlite:///./students.db</code> points to a local file. A PostgreSQL URL uses a different driver and connection string.</p>
-
-<h3>5.2 Define a table as a Python class — models.py</h3>
-<pre>from sqlalchemy import String
-from sqlalchemy.orm import Mapped, mapped_column
-from database import Base
-
-class Student(Base):
-    __tablename__ = "students"
-
-    id: Mapped[int] = mapped_column(
-        primary_key=True,
-        index=True
-    )
-    name: Mapped[str] = mapped_column(String(80))
-    age: Mapped[int]
-    major: Mapped[str] = mapped_column(
-        String(80),
-        default="Undeclared"
-    )</pre>
-<p>The class represents a table, and each instance represents a row.</p>
-<div class="diagram">
-    <div class="diagram-title">Object-relational mapping</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Python class</strong><small>Student</small><small>id, name, age, major</small></div>
-        <span class="arrow">↔</span>
-        <div class="entity"><strong>Database table</strong><small>students</small><small>columns and rows</small></div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Object</strong><small>Student(name="Alice")</small></div>
-        <span class="arrow">↔</span>
-        <div class="entity"><strong>Record</strong><small>One row in students</small></div>
-    </div>
-</div>
-
-<h3>5.3 Create the tables</h3>
-<pre>from database import Base, engine
-from models import Student
-
-Base.metadata.create_all(bind=engine)</pre>
-<p><code>create_all()</code> creates mapped tables that do not already exist. It does not automatically migrate or modify existing table structures. For schema changes in a real project, use a migration tool such as Alembic.</p>
-
-<h2>6. CRUD operations using Python</h2>
-<p>CRUD stands for Create, Read, Update and Delete. These operations correspond to the main ways an application manipulates stored records.</p>
-<table>
-    <tr><th>Operation</th><th>Meaning</th><th>SQL concept</th><th>ORM approach</th></tr>
-    <tr><td>Create</td><td>Add a record</td><td>INSERT</td><td>Create object, add and commit</td></tr>
-    <tr><td>Read</td><td>Retrieve records</td><td>SELECT</td><td>Use <code>select()</code> and execute</td></tr>
-    <tr><td>Update</td><td>Modify a record</td><td>UPDATE</td><td>Change object attributes and commit</td></tr>
-    <tr><td>Delete</td><td>Remove a record</td><td>DELETE</td><td>Delete object and commit</td></tr>
-</table>
-
-<h3>6.1 Create — add a student</h3>
-<pre>from sqlalchemy.orm import Session
-from models import Student
-
-def create_student(db: Session, name: str, age: int, major: str):
-    student = Student(
-        name=name,
-        age=age,
-        major=major
-    )
-
-    db.add(student)
-    db.commit()
-    db.refresh(student)
-
-    return student</pre>
-<ul>
-    <li><code>Student(...)</code> creates a Python object.</li>
-    <li><code>db.add(student)</code> stages the object for insertion.</li>
-    <li><code>db.commit()</code> commits the transaction.</li>
-    <li><code>db.refresh(student)</code> reloads values generated by the database, such as the primary key.</li>
-</ul>
-
-<h3>6.2 Read — retrieve records</h3>
-<pre>from sqlalchemy import select
-from models import Student
-
-# Retrieve all students
-students = db.scalars(
-    select(Student)
-).all()
-
-# Retrieve one student by ID
-student = db.get(Student, 1)
-
-# Filter records
-computer_science_students = db.scalars(
-    select(Student).where(
-        Student.major == "Computer Science"
-    )
-).all()
-
-# Order records
-students_by_age = db.scalars(
-    select(Student).order_by(Student.age)
-).all()</pre>
-<p><code>select(Student)</code> builds a query for the mapped class. <code>where()</code> adds a condition, and <code>order_by()</code> defines the ordering.</p>
-
-<h3>6.3 Update — modify an existing object</h3>
-<pre>student = db.get(Student, 1)
-
-if student is not None:
-    student.age = 22
-    student.major = "Data Science"
-
-    db.commit()
-    db.refresh(student)</pre>
-<p>When an object is loaded and modified within a session, SQLAlchemy tracks the changes. Committing the session persists them.</p>
-
-<h3>6.4 Delete — remove an object</h3>
-<pre>student = db.get(Student, 1)
-
-if student is not None:
-    db.delete(student)
-    db.commit()</pre>
-<div class="important">
-    <strong>Important:</strong> <code>commit()</code> makes the transaction permanent. If an operation fails before the transaction is committed, use <code>rollback()</code> to discard pending changes.
-</div>
-
-<h2>7. FastAPI: expose database operations through endpoints</h2>
-<p>FastAPI allows clients to call Python functions through HTTP endpoints. An endpoint combines a URL path, an HTTP method, input parameters, validation and application logic.</p>
-<h3>7.1 HTTP methods and CRUD</h3>
-<table>
-    <tr><th>HTTP method</th><th>Typical purpose</th><th>Example endpoint</th></tr>
-    <tr><td><code>POST</code></td><td>Create a resource</td><td><code>/students</code></td></tr>
-    <tr><td><code>GET</code></td><td>Retrieve resources</td><td><code>/students</code></td></tr>
-    <tr><td><code>GET</code></td><td>Retrieve one resource</td><td><code>/students/1</code></td></tr>
-    <tr><td><code>PUT</code></td><td>Replace or update a resource</td><td><code>/students/1</code></td></tr>
-    <tr><td><code>PATCH</code></td><td>Partially update a resource</td><td><code>/students/1</code></td></tr>
-    <tr><td><code>DELETE</code></td><td>Delete a resource</td><td><code>/students/1</code></td></tr>
-</table>
-<h3>7.2 Database session dependency</h3>
-<pre>from database import SessionLocal
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()</pre>
-<p>This dependency creates a session for a request and closes it when the request is finished. The <code>finally</code> block ensures that the session is closed even if an error occurs.</p>
-
-<h3>7.3 Build the API — main.py</h3>
-<pre>from fastapi import FastAPI, Depends, HTTPException, status
-from sqlalchemy.orm import Session
-from sqlalchemy import select
-
-from database import Base, engine
-from database import SessionLocal
-from models import Student
-from schemas import StudentCreate, StudentResponse
-
-Base.metadata.create_all(bind=engine)
-
-app = FastAPI(title="Student API")
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-@app.post(
-    "/students",
-    response_model=StudentResponse,
-    status_code=status.HTTP_201_CREATED
-)
-def create_student(data: StudentCreate, db: Session = Depends(get_db)):
-    student = Student(**data.model_dump())
-    db.add(student)
-    db.commit()
-    db.refresh(student)
-    return student
-
-@app.get("/students", response_model=list[StudentResponse])
-def list_students(db: Session = Depends(get_db)):
-    return db.scalars(select(Student)).all()
-
-@app.get("/students/{student_id}", response_model=StudentResponse)
-def get_student(student_id: int, db: Session = Depends(get_db)):
-    student = db.get(Student, student_id)
-    if student is None:
-        raise HTTPException(status_code=404, detail="Student not found")
-    return student
-
-@app.put("/students/{student_id}", response_model=StudentResponse)
-def update_student(
-    student_id: int,
-    data: StudentCreate,
-    db: Session = Depends(get_db)
-):
-    student = db.get(Student, student_id)
-    if student is None:
-        raise HTTPException(status_code=404, detail="Student not found")
-
-    for field, value in data.model_dump().items():
-        setattr(student, field, value)
-
-    db.commit()
-    db.refresh(student)
-    return student
-
-@app.delete("/students/{student_id}")
-def delete_student(student_id: int, db: Session = Depends(get_db)):
-    student = db.get(Student, student_id)
-    if student is None:
-        raise HTTPException(status_code=404, detail="Student not found")
-
-    db.delete(student)
-    db.commit()
-    return {"message": "Student deleted successfully"}</pre>
-
-<h3>7.4 Run the API</h3>
-<pre>uvicorn main:app --reload</pre>
-<p>Open the interactive API documentation in a browser:</p>
-<ul>
-    <li><code>http://127.0.0.1:8000/docs</code> — Swagger UI</li>
-    <li><code>http://127.0.0.1:8000/redoc</code> — ReDoc</li>
-</ul>
-<div class="success">
-    <strong>Expected result:</strong> FastAPI exposes endpoints that can be tested from the browser. You can create a student by sending JSON, retrieve records, update them and delete them without manually writing SQL in the endpoint functions.
-</div>
-
-<h2>8. Understanding a complete request</h2>
-<h3>Example: POST /students</h3>
-<p>The client sends the following JSON body:</p>
-<pre>{
-    "name": "Alice",
-    "age": 21,
-    "major": "Computer Science"
-}</pre>
-<p>The request passes through the following stages:</p>
-<ol>
-    <li><strong>Routing:</strong> FastAPI matches <code>POST /students</code> to the endpoint function.</li>
-    <li><strong>Validation:</strong> Pydantic validates the JSON against <code>StudentCreate</code>.</li>
-    <li><strong>Object creation:</strong> the endpoint creates a SQLAlchemy <code>Student</code> object.</li>
-    <li><strong>Persistence:</strong> SQLAlchemy adds and commits the object.</li>
-    <li><strong>Serialization:</strong> FastAPI validates and serializes the returned object using <code>StudentResponse</code>.</li>
-    <li><strong>Response:</strong> the client receives JSON and an HTTP status code.</li>
-</ol>
-<p>Example response:</p>
-<pre>{
-    "id": 1,
-    "name": "Alice",
-    "age": 21,
-    "major": "Computer Science"
-}</pre>
-
-<h2>9. Error handling and data integrity</h2>
-<table>
-    <tr><th>Situation</th><th>Typical response or action</th></tr>
-    <tr><td>Invalid request body</td><td>FastAPI returns HTTP 422 with validation details.</td></tr>
-    <tr><td>Requested record does not exist</td><td>Raise <code>HTTPException(status_code=404)</code>.</td></tr>
-    <tr><td>Database operation fails</td><td>Roll back the session and return an appropriate error.</td></tr>
-    <tr><td>Duplicate unique value</td><td>Handle the database integrity error and roll back.</td></tr>
-</table>
-<h3>Example: safe transaction handling</h3>
-<pre>from sqlalchemy.exc import IntegrityError
-from fastapi import HTTPException
-
-try:
-    db.add(student)
-    db.commit()
-    db.refresh(student)
-except IntegrityError:
-    db.rollback()
-    raise HTTPException(
-        status_code=409,
-        detail="A record with these values already exists"
-    )</pre>
-<p>Database constraints remain necessary. Pydantic validates incoming data at the API boundary, but database constraints protect stored data even when another application or process accesses the database.</p>
-
-<h2>10. Python sqlite3 versus SQLAlchemy ORM</h2>
-<div class="example-grid">
-    <div class="example-card">
-        <h4>Python sqlite3</h4>
-        <pre>import sqlite3
-
-connection = sqlite3.connect("students.db")
-cursor = connection.cursor()
-
-cursor.execute(
-    "SELECT * FROM students"
-)
-rows = cursor.fetchall()
-
-connection.close()</pre>
-        <p>Uses Python's standard library, but the developer writes SQL statements as strings.</p>
-    </div>
-    <div class="example-card">
-        <h4>SQLAlchemy ORM</h4>
-        <pre>from sqlalchemy import select
-
-students = db.scalars(
-    select(Student)
-).all()</pre>
-        <p>Uses mapped Python classes and ORM expressions. SQLAlchemy generates the SQL sent to the database.</p>
-    </div>
-</div>
-<table>
-    <tr><th>Criterion</th><th>sqlite3</th><th>SQLAlchemy ORM</th></tr>
-    <tr><td>Abstraction</td><td>Low-level database API</td><td>Object-relational abstraction</td></tr>
-    <tr><td>Queries</td><td>SQL strings</td><td>Python expressions and ORM methods</td></tr>
-    <tr><td>Mapping</td><td>Manual row handling</td><td>Maps rows to Python objects</td></tr>
-    <tr><td>Best suited for</td><td>Small scripts and direct SQLite access</td><td>Applications with models and more complex data access</td></tr>
-</table>
-
-<h2>11. Common mistakes</h2>
-<ul>
-    <li><strong>Calling FastAPI a database:</strong> FastAPI is an API framework. It does not store records by itself.</li>
-    <li><strong>Calling Pydantic an ORM:</strong> Pydantic validates and serializes data; it does not map tables or execute database operations.</li>
-    <li><strong>Confusing schemas and ORM models:</strong> Pydantic schemas define API data; SQLAlchemy models define database mappings.</li>
-    <li><strong>Forgetting to commit:</strong> changes made in a session are not permanently saved until the transaction is committed.</li>
-    <li><strong>Not closing sessions:</strong> use a dependency with cleanup logic to avoid leaking database resources.</li>
-    <li><strong>Assuming create_all performs migrations:</strong> it creates missing tables but does not manage changes to existing schemas.</li>
-    <li><strong>Returning database objects without a response schema:</strong> use response models to control and document the public API output.</li>
-</ul>
-
-<h2>12. Review questions</h2>
-<details><summary>1. Are FastAPI and Pydantic database frameworks?</summary><p>No. FastAPI creates HTTP APIs, while Pydantic validates and serializes data. SQLAlchemy is the ORM in this example.</p></details>
-<details><summary>2. What is the role of FastAPI?</summary><p>It defines endpoints, receives HTTP requests, injects dependencies and returns HTTP responses.</p></details>
-<details><summary>3. What is the role of Pydantic?</summary><p>It validates incoming data and defines the structure of data returned by the API.</p></details>
-<details><summary>4. What is an ORM?</summary><p>An object-relational mapper connects Python classes and objects with relational database tables and rows.</p></details>
-<details><summary>5. What is the difference between a Pydantic schema and a SQLAlchemy model?</summary><p>A Pydantic schema defines data accepted or returned by the API. A SQLAlchemy model maps a Python class to a database table.</p></details>
-<details><summary>6. What does db.add() do?</summary><p>It places an object in the session so that it can be persisted during a flush or commit.</p></details>
-<details><summary>7. Why do we call db.commit()?</summary><p>It commits the current transaction and persists pending changes.</p></details>
-<details><summary>8. What is Depends(get_db) used for?</summary><p>It asks FastAPI to provide a database session to the endpoint through dependency injection.</p></details>
-<details><summary>9. What is response_model used for?</summary><p>It documents, validates and serializes the endpoint response according to a Pydantic model.</p></details>
-<details><summary>10. Does SQLAlchemy avoid SQL completely?</summary><p>No. It generates SQL internally. The ORM lets application code express many operations through Python constructs.</p></details>
-<details><summary>11. What is the purpose of rollback()?</summary><p>It discards pending transaction changes after an error so the session can recover.</p></details>
-<details><summary>12. What does create_all() do?</summary><p>It creates mapped tables that do not exist. It is not a database migration system.</p></details>
-
-<h2>13. Practical exercises</h2>
-<ol>
-    <li>Create a <code>Course</code> SQLAlchemy model with an ID, title, credits and department.</li>
-    <li>Create a Pydantic schema that requires a title with at least three characters and credits between 1 and 6.</li>
-    <li>Implement <code>POST /courses</code> to insert a course.</li>
-    <li>Implement <code>GET /courses</code> to return all courses.</li>
-    <li>Implement <code>GET /courses/{course_id}</code> and return 404 if the course does not exist.</li>
-    <li>Implement <code>PUT /courses/{course_id}</code> to update a course.</li>
-    <li>Implement <code>DELETE /courses/{course_id}</code> to delete a course.</li>
-    <li>Test valid and invalid request bodies using <code>/docs</code>.</li>
-</ol>
-
-<h2>14. References</h2>
-<ul>
-    <li><a href="https://fastapi.tiangolo.com/">FastAPI Documentation</a></li>
-    <li><a href="https://docs.pydantic.dev/latest/">Pydantic Documentation</a></li>
-    <li><a href="https://docs.sqlalchemy.org/en/20/orm/">SQLAlchemy ORM Documentation</a></li>
-    <li><a href="https://docs.python.org/3/library/sqlite3.html">Python sqlite3 Documentation</a></li>
-    <li><a href="https://alembic.sqlalchemy.org/en/latest/">Alembic Documentation</a></li>
-</ul>
-<footer>Database Systems · Python Backend Notes</footer>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Data_processing.html" rel="prev"><small>← Previous</small><span>Data Preprocessing and Handling</span></a><a class="next" href="Federated_Learning.html" rel="next"><small>Next →</small><span>Federated Learning</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#generalization">1. Generalization, overfitting and underfitting</a><ol><li><a href="#bias-variance">The bias–variance decomposition</a></li></ol></li><li><a href="#regularization">2. Regularization</a><ol><li><a href="#ridge">L2 regularization (ridge, weight decay)</a></li><li><a href="#lasso">L1 regularization (lasso)</a></li><li><a href="#elastic-net">Elastic net</a></li><li><a href="#other-regularizers">Other forms of regularization</a></li></ol></li><li><a href="#validation">3. Validation and cross-validation</a></li><li><a href="#metrics">4. Evaluation metrics</a><ol><li><a href="#regression-metrics">Regression</a></li><li><a href="#classification-metrics">Classification</a></li></ol></li><li><a href="#implementation">5. Implementation in scikit-learn</a></li><li><a href="#exercises">6. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

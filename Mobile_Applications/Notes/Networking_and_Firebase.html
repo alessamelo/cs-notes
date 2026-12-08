@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Retrofit, OkHttp, JSON, UI state for requests, Firebase Auth, Firestore and FCM.">
+    <title>Networking and Firebase · Mobile Application Development · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Mobile Application Development</a></li><li aria-current="page">Networking and Firebase</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Mobile Application Development · Unit 3: Architecture and Data</p>
+    <h1>Networking and Firebase</h1>
+    <p class="lede">Retrofit, OkHttp, JSON, UI state for requests, Firebase Auth, Firestore and FCM.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 3.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>Most apps exchange data with a server. This note covers calling REST APIs from Android with Retrofit,
+OkHttp and Kotlin serialization, handling errors and loading states, and then Firebase, Google's backend
+platform: authentication, Firestore, Realtime Database, Storage, security rules and push notifications.</p>
+<h2 id="http-fundamentals">1. HTTP and REST from a mobile client</h2>
+<p>An Android app is an HTTP client like a browser: it sends requests to endpoints
+(<code>GET /notes</code>, <code>POST /notes</code>) and receives JSON. The HTTP methods, status codes and REST
+principles are covered in <a href="../../Networks/Notes/Application_Layer.html#http">Application Layer</a> and
+<a href="../../Web_Applications/Unit_02/API.html">Web Applications: APIs</a>. Mobile-specific points:</p>
+<ul>
+<li>Declare <code>android.permission.INTERNET</code> in the manifest.</li>
+<li>Android blocks clear-text HTTP by default (API 28+): use HTTPS.</li>
+<li>Never perform network calls on the main thread; use coroutines.</li>
+<li>Expect slow, flaky and metered connections: use timeouts, retries, caching and small payloads.</li>
+</ul>
+<h2 id="json">2. JSON serialization</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">@Serializable
+data class NoteDto(
+    val id: Long,
+    val title: String,
+    @SerialName("created_at") val createdAt: String,
+    val tags: List&lt;String&gt; = emptyList()            // default if the field is missing
+)
+
+val json = Json { ignoreUnknownKeys = true }        // tolerate new fields from the server
+val note = json.decodeFromString&lt;NoteDto&gt;("""{"id":1,"title":"Hi","created_at":"2026-01-01"}""")</code></pre>
+<p>Keep network models (DTOs) separate from database entities and UI models, and map between them, so a
+change in the API does not ripple through the whole app.</p>
+<h2 id="retrofit">3. Retrofit and OkHttp</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">interface NotesApi {
+    @GET("notes") suspend fun getNotes(@Query("page") page: Int = 1): List&lt;NoteDto&gt;
+    @GET("notes/{id}") suspend fun getNote(@Path("id") id: Long): NoteDto
+    @POST("notes") suspend fun create(@Body note: NoteDto): Response&lt;NoteDto&gt;
+}
+
+val client = OkHttpClient.Builder()
+    .connectTimeout(10, TimeUnit.SECONDS)
+    .readTimeout(15, TimeUnit.SECONDS)
+    .addInterceptor { chain -&gt;                                      // add a header to every request
+        chain.proceed(chain.request().newBuilder()
+            .header("Authorization", "Bearer ${tokenStore.token()}").build())
+    }
+    .addInterceptor(HttpLoggingInterceptor().apply {
+        level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+    })
+    .build()
+
+val api: NotesApi = Retrofit.Builder()
+    .baseUrl("https://api.example.com/v1/")            // must end with "/"
+    .client(client)
+    .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+    .build()
+    .create(NotesApi::class.java)</code></pre>
+<p>Retrofit turns the annotated interface into an implementation; OkHttp performs the actual HTTP work
+(connection pooling, HTTP/2, caching). <strong>Interceptors</strong> centralise cross-cutting concerns:
+authentication headers, logging, retrying.</p>
+<h2 id="error-handling">4. Network errors and UI states</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">sealed interface LoadState&lt;out T&gt; {
+    data object Loading : LoadState&lt;Nothing&gt;
+    data class Success&lt;T&gt;(val data: T) : LoadState&lt;T&gt;
+    data class Error(val message: String, val retryable: Boolean) : LoadState&lt;Nothing&gt;
+}
+
+suspend fun &lt;T&gt; safeCall(block: suspend () -&gt; T): LoadState&lt;T&gt; = try {
+    LoadState.Success(block())
+} catch (e: IOException) {                     // no connection, timeout
+    LoadState.Error("Check your connection", retryable = true)
+} catch (e: HttpException) {                   // non-2xx response
+    when (e.code()) {
+        401 -&gt; LoadState.Error("Session expired", retryable = false)
+        in 500..599 -&gt; LoadState.Error("Server error, try again later", retryable = true)
+        else -&gt; LoadState.Error("Request failed (${e.code()})", retryable = false)
+    }
+}</code></pre>
+<p>The screen renders each state: a progress indicator for <code>Loading</code>, the data for
+<code>Success</code>, and a message with a retry button for retryable <code>Error</code>s. Never show raw
+exception text to users, and do not swallow <code>CancellationException</code> (it is how coroutines are
+cancelled).</p>
+<h2 id="firebase">5. Firebase</h2>
+<p>Firebase is a backend-as-a-service: managed authentication, databases, file storage, messaging and
+analytics, accessed directly from the app through SDKs. It removes the need to run a server for many apps,
+at the cost of vendor lock-in and usage-based pricing.</p>
+<ol>
+<li>Create a project in the Firebase console and register the Android app with its package name (and the
+SHA-1 of the signing key for Google sign-in).</li>
+<li>Download <code>google-services.json</code> into <code>app/</code> and apply the <code>com.google.gms.google-services</code>
+Gradle plugin.</li>
+<li>Add the Firebase BoM and the needed libraries (auth, firestore, storage, messaging).</li>
+</ol>
+<h3 id="firebase-auth">Authentication</h3>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">val auth = Firebase.auth
+
+suspend fun register(email: String, password: String) =
+    auth.createUserWithEmailAndPassword(email, password).await().user
+
+suspend fun login(email: String, password: String) =
+    auth.signInWithEmailAndPassword(email, password).await().user
+
+fun logout() = auth.signOut()
+val currentUser = auth.currentUser               // null when signed out</code></pre>
+<p>Firebase Authentication also supports Google, Apple and phone sign-in. Passwords are never stored by the
+app; the SDK keeps a refreshable ID token.</p>
+<h3 id="firestore">Cloud Firestore</h3>
+<p>Firestore is a NoSQL document database: <strong>collections</strong> contain <strong>documents</strong> (maps of
+fields), which can contain sub-collections.</p>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">val db = Firebase.firestore
+val notes = db.collection("users").document(uid).collection("notes")
+
+suspend fun add(note: NoteDto) = notes.add(note).await()
+
+fun observeOpenNotes(): Flow&lt;List&lt;NoteDto&gt;&gt; = notes
+    .whereEqualTo("done", false)
+    .orderBy("createdAt", Query.Direction.DESCENDING)
+    .limit(50)
+    .snapshots()                                   // real-time updates as a Flow
+    .map { snap -&gt; snap.toObjects(NoteDto::class.java) }</code></pre>
+<p>Firestore caches data offline and synchronises when connectivity returns. Queries must be backed by
+indexes (composite indexes are created in the console). The older <strong>Realtime Database</strong> stores one
+large JSON tree with very low-latency synchronisation; Firestore scales and queries better and is the usual
+choice for new apps.</p>
+<h3 id="storage">Cloud Storage</h3>
+<p>Stores user files (photos, PDFs). Upload with <code>storage.reference.child("avatars/$uid.jpg").putFile(uri)</code>,
+then save the download URL or path in Firestore.</p>
+<h3 id="security-rules">Security rules</h3>
+<p>Because the app talks to the database directly, <strong>security rules are the only thing protecting your
+data</strong>: anyone can extract the configuration from an APK. Rules run on Google's servers:</p>
+<pre tabindex="0"><code>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/notes/{noteId} {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;
+    }
+  }
+}</code></pre>
+<p>Never leave a project in "test mode" (open to everyone), and validate data shapes in rules as well.</p>
+<h3 id="fcm">Cloud Messaging and push notifications</h3>
+<p>Firebase Cloud Messaging (FCM) delivers messages from a server to devices. The app obtains a registration
+token, sends it to the backend, and handles messages in a <code>FirebaseMessagingService</code>. On Android 13+
+the app must request the <code>POST_NOTIFICATIONS</code> runtime permission before showing notifications.</p>
+<h3 id="sync">Synchronising local and cloud data</h3>
+<p>Combine Room and Firestore with the <a href="Architecture_and_Room.html#offline-first">offline-first</a>
+pattern: the repository writes changes locally first, uploads them in the background, and applies remote
+changes from snapshot listeners into Room, using document IDs and update timestamps to reconcile
+conflicts.</p>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li><a href="https://square.github.io/retrofit/">Retrofit</a> and <a href="https://square.github.io/okhttp/">OkHttp</a> documentation; <a href="https://kotlinlang.org/docs/serialization.html">Kotlin serialization</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/topic/architecture/data-layer">Data layer</a> and <a href="https://developer.android.com/privacy-and-security/security-config">Network security configuration</a>.</li>
+<li>Firebase documentation: <a href="https://firebase.google.com/docs/android/setup">Android setup</a>, <a href="https://firebase.google.com/docs/auth">Authentication</a>, <a href="https://firebase.google.com/docs/firestore">Cloud Firestore</a>, <a href="https://firebase.google.com/docs/rules">Security Rules</a>, <a href="https://firebase.google.com/docs/cloud-messaging">Cloud Messaging</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Architecture_and_Room.html" rel="prev"><small>← Previous</small><span>Navigation, MVVM and Room</span></a><a class="next" href="Device_Features.html" rel="next"><small>Next →</small><span>Files, Sensors and Background Work</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#http-fundamentals">1. HTTP and REST from a mobile client</a></li><li><a href="#json">2. JSON serialization</a></li><li><a href="#retrofit">3. Retrofit and OkHttp</a></li><li><a href="#error-handling">4. Network errors and UI states</a></li><li><a href="#firebase">5. Firebase</a><ol><li><a href="#firebase-auth">Authentication</a></li><li><a href="#firestore">Cloud Firestore</a></li><li><a href="#storage">Cloud Storage</a></li><li><a href="#security-rules">Security rules</a></li><li><a href="#fcm">Cloud Messaging and push notifications</a></li><li><a href="#sync">Synchronising local and cloud data</a></li></ol></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

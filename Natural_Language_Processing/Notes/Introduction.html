@@ -1,80 +1,36 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Natural Language Processing — Introduction</title>
-<style>
-    .process-flow {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-        margin: 20px 0;
-    }
-    .process-step {
-        border: 1px solid #888;
-        border-radius: 8px;
-        padding: 12px;
-        text-align: center;
-    }
-    .process-arrow {
-        text-align: center;
-        font-weight: bold;
-    }
-    .comparison {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 12px;
-        margin: 16px 0;
-    }
-    .comparison-item {
-        border: 1px solid #888;
-        border-radius: 8px;
-        padding: 14px;
-    }
-    .comparison-item h3 {
-        margin-top: 0;
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Perception, intelligence, the AI hierarchy and NLP tasks.">
+    <title>Introduction to NLP · Natural Language Processing · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Natural Language Processing</a></li><li aria-current="page">Introduction to NLP</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
 <header class="page-header">
-<h1>Natural Language Processing — Introduction</h1>
+    <p class="kicker">Natural Language Processing · Unit 1: Linguistic Foundations of NLP</p>
+    <h1>Introduction to NLP</h1>
+    <p class="lede">Perception, intelligence, the AI hierarchy and NLP tasks.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.1</span></div>
 </header>
-<main>
-<a href="../index.html">← Back to course notes</a>
-<div class="page-layout">
-<aside class="contents">
-<h3>Contents</h3>
-<a href="#perception">1. Perception and Intelligence</a>
-<a href="#intelligence">2. Natural vs. Artificial Intelligence</a>
-<a href="#integration">3. Integrating NI and AI</a>
-<a href="#problem-solving">4. From Problems to Intelligent Systems</a>
-<a href="#representation">5. Perception and Data Representation</a>
-<a href="#generalization">6. Tracking and Generalization</a>
-<a href="#failure">7. Why ML Projects Fail</a>
-<a href="#nlp-intro">8. Introduction to NLP</a>
-<a href="#communication">9. Communication Model</a>
-<a href="#hierarchy">10. AI Hierarchy</a>
-<a href="#signal">11. NLP and Signal Processing</a>
-<a href="#related-fields">12. Related Fields</a>
-<a href="#tasks">13. NLP Tasks</a>
-<a href="#applications">14. Applications and Ethics</a>
-<a href="#course-scope">15. Course Scope</a>
-<a href="#takeaways">16. Key Takeaways</a>
-</aside>
-<div class="notes-content">
-
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <section id="perception">
 <h2>1. Perception and Intelligence</h2>
 <p>Some tasks are easy for machines but difficult for humans, while other tasks are easy for humans but difficult for machines.</p>
 <p>This difference illustrates how human perception and computational processing approach problems differently.</p>
-
-<h3>1.1. Examples of Perceptual Tasks</h3>
+<h3 id="examples-of-perceptual-tasks">1.1. Examples of Perceptual Tasks</h3>
 <ul>
 <li><strong>Hidden faces:</strong> An image may contain two hidden faces that humans initially struggle to recognize.</li>
 <li><strong>Optical illusions:</strong> Counting black points in an image can be difficult because visual perception influences interpretation.</li>
@@ -88,11 +44,10 @@
 </ul>
 <p>Understanding this distinction is useful when designing intelligent systems that must interpret images, language, or other forms of data.</p>
 </section>
-
 <section id="intelligence">
 <h2>2. Natural Intelligence vs. Artificial Intelligence</h2>
 <p>Natural Intelligence (NI) and Artificial Intelligence (AI) have different characteristics and strengths.</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Natural Intelligence (NI)</th>
@@ -123,16 +78,15 @@
 </td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Humans can often infer meaning from incomplete or ambiguous information using context and prior experience.</p>
 <p>AI systems process information using computational models, algorithms, and learned representations. Their behavior depends on their design, training data, and operating conditions.</p>
 <p><strong>Important:</strong> AI systems are not necessarily deterministic or objective. Their outputs can be uncertain, biased, or inconsistent, depending on the model and data.</p>
 </section>
-
 <section id="integration">
 <h2>3. Integrating Natural and Artificial Intelligence</h2>
 <p>Intelligent systems can combine human reasoning and computational capabilities.</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Role of Natural Intelligence</th>
@@ -161,11 +115,10 @@
 </td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Natural Intelligence contributes interpretation and contextual understanding, while Artificial Intelligence provides computational execution and efficiency.</p>
 <p>Human oversight remains important when AI systems influence decisions in real-world environments.</p>
-
-<h3>3.1. Claims, Verification, and Analysis</h3>
+<h3 id="claims-verification-and-analysis">3.1. Claims, Verification, and Analysis</h3>
 <p>There is an important distinction between making a claim and verifying whether that claim is true.</p>
 <ul>
 <li><strong>Claiming:</strong> Stating that something is true.</li>
@@ -176,27 +129,24 @@
 <p>Asking an AI system to analyze a statement does not automatically mean that the statement has been verified or proven.</p>
 <p>Critical thinking and human evaluation remain essential.</p>
 </section>
-
 <section id="problem-solving">
 <h2>4. From a Real-World Problem to an Intelligent System</h2>
 <p>Building an intelligent system requires more than selecting an algorithm or writing code. The problem must first be understood and formulated.</p>
-
-<h3>4.1. General Development Pipeline</h3>
+<h3 id="general-development-pipeline">4.1. General Development Pipeline</h3>
 <div class="process-flow">
-<div class="process-step"><strong>1. Identify the problem</strong><br>Understand the real-world objective.</div>
+<div class="process-step"><strong>1. Identify the problem</strong><br/>Understand the real-world objective.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>2. Understand the context and data</strong><br>Identify relevant information and constraints.</div>
+<div class="process-step"><strong>2. Understand the context and data</strong><br/>Identify relevant information and constraints.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>3. Select appropriate techniques</strong><br>Choose NLP, computer vision, machine learning, or other methods.</div>
+<div class="process-step"><strong>3. Select appropriate techniques</strong><br/>Choose NLP, computer vision, machine learning, or other methods.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>4. Design and train the system</strong><br>Build the mathematical model and algorithm.</div>
+<div class="process-step"><strong>4. Design and train the system</strong><br/>Build the mathematical model and algorithm.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>5. Evaluate</strong><br>Measure performance and assess ethical implications.</div>
+<div class="process-step"><strong>5. Evaluate</strong><br/>Measure performance and assess ethical implications.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>6. Deploy and monitor</strong><br>Integrate the system and monitor its behavior.</div>
+<div class="process-step"><strong>6. Deploy and monitor</strong><br/>Integrate the system and monitor its behavior.</div>
 </div>
-
-<h3>4.2. Algorithm Design Pipeline</h3>
+<h3 id="algorithm-design-pipeline">4.2. Algorithm Design Pipeline</h3>
 <p>A disciplined approach to algorithm development follows this order:</p>
 <ol>
 <li><strong>Problem formulation:</strong> Define what needs to be solved.</li>
@@ -207,16 +157,13 @@
 <p>A common mistake is starting with code generation before understanding the problem and its mathematical structure.</p>
 <p>This can produce fragile implementations that do not correctly address the original problem.</p>
 </section>
-
 <section id="representation">
 <h2>5. Perception and Data Representation</h2>
 <p>Complex recognition problems can often be understood by reducing them to simpler versions.</p>
-
-<h3>5.1. Example: 3D Object Rotation and Recognition</h3>
+<h3 id="example-3d-object-rotation-and-recognition">5.1. Example: 3D Object Rotation and Recognition</h3>
 <p>Consider a recognition problem in which a system must identify whether a rotating 3D object belongs to a particular category, referred to in the lecture as <em>nekko</em>.</p>
 <p>Recognizing an object from different orientations can be difficult because its visual appearance changes as it rotates.</p>
-
-<h3>5.2. Simplification Strategy</h3>
+<h3 id="simplification-strategy">5.2. Simplification Strategy</h3>
 <p>Instead of starting with a complex 3D object, we can simplify the problem:</p>
 <ul>
 <li>Begin with a two-dimensional curve.</li>
@@ -226,8 +173,7 @@
 </ul>
 <p>Reducing dimensionality can help isolate the central difficulty of a problem.</p>
 <p><strong>General principle:</strong> Understand a complex problem by first studying a simpler version that preserves its essential characteristics.</p>
-
-<h3>5.3. Original Domain and Feature Space</h3>
+<h3 id="original-domain-and-feature-space">5.3. Original Domain and Feature Space</h3>
 <p>Data is initially represented in its original domain. For example, numerical observations can be visualized using scatter plots.</p>
 <p>Depending on the problem, the data may be:</p>
 <ul>
@@ -237,8 +183,7 @@
 <li>Not linearly separable in the original representation.</li>
 </ul>
 <p>Linear separability means that classes can be separated using a linear decision boundary.</p>
-
-<h3>5.4. Mapping Data to a New Domain</h3>
+<h3 id="mapping-data-to-a-new-domain">5.4. Mapping Data to a New Domain</h3>
 <p>Mathematical transformations can map data into a different representation or feature space.</p>
 <p>Examples of concepts used in these transformations include:</p>
 <ul>
@@ -251,12 +196,10 @@
 <p>A suitable transformation can make patterns easier to represent, separate, or model.</p>
 <p>For example, data that is not linearly separable in its original space may become separable after a nonlinear feature transformation.</p>
 </section>
-
 <section id="generalization">
 <h2>6. Tracking and Generalization</h2>
 <p>A recognition system should not simply memorize one example. It should learn patterns that remain useful when the input changes.</p>
-
-<h3>6.1. Tracking Vectors</h3>
+<h3 id="tracking-vectors">6.1. Tracking Vectors</h3>
 <p>In the rotating-object example, a tracking representation must capture the relevant movements of the object.</p>
 <p>It should:</p>
 <ul>
@@ -265,8 +208,7 @@
 <li>Remain useful under variations in movement or orientation.</li>
 <li>Support recognition beyond a single example.</li>
 </ul>
-
-<h3>6.2. Generalization</h3>
+<h3 id="generalization-2">6.2. Generalization</h3>
 <p>Generalization is the ability of a machine learning model to perform well on data that was not used during training.</p>
 <p>For example, suppose a model observes three moving Gaussian clouds. The objective is to learn their underlying behavior or patterns rather than memorize individual trajectories.</p>
 <p>A model with good generalization should:</p>
@@ -275,8 +217,7 @@
 <li>Recognize variations of previously learned patterns.</li>
 <li>Avoid relying exclusively on specific training examples.</li>
 </ul>
-
-<h3>6.3. Example: Vertical Jump Recognition</h3>
+<h3 id="example-vertical-jump-recognition">6.3. Example: Vertical Jump Recognition</h3>
 <p>A system designed to recognize a vertical jump must identify the different phases of the movement.</p>
 <ol>
 <li><strong>Preparation:</strong> The person prepares to jump.</li>
@@ -287,7 +228,6 @@
 </ol>
 <p>The challenge is not only detecting movement, but also understanding its temporal structure and segmenting the action into meaningful phases.</p>
 </section>
-
 <section id="failure">
 <h2>7. Why Machine Learning Projects Fail</h2>
 <p>Machine learning projects can fail even when sophisticated algorithms are available.</p>
@@ -300,27 +240,24 @@
 <li>The selected model does not address the real requirements.</li>
 </ul>
 <p>A technically complex model cannot compensate for an incorrectly formulated problem.</p>
-
-<h3>7.1. Applied Computer Science Pipeline</h3>
+<h3 id="applied-computer-science-pipeline">7.1. Applied Computer Science Pipeline</h3>
 <p>Applied computer science follows a structured process:</p>
 <div class="process-flow">
-<div class="process-step"><strong>1. Context interpretation</strong><br>Understand the environment and requirements.</div>
+<div class="process-step"><strong>1. Context interpretation</strong><br/>Understand the environment and requirements.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>2. Mathematics</strong><br>Formulate the problem mathematically.</div>
+<div class="process-step"><strong>2. Mathematics</strong><br/>Formulate the problem mathematically.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>3. Algorithms</strong><br>Design a computational solution.</div>
+<div class="process-step"><strong>3. Algorithms</strong><br/>Design a computational solution.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>4. Coding</strong><br>Implement the solution.</div>
+<div class="process-step"><strong>4. Coding</strong><br/>Implement the solution.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>5. Deployment and evaluation</strong><br>Test the system in its intended environment.</div>
+<div class="process-step"><strong>5. Deployment and evaluation</strong><br/>Test the system in its intended environment.</div>
 </div>
 <p>Skipping these stages can lead to unreliable systems and solutions that do not generalize to real-world conditions.</p>
 </section>
-
 <section id="nlp-intro">
 <h2>8. Introduction to Natural Language Processing</h2>
-
-<h3>8.1. What Is NLP?</h3>
+<h3 id="what-is-nlp">8.1. What Is NLP?</h3>
 <p><strong>Natural Language Processing (NLP)</strong> is a field of Artificial Intelligence that develops methods and algorithms for processing, analyzing, interpreting, and generating human language.</p>
 <p>Natural language is the language humans use to communicate, such as English or Spanish.</p>
 <p>NLP enables machines to work with language in different forms:</p>
@@ -331,34 +268,29 @@
 <li><strong>Generate:</strong> Produce text or other language-based outputs.</li>
 </ul>
 <p>Language can be considered a communication code: it uses symbols and rules to transmit information between people.</p>
-
-<h3>8.2. Language as Information</h3>
+<h3 id="language-as-information">8.2. Language as Information</h3>
 <p>Humans store, share, and communicate information through different forms of language, particularly:</p>
 <ul>
 <li><strong>Text:</strong> Written language, documents, messages, and digital content.</li>
 <li><strong>Speech:</strong> Spoken language transmitted through sound.</li>
 </ul>
 <p>Because language contains information about human knowledge, activities, and decisions, it is an important data source for intelligent systems.</p>
-
-<h3>8.3. Language and Machines</h3>
+<h3 id="language-and-machines">8.3. Language and Machines</h3>
 <p>One of the goals of NLP is to transform natural language into representations that machines can process computationally.</p>
 <p>Traditional computer programs operate on formal representations, structured data, and explicit instructions. NLP provides techniques for processing the complexity and variability of human language.</p>
 <p>Modern NLP systems can also generate natural-language responses, enabling more direct interaction between humans and machines.</p>
 </section>
-
 <section id="communication">
 <h2>9. Communication Model</h2>
 <p>Communication involves the transmission of information from one entity to another.</p>
-
-<h3>9.1. Main Components</h3>
+<h3 id="main-components">9.1. Main Components</h3>
 <ul>
 <li><strong>Sender (Emitter):</strong> The entity that creates and sends a message.</li>
 <li><strong>Receiver:</strong> The entity that receives and interprets the message.</li>
 <li><strong>Channel:</strong> The medium through which the message is transmitted.</li>
 <li><strong>Rules:</strong> The conventions that make the message interpretable, such as grammar, coherence, and semantics.</li>
 </ul>
-
-<h3>9.2. Example: Human Communication</h3>
+<h3 id="example-human-communication">9.2. Example: Human Communication</h3>
 <p>When one person speaks to another:</p>
 <ol>
 <li>The sender formulates a message.</li>
@@ -375,30 +307,27 @@
 </ul>
 <p>NLP aims to enable machines to process and interpret language as part of this communication process.</p>
 </section>
-
 <section id="hierarchy">
 <h2>10. The AI Hierarchy</h2>
 <p>Artificial Intelligence includes several related areas of research and technology.</p>
 <div class="process-flow">
-<div class="process-step"><strong>Artificial Intelligence (AI)</strong><br>The broad field of intelligent computational systems.</div>
+<div class="process-step"><strong>Artificial Intelligence (AI)</strong><br/>The broad field of intelligent computational systems.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>Machine Learning (ML)</strong><br>Methods that learn patterns from data.</div>
+<div class="process-step"><strong>Machine Learning (ML)</strong><br/>Methods that learn patterns from data.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>Neural Networks</strong><br>Computational models inspired by interconnected processing units.</div>
+<div class="process-step"><strong>Neural Networks</strong><br/>Computational models inspired by interconnected processing units.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>Deep Learning (DL)</strong><br>Neural networks with multiple layers of learned representations.</div>
+<div class="process-step"><strong>Deep Learning (DL)</strong><br/>Neural networks with multiple layers of learned representations.</div>
 <div class="process-arrow">↓</div>
-<div class="process-step"><strong>Generative AI</strong><br>Systems designed to generate content, such as text, images, audio, or code.</div>
+<div class="process-step"><strong>Generative AI</strong><br/>Systems designed to generate content, such as text, images, audio, or code.</div>
 </div>
 <p><strong>Conceptual clarification:</strong> This diagram illustrates relationships between major AI concepts, but it is not a strict mathematical hierarchy. Generative AI is not exclusively a subset of deep learning, although many modern generative systems use deep neural networks. NLP also includes approaches that do not rely on deep learning.</p>
 </section>
-
 <section id="signal">
 <h2>11. NLP and Signal Processing</h2>
 <p>NLP is closely related to signal processing, particularly when working with speech and audio.</p>
 <p>Speech is a physical sound signal that must be captured and processed before linguistic information can be extracted.</p>
-
-<h3>11.1. Speech as a Signal</h3>
+<h3 id="speech-as-a-signal">11.1. Speech as a Signal</h3>
 <p>When a person speaks:</p>
 <ol>
 <li>The speaker formulates a linguistic message.</li>
@@ -407,8 +336,7 @@
 <li>A microphone captures the acoustic signal.</li>
 <li>Signal processing and speech recognition techniques analyze the recording.</li>
 </ol>
-
-<h3>11.2. Signal Processing Techniques</h3>
+<h3 id="signal-processing-techniques">11.2. Signal Processing Techniques</h3>
 <p>Speech-processing systems may use techniques such as:</p>
 <ul>
 <li><strong>Filtering:</strong> Removing or reducing unwanted components of a signal.</li>
@@ -417,11 +345,10 @@
 </ul>
 <p>These techniques can support speech recognition, speaker analysis, and other audio-processing tasks.</p>
 </section>
-
 <section id="related-fields">
 <h2>12. NLP and Related Fields</h2>
 <p>NLP combines knowledge from multiple areas of computer science and other disciplines.</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Field</th><th>Contribution</th></tr>
 </thead>
@@ -434,15 +361,13 @@
 <tr><td>Computer Science</td><td>Developing algorithms, data structures, and computational systems.</td></tr>
 <tr><td>Pattern Recognition</td><td>Identifying recurring structures and patterns in data.</td></tr>
 </tbody>
-</table>
-
-<h3>12.1. NLP and Computer Vision</h3>
+</table></div>
+<h3 id="nlp-and-computer-vision">12.1. NLP and Computer Vision</h3>
 <p>NLP is one of the main AI fields concerned with language, while <strong>Computer Vision</strong> focuses on images and visual information.</p>
 <p>Both fields can contribute to intelligent systems. The appropriate technique depends on the input data and the problem being solved.</p>
-
-<h3>12.2. Devices and Input Signals</h3>
+<h3 id="devices-and-input-signals">12.2. Devices and Input Signals</h3>
 <p>Devices such as microphones, cameras, and sensors provide input signals to intelligent systems.</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Device</th><th>Input</th><th>Possible AI application</th></tr>
 </thead>
@@ -451,29 +376,25 @@
 <tr><td>Camera</td><td>Images and video</td><td>Object recognition and image analysis</td></tr>
 <tr><td>Sensor</td><td>Physical measurements</td><td>Activity recognition and anomaly detection</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>These devices are not AI systems themselves. They belong to areas such as electronics, automation, and embedded systems. They provide the signals that AI algorithms can process.</p>
 </section>
-
 <section id="tasks">
 <h2>13. NLP Tasks</h2>
 <p>NLP includes tasks that range from simple text operations to complex language understanding and generation.</p>
-
-<h3>13.1. Basic Text Processing</h3>
+<h3 id="basic-text-processing">13.1. Basic Text Processing</h3>
 <ul>
 <li><strong>Word counting:</strong> Counting the number of words in a text.</li>
 <li><strong>Tokenization:</strong> Splitting text into smaller units called tokens.</li>
 <li><strong>Text preprocessing:</strong> Preparing text for subsequent analysis.</li>
 </ul>
-
-<h3>13.2. Language Analysis</h3>
+<h3 id="language-analysis">13.2. Language Analysis</h3>
 <ul>
 <li><strong>Text classification:</strong> Assigning predefined categories to text.</li>
 <li><strong>Sentiment analysis:</strong> Identifying opinions or emotional polarity in text.</li>
 <li><strong>Content detection:</strong> Identifying specific types of language or information.</li>
 </ul>
-
-<h3>13.3. Language Understanding and Generation</h3>
+<h3 id="language-understanding-and-generation">13.3. Language Understanding and Generation</h3>
 <ul>
 <li><strong>Question answering:</strong> Producing answers to questions based on available information.</li>
 <li><strong>Text generation:</strong> Producing new natural-language content.</li>
@@ -481,11 +402,9 @@
 <li><strong>Dialogue systems:</strong> Supporting conversational interactions between humans and machines.</li>
 </ul>
 </section>
-
 <section id="applications">
 <h2>14. NLP Applications and Ethical Aspects</h2>
-
-<h3>14.1. Real-World Applications</h3>
+<h3 id="real-world-applications">14.1. Real-World Applications</h3>
 <p>NLP powers many everyday and scientific applications.</p>
 <ul>
 <li><strong>Search engines:</strong> Processing queries and retrieving relevant information.</li>
@@ -494,8 +413,7 @@
 <li><strong>Chatbots:</strong> Supporting automated conversations.</li>
 <li><strong>Scientific text analysis:</strong> Extracting information from research documents.</li>
 </ul>
-
-<h3>14.2. NLP Across Different Domains</h3>
+<h3 id="nlp-across-different-domains">14.2. NLP Across Different Domains</h3>
 <p>Language processing is useful in several areas:</p>
 <ul>
 <li><strong>Healthcare:</strong> Analyzing clinical documents and medical text.</li>
@@ -503,8 +421,7 @@
 <li><strong>Social sciences:</strong> Analyzing opinions, surveys, and textual records.</li>
 <li><strong>Education:</strong> Supporting learning platforms and educational content analysis.</li>
 </ul>
-
-<h3>14.3. Ethical and Responsible NLP</h3>
+<h3 id="ethical-and-responsible-nlp">14.3. Ethical and Responsible NLP</h3>
 <p>NLP systems can be used to classify content and identify potentially harmful language.</p>
 <p>Examples include:</p>
 <ul>
@@ -521,8 +438,7 @@
 <li><strong>Human oversight:</strong> Review sensitive or consequential automated decisions.</li>
 </ul>
 <p>Language can be ambiguous and context-dependent. Therefore, an NLP model's classification should not automatically be treated as a definitive judgment about a person or statement.</p>
-
-<h3>14.4. Human–Machine Interaction</h3>
+<h3 id="humanmachine-interaction">14.4. Human–Machine Interaction</h3>
 <p>NLP enables communication between humans and machines using natural language.</p>
 <p>Examples include:</p>
 <ul>
@@ -533,12 +449,10 @@
 </ul>
 <p>These technologies help integrate intelligent systems into real-world environments.</p>
 </section>
-
 <section id="course-scope">
 <h2>15. Course Scope</h2>
 <p>The objective of this course is to develop a practical foundation for understanding how machines process human language.</p>
-
-<h3>15.1. Main Topics</h3>
+<h3 id="main-topics">15.1. Main Topics</h3>
 <ul>
 <li><strong>Linguistic foundations:</strong> Basic concepts related to language and its structure.</li>
 <li><strong>Text preprocessing:</strong> Preparing raw text for computational analysis.</li>
@@ -546,8 +460,7 @@
 <li><strong>Statistical NLP models:</strong> Using statistical methods to analyze language.</li>
 <li><strong>Machine learning for NLP:</strong> Applying learning algorithms to language-related tasks.</li>
 </ul>
-
-<h3>15.2. Learning Approach</h3>
+<h3 id="learning-approach">15.2. Learning Approach</h3>
 <p>The course focuses on:</p>
 <ul>
 <li>Understanding the intuition behind NLP concepts.</li>
@@ -558,7 +471,6 @@
 </ul>
 <p>Advanced linguistic theory is not a prerequisite for the introductory topics.</p>
 </section>
-
 <section id="takeaways">
 <h2>16. Key Takeaways</h2>
 <ul>
@@ -574,9 +486,14 @@
 </ul>
 <p><strong>Core idea:</strong> NLP connects human language with computational systems. Its development requires understanding the problem, representing language in a machine-processable form, selecting appropriate algorithms, and evaluating the results in their real-world context.</p>
 </section>
-
-</div>
-</div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="next" href="Linguistic.html" rel="next"><small>Next →</small><span>Linguistics and NLP Techniques</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#perception">1. Perception and Intelligence</a></li><li><a href="#intelligence">2. Natural Intelligence vs. Artificial Intelligence</a></li><li><a href="#integration">3. Integrating Natural and Artificial Intelligence</a></li><li><a href="#problem-solving">4. From a Real-World Problem to an Intelligent System</a></li><li><a href="#representation">5. Perception and Data Representation</a></li><li><a href="#generalization">6. Tracking and Generalization</a></li><li><a href="#failure">7. Why Machine Learning Projects Fail</a></li><li><a href="#nlp-intro">8. Introduction to Natural Language Processing</a></li><li><a href="#communication">9. Communication Model</a></li><li><a href="#hierarchy">10. The AI Hierarchy</a></li><li><a href="#signal">11. NLP and Signal Processing</a></li><li><a href="#related-fields">12. NLP and Related Fields</a></li><li><a href="#tasks">13. NLP Tasks</a></li><li><a href="#applications">14. NLP Applications and Ethical Aspects</a></li><li><a href="#course-scope">15. Course Scope</a></li><li><a href="#takeaways">16. Key Takeaways</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

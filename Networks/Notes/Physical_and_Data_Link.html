@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Signals, encoding, media, Ethernet, MAC learning, ARP, CRC, VLANs and STP.">
+    <title>Physical and Data Link Layers · Computer Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Networks</a></li><li aria-current="page">Physical and Data Link Layers</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Networks · Unit 2: The Protocol Stack</p>
+    <h1>Physical and Data Link Layers</h1>
+    <p class="lede">Signals, encoding, media, Ethernet, MAC learning, ARP, CRC, VLANs and STP.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>The two lowest layers move bits across one link and frames between neighbouring devices. This note
+covers signals, encoding and media at the physical layer, and framing, MAC addressing, Ethernet switching,
+ARP, error detection, VLANs, the Spanning Tree Protocol and Wi-Fi at the data link layer.</p>
+<h2 id="physical-layer">1. Physical layer: responsibilities</h2>
+<p>The physical layer defines how bits are represented as signals (voltage, light, radio), the connectors
+and media, the bit rate and synchronisation. It does not interpret the bits.</p>
+<h3 id="signals">Analogue and digital signals</h3>
+<p>A <strong>digital</strong> signal takes a finite set of levels; an <strong>analogue</strong> signal varies
+continuously. Even "digital" transmission uses analogue waveforms on the wire; modulation (amplitude,
+frequency, phase, and combinations such as QAM) encodes bits into a carrier wave for radio and DSL.</p>
+<p>Two classic limits bound the bit rate \(C\) of a channel with bandwidth \(B\) Hz:</p>
+<div class="formula">\[ \text{Nyquist (noiseless, } M \text{ levels): } C = 2B\log_2 M \qquad \text{Shannon (noisy): } C = B\log_2\!\left(1 + \tfrac{S}{N}\right) \]</div>
+<p>Shannon's limit is a theoretical maximum: for a 20 MHz Wi-Fi channel with S/N = 1000 (30 dB),
+\(C \approx 20\times10^6 \times 9.97 \approx 199\) Mb/s per spatial stream.</p>
+<h3 id="signal-encoding">Line encoding</h3>
+<ul>
+<li><strong>NRZ</strong> (non-return-to-zero): high = 1, low = 0. Long runs of equal bits leave the receiver
+without transitions to stay synchronised.</li>
+<li><strong>Manchester</strong> (10 Mb/s Ethernet): a transition in the middle of every bit; self-clocking but
+doubles the signalling rate.</li>
+<li><strong>Block codes</strong> such as 4B/5B, 8b/10b and 64b/66b map data blocks to codewords with enough
+transitions; faster Ethernets also use multi-level signalling (PAM-4, PAM-5).</li>
+</ul>
+<h3 id="transmission-modes">Simplex, half-duplex and full-duplex</h3>
+<p><strong>Simplex</strong>: one direction only (broadcast radio). <strong>Half-duplex</strong>: both directions,
+one at a time (walkie-talkie, classic Wi-Fi channel, old Ethernet hubs). <strong>Full-duplex</strong>: both
+directions simultaneously (switched Ethernet over separate wire pairs).</p>
+<h3 id="transmission-media">Transmission media</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Medium</th><th>Principle</th><th>Typical reach / rate</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Twisted pair (Cat 5e/6/6A)</td><td>Electrical signal on twisted copper pairs; twisting cancels interference</td><td>100 m; 1–10 Gb/s</td><td>Cheap, ubiquitous in LANs; can carry power (PoE)</td></tr>
+<tr><td>Coaxial</td><td>Central conductor inside a shield</td><td>Hundreds of metres</td><td>Cable TV / DOCSIS Internet</td></tr>
+<tr><td>Optical fibre (single-mode, multimode)</td><td>Light pulses guided by total internal reflection</td><td>Multimode: hundreds of m; single-mode: tens of km and beyond; 10–400+ Gb/s</td><td>Immune to EMI; used for backbones and FTTH</td></tr>
+<tr><td>Wireless</td><td>Radio waves through the air</td><td>Metres (Bluetooth) to km (cellular)</td><td>Shared, subject to interference and attenuation</td></tr>
+</tbody></table></div>
+<h3 id="wireless-transmission">Wireless transmission</h3>
+<p>Radio links suffer path loss (signal power falls with distance), multipath fading (reflections interfere)
+and interference from other transmitters. Lower frequencies travel further and penetrate walls better;
+higher frequencies offer more bandwidth (Wi-Fi 2.4 GHz vs. 5 and 6 GHz; 5G millimetre wave). Spectrum is
+regulated: some bands require a licence, while ISM bands such as 2.4 GHz are shared freely.</p>
+<h3 id="network-devices-physical">Physical-layer devices</h3>
+<p>A <strong>repeater</strong> regenerates a signal to extend its reach. A <strong>hub</strong> is a multiport
+repeater: it copies every bit to every port, so all devices share one collision domain (obsolete). A
+<strong>modem</strong> modulates and demodulates digital data over analogue media (DSL, cable, fibre ONTs).</p>
+<h2 id="data-link-layer">2. Data link layer: responsibilities</h2>
+<p>The data link layer delivers <strong>frames</strong> between two nodes on the same link: framing,
+physical addressing, error detection, and medium access control when the medium is shared. IEEE divides it
+into the MAC sublayer (media access) and the LLC sublayer (interface to the network layer).</p>
+<h3 id="framing">Framing and the Ethernet frame</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Preamble + SFD</th><th>Destination MAC</th><th>Source MAC</th><th>EtherType</th><th>Payload</th><th>FCS</th></tr></thead>
+<tbody><tr><td>8 bytes</td><td>6</td><td>6</td><td>2 (0x0800 IPv4, 0x86DD IPv6, 0x0806 ARP)</td><td>46–1500</td><td>4 (CRC-32)</td></tr></tbody>
+</table></div>
+<p>The 1500-byte maximum payload is the Ethernet <strong>MTU</strong>; the 46-byte minimum ensured, in the
+original shared Ethernet, that a sender would still be transmitting when a collision from the far end of the
+cable reached it.</p>
+<h3 id="mac-addresses">MAC addresses</h3>
+<p>A MAC address is 48 bits written in hexadecimal. The first 24 bits are the manufacturer's OUI
+(organisationally unique identifier). <code>ff:ff:ff:ff:ff:ff</code> is the broadcast address. Phones now
+use randomised MAC addresses per Wi-Fi network for privacy.</p>
+<h3 id="ethernet">Ethernet and medium access</h3>
+<p>Original Ethernet (IEEE 802.3) shared one cable and used <strong>CSMA/CD</strong>: listen before sending,
+detect collisions while sending, then wait a random binary exponential backoff. Modern Ethernet is
+switched and full-duplex, so collisions no longer occur and CSMA/CD is unused; speeds range from 100 Mb/s
+to 400 Gb/s.</p>
+<h3 id="switching">Switches and MAC address tables</h3>
+<p>A switch learns where hosts are and forwards frames only where needed:</p>
+<ol>
+<li><strong>Learn</strong>: record the frame's <em>source</em> MAC and the port it arrived on in the MAC (CAM)
+table, with an ageing timer (typically 300 s).</li>
+<li><strong>Forward</strong>: if the <em>destination</em> MAC is in the table, send the frame only out of that
+port.</li>
+<li><strong>Flood</strong>: if the destination is unknown, or it is a broadcast, send it out of every port
+except the incoming one.</li>
+<li><strong>Filter</strong>: if the destination is on the incoming port, drop the frame.</li>
+</ol>
+<p>Each switch port is its own collision domain; the whole switched LAN (without VLANs) is one
+<strong>broadcast domain</strong>.</p>
+<h3 id="arp">Address Resolution Protocol (ARP)</h3>
+<p>To send an IP packet on a LAN, a host needs the MAC address of the next hop (the destination itself, or
+the default gateway). ARP broadcasts "Who has 192.168.1.1? Tell 192.168.1.20"; the owner replies by unicast
+with its MAC, and the answer is cached in the ARP table (<code>arp -a</code>, <code>ip neigh</code>). ARP has no
+authentication, which enables <em>ARP spoofing</em> attacks. IPv6 replaces ARP with Neighbor Discovery.</p>
+<h3 id="error-detection">Error detection: parity, checksums and CRC</h3>
+<ul>
+<li><strong>Parity bit</strong>: makes the number of 1s even (or odd); detects any single-bit error but no
+even number of errors.</li>
+<li><strong>Checksum</strong>: the one's-complement sum of 16-bit words (used by IP, TCP, UDP); cheap, weaker.</li>
+<li><strong>CRC</strong> (cyclic redundancy check): treat the bits as a polynomial and append the remainder of
+division by a generator polynomial \(G(x)\) of degree \(r\). The receiver divides again; a non-zero remainder
+means an error. CRC-32 detects all burst errors of length ≤ 32 and almost all others. Ethernet discards
+frames with a bad FCS; recovering them is left to higher layers.</li>
+</ul>
+<pre data-lang="python" tabindex="0"><code class="language-python">def crc_remainder(data_bits: str, generator: str) -&gt; str:
+    """Binary long division (modulo 2): returns the r-bit CRC."""
+    r = len(generator) - 1
+    bits = list(data_bits + "0" * r)
+    for i in range(len(data_bits)):
+        if bits[i] == "1":
+            for j, g in enumerate(generator):
+                bits[i + j] = str(int(bits[i + j]) ^ int(g))
+    return "".join(bits[-r:])
+
+print(crc_remainder("1101011011", "10011"))   # '1110' — transmit 1101011011 1110</code></pre>
+<h3 id="flow-control">Flow control and reliable delivery</h3>
+<p>Some links (Wi-Fi, older serial protocols) acknowledge frames and retransmit lost ones, using
+stop-and-wait or sliding-window protocols; Ethernet does not. Ethernet can pause a sender with PAUSE frames
+(802.3x) when a receiver's buffers fill. The same sliding-window ideas reappear in
+<a href="Transport_Layer.html#flow-control">TCP</a>.</p>
+<h3 id="vlan">Virtual LANs (VLANs)</h3>
+<p>A VLAN (IEEE 802.1Q) splits one physical switch infrastructure into several logical LANs, each a separate
+broadcast domain, for security and to limit broadcast traffic. Access ports belong to one VLAN; trunk ports
+carry several VLANs between switches, inserting a 4-byte tag with a 12-bit VLAN ID (1–4094). Traffic
+between VLANs must be routed (by a router or a layer-3 switch).</p>
+<h3 id="stp">Spanning Tree Protocol (STP)</h3>
+<p>Redundant links between switches improve availability, but Ethernet frames have no hop limit, so a
+loop makes broadcasts circulate and multiply forever (a broadcast storm). STP (IEEE 802.1D) elects a
+<strong>root bridge</strong> (lowest bridge ID), computes the lowest-cost path from every switch to it, and
+blocks the remaining redundant ports, producing a loop-free tree. If a link fails, blocked ports are
+re-enabled. Rapid STP (802.1w) converges in seconds instead of 30–50 s.</p>
+<h3 id="wifi">Wi-Fi (IEEE 802.11)</h3>
+<p>Wireless stations cannot detect collisions while transmitting, and two stations may not hear each other
+(the hidden-terminal problem). 802.11 therefore uses <strong>CSMA/CA</strong>: listen, wait a random backoff,
+transmit, and expect a link-layer ACK; optionally reserve the channel with RTS/CTS. An 802.11 frame carries up
+to four addresses (source, destination, access point, and one for wireless bridging). See
+<a href="Wireless_and_Modern_Networks.html">Wireless and Modern Networks</a> for standards and security.</p>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Kurose, J. F. &amp; Ross, K. W. <em>Computer Networking</em>, 8th ed., ch. 6–7.</li>
+<li>Tanenbaum, A. S., Feamster, N. &amp; Wetherall, D. <em>Computer Networks</em>, 6th ed., ch. 2–4.</li>
+<li>Plummer, D. C. <a href="https://www.rfc-editor.org/rfc/rfc826">RFC 826: An Ethernet Address Resolution Protocol</a>, 1982.</li>
+<li>Shannon, C. E. A mathematical theory of communication. <em>Bell System Technical Journal</em> 27, 1948.</li>
+<li>IEEE 802.3 (Ethernet), 802.1Q (VLAN bridging, including spanning tree) and 802.11 (wireless LAN) standards.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Network_Fundamentals.html" rel="prev"><small>← Previous</small><span>Network Fundamentals and Layered Models</span></a><a class="next" href="Network_Layer.html" rel="next"><small>Next →</small><span>Network Layer</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#physical-layer">1. Physical layer: responsibilities</a><ol><li><a href="#signals">Analogue and digital signals</a></li><li><a href="#signal-encoding">Line encoding</a></li><li><a href="#transmission-modes">Simplex, half-duplex and full-duplex</a></li><li><a href="#transmission-media">Transmission media</a></li><li><a href="#wireless-transmission">Wireless transmission</a></li><li><a href="#network-devices-physical">Physical-layer devices</a></li></ol></li><li><a href="#data-link-layer">2. Data link layer: responsibilities</a><ol><li><a href="#framing">Framing and the Ethernet frame</a></li><li><a href="#mac-addresses">MAC addresses</a></li><li><a href="#ethernet">Ethernet and medium access</a></li><li><a href="#switching">Switches and MAC address tables</a></li><li><a href="#arp">Address Resolution Protocol (ARP)</a></li><li><a href="#error-detection">Error detection: parity, checksums and CRC</a></li><li><a href="#flow-control">Flow control and reliable delivery</a></li><li><a href="#vlan">Virtual LANs (VLANs)</a></li><li><a href="#stp">Spanning Tree Protocol (STP)</a></li><li><a href="#wifi">Wi-Fi (IEEE 802.11)</a></li></ol></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

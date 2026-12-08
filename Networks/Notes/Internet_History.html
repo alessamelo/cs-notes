@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ARPANET, packet switching, TCP/IP, the Web and the bodies that set standards.">
+    <title>History and Governance of the Internet · Computer Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Networks</a></li><li aria-current="page">History and Governance of the Internet</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Networks · Unit 1: Foundations</p>
+    <h1>History and Governance of the Internet</h1>
+    <p class="lede">ARPANET, packet switching, TCP/IP, the Web and the bodies that set standards.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>The Internet's design decisions (packet switching, layered protocols, a simple core with intelligence at
+the edges, open standards) are easier to understand once you know the problems they were meant to solve.
+This note follows the history from ARPANET to today's Internet and introduces the organisations that keep it
+running.</p>
+<h2 id="history-of-the-internet">1. Timeline</h2>
+<div class="timeline">
+<div class="timeline-item"><strong>1961–1964 – packet switching.</strong> Leonard Kleinrock's queueing analysis; Paul Baran (RAND) proposes a distributed network that survives node failures by splitting messages into blocks.</div>
+<div class="timeline-item"><strong>1965–1967 – the word "packet".</strong> Donald Davies (NPL, UK) independently designs packet switching and names it.</div>
+<div class="timeline-item"><strong>1969 – ARPANET.</strong> The first four nodes (UCLA, SRI, UC Santa Barbara, University of Utah) are connected by Interface Message Processors (IMPs); the first message, "LO", is sent on 29 October 1969.</div>
+<div class="timeline-item"><strong>1971–1973 – applications.</strong> Ray Tomlinson's network e-mail (with the @ sign); FTP and Telnet.</div>
+<div class="timeline-item"><strong>1974 – TCP.</strong> Vint Cerf and Bob Kahn publish "A Protocol for Packet Network Intercommunication", the design for connecting <em>different</em> networks.</div>
+<div class="timeline-item"><strong>1 January 1983 – flag day.</strong> ARPANET switches from NCP to TCP/IP; DNS follows in 1983–84.</div>
+<div class="timeline-item"><strong>1986–1995 – NSFNET.</strong> A faster academic backbone replaces ARPANET (decommissioned 1990); commercial traffic is allowed and the backbone is privatised in 1995.</div>
+<div class="timeline-item"><strong>1989–1991 – the World Wide Web.</strong> Tim Berners-Lee at CERN proposes the Web and writes the first server and browser.</div>
+<div class="timeline-item"><strong>1993 – Mosaic.</strong> A graphical browser makes the Web popular; Netscape (1994) and commercial websites follow.</div>
+<div class="timeline-item"><strong>1998–today.</strong> ICANN (1998), broadband and Wi-Fi, IPv6 deployment, smartphones (2007), cloud computing and CDNs, HTTP/2 (2015) and HTTP/3 over QUIC (2022).</div>
+</div>
+<h2 id="arpanet">2. ARPANET and packet switching</h2>
+<p>Telephone networks use <strong>circuit switching</strong>: a dedicated path is reserved for the whole call.
+That wastes capacity for bursty computer traffic and fails if a switch on the path fails. ARPANET instead used
+<strong>packet switching</strong>: data is split into packets that carry their destination address and are
+forwarded independently, hop by hop, sharing links with other traffic (statistical multiplexing). Routers
+store and forward packets and can route around failures. The comparison is developed in
+<a href="Network_Fundamentals.html#packet-switching">Network Fundamentals</a>.</p>
+<h2 id="tcp-ip-history">3. TCP/IP and Internet standardisation</h2>
+<p>By the 1970s there were several incompatible packet networks (ARPANET, packet radio, satellite).
+Cerf and Kahn's key idea was an <strong>internetwork</strong>: a common protocol that runs over any underlying
+network, with gateways (routers) between them. TCP was later split into two protocols:</p>
+<ul>
+<li><strong>IP</strong>: best-effort delivery of datagrams between hosts, with global addressing;</li>
+<li><strong>TCP</strong>: reliable, ordered byte streams between applications, implemented only in the end
+hosts.</li>
+</ul>
+<p>This reflects the <strong>end-to-end principle</strong> (Saltzer, Reed and Clark, 1984): functions such as
+reliability should be implemented at the endpoints where they can be done completely, keeping the network
+core simple. That simplicity is a large part of why the Internet scaled and could carry applications nobody
+had foreseen.</p>
+<p>Standards are published as <strong>RFCs</strong> (Requests for Comments): IP is RFC 791, TCP is now
+RFC 9293, HTTP/1.1 semantics RFC 9110. The IETF's working style is summarised by David Clark's phrase
+"rough consensus and running code".</p>
+<h2 id="world-wide-web">4. The World Wide Web</h2>
+<p>The Web is an application <em>on top of</em> the Internet, not a synonym for it. Berners-Lee combined three
+inventions:</p>
+<ul>
+<li><strong>HTML</strong>: a markup language for documents with hyperlinks;</li>
+<li><strong>HTTP</strong>: a simple request–response protocol to fetch them;</li>
+<li><strong>URLs</strong>: a uniform way to name any resource on any server
+(<code>scheme://host:port/path?query#fragment</code>).</li>
+</ul>
+<p>CERN put the Web software in the public domain in April 1993, which allowed it to spread freely.</p>
+<h2 id="internet-evolution">5. Web 1.0, Web 2.0 and the modern Internet</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Phase</th><th>Characteristics</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>Web 1.0 (≈1991–2004)</td><td>Mostly static pages written by few authors and read by many</td><td>Personal homepages, portals, early search engines</td></tr>
+<tr><td>Web 2.0 (≈2004–)</td><td>User-generated content, social interaction, rich web applications (AJAX)</td><td>Wikipedia, YouTube, social networks</td></tr>
+<tr><td>Today</td><td>Mobile-first, cloud services, streaming, APIs, IoT; traffic concentrated in large platforms and CDNs</td><td>Video streaming, SaaS, smart devices</td></tr>
+</tbody></table></div>
+<p>"Web3" is used for blockchain-based decentralised services; its long-term role is still debated.</p>
+<h2 id="internet-governance">6. Governance, standards and organisations</h2>
+<p>No single body controls the Internet. Responsibilities are distributed:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Organisation</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><strong>IETF</strong> (Internet Engineering Task Force)</td><td>Develops Internet protocols (IP, TCP, HTTP, TLS) as RFCs, open to anyone</td></tr>
+<tr><td><strong>IAB / IRTF</strong></td><td>Architectural oversight / longer-term research</td></tr>
+<tr><td><strong>ISOC</strong> (Internet Society)</td><td>Organisational home of the IETF; policy and access advocacy</td></tr>
+<tr><td><strong>ICANN / IANA</strong></td><td>Coordinate unique identifiers: DNS root and top-level domains, IP address blocks, protocol numbers</td></tr>
+<tr><td><strong>RIRs</strong> (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC)</td><td>Allocate IP addresses and AS numbers regionally (LACNIC serves Latin America and the Caribbean)</td></tr>
+<tr><td><strong>IEEE</strong></td><td>Link-layer standards: 802.3 Ethernet, 802.11 Wi-Fi, 802.15 (Bluetooth basis)</td></tr>
+<tr><td><strong>W3C</strong> / <strong>WHATWG</strong></td><td>Web standards: CSS, accessibility, web APIs / the living HTML standard</td></tr>
+<tr><td><strong>ITU</strong></td><td>UN agency for telecommunications, including cellular standards and radio spectrum</td></tr>
+</tbody></table></div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Leiner, B. M. et al. <a href="https://www.internetsociety.org/internet/history-internet/brief-history-internet/">A Brief History of the Internet</a>. Internet Society, 1997.</li>
+<li>Cerf, V. &amp; Kahn, R. A protocol for packet network intercommunication. <em>IEEE Trans. Communications</em> 22(5), 1974.</li>
+<li>Saltzer, J. H., Reed, D. P. &amp; Clark, D. D. End-to-end arguments in system design. <em>ACM TOCS</em> 2(4), 1984.</li>
+<li>Berners-Lee, T. <a href="https://www.w3.org/History/1989/proposal.html">Information Management: A Proposal</a>. CERN, 1989.</li>
+<li>Kurose, J. F. &amp; Ross, K. W. <em>Computer Networking: A Top-Down Approach</em>, 8th ed., section 1.7.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="next" href="Network_Fundamentals.html" rel="next"><small>Next →</small><span>Network Fundamentals and Layered Models</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#history-of-the-internet">1. Timeline</a></li><li><a href="#arpanet">2. ARPANET and packet switching</a></li><li><a href="#tcp-ip-history">3. TCP/IP and Internet standardisation</a></li><li><a href="#world-wide-web">4. The World Wide Web</a></li><li><a href="#internet-evolution">5. Web 1.0, Web 2.0 and the modern Internet</a></li><li><a href="#internet-governance">6. Governance, standards and organisations</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

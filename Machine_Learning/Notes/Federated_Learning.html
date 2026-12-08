@@ -1,51 +1,191 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>ML - Federated Learning </title>
-<style>
-    /* Additional styles for custom components only. Common HTML tags use the shared stylesheet. */
-    .subtitle { color:#666; margin-bottom:25px; }
-    .definition { background:#f0f0f0; border-left:4px solid #555; padding:14px; margin:15px 0; }
-    .important { background:#fff4d6; border-left:4px solid #c28b00; padding:14px; margin:15px 0; }
-    .success { background:#e8f3e9; border-left:4px solid #4b8b55; padding:14px; margin:15px 0; }
-    .diagram { border:1px solid #cbd3df; border-radius:8px; padding:16px; margin:20px 0; overflow-x:auto; }
-    .diagram-title { text-align:center; font-weight:bold; margin-bottom:15px; }
-    .entity { border:1px solid #7891b2; border-radius:6px; background:#edf3fa; padding:12px; text-align:center; min-width:125px; }
-    .entity strong,.entity small { display:block; }
-    .entity small { color:#555; }
-    .entity-flow { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin:14px 0; }
-    .arrow { font-size:1.25rem; font-weight:bold; color:#345b88; }
-    .example-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-    .example-card { border:1px solid #cbd3df; border-radius:7px; padding:12px; }
-    .example-card h4 { margin-top:0; }
-    .attribute-list { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:12px 0; }
-    .attribute { background:#e5eff3; border:1px solid #7296a5; border-radius:18px; padding:8px 13px; text-align:center; }
-    @media(max-width:700px) { .example-grid { grid-template-columns:1fr; } }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Training across clients without centralizing data: FedAvg, non-IID data and privacy.">
+    <title>Federated Learning · Machine Learning · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
-<header>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Machine Learning</a></li><li aria-current="page">Federated Learning</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Machine Learning · Unit 1: Data and Model Fundamentals</p>
     <h1>Federated Learning</h1>
+    <p class="lede">Training across clients without centralizing data: FedAvg, non-IID data and privacy.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.3</span></div>
 </header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Federated learning (FL) trains a shared model on data that stays on the devices or organisations that
+own it. Instead of moving data to the model, it moves the model to the data and only exchanges model
+updates. This note follows the outline of the original class notes: centralized learning and its risks,
+the federated alternative, the three federation topologies, the privacy attacks that still apply, and a
+small Raspberry Pi example.</p>
+<h2 id="centralized">1. Centralized learning</h2>
+<p>In classical machine learning every data owner uploads raw data to one place (a data centre or a cloud
+bucket), where a single model is trained:</p>
+<div class="flow">
+<div class="entity"><strong>Hospitals, phones, sensors</strong><small>raw data</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Central server</strong><small>stores all data</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Model</strong><small>trained once, centrally</small></div>
+</div>
+<p>This is simple and efficient: the data is independent and identically distributed (IID) after
+shuffling, and any algorithm can be used.</p>
+<h3 id="centralized-risks">Risks of centralizing data</h3>
+<ul>
+<li><strong>Privacy and regulation.</strong> Medical, financial or personal data often cannot legally leave
+its owner (for example under the GDPR or health-data laws).</li>
+<li><strong>Single point of compromise.</strong> One breach exposes everyone's data.</li>
+<li><strong>Bandwidth and cost.</strong> Uploading raw video or sensor streams from thousands of devices is
+expensive, and some devices have intermittent connectivity.</li>
+<li><strong>Data ownership.</strong> Organisations may be unwilling to share data with competitors even
+when all would benefit from a better model.</li>
+</ul>
+<h2 id="federated">2. Federated learning</h2>
+<div class="definition" data-label="Definition">
+<p><strong>Federated learning</strong> is a setting in which many clients collaboratively train a model under
+the coordination of a server (or of each other), while each client's raw data is stored locally and never
+exchanged. Only model parameters or updates are communicated.</p>
+</div>
+<p>The reference algorithm is <strong>Federated Averaging (FedAvg)</strong>. In each round \(t\):</p>
+<ol>
+<li>The server sends the current global weights \(w^t\) to a subset \(S_t\) of the \(K\) clients.</li>
+<li>Each client \(k\) runs \(E\) local epochs of SGD on its own data, starting from \(w^t\), and obtains
+\(w_k^{t+1}\).</li>
+<li>The server averages the local models, weighting each by its number of samples \(n_k\):</li>
+</ol>
+<div class="formula">\[ w^{t+1} = \sum_{k \in S_t} \frac{n_k}{n}\, w_k^{t+1}, \qquad n = \sum_{k\in S_t} n_k \]</div>
+<p>When \(E = 1\) and every client takes a single full-batch gradient step, FedAvg reduces to ordinary
+(distributed) gradient descent. Taking several local steps per round is what saves communication.</p>
+<h3 id="challenges">Why federated learning is harder than it looks</h3>
+<ul>
+<li><strong>Non-IID data.</strong> Each client's data reflects its own users, so local optima differ and
+local models drift apart ("client drift"). Accuracy and convergence speed usually degrade compared with
+centralized training on the same data. Methods such as FedProx add a proximal term
+\(\frac{\mu}{2}\lVert w - w^t\rVert^2\) to limit drift.</li>
+<li><strong>System heterogeneity.</strong> Clients have different hardware and connectivity; slow
+"stragglers" delay synchronous rounds.</li>
+<li><strong>Communication cost.</strong> Large models must be sent every round; compression and
+quantization of updates are common.</li>
+<li><strong>Partial participation.</strong> Only a fraction of clients are available in each round.</li>
+</ul>
+<h2 id="topologies">3. Federation topologies: CFL, SDFL and DFL</h2>
+<p>Federations differ in <em>who aggregates</em>. Platforms such as NEBULA support the three common
+configurations:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Topology</th><th>Who aggregates</th><th>Strengths</th><th>Weaknesses</th></tr></thead>
+<tbody>
+<tr><td><strong>CFL</strong> — centralized FL</td><td>One fixed server aggregates every round</td><td>Simple, easy to coordinate and monitor</td><td>Single point of failure and trust; server is a bottleneck</td></tr>
+<tr><td><strong>SDFL</strong> — semi-decentralized FL</td><td>A client is chosen as aggregator for each round (the role rotates)</td><td>No dedicated server; load is shared</td><td>Needs leader election; a bad aggregator still affects a round</td></tr>
+<tr><td><strong>DFL</strong> — decentralized FL</td><td>Every node aggregates the models of its neighbours (peer to peer)</td><td>No central point of failure; scales with the network</td><td>Slower consensus; convergence depends on the topology (ring, star, fully connected)</td></tr>
+</tbody></table></div>
+<p>In DFL each node \(i\) typically combines its model with those of its neighbours \(\mathcal{N}(i)\)
+using mixing weights \(a_{ij}\) that sum to one: \(w_i \leftarrow \sum_{j \in \mathcal{N}(i)\cup\{i\}} a_{ij} w_j\).
+Information spreads one hop per round, so sparse topologies need more rounds to agree.</p>
+<h2 id="privacy">4. Is federated learning private?</h2>
+<p>Keeping data local is necessary for privacy but not sufficient. The updates themselves are computed
+from the data and can leak it:</p>
+<ul>
+<li><strong>Gradient inversion (reconstruction) attacks.</strong> Given a model and a client's gradient, an
+attacker optimises dummy inputs until their gradient matches the observed one. Zhu et al. (2019,
+"Deep Leakage from Gradients") reconstructed training images and text almost pixel-perfectly from the
+gradients of small batches.</li>
+<li><strong>Membership inference.</strong> Deciding whether a particular record was in a client's training
+set by probing the model.</li>
+<li><strong>Poisoning and Byzantine clients.</strong> A malicious client sends crafted updates to degrade
+the model or insert a backdoor.</li>
+</ul>
+<p>Defences are layered:</p>
+<ul>
+<li><strong>Secure aggregation</strong>: cryptographic protocols let the server learn only the sum of the
+updates, not individual ones.</li>
+<li><strong>Differential privacy</strong>: clip each update and add calibrated noise so that the result
+reveals provably little about any single example, at some cost in accuracy.</li>
+<li><strong>Robust aggregation</strong>: replace the mean by the coordinate-wise median, trimmed mean or
+Krum to limit the influence of outlier updates.</li>
+</ul>
+<div class="warning" data-label="Guarantees vs. observations">
+<p>Differential privacy gives a mathematical guarantee (with parameters \(\varepsilon, \delta\)); plain FL,
+secure aggregation against a malicious server, and robust aggregators offer protection that is shown
+empirically against known attacks. Treat claims that a system is "private because it uses FL" with care.</p>
+</div>
+<h2 id="raspberry-example">5. Example: three Raspberry Pis</h2>
+<p>Three Raspberry Pi boards in different rooms each record temperature and humidity and want to learn a
+shared model that predicts temperature an hour ahead, without sending their readings anywhere. A laptop
+acts as the CFL server.</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">import numpy as np
 
-<main>
-<a href="../index.html">← Back to course notes</a>
-<p class="subtitle">Software Engineering · Containers · Application Deployment · DevOps Fundamentals</p>
+def local_train(w, X, y, lr=0.05, epochs=5):
+    """A few epochs of gradient descent for linear regression on one Pi."""
+    for _ in range(epochs):
+        grad = 2 * X.T @ (X @ w - y) / len(y)
+        w = w - lr * grad
+    return w
 
-Explain centralized learning
+def features(temp, hum):
+    # fixed scaling constants agreed by all clients in advance
+    return np.c_[(temp - 20) / 5, (hum - 50) / 20, np.ones(len(temp))]
 
-explain centralized learning risks
+rng = np.random.default_rng(0)
+true_w = np.array([4.5, 1.0, 20.5])      # effect of temp, humidity, and the bias
+clients = []
+for room_offset, n in [(0.0, 200), (3.0, 120), (-2.0, 80)]:   # non-IID rooms
+    temp = rng.normal(20 + room_offset, 2, n)
+    hum = rng.uniform(30, 70, n)
+    X = features(temp, hum)
+    y = X @ true_w + rng.normal(0, 0.3, n)                  # temperature in one hour
+    clients.append((X, y))
 
-Explain fedarated learning
+w_global = np.zeros(3)
+for rnd in range(30):                                       # federated rounds
+    local = [local_train(w_global.copy(), X, y) for X, y in clients]
+    sizes = np.array([len(y) for _, y in clients])
+    w_global = np.average(local, axis=0, weights=sizes)     # FedAvg
 
-Explain topologies: SFL, CFL, DFL
-
-Explain why can we stiull have security and privacy in federated learning concerst as the inverse gradient attack
-
-
-explain a small example with rapsberries.
-
+print(np.round(w_global, 2))      # close to [4.5, 1.0, 20.5]</code></pre>
+<p>Only the three-element weight vector crosses the network in each round. On real boards the same loop is
+implemented with a framework such as Flower, which handles networking, client selection and
+serialisation. The features are scaled with constants fixed in advance: a global mean and standard
+deviation cannot be computed without sharing data (or running a privacy-preserving protocol to
+compute them), and unscaled features would make gradient descent converge very slowly.</p>
+<h2 id="applications">6. Applications</h2>
+<ul>
+<li><strong>Mobile keyboards</strong>: next-word prediction trained on phones (Google Gboard).</li>
+<li><strong>Healthcare</strong>: hospitals jointly train diagnostic models without pooling patient records.</li>
+<li><strong>Finance</strong>: fraud detection across banks.</li>
+<li><strong>IoT and edge</strong>: anomaly detection on industrial sensors with limited uplink bandwidth.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>McMahan, B., Moore, E., Ramage, D., Hampson, S. &amp; Agüera y Arcas, B. Communication-efficient learning of deep networks from decentralized data. <em>AISTATS</em>, 2017. <a href="https://arxiv.org/abs/1602.05629">arXiv:1602.05629</a></li>
+<li>Kairouz, P. et al. Advances and open problems in federated learning. <em>Foundations and Trends in Machine Learning</em> 14(1–2), 2021. <a href="https://arxiv.org/abs/1912.04977">arXiv:1912.04977</a></li>
+<li>Li, T. et al. Federated optimization in heterogeneous networks (FedProx). <em>MLSys</em>, 2020. <a href="https://arxiv.org/abs/1812.06127">arXiv:1812.06127</a></li>
+<li>Zhu, L., Liu, Z. &amp; Han, S. Deep leakage from gradients. <em>NeurIPS</em>, 2019. <a href="https://arxiv.org/abs/1906.08935">arXiv:1906.08935</a></li>
+<li>Beltrán, E. T. M. et al. Decentralized federated learning: fundamentals, state of the art, frameworks, trends, and challenges. <em>IEEE Communications Surveys &amp; Tutorials</em> 25(4), 2023. <a href="https://arxiv.org/abs/2211.08413">arXiv:2211.08413</a></li>
+<li>Flower framework documentation: <a href="https://flower.ai/docs/">flower.ai/docs</a></li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Regularization.html" rel="prev"><small>← Previous</small><span>Regularization and Model Evaluation</span></a><a class="next" href="Clustering.html" rel="next"><small>Next →</small><span>Clustering Algorithms</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#centralized">1. Centralized learning</a><ol><li><a href="#centralized-risks">Risks of centralizing data</a></li></ol></li><li><a href="#federated">2. Federated learning</a><ol><li><a href="#challenges">Why federated learning is harder than it looks</a></li></ol></li><li><a href="#topologies">3. Federation topologies: CFL, SDFL and DFL</a></li><li><a href="#privacy">4. Is federated learning private?</a></li><li><a href="#raspberry-example">5. Example: three Raspberry Pis</a></li><li><a href="#applications">6. Applications</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DNS, DHCP, HTTP versions, TLS, email, SSH and WebSockets.">
+    <title>Application Layer · Computer Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Networks</a></li><li aria-current="page">Application Layer</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Networks · Unit 2: The Protocol Stack</p>
+    <h1>Application Layer</h1>
+    <p class="lede">DNS, DHCP, HTTP versions, TLS, email, SSH and WebSockets.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.4</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>Application-layer protocols define the messages that programs exchange: their format, meaning and
+order. This note covers the infrastructure protocols every network depends on (DNS and DHCP), the Web
+(HTTP and its versions, TLS), and other common services: file transfer, e-mail, SSH, WebSockets and REST
+APIs.</p>
+<h2 id="application-functions">1. Responsibilities</h2>
+<p>An application protocol specifies message types (request, response), syntax (fields and encoding),
+semantics, and rules for when and how to send. Applications choose a transport: TCP when every byte matters,
+UDP (or QUIC) when latency matters more.</p>
+<h2 id="dns">2. Domain Name System</h2>
+<p>DNS translates names such as <code>www.example.com</code> into IP addresses. It is a distributed,
+hierarchical, cached database:</p>
+<div class="stack">
+<div>Root servers (.)<small>13 named server sets, replicated worldwide by anycast</small></div>
+<div>Top-level domain servers<small>.com, .org, .ec, .edu …</small></div>
+<div>Authoritative servers<small>hold the records of a domain (example.com)</small></div>
+<div>Recursive resolver<small>your ISP's or a public resolver; does the lookup and caches answers</small></div>
+</div>
+<p>A host asks its resolver; on a cache miss the resolver queries a root server (which refers it to the TLD
+servers), then the TLD server (which refers it to the authoritative server), and finally gets the answer.
+Each record has a TTL that limits how long it may be cached.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Record</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>A / AAAA</td><td>Name → IPv4 / IPv6 address</td></tr>
+<tr><td>CNAME</td><td>Alias for another name</td></tr>
+<tr><td>MX</td><td>Mail servers for the domain</td></tr>
+<tr><td>NS</td><td>Authoritative name servers</td></tr>
+<tr><td>TXT</td><td>Arbitrary text (SPF, domain verification)</td></tr>
+</tbody></table></div>
+<p>DNS mostly uses UDP port 53 (TCP for large responses and zone transfers). Classic DNS is unencrypted and
+unauthenticated; DNSSEC adds signatures, and DNS over HTTPS/TLS adds confidentiality. Try
+<code>dig example.com</code> or <code>nslookup</code>.</p>
+<h2 id="dhcp">3. Dynamic Host Configuration Protocol</h2>
+<p>DHCP gives a host its IP address, subnet mask, default gateway and DNS servers automatically, in four
+messages (DORA) over UDP ports 67/68:</p>
+<ol>
+<li><strong>Discover</strong> (client broadcast: "is there a DHCP server?")</li>
+<li><strong>Offer</strong> (server proposes an address)</li>
+<li><strong>Request</strong> (client accepts one offer)</li>
+<li><strong>Acknowledge</strong> (server confirms the <em>lease</em> for a limited time)</li>
+</ol>
+<p>A relay agent on the router forwards DHCP broadcasts to a server on another subnet.</p>
+<h2 id="http">4. HTTP</h2>
+<p>HTTP is a stateless request–response protocol. A request has a method, a target, headers and an optional
+body; a response has a status code, headers and an optional body:</p>
+<pre data-lang="http" tabindex="0"><code class="language-http">GET /api/cars?brand=ferrari HTTP/1.1
+Host: best.server.com
+Accept: application/json
+User-Agent: curl/8.5.0
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 27
+Cache-Control: max-age=60
+
+[{"model": "SF90", "year": 2024}]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Purpose</th><th>Safe</th><th>Idempotent</th></tr></thead>
+<tbody>
+<tr><td>GET</td><td>Retrieve a representation</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>POST</td><td>Submit data / create a subordinate resource</td><td>No</td><td>No</td></tr>
+<tr><td>PUT</td><td>Create or replace the resource at the URI</td><td>No</td><td>Yes</td></tr>
+<tr><td>PATCH</td><td>Partially modify</td><td>No</td><td>Not necessarily</td></tr>
+<tr><td>DELETE</td><td>Remove</td><td>No</td><td>Yes</td></tr>
+</tbody></table></div>
+<p><em>Safe</em> means the request does not change server state; <em>idempotent</em> means repeating it has the
+same effect as sending it once, so a client may retry it after a timeout. Status classes: 1xx informational,
+2xx success (200 OK, 201 Created, 204 No Content), 3xx redirection (301, 304 Not Modified), 4xx client error
+(400, 401, 403, 404, 429), 5xx server error (500, 502, 503). Because HTTP is stateless, sessions are kept
+with cookies or tokens. More detail on methods and APIs is in the
+<a href="../../Web_Applications/Unit_02/API.html">Web Applications API note</a>.</p>
+<h3 id="http-versions">HTTP/1.1, HTTP/2 and HTTP/3</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Version</th><th>Transport</th><th>Key features</th><th>Limitation addressed</th></tr></thead>
+<tbody>
+<tr><td>HTTP/1.1 (1997)</td><td>TCP</td><td>Text messages, persistent connections</td><td>One request at a time per connection; browsers open several connections</td></tr>
+<tr><td>HTTP/2 (2015)</td><td>TCP + TLS</td><td>Binary framing, many streams multiplexed on one connection, header compression (HPACK)</td><td>Head-of-line blocking at the HTTP level; but one lost TCP packet still stalls all streams</td></tr>
+<tr><td>HTTP/3 (2022)</td><td>QUIC over UDP</td><td>Independent streams, faster handshakes, connection migration</td><td>Transport-level head-of-line blocking</td></tr>
+</tbody></table></div>
+<h2 id="tls">5. TLS and HTTPS</h2>
+<p>TLS (Transport Layer Security; SSL is its obsolete predecessor) provides confidentiality, integrity and
+server authentication on top of a reliable transport. HTTPS is HTTP over TLS on port 443. A TLS 1.3
+handshake:</p>
+<ol>
+<li>The client sends supported cipher suites and a key share (ephemeral Diffie–Hellman).</li>
+<li>The server replies with its key share, its <strong>certificate</strong> and a signature proving it holds
+the matching private key.</li>
+<li>The client validates the certificate chain up to a trusted certificate authority and checks that the
+certificate matches the host name; both sides derive symmetric session keys.</li>
+<li>Application data is encrypted with an authenticated cipher (AES-GCM or ChaCha20-Poly1305).</li>
+</ol>
+<p>Ephemeral key exchange gives <strong>forward secrecy</strong>: stealing the server's private key later does
+not decrypt recorded sessions. See <a href="Network_Security.html#pki">PKI</a>.</p>
+<h2 id="other-protocols">6. Other application protocols</h2>
+<ul>
+<li><strong>FTP</strong> (ports 20/21): separate control and data connections, credentials in clear text;
+replaced by <strong>SFTP</strong> (file transfer over SSH) or FTPS.</li>
+<li><strong>E-mail</strong>: <strong>SMTP</strong> (port 25 between servers, 587 for submission) <em>sends</em> mail;
+<strong>IMAP</strong> (993) keeps mail on the server and synchronises folders across devices; <strong>POP3</strong>
+(995) downloads and usually deletes it. SPF, DKIM and DMARC records help detect spoofed senders.</li>
+<li><strong>SSH</strong> (port 22): encrypted remote shell, file transfer and port forwarding; authentication by
+password or, better, by public key (<code>ssh-keygen</code>, <code>~/.ssh/authorized_keys</code>).</li>
+<li><strong>WebSockets</strong>: an HTTP request with <code>Upgrade: websocket</code> turns the connection into a
+persistent full-duplex channel, so the server can push messages (chats, live dashboards, multiplayer games).
+Server-Sent Events offer a simpler one-way push.</li>
+<li><strong>REST APIs</strong>: resources identified by URIs and manipulated with HTTP methods, usually exchanging
+JSON. gRPC (HTTP/2 + Protocol Buffers) and GraphQL are common alternatives.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Kurose, J. F. &amp; Ross, K. W. <em>Computer Networking</em>, 8th ed., ch. 2 and 8.</li>
+<li>Mockapetris, P. <a href="https://www.rfc-editor.org/rfc/rfc1034">RFC 1034</a> / <a href="https://www.rfc-editor.org/rfc/rfc1035">RFC 1035: Domain Names</a>, 1987; Droms, R. <a href="https://www.rfc-editor.org/rfc/rfc2131">RFC 2131: DHCP</a>, 1997.</li>
+<li>Fielding, R. et al. <a href="https://www.rfc-editor.org/rfc/rfc9110">RFC 9110: HTTP Semantics</a>, 2022; Bishop, M. <a href="https://www.rfc-editor.org/rfc/rfc9114">RFC 9114: HTTP/3</a>, 2022.</li>
+<li>Rescorla, E. <a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446: TLS 1.3</a>, 2018; Fette, I. &amp; Melnikov, A. <a href="https://www.rfc-editor.org/rfc/rfc6455">RFC 6455: The WebSocket Protocol</a>, 2011.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP">MDN: HTTP</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Transport_Layer.html" rel="prev"><small>← Previous</small><span>Transport Layer</span></a><a class="next" href="Wireless_and_Modern_Networks.html" rel="next"><small>Next →</small><span>Wireless and Modern Networks</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#application-functions">1. Responsibilities</a></li><li><a href="#dns">2. Domain Name System</a></li><li><a href="#dhcp">3. Dynamic Host Configuration Protocol</a></li><li><a href="#http">4. HTTP</a><ol><li><a href="#http-versions">HTTP/1.1, HTTP/2 and HTTP/3</a></li></ol></li><li><a href="#tls">5. TLS and HTTPS</a></li><li><a href="#other-protocols">6. Other application protocols</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

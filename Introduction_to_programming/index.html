@@ -1,94 +1,51 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The history and theory behind computing, a working Python environment, control flow, functions, binary numbers, good practices and a first look at object-oriented programming.">
+    <title>Introduction to Programming · CS Notes</title>
+    <link rel="icon" type="image/png" href="../assets/icon.png">
     <link rel="stylesheet" href="../style.css">
-    <title>Introduction to Programming</title>
+    <script src="../assets/js/site.js"></script>
 </head>
 <body>
-    <header>
-        <h1>Introduction to Programming</h1>
-        <p>Course notes and programming fundamentals.</p>
-    </header>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li aria-current="page">Introduction to Programming</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page course">
+<header class="page-header">
+    <p class="kicker">Programming, Software and Web Development</p>
+    <h1>Introduction to Programming</h1>
+    <p class="lede">The history and theory behind computing, a working Python environment, control flow, functions, binary numbers, good practices and a first look at object-oriented programming.</p>
+    <div class="meta"><span class="chip">4 notes</span><span class="chip">2 units</span></div>
+</header>
+<main id="main-content">
+<section class="panel prose" aria-labelledby="about"><h2 id="about">About this course</h2>
+<p>A first programming course in Python. The notes start with where computers and the idea of
+computation came from, set up a working environment, and then introduce the building blocks of every
+program: values, conditions, loops and functions. The last note discusses writing code other people can
+read and introduces classes through a chess example.</p>
+<div class="legend"><span class="chip k-theory">Theory</span><span class="chip k-practice">Practice</span><span class="chip k-exercise">Exercises</span><span class="chip k-reference">Review</span></div>
+</section>
+<section class="panel" aria-labelledby="units"><h2 id="units">Units and notes</h2>
+<section class="unit" aria-labelledby="unit-1">
+    <div class="unit-head"><h3 id="unit-1">Unit 1 · Computing Foundations</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Foundations_of_Computing.html"><span class="num">1.1</span><span class="title">History and Foundations of Computing</span><span class="desc">Mechanical calculators to stored-program computers, Turing machines and the origins of AI. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Foundations_of_Computing.html#history">A short history of computation</a></li><li><a href="Notes/Foundations_of_Computing.html#turing">Alan Turing and the theory of computation</a></li><li><a href="Notes/Foundations_of_Computing.html#ai-introduction">The origins of artificial intelligence</a></li><li><a href="Notes/Foundations_of_Computing.html#review">Review questions</a></li><li><a href="Notes/Foundations_of_Computing.html#references">References</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-2">
+    <div class="unit-head"><h3 id="unit-2">Unit 2 · Programming in Python</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Python_Environment.html"><span class="num">2.1</span><span class="title">Python Environment and First Programs</span><span class="desc">Installing Python, virtual environments, VS Code, values, types and input/output. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Python_Environment.html#python-installation">Installing Python</a></li><li><a href="Notes/Python_Environment.html#vscode">Visual Studio Code</a></li><li><a href="Notes/Python_Environment.html#first-program">A first program</a></li><li><a href="Notes/Python_Environment.html#values-and-types">Values, types and variables</a></li><li><a href="Notes/Python_Environment.html#strings">Working with strings</a></li><li><a href="Notes/Python_Environment.html#exercises">Exercises</a></li><li><a href="Notes/Python_Environment.html#references">References</a></li></ul></li><li><a class="unit-page" href="Notes/Control_Flow_and_Functions.html"><span class="num">2.2</span><span class="title">Control Flow and Functions</span><span class="desc">Conditionals, for and while loops, functions, scope and binary operations. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Control_Flow_and_Functions.html#conditionals">Conditional statements: if, elif, else</a></li><li><a href="Notes/Control_Flow_and_Functions.html#for-loops">Iteration with for</a></li><li><a href="Notes/Control_Flow_and_Functions.html#while-loops">Iteration with while</a></li><li><a href="Notes/Control_Flow_and_Functions.html#functions">Functions</a></li><li><a href="Notes/Control_Flow_and_Functions.html#binary-operations">Binary numbers and bitwise operations</a></li><li><a href="Notes/Control_Flow_and_Functions.html#exercises">Exercises</a></li><li><a href="Notes/Control_Flow_and_Functions.html#references">References</a></li></ul></li><li><a class="unit-page" href="Notes/Good_Practices_and_OOP.html"><span class="num">2.3</span><span class="title">Good Practices and Object-Oriented Programming</span><span class="desc">Style, testing and debugging, classes and objects, and a chess board model. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Good_Practices_and_OOP.html#good-practices">Good programming practices</a></li><li><a href="Notes/Good_Practices_and_OOP.html#oop">Object-oriented programming in Python</a></li><li><a href="Notes/Good_Practices_and_OOP.html#chess">Example: modelling chess</a></li><li><a href="Notes/Good_Practices_and_OOP.html#exercises">Exercises</a></li><li><a href="Notes/Good_Practices_and_OOP.html#references">References</a></li></ul></li></ul>
+</section>
+</section>
 
-    <main>
-        <section>
-            <p><a href="../index.html">← Back to Courses</a></p>
-        </section>
-
-        <section>
-            <h2>Course Resources</h2>
-            <h3>Topics</h3>
-            <ol>
-                <li>
-                    <a href="Notes/History_of_Computation.html">
-                        History of Computation
-                    </a>
-                </li>
-                <li>
-                    <a href="Notes/Alan_Turing.html">
-                        Alan Turing and the Foundations of Computing
-                    </a>
-                </li>
-                <li>
-                    <a href="Notes/Python_Installation.html">
-                        Python Installation and Environment Setup
-                    </a>
-                </li>
-                <li>
-                    <a href="Notes/VSCode.html">
-                        Visual Studio Code (VS Code)
-                    </a>
-                </li>
-                <li>
-                    <a href="Notes/Conditional_Statements.html">
-                        Conditional Statements: if, elif, and else
-                    </a>
-                </li>
-                <li>
-                    <a href="Notes/For_Loops.html">
-                        Iteration: for Loops
-                    </a>
-                </li>
-                <li>
-                    <a href="Notes/While_Loops.html">
-                        Iteration: while Loops
-                    </a>
-                </li>
-                <li>
-                    <a href="Notes/Functions.html">
-                        Functions in Python
-                    </a>
-                </li>
-                <li>
-                    <a href="Notes/Binary_Operations.html">
-                        Binary Numbers and Operations
-                    </a>
-                </li>
-                <li>
-                    <a href="Notes/Good_Programming_Practices.html">
-                        Good Programming Practices
-                    </a>
-                </li>
-                <li>
-                    <a href="Notes/Chess_Implementations.html">
-                        Programming Examples: Chess Implementations
-                    </a>
-                </li>
-                <li>
-                    <a href="Notes/Introduction_to_AI.html">
-                        Introduction to Artificial Intelligence
-                    </a>
-                </li>
-                <li>
-                    <a href="Notes/Object_Oriented_Programming.html">
-                        Introduction to Object-Oriented Programming in Python
-                    </a>
-                </li>
-            </ol>
-        </section>
-    </main>
+<section class="panel prose references" aria-labelledby="refs"><h2 id="refs">References and further reading</h2><ul><li>The Python Tutorial — <a href="https://docs.python.org/3/tutorial/">docs.python.org/3/tutorial</a></li><li>PEP 8 — Style Guide for Python Code — <a href="https://peps.python.org/pep-0008/">peps.python.org/pep-0008</a></li><li>Downey, A. Think Python (3rd ed.). O&#x27;Reilly, 2024. — <a href="https://allendowney.github.io/ThinkPython/">allendowney.github.io/ThinkPython</a></li><li>Turing, A. M. On Computable Numbers, with an Application to the Entscheidungsproblem. Proc. London Math. Soc., 1936. — <a href="https://doi.org/10.1112/plms/s2-42.1.230">doi.org/10.1112/plms/s2-42.1.230</a></li><li>Visual Studio Code — Python tutorial — <a href="https://code.visualstudio.com/docs/python/python-tutorial">code.visualstudio.com/docs/python/python-tutorial</a></li></ul></section>
+</main>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Compilation, history, toolchain, types, operators, control flow and functions.">
+    <title>C++ Foundations · Advanced Programming · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Advanced Programming</a></li><li aria-current="page">C++ Foundations</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Advanced Programming · Unit 1: From Python to C++</p>
+    <h1>C++ Foundations</h1>
+    <p class="lede">Compilation, history, toolchain, types, operators, control flow and functions.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 1.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>C++ is a compiled, statically typed language that gives the programmer direct control over memory and
+performance while still supporting high-level abstractions. This note explains how compiled and
+interpreted languages differ, where C++ came from, how to set up a toolchain, and the core language:
+types, operators, control structures and functions, always compared with Python.</p>
+<h2 id="compiled-vs-interpreted">1. Compiled vs. interpreted languages</h2>
+<p>The difference is in <em>when</em> source code is translated to something the processor executes.</p>
+<div class="flow">
+<div class="entity"><strong>main.cpp</strong><small>source</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Preprocessor</strong><small>#include, #define</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Compiler</strong><small>object file (.o)</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Linker</strong><small>+ libraries</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Executable</strong><small>native machine code</small></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Compiled ahead of time (C, C++, Rust)</th><th>Interpreted / bytecode VM (CPython)</th></tr></thead>
+<tbody>
+<tr><td>Translation</td><td>Once, before running</td><td>At run time (CPython compiles to bytecode, then interprets it)</td></tr>
+<tr><td>Type errors</td><td>Mostly caught by the compiler</td><td>Found when the line executes</td></tr>
+<tr><td>Speed</td><td>Native speed, aggressive optimisation</td><td>Typically 10–100× slower for pure loops</td></tr>
+<tr><td>Portability</td><td>Recompile for each platform</td><td>Same source runs wherever the interpreter runs</td></tr>
+<tr><td>Development loop</td><td>Edit → build → run</td><td>Edit → run; interactive REPL</td></tr>
+</tbody></table></div>
+<p>The line is blurry: Java and C# compile to bytecode that a JIT compiler turns into machine code at run
+time, and PyPy is a JIT-compiled Python. "Compiled" and "interpreted" describe implementations, not
+languages.</p>
+<h2 id="history">2. A short history of C++</h2>
+<ul>
+<li><strong>1972</strong> – Dennis Ritchie creates C at Bell Labs to write Unix.</li>
+<li><strong>1979–1985</strong> – Bjarne Stroustrup develops "C with Classes", renamed C++ in 1983; the
+first commercial release is in 1985.</li>
+<li><strong>1998</strong> – first ISO standard (C++98), including the Standard Template Library.</li>
+<li><strong>2011</strong> – C++11, "modern C++": <code>auto</code>, lambdas, move semantics, smart pointers,
+threads.</li>
+<li><strong>2014–2023</strong> – a new standard every three years (C++14, 17, 20, 23); C++20 adds concepts,
+ranges, modules and coroutines.</li>
+</ul>
+<p>Its design principle is the <strong>zero-overhead principle</strong>: you do not pay for features you do
+not use, and what you do use is as efficient as hand-written lower-level code. That is why C++ is used for
+game engines, browsers, databases, embedded systems and the numerical kernels inside Python libraries.</p>
+<h2 id="installation">3. Toolchain and environment</h2>
+<ul>
+<li><strong>Linux</strong>: <code>sudo apt install g++ gdb cmake</code>.</li>
+<li><strong>macOS</strong>: <code>xcode-select --install</code> (provides Clang as <code>g++</code>/<code>clang++</code>).</li>
+<li><strong>Windows</strong>: Visual Studio Community with "Desktop development with C++", or MSYS2 (MinGW-w64 GCC).</li>
+<li><strong>VS Code</strong>: the C/C++ extension (IntelliSense, debugging) and CMake Tools.</li>
+</ul>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">g++ -std=c++20 -Wall -Wextra -g main.cpp -o main   # compile with warnings and debug info
+./main                                             # run
+g++ -std=c++20 -O2 main.cpp -o main                # optimised build</code></pre>
+<p>Always compile with warnings enabled; many beginner bugs (unused variables, signed/unsigned comparisons,
+missing returns) are reported as warnings, not errors.</p>
+<h2 id="python-to-cpp">4. From Python to C++</h2>
+<div class="grid">
+<div><pre data-lang="python" tabindex="0"><code class="language-python"># Python
+def average(xs):
+    return sum(xs) / len(xs)
+
+nums = [3, 5, 8]
+print(average(nums))</code></pre></div>
+<div><pre data-lang="C++" tabindex="0"><code class="language-cpp">// C++
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+double average(const std::vector&lt;int&gt;&amp; xs) {
+    double sum = 0;
+    for (int x : xs) sum += x;
+    return sum / xs.size();
+}
+
+int main() {
+    std::vector&lt;int&gt; nums{3, 5, 8};
+    std::cout &lt;&lt; average(nums) &lt;&lt; '\n';
+    return 0;
+}</code></pre></div>
+</div>
+<ul>
+<li>Every variable and parameter has a declared type; the return type precedes the function name.</li>
+<li>Blocks use braces, statements end with semicolons; indentation is only for humans.</li>
+<li>Execution starts in <code>main</code>, whose return value is the program's exit status.</li>
+<li><code>const std::vector&lt;int&gt;&amp;</code> passes the vector by reference without copying it (see
+<a href="Memory_and_Pointers.html#cpp-references">references</a>).</li>
+</ul>
+<h2 id="fundamentals">5. Types, variables and operators</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Typical size</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>bool</code></td><td>1 byte</td><td><code>true</code>/<code>false</code></td></tr>
+<tr><td><code>char</code></td><td>1 byte</td><td>A byte; <code>'a'</code></td></tr>
+<tr><td><code>int</code></td><td>4 bytes</td><td>At least 16 bits by the standard; 32 on common platforms</td></tr>
+<tr><td><code>long long</code>, <code>std::int64_t</code></td><td>8 bytes</td><td>Use fixed-width types from <code>&lt;cstdint&gt;</code> when size matters</td></tr>
+<tr><td><code>double</code></td><td>8 bytes</td><td>IEEE 754 double precision</td></tr>
+<tr><td><code>std::string</code></td><td>varies</td><td>Owning, resizable text (<code>&lt;string&gt;</code>)</td></tr>
+</tbody></table></div>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">int a = 7, b = 2;
+std::cout &lt;&lt; a / b &lt;&lt; ' ' &lt;&lt; a % b &lt;&lt; ' ' &lt;&lt; 7.0 / 2 &lt;&lt; '\n';  // 3 1 3.5
+auto n = 10;            // type deduced as int
+const double PI = 3.14159;
+int i{3.7};             // error: brace initialisation forbids narrowing (int i = 3.7 silently truncates)</code></pre>
+<div class="warning" data-label="Undefined behaviour">
+<p>Signed integer overflow, reading an uninitialised variable and indexing past the end of an array are
+<em>undefined behaviour</em>: the standard places no requirements on what happens, and optimising compilers
+exploit that. Always initialise variables and compile with <code>-fsanitize=address,undefined</code> while
+developing.</p>
+</div>
+<h2 id="control-structures">6. Control structures</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">if (score &gt;= 90) grade = 'A';
+else if (score &gt;= 80) grade = 'B';
+else grade = 'C';
+
+switch (option) {               // integral or enum values only
+    case 1: run();  break;      // without break, execution falls through
+    case 2: stop(); break;
+    default: help();
+}
+
+for (int i = 0; i &lt; 10; ++i) { /* counted loop */ }
+for (const auto&amp; name : names) { /* range-based loop, like Python's for */ }
+while (!done) { /* ... */ }
+do { std::cin &gt;&gt; x; } while (x &lt; 0);   // body runs at least once</code></pre>
+<h2 id="functions">7. Functions, scope and overloading</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">int square(int x) { return x * x; }
+double square(double x) { return x * x; }       // overload: same name, different parameters
+
+void swap_values(int&amp; a, int&amp; b) {               // pass by reference: modifies the caller's variables
+    int tmp = a; a = b; b = tmp;
+}
+
+int power(int base, int exp = 2);                // declaration with a default argument
+int power(int base, int exp) {                   // definition
+    int r = 1;
+    while (exp-- &gt; 0) r *= base;
+    return r;
+}</code></pre>
+<ul>
+<li>A function must be <strong>declared</strong> before it is used; declarations usually live in header
+files (see <a href="Modern_CPP.html#modular-programming">modular programming</a>).</li>
+<li><strong>Overload resolution</strong> picks the best match from the argument types at compile time.</li>
+<li>Variables live in the <strong>block scope</strong> where they are declared and are destroyed when the block
+ends, which is the basis of RAII.</li>
+<li>Parameter passing: by value (copy) for small types, by <code>const&amp;</code> for large read-only
+objects, by <code>&amp;</code> when the function must modify the argument.</li>
+</ul>
+<h2 id="exercises">8. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<p>Write a program that reads integers until the user enters 0 and prints their count, sum and maximum.
+Compile it with <code>-Wall -Wextra</code>.</p>
+<details><summary>Solution</summary>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;limits&gt;
+int main() {
+    int x, count = 0;
+    long long sum = 0;
+    int max = std::numeric_limits&lt;int&gt;::min();
+    while (std::cin &gt;&gt; x &amp;&amp; x != 0) {
+        ++count; sum += x;
+        if (x &gt; max) max = x;
+    }
+    if (count == 0) { std::cout &lt;&lt; "no numbers\n"; return 0; }
+    std::cout &lt;&lt; count &lt;&lt; ' ' &lt;&lt; sum &lt;&lt; ' ' &lt;&lt; max &lt;&lt; '\n';
+}</code></pre></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Stroustrup, B. <em>A Tour of C++</em>, 3rd ed. Addison-Wesley, 2022, ch. 1.</li>
+<li>Stroustrup, B. A history of C++: 1979–1991. <em>ACM SIGPLAN Notices</em> 28(3), 1993.</li>
+<li><a href="https://en.cppreference.com/w/cpp/language/types">cppreference: Fundamental types</a> and <a href="https://en.cppreference.com/w/cpp/language/ub">Undefined behavior</a>.</li>
+<li><a href="https://www.learncpp.com/">LearnCpp.com</a>, chapters 0–8.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="next" href="Memory_and_Pointers.html" rel="next"><small>Next →</small><span>Arrays, Structures, Pointers and Memory</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#compiled-vs-interpreted">1. Compiled vs. interpreted languages</a></li><li><a href="#history">2. A short history of C++</a></li><li><a href="#installation">3. Toolchain and environment</a></li><li><a href="#python-to-cpp">4. From Python to C++</a></li><li><a href="#fundamentals">5. Types, variables and operators</a></li><li><a href="#control-structures">6. Control structures</a></li><li><a href="#functions">7. Functions, scope and overloading</a></li><li><a href="#exercises">8. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

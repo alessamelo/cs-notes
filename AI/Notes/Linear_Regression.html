@@ -1,76 +1,31 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Machine Learning — Linear Regression and Data Preprocessing</title>
-<style>
-    .diagram {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        margin: 20px 0;
-    }
-    .diagram-row {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-    .diagram-box {
-        border: 1px solid #888;
-        border-radius: 6px;
-        padding: 12px 18px;
-        text-align: center;
-    }
-    .diagram-arrow {
-        font-size: 20px;
-        text-align: center;
-    }
-    .diagram-note {
-        font-size: 0.9em;
-        text-align: center;
-    }
-    .matrix {
-        border-collapse: collapse;
-        margin: 12px 0;
-        text-align: center;
-    }
-    .matrix th, .matrix td {
-        border: 1px solid #888;
-        padding: 8px 14px;
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Simple and multiple regression, MSE, label and one-hot encoding.">
+    <title>Linear Regression and Data Preprocessing · Artificial Intelligence · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Artificial Intelligence</a></li><li aria-current="page">Linear Regression and Data Preprocessing</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
 <header class="page-header">
-<h1>Machine Learning — Linear Regression and Data Preprocessing</h1>
+    <p class="kicker">Artificial Intelligence · Unit 1: Introduction to Machine Learning</p>
+    <h1>Linear Regression and Data Preprocessing</h1>
+    <p class="lede">Simple and multiple regression, MSE, label and one-hot encoding.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 1.3</span></div>
 </header>
-<main>
-<a href="../index.html">← Back to course notes</a>
-<div class="page-layout">
-<aside class="contents">
-<h3>Contents</h3>
-<a href="#regression">1. Linear Regression</a>
-<a href="#simple">2. Simple Linear Regression</a>
-<a href="#multiple">3. Multiple Linear Regression</a>
-<a href="#parameters">4. Model Parameters</a>
-<a href="#prediction">5. Prediction and Residuals</a>
-<a href="#mse">6. Mean Squared Error</a>
-<a href="#preprocessing">7. Data Preprocessing</a>
-<a href="#unique">8. Unique Values</a>
-<a href="#label">9. Label Encoding</a>
-<a href="#onehot">10. One-Hot Encoding</a>
-<a href="#comparison">11. Encoding Comparison</a>
-<a href="#workflow">12. Practical Workflow</a>
-</aside>
-<div class="notes-content">
-
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <section id="regression">
 <h2>1. Linear Regression</h2>
 <p><strong>Linear Regression</strong> is a supervised machine learning algorithm used to predict a continuous numerical value based on one or more independent variables.</p>
@@ -82,7 +37,6 @@
 </ul>
 <p>Examples include predicting house prices, salaries, temperatures, or sales.</p>
 </section>
-
 <section id="simple">
 <h2>2. Simple Linear Regression</h2>
 <p>Simple Linear Regression uses <strong>one independent variable (x)</strong> to predict one dependent variable (y).</p>
@@ -94,7 +48,7 @@
 <li><strong>b₁:</strong> Slope. How much the prediction changes when x increases by one unit.</li>
 <li><strong>x:</strong> Independent variable.</li>
 </ul>
-<h3>Example: House Price Prediction</h3>
+<h3 id="example-house-price-prediction">Example: House Price Prediction</h3>
 <p>Suppose we want to predict a house's price using only its area in square meters.</p>
 <p><code>Price = 20,000 + 1,500 × Area</code></p>
 <p>For a house with an area of 100 m²:</p>
@@ -102,7 +56,6 @@
 <p>The predicted price is 170,000 monetary units.</p>
 <p>The model learns the intercept and slope from the training data.</p>
 </section>
-
 <section id="multiple">
 <h2>3. Multiple Linear Regression</h2>
 <p>Multiple Linear Regression uses <strong>two or more independent variables</strong> to predict one dependent variable.</p>
@@ -114,7 +67,7 @@
 <li><strong>x₁, x₂, ..., xₚ:</strong> Independent variables.</li>
 <li><strong>p:</strong> Number of input features.</li>
 </ul>
-<h3>Example: House Price Prediction</h3>
+<h3 id="example-house-price-prediction-2">Example: House Price Prediction</h3>
 <p>A house price can depend on several characteristics:</p>
 <ul>
 <li>Area in square meters.</li>
@@ -126,7 +79,6 @@
 <p><code>Price = b₀ + b₁(Area) + b₂(Bedrooms) + b₃(Bathrooms)</code></p>
 <p>Each coefficient represents the estimated change in the prediction associated with a one-unit increase in its corresponding feature, <strong>holding the other features constant</strong>.</p>
 </section>
-
 <section id="parameters">
 <h2>4. Model Parameters</h2>
 <p>Linear Regression learns its parameters during training by finding coefficients that minimize a loss function, commonly the sum of squared residuals.</p>
@@ -139,7 +91,6 @@
 <p>In multiple regression, each independent variable has its own coefficient.</p>
 <p>Unlike hyperparameters such as the learning rate or number of neighbors in K-NN, regression coefficients are learned from the training data.</p>
 </section>
-
 <section id="prediction">
 <h2>5. Prediction and Residuals</h2>
 <p>After training, the model can predict values for new observations.</p>
@@ -152,7 +103,6 @@
 <p>A positive residual means the model underestimated the actual value. A negative residual means it overestimated it.</p>
 <p>Linear Regression using the least-squares method attempts to minimize the sum of squared residuals.</p>
 </section>
-
 <section id="mse">
 <h2>6. Mean Squared Error (MSE)</h2>
 <p><strong>Mean Squared Error (MSE)</strong> is a regression loss function and evaluation metric that measures the average squared difference between actual and predicted values.</p>
@@ -163,7 +113,7 @@
 <li><strong>ŷᵢ:</strong> Predicted value of observation i.</li>
 <li><strong>(yᵢ - ŷᵢ)²:</strong> Squared prediction error.</li>
 </ul>
-<h3>Example</h3>
+<h3 id="example">Example</h3>
 <p>Suppose the actual values are [10, 20, 30] and the model predicts [12, 18, 33].</p>
 <p>The squared errors are:</p>
 <ul>
@@ -172,7 +122,7 @@
 <li>(30 - 33)² = 9</li>
 </ul>
 <p><code>MSE = (4 + 4 + 9) / 3 = 5.67</code></p>
-<h3>Interpreting MSE</h3>
+<h3 id="interpreting-mse">Interpreting MSE</h3>
 <ul>
 <li>A lower MSE indicates smaller average squared prediction errors.</li>
 <li>An MSE of zero means all predictions are exact.</li>
@@ -181,25 +131,23 @@
 </ul>
 <p><strong>Important:</strong> MSE should be evaluated on data that was not used to fit the model when measuring generalization performance. A low training MSE alone does not guarantee good predictions on new data.</p>
 </section>
-
 <section id="preprocessing">
 <h2>7. Data Preprocessing</h2>
 <p>Data preprocessing prepares raw data so that machine learning algorithms can use it effectively.</p>
 <p>One common task is converting categorical variables into numerical representations.</p>
-<h3>Numerical vs. Categorical Variables</h3>
+<h3 id="numerical-vs-categorical-variables">Numerical vs. Categorical Variables</h3>
 <ul>
 <li><strong>Numerical:</strong> Represent quantities, such as age, salary, or house area.</li>
 <li><strong>Categorical:</strong> Represent groups or labels, such as color, city, or product type.</li>
 </ul>
 <p>Many machine learning algorithms require numerical input. Therefore, categorical features often need to be encoded before training.</p>
 </section>
-
 <section id="unique">
 <h2>8. Unique Values — pandas</h2>
 <p>The <code>unique()</code> method returns the distinct values found in a pandas Series.</p>
-<pre><code>df["color"].unique()</code></pre>
+<pre tabindex="0"><code>df["color"].unique()</code></pre>
 <p>Example output:</p>
-<pre><code>array(["red", "green", "blue"], dtype=object)</code></pre>
+<pre tabindex="0"><code>array(["red", "green", "blue"], dtype=object)</code></pre>
 <p>This is useful for:</p>
 <ul>
 <li>Identifying the categories in a categorical feature.</li>
@@ -207,14 +155,13 @@
 <li>Understanding the data before encoding it.</li>
 </ul>
 <p>To count the occurrences of each category, use:</p>
-<pre><code>df["color"].value_counts()</code></pre>
+<pre tabindex="0"><code>df["color"].value_counts()</code></pre>
 </section>
-
 <section id="label">
 <h2>9. Label Encoding</h2>
 <p><strong>Label Encoding</strong> converts each category into an integer.</p>
 <p>Example:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Original Category</th><th>Encoded Value</th></tr>
 </thead>
@@ -223,13 +170,13 @@
 <tr><td>Green</td><td>1</td></tr>
 <tr><td>Blue</td><td>2</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>In scikit-learn:</p>
-<pre><code>from sklearn.preprocessing import LabelEncoder
+<pre tabindex="0"><code>from sklearn.preprocessing import LabelEncoder
 
 encoder = LabelEncoder()
 df["color_encoded"] = encoder.fit_transform(df["color"])</code></pre>
-<h3>Important Considerations</h3>
+<h3 id="important-considerations">Important Considerations</h3>
 <ul>
 <li>Integer values can imply an order that does not actually exist.</li>
 <li>For nominal categories such as colors or cities, assigning 0, 1, and 2 may create a misleading numerical relationship for some models.</li>
@@ -238,12 +185,11 @@ df["color_encoded"] = encoder.fit_transform(df["color"])</code></pre>
 <p>For example, education levels can be encoded according to their order: Primary = 0, Secondary = 1, University = 2.</p>
 <p><strong>Note:</strong> In scikit-learn, <code>LabelEncoder</code> is primarily intended for encoding target labels (y). For input features (X), consider <code>OrdinalEncoder</code> for ordinal categories or <code>OneHotEncoder</code> for nominal categories.</p>
 </section>
-
 <section id="onehot">
 <h2>10. One-Hot Encoding</h2>
 <p><strong>One-Hot Encoding</strong> converts a categorical feature into multiple binary columns, one for each category.</p>
 <p>Example: a column containing red, green, and blue.</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Original Color</th>
@@ -257,10 +203,10 @@ df["color_encoded"] = encoder.fit_transform(df["color"])</code></pre>
 <tr><td>Green</td><td>0</td><td>1</td><td>0</td></tr>
 <tr><td>Blue</td><td>0</td><td>0</td><td>1</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>Each row has a value of 1 in the column corresponding to its category and 0 in the other columns.</p>
-<h3>Using pandas</h3>
-<pre><code>import pandas as pd
+<h3 id="using-pandas">Using pandas</h3>
+<pre tabindex="0"><code>import pandas as pd
 
 df_encoded = pd.get_dummies(
     df,
@@ -268,24 +214,23 @@ df_encoded = pd.get_dummies(
     dtype=int
 )</code></pre>
 <p>To encode a single Series:</p>
-<pre><code>pd.get_dummies(df["color"], dtype=int)</code></pre>
-<h3>Advantages</h3>
+<pre tabindex="0"><code>pd.get_dummies(df["color"], dtype=int)</code></pre>
+<h3 id="advantages">Advantages</h3>
 <ul>
 <li>Does not introduce an artificial numerical order between nominal categories.</li>
 <li>Works well with many linear models and other algorithms.</li>
 <li>Makes categorical information available in numerical form.</li>
 </ul>
-<h3>Limitations</h3>
+<h3 id="limitations">Limitations</h3>
 <ul>
 <li>Creates additional columns.</li>
 <li>Can increase dimensionality when a feature has many categories.</li>
 <li>Unseen categories at inference time must be handled appropriately.</li>
 </ul>
 </section>
-
 <section id="comparison">
 <h2>11. Encoding Comparison</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Method</th><th>Representation</th><th>Typical Use</th></tr>
 </thead>
@@ -306,10 +251,9 @@ df_encoded = pd.get_dummies(
 <td>Nominal categories</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Example:</strong> If a feature represents shirt size (Small, Medium, Large), ordinal encoding can preserve the natural order. If it represents color (Red, Green, Blue), one-hot encoding avoids suggesting that one color is numerically greater than another.</p>
 </section>
-
 <section id="workflow">
 <h2>12. Practical Workflow</h2>
 <p>A basic workflow for preparing categorical data and training a Linear Regression model could be:</p>
@@ -323,8 +267,8 @@ df_encoded = pd.get_dummies(
 <li>Predict values for the test data.</li>
 <li>Evaluate predictions using metrics such as MSE, MAE, and R².</li>
 </ol>
-<h3>Example with scikit-learn</h3>
-<pre><code>import pandas as pd
+<h3 id="example-with-scikit-learn">Example with scikit-learn</h3>
+<pre tabindex="0"><code>import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
@@ -360,9 +304,8 @@ mse = mean_squared_error(y_test, y_pred)
 print("MSE:", mse)</code></pre>
 <p>Using a pipeline ensures that preprocessing is fitted on the training data and then consistently applied to test data and future observations. This helps prevent data leakage.</p>
 </section>
-
 <section>
-<h2>Key Takeaways</h2>
+<h2 id="key-takeaways">Key Takeaways</h2>
 <ul>
 <li>Simple Linear Regression uses one independent variable; Multiple Linear Regression uses two or more.</li>
 <li>Regression predicts continuous numerical values.</li>
@@ -373,9 +316,14 @@ print("MSE:", mse)</code></pre>
 <li>Fit preprocessing transformations only on training data to avoid data leakage.</li>
 </ul>
 </section>
-
-</div>
-</div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Supervised.html" rel="prev"><small>← Previous</small><span>Training, Testing and Model Parameters</span></a><a class="next" href="Perceptron.html" rel="next"><small>Next →</small><span>Perceptrons and Neural Networks</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#regression">1. Linear Regression</a></li><li><a href="#simple">2. Simple Linear Regression</a><ol><li><a href="#example-house-price-prediction">Example: House Price Prediction</a></li></ol></li><li><a href="#multiple">3. Multiple Linear Regression</a><ol><li><a href="#example-house-price-prediction-2">Example: House Price Prediction</a></li></ol></li><li><a href="#parameters">4. Model Parameters</a></li><li><a href="#prediction">5. Prediction and Residuals</a></li><li><a href="#mse">6. Mean Squared Error (MSE)</a><ol><li><a href="#example">Example</a></li><li><a href="#interpreting-mse">Interpreting MSE</a></li></ol></li><li><a href="#preprocessing">7. Data Preprocessing</a><ol><li><a href="#numerical-vs-categorical-variables">Numerical vs. Categorical Variables</a></li></ol></li><li><a href="#unique">8. Unique Values — pandas</a></li><li><a href="#label">9. Label Encoding</a><ol><li><a href="#important-considerations">Important Considerations</a></li></ol></li><li><a href="#onehot">10. One-Hot Encoding</a><ol><li><a href="#using-pandas">Using pandas</a></li><li><a href="#advantages">Advantages</a></li><li><a href="#limitations">Limitations</a></li></ol></li><li><a href="#comparison">11. Encoding Comparison</a></li><li><a href="#workflow">12. Practical Workflow</a><ol><li><a href="#example-with-scikit-learn">Example with scikit-learn</a></li></ol></li><li><a href="#key-takeaways">Key Takeaways</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

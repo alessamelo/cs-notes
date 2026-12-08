@@ -1,281 +1,171 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Machine Learning — Training, Testing and Model Parameters</title>
-<style>
-    .diagram {
-        margin: 20px 0;
-        padding: 16px;
-        border: 1px solid #cbd3df;
-        border-radius: 8px;
-        overflow-x: auto;
-    }
-    .diagram figcaption {
-        font-weight: bold;
-        text-align: center;
-        margin-bottom: 14px;
-    }
-    .diagram .level {
-        border: 1px solid #8299b7;
-        border-radius: 6px;
-        padding: 10px;
-        margin: 7px auto;
-        text-align: center;
-        max-width: 620px;
-        background: #edf2f8;
-    }
-    .diagram .node {
-        display: inline-block;
-        border: 1px solid #8299b7;
-        border-radius: 6px;
-        padding: 10px;
-        margin: 5px;
-        text-align: center;
-        background: #edf2f8;
-        vertical-align: middle;
-    }
-    .diagram .arrow {
-        text-align: center;
-        margin: 4px;
-        font-size: 20px;
-    }
-    .diagram .branches {
-        display: flex;
-        justify-content: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-    .diagram .branch {
-        flex: 1;
-        min-width: 180px;
-        max-width: 280px;
-        padding: 12px;
-        border: 1px solid #8299b7;
-        border-radius: 6px;
-        background: #edf2f8;
-        text-align: center;
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Train/test splits, parameters vs. hyperparameters, k-NN and k-means.">
+    <title>Training, Testing and Model Parameters · Artificial Intelligence · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
-
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Artificial Intelligence</a></li><li aria-current="page">Training, Testing and Model Parameters</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
 <header class="page-header">
-<h1>Machine Learning — Training, Testing and Model Parameters</h1>
+    <p class="kicker">Artificial Intelligence · Unit 1: Introduction to Machine Learning</p>
+    <h1>Training, Testing and Model Parameters</h1>
+    <p class="lede">Train/test splits, parameters vs. hyperparameters, k-NN and k-means.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.2</span></div>
 </header>
-
-<main>
-<a href="../index.html">← Back to course notes</a>
-
-<div class="page-layout">
-
-<aside class="contents">
-<h3>Contents</h3>
-<a href="#variables">Independent and Dependent Variables</a>
-<a href="#unsupervised">Unsupervised Learning</a>
-<a href="#data-splitting">Dataset Splitting</a>
-<a href="#workflow">Training Workflow</a>
-<a href="#training">Model Training</a>
-<a href="#testing">Model Testing</a>
-<a href="#parameters">Parameters and Hyperparameters</a>
-<a href="#knn">K-Nearest Neighbors</a>
-<a href="#linear-regression">Linear Regression</a>
-<a href="#kmeans">K-means</a>
-<a href="#memory">Memory and Algorithms</a>
-<a href="#summary">Key Takeaways</a>
-</aside>
-
-<div class="notes-content">
-
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <section id="variables">
 <h2>1. Independent and Dependent Variables</h2>
-
 <p>In supervised learning, a dataset is generally divided into two main components: independent variables and a dependent variable.</p>
-
-<h3>1.1 Independent Variable (X)</h3>
-
+<h3 id="independent-variable-x">1.1 Independent Variable (X)</h3>
 <p>Independent variables represent the input information used by a Machine Learning model to make predictions.</p>
-
 <p>Common terms used to describe independent variables:</p>
 <ul>
-    <li><strong>Feature:</strong> A measurable input attribute.</li>
-    <li><strong>Predictor:</strong> A variable used to predict an outcome.</li>
-    <li><strong>Characteristic:</strong> A property describing an observation.</li>
+<li><strong>Feature:</strong> A measurable input attribute.</li>
+<li><strong>Predictor:</strong> A variable used to predict an outcome.</li>
+<li><strong>Characteristic:</strong> A property describing an observation.</li>
 </ul>
-
 <p>Example: In a diabetes prediction dataset, features could include age, BMI, glucose level, and blood pressure.</p>
-
-<h3>1.2 Dependent Variable (y)</h3>
-
+<h3 id="dependent-variable-y">1.2 Dependent Variable (y)</h3>
 <p>The dependent variable represents the output that the model attempts to predict.</p>
-
 <p>Common terms:</p>
 <ul>
-    <li><strong>Target variable:</strong> The variable the model predicts.</li>
-    <li><strong>Response variable:</strong> The observed outcome.</li>
-    <li><strong>Label:</strong> The known output associated with a training sample.</li>
-    <li><strong>Class / Category:</strong> A possible categorical target value.</li>
+<li><strong>Target variable:</strong> The variable the model predicts.</li>
+<li><strong>Response variable:</strong> The observed outcome.</li>
+<li><strong>Label:</strong> The known output associated with a training sample.</li>
+<li><strong>Class / Category:</strong> A possible categorical target value.</li>
 </ul>
-
 <figure class="diagram">
 <figcaption>Supervised Learning Dataset</figcaption>
 <div class="level">
-    <strong>Dataset</strong>
-    <p>Observations and their corresponding variables</p>
+<strong>Dataset</strong>
+<p>Observations and their corresponding variables</p>
 </div>
 <div class="arrow">↓</div>
 <div class="branches">
-    <div class="branch">
-        <strong>Independent Variables (X)</strong>
-        <p>Age</p>
-        <p>BMI</p>
-        <p>Glucose</p>
-        <p>Blood pressure</p>
-        <p>Predictor variables</p>
-    </div>
-    <div class="branch">
-        <strong>Dependent Variable (y)</strong>
-        <p>Diabetes</p>
-        <p>0 = No diabetes</p>
-        <p>1 = Diabetes</p>
-        <p>Target variable</p>
-    </div>
+<div class="branch">
+<strong>Independent Variables (X)</strong>
+<p>Age</p>
+<p>BMI</p>
+<p>Glucose</p>
+<p>Blood pressure</p>
+<p>Predictor variables</p>
+</div>
+<div class="branch">
+<strong>Dependent Variable (y)</strong>
+<p>Diabetes</p>
+<p>0 = No diabetes</p>
+<p>1 = Diabetes</p>
+<p>Target variable</p>
+</div>
 </div>
 </figure>
-
 </section>
-
 <section id="unsupervised">
 <h2>2. Unsupervised Learning and K-means</h2>
-
 <p>Unsupervised learning works with datasets that do not contain predefined target labels.</p>
-
 <p>The objective is to discover patterns and relationships based on similarities between observations.</p>
-
-<h3>K-means</h3>
-
+<h3 id="k-means">K-means</h3>
 <p>K-means is a clustering algorithm that partitions observations into K groups according to their distance from cluster centroids.</p>
-
 <ul>
-    <li>K represents the number of clusters.</li>
-    <li>Each cluster has a centroid.</li>
-    <li>Observations are assigned to their nearest centroid.</li>
-    <li>Centroids are updated iteratively.</li>
+<li>K represents the number of clusters.</li>
+<li>Each cluster has a centroid.</li>
+<li>Observations are assigned to their nearest centroid.</li>
+<li>Centroids are updated iteratively.</li>
 </ul>
-
-<h3>Main Limitation: Memory and Computational Requirements</h3>
-
+<h3 id="main-limitation-memory-and-computational-requirements">Main Limitation: Memory and Computational Requirements</h3>
 <p>K-means requires storing and processing observations, calculating distances, and updating centroids.</p>
-
 <p>Its computational cost depends on:</p>
 <ul>
-    <li>Number of observations (n).</li>
-    <li>Number of clusters (K).</li>
-    <li>Number of features (d).</li>
-    <li>Number of iterations (I).</li>
+<li>Number of observations (n).</li>
+<li>Number of clusters (K).</li>
+<li>Number of features (d).</li>
+<li>Number of iterations (I).</li>
 </ul>
-
 <p>A typical time complexity is approximately O(n × K × d × I).</p>
-
 <p>Memory requirements can become significant when working with large datasets or high-dimensional data. However, memory is not its only limitation: initialization, outliers, and the choice of K are also important concerns.</p>
-
 </section>
-
 <section id="data-splitting">
 <h2>3. Dataset Splitting: Train and Test</h2>
-
 <p>Before training a supervised learning model, the dataset is commonly divided into separate subsets.</p>
-
-<h3>3.1 Training Set (80%)</h3>
+<h3 id="training-set-80">3.1 Training Set (80%)</h3>
 <ul>
-    <li>Used to construct and train the model.</li>
-    <li>The model learns patterns and relationships from the training samples.</li>
-    <li>The learning algorithm adjusts its parameters using this data.</li>
+<li>Used to construct and train the model.</li>
+<li>The model learns patterns and relationships from the training samples.</li>
+<li>The learning algorithm adjusts its parameters using this data.</li>
 </ul>
-
-<h3>3.2 Test Set (20%)</h3>
+<h3 id="test-set-20">3.2 Test Set (20%)</h3>
 <ul>
-    <li>Used to evaluate the trained model.</li>
-    <li>The model makes predictions using unseen input samples.</li>
-    <li>Predictions are compared with the actual target values.</li>
-    <li>Performance metrics are calculated.</li>
+<li>Used to evaluate the trained model.</li>
+<li>The model makes predictions using unseen input samples.</li>
+<li>Predictions are compared with the actual target values.</li>
+<li>Performance metrics are calculated.</li>
 </ul>
-
 <figure class="diagram">
 <figcaption>Train-Test Split (80/20)</figcaption>
 <div class="level">
-    <strong>Original Dataset (100%)</strong>
+<strong>Original Dataset (100%)</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="branches">
-    <div class="branch">
-        <strong>Training Set (80%)</strong>
-        <p>Model learning</p>
-        <p>X_train</p>
-        <p>y_train</p>
-    </div>
-    <div class="branch">
-        <strong>Test Set (20%)</strong>
-        <p>Model evaluation</p>
-        <p>X_test</p>
-        <p>y_test</p>
-    </div>
+<div class="branch">
+<strong>Training Set (80%)</strong>
+<p>Model learning</p>
+<p>X_train</p>
+<p>y_train</p>
+</div>
+<div class="branch">
+<strong>Test Set (20%)</strong>
+<p>Model evaluation</p>
+<p>X_test</p>
+<p>y_test</p>
+</div>
 </div>
 </figure>
-
-<h3>Why not train with the entire dataset?</h3>
-
+<h3 id="why-not-train-with-the-entire-dataset">Why not train with the entire dataset?</h3>
 <p>If all available observations are used for training, there is no independent test subset to evaluate how well the model generalizes to unseen data.</p>
-
 <p><strong>Overfitting:</strong> Occurs when a model learns the training data too specifically, including noise or irrelevant patterns, and performs poorly on new observations.</p>
-
 <p>Using a separate test set helps detect poor generalization, although it does not completely prevent overfitting.</p>
-
 <p><strong>Important:</strong> A validation set is also commonly used to tune hyperparameters and select models. The test set should remain separate until the final evaluation.</p>
-
 </section>
-
 <section id="workflow">
 <h2>4. Supervised Learning Workflow</h2>
-
 <p>A typical supervised learning workflow involves separating variables, splitting the dataset, training the model, and evaluating its performance.</p>
-
-<h3>Step 1: Isolate X and y</h3>
-
+<h3 id="step-1-isolate-x-and-y">Step 1: Isolate X and y</h3>
 <p>First, identify the predictor variables and the target variable.</p>
-
 <p>Example using a diabetes dataset:</p>
-
-<pre>
+<pre tabindex="0">
 # Select specific columns as features
 X = diab[["age", "bmi", "glucose", "blood_pressure"]]
 
 # Select the target variable
 y = diab["diabetes"]
 </pre>
-
 <p>Another approach is to remove the target column from the dataset:</p>
-
-<pre>
+<pre tabindex="0">
 X = diab.drop(columns=["diabetes"])
 y = diab["diabetes"]
 </pre>
-
 <p>The resulting variables are:</p>
 <ul>
-    <li><strong>X:</strong> Contains the input features.</li>
-    <li><strong>y:</strong> Contains the target labels.</li>
+<li><strong>X:</strong> Contains the input features.</li>
+<li><strong>y:</strong> Contains the target labels.</li>
 </ul>
-
-<h3>Step 2: Split the Dataset</h3>
-
+<h3 id="step-2-split-the-dataset">Step 2: Split the Dataset</h3>
 <p>Separate the features and labels into training and testing subsets.</p>
-
-<pre>
+<pre tabindex="0">
 from sklearn.model_selection import train_test_split
 
 X_train, X_test, y_train, y_test = train_test_split(
@@ -285,184 +175,159 @@ X_train, X_test, y_train, y_test = train_test_split(
     random_state=42
 )
 </pre>
-
 <p>The resulting four subsets are:</p>
 <ul>
-    <li><strong>X_train:</strong> Training input features.</li>
-    <li><strong>y_train:</strong> Training target labels.</li>
-    <li><strong>X_test:</strong> Testing input features.</li>
-    <li><strong>y_test:</strong> Actual target labels for testing.</li>
+<li><strong>X_train:</strong> Training input features.</li>
+<li><strong>y_train:</strong> Training target labels.</li>
+<li><strong>X_test:</strong> Testing input features.</li>
+<li><strong>y_test:</strong> Actual target labels for testing.</li>
 </ul>
-
-<h3>Step 3: Train the Model</h3>
-
+<h3 id="step-3-train-the-model">Step 3: Train the Model</h3>
 <p>Use the training subset to fit the selected algorithm.</p>
-
-<h3>Step 4: Predict and Evaluate</h3>
-
+<h3 id="step-4-predict-and-evaluate">Step 4: Predict and Evaluate</h3>
 <p>Use the test subset to generate predictions and compare them against the actual labels.</p>
-
 <figure class="diagram">
 <figcaption>Complete Supervised Learning Pipeline</figcaption>
 <div class="level">
-    <strong>Original Dataset</strong>
+<strong>Original Dataset</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Separate X and y</strong>
+<strong>Separate X and y</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Train-Test Split</strong>
+<strong>Train-Test Split</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="branches">
-    <div class="branch">
-        <strong>Training</strong>
-        <p>X_train + y_train</p>
-        <div class="arrow">↓</div>
-        <p>Model.fit()</p>
-        <div class="arrow">↓</div>
-        <p>Trained Model</p>
-    </div>
-    <div class="branch">
-        <strong>Testing</strong>
-        <p>X_test + y_test</p>
-        <div class="arrow">↓</div>
-        <p>Model.predict()</p>
-        <div class="arrow">↓</div>
-        <p>Predictions</p>
-    </div>
+<div class="branch">
+<strong>Training</strong>
+<p>X_train + y_train</p>
+<div class="arrow">↓</div>
+<p>Model.fit()</p>
+<div class="arrow">↓</div>
+<p>Trained Model</p>
+</div>
+<div class="branch">
+<strong>Testing</strong>
+<p>X_test + y_test</p>
+<div class="arrow">↓</div>
+<p>Model.predict()</p>
+<div class="arrow">↓</div>
+<p>Predictions</p>
+</div>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Performance Evaluation</strong>
-    <p>Compare predictions with actual target values.</p>
+<strong>Performance Evaluation</strong>
+<p>Compare predictions with actual target values.</p>
 </div>
 </figure>
-
 </section>
-
 <section id="training">
 <h2>5. Model Training</h2>
-
 <p>Training is the process through which a Machine Learning algorithm learns from labeled examples.</p>
-
 <p>The model receives input features and uses them to generate predictions. Its predictions are compared with the actual target values to calculate an error or loss.</p>
-
-<h3>Training Process</h3>
-
+<h3 id="training-process">Training Process</h3>
 <figure class="diagram">
 <figcaption>Training and Parameter Optimization</figcaption>
 <div class="level">
-    <strong>X_train</strong>
-    <p>Input training features</p>
+<strong>X_train</strong>
+<p>Input training features</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Model</strong>
+<strong>Model</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>y_predict_train</strong>
-    <p>Predicted training outputs</p>
+<strong>y_predict_train</strong>
+<p>Predicted training outputs</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Compare with y_train</strong>
-    <p>Calculate the loss or error (E)</p>
+<strong>Compare with y_train</strong>
+<p>Calculate the loss or error (E)</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Optimization Algorithm</strong>
-    <p>Adjust model parameters to reduce the error.</p>
+<strong>Optimization Algorithm</strong>
+<p>Adjust model parameters to reduce the error.</p>
 </div>
 <div class="arrow">↺</div>
 <p>Repeat the process until a stopping criterion is reached.</p>
 </figure>
-
-<h3>Important Concepts</h3>
-
+<h3 id="important-concepts">Important Concepts</h3>
 <ul>
-    <li><strong>Prediction:</strong> The output generated by the current model.</li>
-    <li><strong>Loss / Error:</strong> Measures the difference between predictions and actual values.</li>
-    <li><strong>Optimization:</strong> Updates parameters to minimize the loss.</li>
-    <li><strong>Convergence:</strong> The optimization process reaches a point where further updates produce little improvement or satisfy a stopping criterion.</li>
+<li><strong>Prediction:</strong> The output generated by the current model.</li>
+<li><strong>Loss / Error:</strong> Measures the difference between predictions and actual values.</li>
+<li><strong>Optimization:</strong> Updates parameters to minimize the loss.</li>
+<li><strong>Convergence:</strong> The optimization process reaches a point where further updates produce little improvement or satisfy a stopping criterion.</li>
 </ul>
-
 <p>The exact training procedure depends on the algorithm. For example, linear regression can use gradient descent or a closed-form solution.</p>
-
 </section>
-
 <section id="testing">
 <h2>6. Model Testing and Evaluation</h2>
-
 <p>After training, the model is evaluated using data that was not used to fit its parameters.</p>
-
-<h3>Testing Process</h3>
-
+<h3 id="testing-process">Testing Process</h3>
 <figure class="diagram">
 <figcaption>Testing Workflow</figcaption>
 <div class="level">
-    <strong>X_test</strong>
-    <p>Unseen input features</p>
+<strong>X_test</strong>
+<p>Unseen input features</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Trained Model</strong>
-    <p>Parameters are already learned.</p>
+<strong>Trained Model</strong>
+<p>Parameters are already learned.</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>y_predict_test</strong>
-    <p>Predicted outputs</p>
+<strong>y_predict_test</strong>
+<p>Predicted outputs</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Compare with y_test</strong>
-    <p>Actual target values</p>
+<strong>Compare with y_test</strong>
+<p>Actual target values</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Performance Metrics</strong>
-    <p>Evaluate generalization performance.</p>
+<strong>Performance Metrics</strong>
+<p>Evaluate generalization performance.</p>
 </div>
 </figure>
-
-<h3>Common Evaluation Metrics</h3>
-
+<h3 id="common-evaluation-metrics">Common Evaluation Metrics</h3>
 <p>Metrics depend on the type of supervised learning problem.</p>
-
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-    <th>Classification</th>
-    <th>Regression</th>
+<th>Classification</th>
+<th>Regression</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-    <td>Accuracy</td>
-    <td>MAE</td>
+<td>Accuracy</td>
+<td>MAE</td>
 </tr>
 <tr>
-    <td>Precision</td>
-    <td>MSE</td>
+<td>Precision</td>
+<td>MSE</td>
 </tr>
 <tr>
-    <td>Recall</td>
-    <td>RMSE</td>
+<td>Recall</td>
+<td>RMSE</td>
 </tr>
 <tr>
-    <td>F1-score</td>
-    <td>R²</td>
+<td>F1-score</td>
+<td>R²</td>
 </tr>
 </tbody>
-</table>
-
-<h3>Scikit-learn Implementation</h3>
-
-<pre>
+</table></div>
+<h3 id="scikit-learn-implementation">Scikit-learn Implementation</h3>
+<pre tabindex="0">
 # Train
 model.fit(X_train, y_train)
 
@@ -478,413 +343,329 @@ from sklearn.metrics import accuracy_score
 accuracy = accuracy_score(y_test, y_predict_test)
 print("Test Accuracy:", accuracy)
 </pre>
-
 <p><strong>Note:</strong> The training predictions can help diagnose underfitting or overfitting, but the test set is used for independent performance evaluation.</p>
-
 </section>
-
 <section id="parameters">
 <h2>7. Parameters vs. Hyperparameters</h2>
-
 <p>Machine Learning models contain values that influence how they make predictions. These values can be classified into parameters and hyperparameters.</p>
-
-<h3>7.1 Parameters</h3>
-
+<h3 id="parameters-2">7.1 Parameters</h3>
 <p>Parameters are values learned or estimated by the model during training.</p>
-
 <p>They determine the mathematical relationship between input features and predicted outputs.</p>
-
 <p><strong>Example: Linear Regression</strong></p>
-
 <p>A linear regression model can be represented as:</p>
-
-<pre>
+<pre tabindex="0">
 y = w1*x1 + w2*x2 + ... + wn*xn + b
 </pre>
-
 <ul>
-    <li><strong>w:</strong> Weights or coefficients.</li>
-    <li><strong>b:</strong> Bias or intercept.</li>
-    <li><strong>x:</strong> Input features.</li>
-    <li><strong>y:</strong> Predicted output.</li>
+<li><strong>w:</strong> Weights or coefficients.</li>
+<li><strong>b:</strong> Bias or intercept.</li>
+<li><strong>x:</strong> Input features.</li>
+<li><strong>y:</strong> Predicted output.</li>
 </ul>
-
 <p>During training, the model estimates the coefficients and intercept to minimize a loss function.</p>
-
-<h3>7.2 Hyperparameters</h3>
-
+<h3 id="hyperparameters">7.2 Hyperparameters</h3>
 <p>Hyperparameters are configuration values specified before training or selected through a model-selection procedure.</p>
-
 <p>They control aspects of the learning algorithm and influence how the model is trained.</p>
-
 <p><strong>Examples:</strong></p>
 <ul>
-    <li>Learning rate.</li>
-    <li>Number of neighbors (K) in K-NN.</li>
-    <li>Number of clusters (K) in K-means.</li>
-    <li>Maximum tree depth in Decision Trees.</li>
-    <li>Number of estimators in Random Forest.</li>
+<li>Learning rate.</li>
+<li>Number of neighbors (K) in K-NN.</li>
+<li>Number of clusters (K) in K-means.</li>
+<li>Maximum tree depth in Decision Trees.</li>
+<li>Number of estimators in Random Forest.</li>
 </ul>
-
-<h3>Comparison</h3>
-
-<table>
+<h3 id="comparison">Comparison</h3>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-    <th>Aspect</th>
-    <th>Parameters</th>
-    <th>Hyperparameters</th>
+<th>Aspect</th>
+<th>Parameters</th>
+<th>Hyperparameters</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-    <td>Definition</td>
-    <td>Values learned by the model.</td>
-    <td>Values controlling the learning process.</td>
+<td>Definition</td>
+<td>Values learned by the model.</td>
+<td>Values controlling the learning process.</td>
 </tr>
 <tr>
-    <td>When determined?</td>
-    <td>During training.</td>
-    <td>Before or through model selection and tuning.</td>
+<td>When determined?</td>
+<td>During training.</td>
+<td>Before or through model selection and tuning.</td>
 </tr>
 <tr>
-    <td>Examples</td>
-    <td>Weights and bias.</td>
-    <td>Learning rate and K.</td>
+<td>Examples</td>
+<td>Weights and bias.</td>
+<td>Learning rate and K.</td>
 </tr>
 <tr>
-    <td>Purpose</td>
-    <td>Define the learned prediction function.</td>
-    <td>Control model configuration and learning behavior.</td>
+<td>Purpose</td>
+<td>Define the learned prediction function.</td>
+<td>Control model configuration and learning behavior.</td>
 </tr>
 </tbody>
-</table>
-
+</table></div>
 <figure class="diagram">
 <figcaption>Parameters and Hyperparameters</figcaption>
 <div class="branches">
-    <div class="branch">
-        <strong>Hyperparameters</strong>
-        <p>Specified before fitting or selected through validation.</p>
-        <div class="arrow">↓</div>
-        <p>Control the learning process.</p>
-    </div>
-    <div class="branch">
-        <strong>Parameters</strong>
-        <p>Estimated during model training.</p>
-        <div class="arrow">↓</div>
-        <p>Define the learned model.</p>
-    </div>
+<div class="branch">
+<strong>Hyperparameters</strong>
+<p>Specified before fitting or selected through validation.</p>
+<div class="arrow">↓</div>
+<p>Control the learning process.</p>
+</div>
+<div class="branch">
+<strong>Parameters</strong>
+<p>Estimated during model training.</p>
+<div class="arrow">↓</div>
+<p>Define the learned model.</p>
+</div>
 </div>
 </figure>
-
 <p><strong>Important:</strong> Hyperparameters are not necessarily fixed forever. They can be changed between training runs through hyperparameter tuning. However, they are not normally learned as part of the model's parameter optimization process.</p>
-
 </section>
-
 <section id="knn">
 <h2>8. K-Nearest Neighbors (K-NN)</h2>
-
 <p>K-Nearest Neighbors is a supervised learning algorithm used for classification and regression.</p>
-
 <p>It predicts the output of a new observation by examining the K closest observations in the training dataset.</p>
-
-<h3>How does it work?</h3>
-
+<h3 id="how-does-it-work">How does it work?</h3>
 <ol>
-    <li>Choose the number of neighbors (K).</li>
-    <li>Receive a new observation.</li>
-    <li>Calculate its distance from the training observations.</li>
-    <li>Identify the K nearest neighbors.</li>
-    <li>Generate a prediction based on those neighbors.</li>
+<li>Choose the number of neighbors (K).</li>
+<li>Receive a new observation.</li>
+<li>Calculate its distance from the training observations.</li>
+<li>Identify the K nearest neighbors.</li>
+<li>Generate a prediction based on those neighbors.</li>
 </ol>
-
-<h3>Classification</h3>
+<h3 id="classification">Classification</h3>
 <p>The predicted class is generally the majority class among the K nearest neighbors.</p>
-
-<h3>Regression</h3>
+<h3 id="regression">Regression</h3>
 <p>The predicted value is generally the average of the target values of the K nearest neighbors, although weighted alternatives are also possible.</p>
-
 <figure class="diagram">
 <figcaption>K-Nearest Neighbors Concept</figcaption>
 <div class="level">
-    <strong>New Observation</strong>
-    <p>Find the closest training samples.</p>
+<strong>New Observation</strong>
+<p>Find the closest training samples.</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Calculate Distances</strong>
+<strong>Calculate Distances</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Select K Nearest Neighbors</strong>
+<strong>Select K Nearest Neighbors</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="branches">
-    <div class="branch">
-        <strong>Classification</strong>
-        <p>Majority voting</p>
-    </div>
-    <div class="branch">
-        <strong>Regression</strong>
-        <p>Average or weighted average</p>
-    </div>
+<div class="branch">
+<strong>Classification</strong>
+<p>Majority voting</p>
+</div>
+<div class="branch">
+<strong>Regression</strong>
+<p>Average or weighted average</p>
+</div>
 </div>
 </figure>
-
-<h3>Is K-NN a Machine Learning Algorithm?</h3>
-
+<h3 id="is-k-nn-a-machine-learning-algorithm">Is K-NN a Machine Learning Algorithm?</h3>
 <p>Yes. K-NN is a Machine Learning algorithm, specifically a supervised, instance-based learning method.</p>
-
 <p>However, it differs from models such as linear regression:</p>
-
 <ul>
-    <li>K-NN does not normally learn a fixed set of coefficients or weights during training.</li>
-    <li>It stores the training observations.</li>
-    <li>Most of its computation occurs when a new prediction is requested.</li>
-    <li>The choice of K is a hyperparameter.</li>
+<li>K-NN does not normally learn a fixed set of coefficients or weights during training.</li>
+<li>It stores the training observations.</li>
+<li>Most of its computation occurs when a new prediction is requested.</li>
+<li>The choice of K is a hyperparameter.</li>
 </ul>
-
 <p>This type of learning is also called <strong>lazy learning</strong> because the algorithm postpones most of the computational work until prediction time.</p>
-
-<h3>K-NN and K</h3>
-
+<h3 id="k-nn-and-k">K-NN and K</h3>
 <p>K determines how many neighbors participate in the prediction.</p>
-
 <ul>
-    <li>Small K: Predictions are more sensitive to individual observations and noise.</li>
-    <li>Large K: Predictions become smoother but may overlook local patterns.</li>
+<li>Small K: Predictions are more sensitive to individual observations and noise.</li>
+<li>Large K: Predictions become smoother but may overlook local patterns.</li>
 </ul>
-
 <p>The optimal K can be selected through validation or cross-validation.</p>
-
 </section>
-
 <section id="linear-regression">
 <h2>9. Linear Regression as a Machine Learning Algorithm</h2>
-
 <p>Linear Regression is a supervised Machine Learning algorithm that learns a mathematical relationship between input features and a continuous target variable.</p>
-
-<h3>How does it learn?</h3>
-
+<h3 id="how-does-it-learn">How does it learn?</h3>
 <p>Consider a dataset containing examples with their corresponding target values.</p>
-
 <ol>
-    <li>The model receives training observations.</li>
-    <li>It generates predictions using its current coefficients.</li>
-    <li>Predictions are compared with actual target values.</li>
-    <li>A loss function measures the prediction error.</li>
-    <li>An optimization method estimates or updates the coefficients to reduce the loss.</li>
-    <li>The resulting coefficients represent the learned relationship.</li>
+<li>The model receives training observations.</li>
+<li>It generates predictions using its current coefficients.</li>
+<li>Predictions are compared with actual target values.</li>
+<li>A loss function measures the prediction error.</li>
+<li>An optimization method estimates or updates the coefficients to reduce the loss.</li>
+<li>The resulting coefficients represent the learned relationship.</li>
 </ol>
-
 <figure class="diagram">
 <figcaption>Linear Regression Learning Process</figcaption>
 <div class="level">
-    <strong>Training Example (X, y)</strong>
+<strong>Training Example (X, y)</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Linear Model</strong>
-    <p>y = wx + b</p>
+<strong>Linear Model</strong>
+<p>y = wx + b</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Prediction (ŷ)</strong>
+<strong>Prediction (ŷ)</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Calculate Loss</strong>
-    <p>Compare y with ŷ</p>
+<strong>Calculate Loss</strong>
+<p>Compare y with ŷ</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Optimize Parameters</strong>
-    <p>Estimate better coefficients and bias.</p>
+<strong>Optimize Parameters</strong>
+<p>Estimate better coefficients and bias.</p>
 </div>
 <div class="arrow">↺</div>
 <p>Repeat the optimization process when using an iterative method.</p>
 </figure>
-
-<h3>Where does the learning remain?</h3>
-
+<h3 id="where-does-the-learning-remain">Where does the learning remain?</h3>
 <p>After training, the learned information is represented by the model parameters, such as the regression coefficients and intercept.</p>
-
 <p>For ordinary linear regression, training examples do not necessarily need to be stored for making future predictions.</p>
-
 <p>This is different from K-NN, which typically retains the training observations and uses them directly during prediction.</p>
-
-<h3>Important distinction</h3>
-
+<h3 id="important-distinction">Important distinction</h3>
 <p>Linear regression does not necessarily update its parameters one observation at a time and discard each example. That describes certain online learning approaches. Standard batch linear regression commonly estimates parameters using the complete training dataset.</p>
-
 </section>
-
 <section id="kmeans">
 <h2>10. K-means and the Meaning of K</h2>
-
 <p>K-means is an unsupervised clustering algorithm. Its K parameter specifies the number of clusters to create.</p>
-
 <p>Unlike K-NN, K-means does not use K to determine the number of neighboring observations.</p>
-
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-    <th>Algorithm</th>
-    <th>Meaning of K</th>
+<th>Algorithm</th>
+<th>Meaning of K</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-    <td>K-NN</td>
-    <td>Number of nearest neighbors used for prediction.</td>
+<td>K-NN</td>
+<td>Number of nearest neighbors used for prediction.</td>
 </tr>
 <tr>
-    <td>K-means</td>
-    <td>Number of clusters to construct.</td>
+<td>K-means</td>
+<td>Number of clusters to construct.</td>
 </tr>
 </tbody>
-</table>
-
-<h3>Can K become an adaptive parameter?</h3>
-
+</table></div>
+<h3 id="can-k-become-an-adaptive-parameter">Can K become an adaptive parameter?</h3>
 <p>It is possible to develop adaptive methods that estimate or update the number of neighbors or clusters instead of requiring a fixed K.</p>
-
 <p>However, this requires an additional mechanism to determine K.</p>
-
 <ul>
-    <li><strong>Adaptive K-NN:</strong> Can select a different number of neighbors depending on local data density or validation criteria.</li>
-    <li><strong>Adaptive clustering:</strong> Algorithms can estimate the number of clusters or create and remove clusters dynamically.</li>
+<li><strong>Adaptive K-NN:</strong> Can select a different number of neighbors depending on local data density or validation criteria.</li>
+<li><strong>Adaptive clustering:</strong> Algorithms can estimate the number of clusters or create and remove clusters dynamically.</li>
 </ul>
-
 <p>Examples include DBSCAN, which does not require specifying the number of clusters beforehand, and methods such as X-means, which attempt to estimate an appropriate number of clusters.</p>
-
 <p><strong>Important distinction:</strong> Making K adaptive does not automatically transform K-NN or K-means into Machine Learning algorithms. Both are already Machine Learning algorithms. Adaptivity changes how their configuration is determined.</p>
-
-<h3>Finding an Optimal K</h3>
-
+<h3 id="finding-an-optimal-k">Finding an Optimal K</h3>
 <p>The optimal K depends on the dataset and the objective of the algorithm.</p>
-
 <p>For K-means, common methods include:</p>
 <ul>
-    <li><strong>Elbow Method:</strong> Examines how within-cluster sum of squares decreases as K increases.</li>
-    <li><strong>Silhouette Score:</strong> Measures how well observations fit within their assigned clusters compared with other clusters.</li>
+<li><strong>Elbow Method:</strong> Examines how within-cluster sum of squares decreases as K increases.</li>
+<li><strong>Silhouette Score:</strong> Measures how well observations fit within their assigned clusters compared with other clusters.</li>
 </ul>
-
 <p>For K-NN, K can be selected using validation or cross-validation and an appropriate evaluation metric.</p>
-
 </section>
-
 <section id="memory">
 <h2>11. Memory-Based Algorithms vs. Parametric Models</h2>
-
 <p>Machine Learning algorithms can also be distinguished according to how they represent and retain learned information.</p>
-
-<h3>11.1 Parametric Models</h3>
-
+<h3 id="parametric-models">11.1 Parametric Models</h3>
 <p>Parametric models represent the learned relationship using a fixed number of parameters, given a particular model structure.</p>
-
 <p>Examples:</p>
 <ul>
-    <li>Linear Regression.</li>
-    <li>Logistic Regression.</li>
-    <li>Naive Bayes.</li>
+<li>Linear Regression.</li>
+<li>Logistic Regression.</li>
+<li>Naive Bayes.</li>
 </ul>
-
-<h3>11.2 Non-Parametric Models</h3>
-
+<h3 id="non-parametric-models">11.2 Non-Parametric Models</h3>
 <p>Non-parametric models do not assume a fixed-dimensional parameterization of the learned relationship. Their complexity can depend on the training data.</p>
-
 <p>Examples:</p>
 <ul>
-    <li>K-Nearest Neighbors.</li>
-    <li>Decision Trees.</li>
-    <li>Kernel-based methods.</li>
+<li>K-Nearest Neighbors.</li>
+<li>Decision Trees.</li>
+<li>Kernel-based methods.</li>
 </ul>
-
-<h3>Memory-Based Learning</h3>
-
+<h3 id="memory-based-learning">Memory-Based Learning</h3>
 <p>Memory-based or instance-based learning methods retain training examples and use them directly when processing new observations.</p>
-
 <p>K-NN is a typical example.</p>
-
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-    <th>Aspect</th>
-    <th>Linear Regression</th>
-    <th>K-NN</th>
+<th>Aspect</th>
+<th>Linear Regression</th>
+<th>K-NN</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-    <td>Model type</td>
-    <td>Parametric</td>
-    <td>Non-parametric</td>
+<td>Model type</td>
+<td>Parametric</td>
+<td>Non-parametric</td>
 </tr>
 <tr>
-    <td>Training</td>
-    <td>Estimates coefficients</td>
-    <td>Stores training observations</td>
+<td>Training</td>
+<td>Estimates coefficients</td>
+<td>Stores training observations</td>
 </tr>
 <tr>
-    <td>Prediction</td>
-    <td>Uses learned coefficients</td>
-    <td>Calculates distances to stored samples</td>
+<td>Prediction</td>
+<td>Uses learned coefficients</td>
+<td>Calculates distances to stored samples</td>
 </tr>
 <tr>
-    <td>Memory</td>
-    <td>Usually stores a compact model</td>
-    <td>Typically stores the training data</td>
+<td>Memory</td>
+<td>Usually stores a compact model</td>
+<td>Typically stores the training data</td>
 </tr>
 <tr>
-    <td>Hyperparameters</td>
-    <td>Regularization settings, for example</td>
-    <td>K and distance metric</td>
+<td>Hyperparameters</td>
+<td>Regularization settings, for example</td>
+<td>K and distance metric</td>
 </tr>
 </tbody>
-</table>
-
+</table></div>
 <p><strong>Important:</strong> Parametric versus non-parametric is not the same distinction as Machine Learning versus non-Machine Learning. Both categories contain Machine Learning algorithms.</p>
-
-<h3>Are Search Algorithms Machine Learning?</h3>
-
+<h3 id="are-search-algorithms-machine-learning">Are Search Algorithms Machine Learning?</h3>
 <p>Not necessarily. A search algorithm explores a search space to find a solution according to a defined objective or strategy.</p>
-
 <p>Examples:</p>
 <ul>
-    <li>Breadth-First Search (BFS).</li>
-    <li>Depth-First Search (DFS).</li>
-    <li>A* Search.</li>
+<li>Breadth-First Search (BFS).</li>
+<li>Depth-First Search (DFS).</li>
+<li>A* Search.</li>
 </ul>
-
 <p>These are classical search algorithms, not Machine Learning algorithms by themselves, because they do not necessarily learn patterns from data.</p>
-
 <p>However, search can be combined with Machine Learning. For example, a learned heuristic can guide an A* search process.</p>
-
 </section>
-
 <section id="summary">
 <h2>12. Key Takeaways</h2>
-
 <ul>
-    <li><strong>X:</strong> Independent variables, features, or predictors.</li>
-    <li><strong>y:</strong> Dependent variable, target, or response.</li>
-    <li><strong>Train set:</strong> Used to learn model parameters.</li>
-    <li><strong>Test set:</strong> Used to evaluate generalization on unseen data.</li>
-    <li><strong>Overfitting:</strong> Occurs when a model fits training data too specifically and generalizes poorly.</li>
-    <li><strong>Parameters:</strong> Values learned or estimated during training.</li>
-    <li><strong>Hyperparameters:</strong> Configuration values selected outside the model's ordinary parameter-learning process.</li>
-    <li><strong>K-NN:</strong> Supervised, non-parametric, instance-based learning.</li>
-    <li><strong>K-means:</strong> Unsupervised, centroid-based clustering.</li>
-    <li><strong>Linear Regression:</strong> Supervised, parametric Machine Learning.</li>
-    <li><strong>Memory-based learning:</strong> Retains observations and uses them during prediction.</li>
+<li><strong>X:</strong> Independent variables, features, or predictors.</li>
+<li><strong>y:</strong> Dependent variable, target, or response.</li>
+<li><strong>Train set:</strong> Used to learn model parameters.</li>
+<li><strong>Test set:</strong> Used to evaluate generalization on unseen data.</li>
+<li><strong>Overfitting:</strong> Occurs when a model fits training data too specifically and generalizes poorly.</li>
+<li><strong>Parameters:</strong> Values learned or estimated during training.</li>
+<li><strong>Hyperparameters:</strong> Configuration values selected outside the model's ordinary parameter-learning process.</li>
+<li><strong>K-NN:</strong> Supervised, non-parametric, instance-based learning.</li>
+<li><strong>K-means:</strong> Unsupervised, centroid-based clustering.</li>
+<li><strong>Linear Regression:</strong> Supervised, parametric Machine Learning.</li>
+<li><strong>Memory-based learning:</strong> Retains observations and uses them during prediction.</li>
 </ul>
-
 </section>
-
-</div>
-</div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Supervised_no_supervised.html" rel="prev"><small>← Previous</small><span>Supervised and Unsupervised Learning</span></a><a class="next" href="Linear_Regression.html" rel="next"><small>Next →</small><span>Linear Regression and Data Preprocessing</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#variables">1. Independent and Dependent Variables</a></li><li><a href="#unsupervised">2. Unsupervised Learning and K-means</a></li><li><a href="#data-splitting">3. Dataset Splitting: Train and Test</a></li><li><a href="#workflow">4. Supervised Learning Workflow</a></li><li><a href="#training">5. Model Training</a></li><li><a href="#testing">6. Model Testing and Evaluation</a></li><li><a href="#parameters">7. Parameters vs. Hyperparameters</a></li><li><a href="#knn">8. K-Nearest Neighbors (K-NN)</a></li><li><a href="#linear-regression">9. Linear Regression as a Machine Learning Algorithm</a></li><li><a href="#kmeans">10. K-means and the Meaning of K</a></li><li><a href="#memory">11. Memory-Based Algorithms vs. Parametric Models</a></li><li><a href="#summary">12. Key Takeaways</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

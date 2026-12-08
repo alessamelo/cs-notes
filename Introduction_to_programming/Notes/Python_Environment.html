@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Installing Python, virtual environments, VS Code, values, types and input/output.">
+    <title>Python Environment and First Programs · Introduction to Programming · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Introduction to Programming</a></li><li aria-current="page">Python Environment and First Programs</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Introduction to Programming · Unit 2: Programming in Python</p>
+    <h1>Python Environment and First Programs</h1>
+    <p class="lede">Installing Python, virtual environments, VS Code, values, types and input/output.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 2.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>This note sets up a working Python environment (interpreter, virtual environment and editor) and
+introduces the first building blocks of a program: values, types, variables, expressions, and input and
+output.</p>
+<h2 id="python-installation">1. Installing Python</h2>
+<p>Python is an <strong>interpreted</strong> language: the <code>python</code> program reads your source
+file, compiles it to bytecode and executes it immediately, so there is no separate build step. Install a
+current Python 3 release (3.12 or later) from <a href="https://www.python.org/downloads/">python.org</a>
+or your system's package manager.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>System</th><th>Recommended install</th><th>Check it works</th></tr></thead>
+<tbody>
+<tr><td>Windows</td><td>python.org installer; tick <em>Add python.exe to PATH</em></td><td><code>py --version</code></td></tr>
+<tr><td>macOS</td><td>python.org installer or <code>brew install python</code></td><td><code>python3 --version</code></td></tr>
+<tr><td>Linux</td><td>Usually preinstalled; otherwise <code>sudo apt install python3 python3-venv</code></td><td><code>python3 --version</code></td></tr>
+</tbody></table></div>
+<p>Typing <code>python3</code> (or <code>py</code> on Windows) with no file opens the <strong>REPL</strong>
+(read–eval–print loop), where each line is executed as soon as you press Enter. It is ideal for trying
+small expressions.</p>
+<h3 id="virtual-environments">Virtual environments and packages</h3>
+<p>Third-party libraries are installed with <code>pip</code>. Installing everything globally causes version
+conflicts between projects, so each project gets its own <strong>virtual environment</strong>: an isolated
+folder with its own interpreter link and packages.</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 -m venv .venv              # create (once per project)
+source .venv/bin/activate          # activate on macOS/Linux
+.venv\Scripts\activate             # activate on Windows
+pip install requests               # installs only into .venv
+pip freeze &gt; requirements.txt      # record exact versions
+deactivate                         # leave the environment</code></pre>
+<h2 id="vscode">2. Visual Studio Code</h2>
+<p><a href="https://code.visualstudio.com/">VS Code</a> is a free editor that becomes a Python IDE with the
+official <strong>Python</strong> extension (which also installs Pylance for code completion and type
+checking).</p>
+<ul>
+<li><strong>Select the interpreter</strong>: Command Palette (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) →
+<em>Python: Select Interpreter</em> → choose the one inside <code>.venv</code>.</li>
+<li><strong>Run</strong> a file with the ▷ button or in the integrated terminal (<kbd>Ctrl</kbd>+<kbd>`</kbd>).</li>
+<li><strong>Debug</strong>: click left of a line number to set a breakpoint, then press <kbd>F5</kbd>. Execution
+pauses there and you can inspect variables and step line by line.</li>
+<li><strong>Format on save</strong> with an extension such as Black or Ruff keeps style consistent.</li>
+</ul>
+<h2 id="first-program">3. A first program</h2>
+<pre data-lang="python" tabindex="0"><code class="language-python"># hello.py
+name = input("What is your name? ")
+print(f"Hello, {name}! Your name has {len(name)} letters.")</code></pre>
+<p>Run it with <code>python3 hello.py</code>. <code>input</code> always returns a string; <code>print</code>
+writes to the screen; the <code>f"..."</code> prefix creates an <strong>f-string</strong>, in which
+expressions inside braces are evaluated and inserted.</p>
+<h2 id="values-and-types">4. Values, types and variables</h2>
+<p>Every value has a <strong>type</strong> that determines what operations are allowed on it.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Examples</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>int</code></td><td><code>42</code>, <code>-7</code>, <code>0b1010</code></td><td>Arbitrary precision: no overflow</td></tr>
+<tr><td><code>float</code></td><td><code>3.14</code>, <code>1e-9</code></td><td>64-bit IEEE 754; <code>0.1 + 0.2 != 0.3</code></td></tr>
+<tr><td><code>bool</code></td><td><code>True</code>, <code>False</code></td><td>Result of comparisons</td></tr>
+<tr><td><code>str</code></td><td><code>"hi"</code>, <code>'año'</code></td><td>Immutable Unicode text</td></tr>
+<tr><td><code>list</code>, <code>tuple</code>, <code>dict</code>, <code>set</code></td><td><code>[1, 2]</code>, <code>(1, 2)</code>, <code>{"a": 1}</code>, <code>{1, 2}</code></td><td>Collections; lists and dicts are mutable</td></tr>
+<tr><td><code>NoneType</code></td><td><code>None</code></td><td>"No value"</td></tr>
+</tbody></table></div>
+<div class="definition" data-label="Definition">
+<p>A <strong>variable</strong> in Python is a name bound to an object. Assignment <code>x = 5</code> makes the
+name <code>x</code> refer to the integer object <code>5</code>. Variables have no fixed type; the object does
+(Python is <em>dynamically</em> and <em>strongly</em> typed: <code>"3" + 4</code> is an error rather than a
+silent conversion).</p>
+</div>
+<pre data-lang="python" tabindex="0"><code class="language-python">age = int(input("Age: "))      # convert text to int explicitly
+height = 1.68
+print(type(age), type(height)) # &lt;class 'int'&gt; &lt;class 'float'&gt;
+print(7 / 2, 7 // 2, 7 % 2)    # 3.5 3 1   (true division, floor division, remainder)
+print(2 ** 10)                 # 1024
+print(round(0.1 + 0.2, 10) == 0.3)   # True: compare floats with a tolerance</code></pre>
+<h3 id="names">Naming rules</h3>
+<ul>
+<li>Names contain letters, digits and underscores, and cannot start with a digit.</li>
+<li>Names are case-sensitive (<code>total</code> and <code>Total</code> are different).</li>
+<li>By convention use <code>snake_case</code> for variables and functions, <code>CamelCase</code> for classes and
+<code>UPPER_CASE</code> for constants.</li>
+</ul>
+<h2 id="strings">5. Working with strings</h2>
+<pre data-lang="python" tabindex="0"><code class="language-python">s = "Computer Science"
+print(s[0], s[-1])        # C e        indexing (from 0; negative counts from the end)
+print(s[0:8])             # Computer   slicing [start:stop), stop excluded
+print(s.lower(), s.split())        # 'computer science' ['Computer', 'Science']
+print("sci" in s.lower())          # True
+print(f"{3.14159:.2f}")            # 3.14  format with two decimals</code></pre>
+<div class="warning" data-label="Common mistakes">
+<ul>
+<li>Forgetting that <code>input()</code> returns text: <code>input() + 1</code> raises <code>TypeError</code>.</li>
+<li>Using <code>=</code> (assignment) where <code>==</code> (comparison) is meant.</li>
+<li>Mixing tabs and spaces for indentation. Configure the editor to insert four spaces.</li>
+<li>Installing a package in one interpreter and running another: check the interpreter shown in the
+VS Code status bar.</li>
+</ul>
+</div>
+<h2 id="exercises">6. Exercises</h2>
+<div class="exercise" data-label="Exercise 1">
+<p>Write a program that reads a temperature in Celsius and prints it in Fahrenheit with one decimal place
+(\(F = \tfrac{9}{5}C + 32\)).</p>
+<details><summary>Solution</summary>
+<pre data-lang="python" tabindex="0"><code class="language-python">c = float(input("Celsius: "))
+print(f"{c * 9 / 5 + 32:.1f} °F")</code></pre></details>
+</div>
+<div class="exercise" data-label="Exercise 2">
+<p>Predict the output of <code>print(10 // 3, -10 // 3, 10 % -3)</code> and check it in the REPL.</p>
+<details><summary>Solution</summary>
+<p><code>3 -4 -2</code>. Floor division rounds towards negative infinity, and the remainder takes the sign
+of the divisor so that <code>a == (a // b) * b + a % b</code> always holds.</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/tutorial/">The Python Tutorial</a>, sections 1–3.</li>
+<li><a href="https://docs.python.org/3/library/venv.html">venv — Creation of virtual environments</a>.</li>
+<li>Microsoft. <a href="https://code.visualstudio.com/docs/python/python-tutorial">Getting started with Python in VS Code</a>.</li>
+<li>Goldberg, D. What every computer scientist should know about floating-point arithmetic. <em>ACM Computing Surveys</em> 23(1), 1991.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Foundations_of_Computing.html" rel="prev"><small>← Previous</small><span>History and Foundations of Computing</span></a><a class="next" href="Control_Flow_and_Functions.html" rel="next"><small>Next →</small><span>Control Flow and Functions</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#python-installation">1. Installing Python</a><ol><li><a href="#virtual-environments">Virtual environments and packages</a></li></ol></li><li><a href="#vscode">2. Visual Studio Code</a></li><li><a href="#first-program">3. A first program</a></li><li><a href="#values-and-types">4. Values, types and variables</a><ol><li><a href="#names">Naming rules</a></li></ol></li><li><a href="#strings">5. Working with strings</a></li><li><a href="#exercises">6. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

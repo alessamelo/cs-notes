@@ -1,70 +1,31 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Machine Learning — Data Preprocessing and Handling</title>
-<style>
-    .diagram {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        margin: 20px 0;
-    }
-    .diagram-row {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-    .diagram-box {
-        border: 1px solid #888;
-        border-radius: 6px;
-        padding: 12px 16px;
-        text-align: center;
-    }
-    .diagram-arrow {
-        font-size: 20px;
-        text-align: center;
-    }
-    .diagram-note {
-        font-size: 0.9em;
-        text-align: center;
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Missing values, scaling, encoding and train/test leakage.">
+    <title>Data Preprocessing and Handling · Machine Learning · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Machine Learning</a></li><li aria-current="page">Data Preprocessing and Handling</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
 <header class="page-header">
-<h1>Machine Learning — Data Preprocessing and Handling</h1>
+    <p class="kicker">Machine Learning · Unit 1: Data and Model Fundamentals</p>
+    <h1>Data Preprocessing and Handling</h1>
+    <p class="lede">Missing values, scaling, encoding and train/test leakage.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 1.1</span></div>
 </header>
-<main>
-<a href="../index.html">← Back to course notes</a>
-<div class="page-layout">
-<aside class="contents">
-<h3>Contents</h3>
-<a href="#introduction">1. Data Preprocessing</a>
-<a href="#splitting">2. Dataset Splitting</a>
-<a href="#shuffle">3. Shuffle vs. Stratify</a>
-<a href="#pipeline">4. Machine Learning Pipelines</a>
-<a href="#missing">5. Missing Values</a>
-<a href="#scaling">6. Feature Scaling</a>
-<a href="#imbalance">7. Class Imbalance</a>
-<a href="#under">8. Undersampling</a>
-<a href="#over">9. Oversampling</a>
-<a href="#smote">10. SMOTE</a>
-<a href="#gan">11. Generative Adversarial Networks</a>
-<a href="#evaluation">12. Model Evaluation</a>
-<a href="#confusion">13. Confusion Matrix</a>
-<a href="#workflow">14. Complete Preprocessing Workflow</a>
-</aside>
-
-<div class="notes-content">
-
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <section id="introduction">
 <h2>1. Data Preprocessing</h2>
 <p><strong>Data preprocessing</strong> is the process of transforming raw data into a suitable format for machine learning algorithms.</p>
@@ -78,7 +39,7 @@
 <li>Imbalanced classes.</li>
 </ul>
 <p>Preprocessing prepares the data before model training and helps ensure that the model learns meaningful patterns.</p>
-<h3>Common preprocessing operations</h3>
+<h3 id="common-preprocessing-operations">Common preprocessing operations</h3>
 <ol>
 <li>Inspect and understand the dataset.</li>
 <li>Handle missing values.</li>
@@ -88,28 +49,27 @@
 <li>Handle class imbalance if necessary.</li>
 </ol>
 </section>
-
 <section id="splitting">
 <h2>2. Dataset Splitting</h2>
 <p>Dataset splitting divides observations into different subsets for training and evaluating a machine learning model.</p>
-<h3>Training Set</h3>
+<h3 id="training-set">Training Set</h3>
 <p>Used to train the model. The algorithm learns its parameters from this data.</p>
-<h3>Validation Set</h3>
+<h3 id="validation-set">Validation Set</h3>
 <p>Used to evaluate intermediate models and select hyperparameters, architectures, or other configurations.</p>
-<h3>Test Set</h3>
+<h3 id="test-set">Test Set</h3>
 <p>Used for the final evaluation of the selected model. It should remain independent and untouched during model development.</p>
-<h3>Example: 80/20 Split</h3>
+<h3 id="example-8020-split">Example: 80/20 Split</h3>
 <p>A common approach is to use 80% of the data for training and 20% for testing.</p>
 <div class="diagram">
-    <div class="diagram-box">Complete Dataset — 100%</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-row">
-        <div class="diagram-box">Training — 80%</div>
-        <div class="diagram-box">Testing — 20%</div>
-    </div>
+<div class="diagram-box">Complete Dataset — 100%</div>
+<div class="diagram-arrow">↓</div>
+<div class="diagram-row">
+<div class="diagram-box">Training — 80%</div>
+<div class="diagram-box">Testing — 20%</div>
+</div>
 </div>
 <p>For more complex experiments, the training portion can be divided further into training and validation subsets.</p>
-<pre><code>from sklearn.model_selection import train_test_split
+<pre tabindex="0"><code>from sklearn.model_selection import train_test_split
 
 X_train, X_test, y_train, y_test = train_test_split(
     X, y,
@@ -118,35 +78,34 @@ X_train, X_test, y_train, y_test = train_test_split(
 )</code></pre>
 <p><code>random_state</code> makes the random split reproducible.</p>
 </section>
-
 <section id="shuffle">
 <h2>3. Shuffle vs. Stratify</h2>
-<h3>Shuffle</h3>
+<h3 id="shuffle-2">Shuffle</h3>
 <p><strong>Shuffle</strong> randomly changes the order of observations before splitting the dataset.</p>
 <p>This helps prevent the split from depending on the original ordering of the data.</p>
-<pre><code>train_test_split(
+<pre tabindex="0"><code>train_test_split(
     X, y,
     test_size=0.2,
     shuffle=True,
     random_state=42
 )</code></pre>
-<h3>Stratify</h3>
+<h3 id="stratify">Stratify</h3>
 <p><strong>Stratified splitting</strong> attempts to preserve the relative proportions of each class in the training and test sets.</p>
 <p>It is particularly useful for classification problems, especially when the classes are imbalanced.</p>
-<pre><code>train_test_split(
+<pre tabindex="0"><code>train_test_split(
     X, y,
     test_size=0.2,
     stratify=y,
     random_state=42
 )</code></pre>
-<h3>Example</h3>
+<h3 id="example">Example</h3>
 <p>Suppose a classification dataset contains:</p>
 <ul>
 <li>90% observations from Class A.</li>
 <li>10% observations from Class B.</li>
 </ul>
 <p>With stratification, both training and test sets will approximately preserve this distribution.</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Dataset</th><th>Class A</th><th>Class B</th></tr>
 </thead>
@@ -155,17 +114,16 @@ X_train, X_test, y_train, y_test = train_test_split(
 <tr><td>Training</td><td>90%</td><td>10%</td></tr>
 <tr><td>Testing</td><td>90%</td><td>10%</td></tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Important:</strong> In scikit-learn, setting <code>stratify=y</code> performs a stratified split and shuffles by default when <code>shuffle=True</code>. Stratification is not simply another name for shuffling: it controls how class proportions are preserved.</p>
 <p>Stratification is generally not used for ordinary regression targets, although specialized approaches exist for stratifying continuous targets by bins.</p>
 </section>
-
 <section id="pipeline">
 <h2>4. Machine Learning Pipelines</h2>
 <p>A <strong>Pipeline</strong> is a sequence of data transformations and, optionally, a final machine learning estimator.</p>
 <p>Each step receives the output of the previous step.</p>
-<h3>Example: Imputation and Scaling</h3>
-<pre><code>from sklearn.pipeline import Pipeline
+<h3 id="example-imputation-and-scaling">Example: Imputation and Scaling</h3>
+<pre tabindex="0"><code>from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import RobustScaler
 
@@ -173,13 +131,13 @@ pipeline = Pipeline([
     ("imputer", SimpleImputer(strategy="median")),
     ("scaler", RobustScaler())
 ])</code></pre>
-<h3>Pipeline Components</h3>
+<h3 id="pipeline-components">Pipeline Components</h3>
 <ul>
 <li><strong>SimpleImputer:</strong> Replaces missing values using a selected strategy, such as mean, median, or most frequent value.</li>
 <li><strong>RobustScaler:</strong> Scales numerical features using statistics that are less sensitive to outliers, specifically the median and interquartile range.</li>
 </ul>
-<h3>Pipeline with a Model</h3>
-<pre><code>from sklearn.pipeline import Pipeline
+<h3 id="pipeline-with-a-model">Pipeline with a Model</h3>
+<pre tabindex="0"><code>from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
@@ -193,7 +151,7 @@ pipeline = Pipeline([
 pipeline.fit(X_train, y_train)
 
 y_pred = pipeline.predict(X_test)</code></pre>
-<h3>Advantages</h3>
+<h3 id="advantages">Advantages</h3>
 <ol>
 <li>Applies consistent preprocessing during training and prediction.</li>
 <li>Reduces repetitive code.</li>
@@ -201,26 +159,25 @@ y_pred = pipeline.predict(X_test)</code></pre>
 <li>Allows transformations and models to be combined.</li>
 <li>Helps prevent data leakage when used correctly with train/test splitting and cross-validation.</li>
 </ol>
-<h3>How Does a Pipeline Work?</h3>
+<h3 id="how-does-a-pipeline-work">How Does a Pipeline Work?</h3>
 <div class="diagram">
-    <div class="diagram-box">Raw Training Data</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-box">Missing Value Imputation</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-box">Feature Scaling</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-box">Machine Learning Model</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-box">Predictions</div>
+<div class="diagram-box">Raw Training Data</div>
+<div class="diagram-arrow">↓</div>
+<div class="diagram-box">Missing Value Imputation</div>
+<div class="diagram-arrow">↓</div>
+<div class="diagram-box">Feature Scaling</div>
+<div class="diagram-arrow">↓</div>
+<div class="diagram-box">Machine Learning Model</div>
+<div class="diagram-arrow">↓</div>
+<div class="diagram-box">Predictions</div>
 </div>
 <p>During <code>fit()</code>, each transformation learns the necessary statistics from the training data. During <code>predict()</code>, the same learned transformations are applied to new data without fitting them again.</p>
 </section>
-
 <section id="missing">
 <h2>5. Handling Missing Values</h2>
 <p>Missing values occur when some observations do not contain information for a particular feature.</p>
 <p>Common strategies include:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Strategy</th><th>Description</th></tr>
 </thead>
@@ -231,9 +188,9 @@ y_pred = pipeline.predict(X_test)</code></pre>
 <tr><td>Constant</td><td>Replaces missing values with a specified value.</td></tr>
 <tr><td>Removal</td><td>Deletes rows or columns with missing values.</td></tr>
 </tbody>
-</table>
-<h3>Using SimpleImputer</h3>
-<pre><code>from sklearn.impute import SimpleImputer
+</table></div>
+<h3 id="using-simpleimputer">Using SimpleImputer</h3>
+<pre tabindex="0"><code>from sklearn.impute import SimpleImputer
 
 imputer = SimpleImputer(strategy="median")
 
@@ -241,12 +198,11 @@ X_train_imputed = imputer.fit_transform(X_train)
 X_test_imputed = imputer.transform(X_test)</code></pre>
 <p><strong>Important:</strong> Fit the imputer only on training data. Applying <code>fit_transform()</code> to the test set independently would calculate statistics using information from the test data.</p>
 </section>
-
 <section id="scaling">
 <h2>6. Feature Scaling</h2>
 <p>Feature scaling transforms numerical variables to comparable scales.</p>
 <p>It is important for algorithms that depend on distances, gradients, or feature magnitudes.</p>
-<h3>Standardization</h3>
+<h3 id="standardization">Standardization</h3>
 <p>Transforms values using the feature mean and standard deviation.</p>
 <p><code>z = (x - μ) / σ</code></p>
 <ul>
@@ -254,34 +210,33 @@ X_test_imputed = imputer.transform(X_test)</code></pre>
 <li>σ: Standard deviation of the feature.</li>
 </ul>
 <p>Common implementation:</p>
-<pre><code>from sklearn.preprocessing import StandardScaler
+<pre tabindex="0"><code>from sklearn.preprocessing import StandardScaler
 
 scaler = StandardScaler()
 X_train_scaled = scaler.fit_transform(X_train)
 X_test_scaled = scaler.transform(X_test)</code></pre>
-<h3>Robust Scaling</h3>
+<h3 id="robust-scaling">Robust Scaling</h3>
 <p>Uses the median and interquartile range (IQR), making it less sensitive to extreme values.</p>
 <p><code>x_scaled = (x - median) / IQR</code></p>
-<pre><code>from sklearn.preprocessing import RobustScaler
+<pre tabindex="0"><code>from sklearn.preprocessing import RobustScaler
 
 scaler = RobustScaler()
 X_train_scaled = scaler.fit_transform(X_train)
 X_test_scaled = scaler.transform(X_test)</code></pre>
-<h3>Min-Max Scaling</h3>
+<h3 id="min-max-scaling">Min-Max Scaling</h3>
 <p>Transforms values into a specified range, commonly [0, 1].</p>
 <p><code>x_scaled = (x - x_min) / (x_max - x_min)</code></p>
-<pre><code>from sklearn.preprocessing import MinMaxScaler
+<pre tabindex="0"><code>from sklearn.preprocessing import MinMaxScaler
 
 scaler = MinMaxScaler()
 X_train_scaled = scaler.fit_transform(X_train)
 X_test_scaled = scaler.transform(X_test)</code></pre>
 <p><strong>Note:</strong> Scaling is not necessary for every algorithm. Decision trees and random forests, for example, generally do not require feature scaling.</p>
 </section>
-
 <section id="imbalance">
 <h2>7. Handling Imbalanced Classes</h2>
 <p>A classification dataset is <strong>imbalanced</strong> when some classes contain significantly more observations than others.</p>
-<h3>Example</h3>
+<h3 id="example-2">Example</h3>
 <p>Consider a dataset containing 1,000 observations:</p>
 <ul>
 <li>Class 0: 900 observations (90%).</li>
@@ -289,7 +244,7 @@ X_test_scaled = scaler.transform(X_test)</code></pre>
 </ul>
 <p>A model that predicts Class 0 for every observation achieves 90% accuracy but completely fails to identify Class 1.</p>
 <p>This demonstrates why accuracy alone can be misleading when classes are imbalanced.</p>
-<h3>Common Solutions</h3>
+<h3 id="common-solutions">Common Solutions</h3>
 <ul>
 <li>Undersampling.</li>
 <li>Oversampling.</li>
@@ -298,11 +253,10 @@ X_test_scaled = scaler.transform(X_test)</code></pre>
 <li>Appropriate evaluation metrics, such as precision, recall, and F1-score.</li>
 </ul>
 </section>
-
 <section id="under">
 <h2>8. Undersampling</h2>
 <p><strong>Undersampling</strong> reduces the number of observations in the majority class to make the class distribution more balanced.</p>
-<h3>Example</h3>
+<h3 id="example-3">Example</h3>
 <p>Original dataset:</p>
 <ul>
 <li>Class 0: 900 observations.</li>
@@ -313,25 +267,24 @@ X_test_scaled = scaler.transform(X_test)</code></pre>
 <li>Class 0: 100 observations.</li>
 <li>Class 1: 100 observations.</li>
 </ul>
-<h3>Advantages</h3>
+<h3 id="advantages-2">Advantages</h3>
 <ul>
 <li>Reduces dataset size.</li>
 <li>Can reduce training time.</li>
 <li>Can help the model pay more attention to the minority class.</li>
 </ul>
-<h3>Disadvantages</h3>
+<h3 id="disadvantages">Disadvantages</h3>
 <ul>
 <li>Discards potentially useful observations.</li>
 <li>May remove important information about the majority class.</li>
 </ul>
 </section>
-
 <section id="over">
 <h2>9. Oversampling</h2>
 <p><strong>Oversampling</strong> increases the number of observations in the minority class to reduce the difference between class frequencies.</p>
-<h3>Random Oversampling</h3>
+<h3 id="random-oversampling">Random Oversampling</h3>
 <p>Duplicates existing minority-class observations.</p>
-<h3>Example</h3>
+<h3 id="example-4">Example</h3>
 <p>Original dataset:</p>
 <ul>
 <li>Class 0: 900 observations.</li>
@@ -342,22 +295,21 @@ X_test_scaled = scaler.transform(X_test)</code></pre>
 <li>Class 0: 900 observations.</li>
 <li>Class 1: 900 observations.</li>
 </ul>
-<h3>Advantages</h3>
+<h3 id="advantages-3">Advantages</h3>
 <ul>
 <li>Preserves all original majority-class observations.</li>
 <li>Does not discard minority-class observations.</li>
 </ul>
-<h3>Disadvantages</h3>
+<h3 id="disadvantages-2">Disadvantages</h3>
 <ul>
 <li>Duplicates can increase overfitting.</li>
 <li>Increases the effective training dataset size.</li>
 </ul>
 </section>
-
 <section id="smote">
 <h2>10. SMOTE — Synthetic Minority Over-sampling Technique</h2>
 <p><strong>SMOTE</strong> is an oversampling technique that generates synthetic observations for the minority class instead of simply duplicating existing samples.</p>
-<h3>How Does SMOTE Work?</h3>
+<h3 id="how-does-smote-work">How Does SMOTE Work?</h3>
 <ol>
 <li>Select an observation from the minority class.</li>
 <li>Find its nearest neighbors within the minority class.</li>
@@ -372,8 +324,8 @@ X_test_scaled = scaler.transform(X_test)</code></pre>
 <li><strong>x_neighbor:</strong> One of its minority-class nearest neighbors.</li>
 <li><strong>λ:</strong> Random value between 0 and 1.</li>
 </ul>
-<h3>Using SMOTE</h3>
-<pre><code>from imblearn.over_sampling import SMOTE
+<h3 id="using-smote">Using SMOTE</h3>
+<pre tabindex="0"><code>from imblearn.over_sampling import SMOTE
 
 smote = SMOTE(random_state=42)
 
@@ -381,7 +333,7 @@ X_train_resampled, y_train_resampled = smote.fit_resample(
     X_train,
     y_train
 )</code></pre>
-<h3>Important Considerations</h3>
+<h3 id="important-considerations">Important Considerations</h3>
 <ul>
 <li>SMOTE is not restricted to binary classification; it can also be used in multiclass classification.</li>
 <li>It works with numerical feature representations and uses nearest-neighbor distances.</li>
@@ -389,8 +341,8 @@ X_train_resampled, y_train_resampled = smote.fit_resample(
 <li>Scaling may be important before applying SMOTE because it relies on distances.</li>
 <li>It should only be applied to training data, never to the validation or test sets.</li>
 </ul>
-<h3>SMOTE Inside a Pipeline</h3>
-<pre><code>from imblearn.pipeline import Pipeline
+<h3 id="smote-inside-a-pipeline">SMOTE Inside a Pipeline</h3>
+<pre tabindex="0"><code>from imblearn.pipeline import Pipeline
 from imblearn.over_sampling import SMOTE
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
@@ -405,15 +357,14 @@ pipeline.fit(X_train, y_train)
 y_pred = pipeline.predict(X_test)</code></pre>
 <p>Using an imbalanced-learn pipeline ensures that SMOTE is applied during training and not during prediction. It also allows SMOTE to be applied separately within each training fold during cross-validation.</p>
 </section>
-
 <section id="gan">
 <h2>11. Generative Adversarial Networks (GANs)</h2>
 <p><strong>Generative Adversarial Networks (GANs)</strong> are generative models composed of two neural networks trained in competition.</p>
-<h3>Generator</h3>
+<h3 id="generator">Generator</h3>
 <p>The Generator creates synthetic data from a random noise vector sampled from a latent distribution.</p>
-<h3>Discriminator</h3>
+<h3 id="discriminator">Discriminator</h3>
 <p>The Discriminator attempts to distinguish real training observations from synthetic observations generated by the Generator.</p>
-<h3>How GANs Work</h3>
+<h3 id="how-gans-work">How GANs Work</h3>
 <ol>
 <li>The Generator receives random noise.</li>
 <li>It generates synthetic observations.</li>
@@ -423,17 +374,17 @@ y_pred = pipeline.predict(X_test)</code></pre>
 <li>Both networks continue training in an adversarial process.</li>
 </ol>
 <div class="diagram">
-    <div class="diagram-box">Random Noise (Latent Vector)</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-box">Generator</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-box">Synthetic Data</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-box">Discriminator ← Real Data</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-box">Real or Synthetic Prediction</div>
+<div class="diagram-box">Random Noise (Latent Vector)</div>
+<div class="diagram-arrow">↓</div>
+<div class="diagram-box">Generator</div>
+<div class="diagram-arrow">↓</div>
+<div class="diagram-box">Synthetic Data</div>
+<div class="diagram-arrow">↓</div>
+<div class="diagram-box">Discriminator ← Real Data</div>
+<div class="diagram-arrow">↓</div>
+<div class="diagram-box">Real or Synthetic Prediction</div>
 </div>
-<h3>Applications</h3>
+<h3 id="applications">Applications</h3>
 <ul>
 <li>Image generation.</li>
 <li>Image-to-image translation.</li>
@@ -443,7 +394,6 @@ y_pred = pipeline.predict(X_test)</code></pre>
 </ul>
 <p><strong>GANs and class imbalance:</strong> GANs can be trained to generate synthetic minority-class observations. However, this requires careful training and validation. They are more complex than conventional oversampling techniques and do not automatically guarantee realistic or useful samples.</p>
 </section>
-
 <section id="evaluation">
 <h2>12. Model Evaluation</h2>
 <p>After training a model, its predictions must be evaluated to determine how well it performs on unseen data.</p>
@@ -456,12 +406,11 @@ y_pred = pipeline.predict(X_test)</code></pre>
 </ul>
 <p>When classes are imbalanced, precision, recall, and F1-score can provide more useful information than accuracy alone.</p>
 </section>
-
 <section id="confusion">
 <h2>13. Confusion Matrix</h2>
 <p>A <strong>Confusion Matrix</strong> is a table used to evaluate classification models by comparing actual classes with predicted classes.</p>
 <p>For binary classification, it contains four possible outcomes:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th></th><th>Predicted Positive</th><th>Predicted Negative</th></tr>
 </thead>
@@ -469,19 +418,19 @@ y_pred = pipeline.predict(X_test)</code></pre>
 <tr><th>Actual Positive</th><td>True Positive (TP)</td><td>False Negative (FN)</td></tr>
 <tr><th>Actual Negative</th><td>False Positive (FP)</td><td>True Negative (TN)</td></tr>
 </tbody>
-</table>
-<h3>Understanding the Values</h3>
+</table></div>
+<h3 id="understanding-the-values">Understanding the Values</h3>
 <ul>
 <li><strong>True Positive (TP):</strong> The model correctly predicts the positive class.</li>
 <li><strong>True Negative (TN):</strong> The model correctly predicts the negative class.</li>
 <li><strong>False Positive (FP):</strong> The model predicts positive when the actual class is negative.</li>
 <li><strong>False Negative (FN):</strong> The model predicts negative when the actual class is positive.</li>
 </ul>
-<h3>Interpreting the Matrix</h3>
+<h3 id="interpreting-the-matrix">Interpreting the Matrix</h3>
 <p>In the conventional confusion matrix, correct predictions appear on the main diagonal (top-left to bottom-right). Incorrect predictions appear outside the diagonal.</p>
 <p>Higher diagonal values generally indicate more correct predictions, but the matrix must be interpreted in relation to the number of observations in each class.</p>
-<h3>Example</h3>
-<table>
+<h3 id="example-5">Example</h3>
+<div class="table-wrap"><table>
 <thead>
 <tr><th></th><th>Predicted 0</th><th>Predicted 1</th></tr>
 </thead>
@@ -489,7 +438,7 @@ y_pred = pipeline.predict(X_test)</code></pre>
 <tr><th>Actual 0</th><td>85</td><td>15</td></tr>
 <tr><th>Actual 1</th><td>10</td><td>90</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>In this example:</p>
 <ul>
 <li>TN = 85</li>
@@ -497,7 +446,7 @@ y_pred = pipeline.predict(X_test)</code></pre>
 <li>FN = 10</li>
 <li>TP = 90</li>
 </ul>
-<h3>Calculating Metrics</h3>
+<h3 id="calculating-metrics">Calculating Metrics</h3>
 <p><strong>Accuracy</strong></p>
 <p><code>(TP + TN) / (TP + TN + FP + FN)</code></p>
 <p><strong>Precision</strong></p>
@@ -506,8 +455,8 @@ y_pred = pipeline.predict(X_test)</code></pre>
 <p><code>TP / (TP + FN)</code></p>
 <p><strong>F1-score</strong></p>
 <p><code>2 × (Precision × Recall) / (Precision + Recall)</code></p>
-<h3>Using scikit-learn</h3>
-<pre><code>from sklearn.metrics import confusion_matrix
+<h3 id="using-scikit-learn">Using scikit-learn</h3>
+<pre tabindex="0"><code>from sklearn.metrics import confusion_matrix
 from sklearn.metrics import classification_report
 
 cm = confusion_matrix(y_test, y_pred)
@@ -516,7 +465,6 @@ print(cm)
 print(classification_report(y_test, y_pred))</code></pre>
 <p>For multiclass classification, the confusion matrix contains one row and one column for each class. Its diagonal represents correct classifications.</p>
 </section>
-
 <section id="workflow">
 <h2>14. Complete Preprocessing Workflow</h2>
 <p>A reliable machine learning workflow should prevent information from the test set from influencing training.</p>
@@ -531,8 +479,8 @@ print(classification_report(y_test, y_pred))</code></pre>
 <li>Train the model.</li>
 <li>Evaluate the final model on the untouched test set.</li>
 </ol>
-<h3>Example: Classification Pipeline with SMOTE</h3>
-<pre><code>from sklearn.model_selection import train_test_split
+<h3 id="example-classification-pipeline-with-smote">Example: Classification Pipeline with SMOTE</h3>
+<pre tabindex="0"><code>from sklearn.model_selection import train_test_split
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
@@ -560,7 +508,7 @@ y_pred = pipeline.predict(X_test)
 
 print(classification_report(y_test, y_pred))</code></pre>
 <p>This example assumes that all input features are numerical. If the dataset contains categorical features, they should be encoded using an appropriate preprocessing step before applying SMOTE.</p>
-<h3>Important: Data Leakage</h3>
+<h3 id="important-data-leakage">Important: Data Leakage</h3>
 <p><strong>Data leakage</strong> occurs when information from outside the training data improperly influences model training.</p>
 <p>Examples include:</p>
 <ul>
@@ -571,9 +519,8 @@ print(classification_report(y_test, y_pred))</code></pre>
 </ul>
 <p>To prevent leakage, split the data first and fit preprocessing transformations only on training data. Use pipelines to apply the same learned transformations consistently.</p>
 </section>
-
 <section>
-<h2>Key Takeaways</h2>
+<h2 id="key-takeaways">Key Takeaways</h2>
 <ul>
 <li>Preprocessing prepares raw data for machine learning algorithms.</li>
 <li>Shuffle randomizes observation order, while stratification preserves class proportions during splitting.</li>
@@ -586,9 +533,14 @@ print(classification_report(y_test, y_pred))</code></pre>
 <li>Preprocessing and resampling must be performed without using information from the test set.</li>
 </ul>
 </section>
-
-</div>
-</div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="next" href="Regularization.html" rel="next"><small>Next →</small><span>Regularization and Model Evaluation</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction">1. Data Preprocessing</a></li><li><a href="#splitting">2. Dataset Splitting</a></li><li><a href="#shuffle">3. Shuffle vs. Stratify</a></li><li><a href="#pipeline">4. Machine Learning Pipelines</a></li><li><a href="#missing">5. Handling Missing Values</a></li><li><a href="#scaling">6. Feature Scaling</a></li><li><a href="#imbalance">7. Handling Imbalanced Classes</a></li><li><a href="#under">8. Undersampling</a></li><li><a href="#over">9. Oversampling</a></li><li><a href="#smote">10. SMOTE — Synthetic Minority Over-sampling Technique</a></li><li><a href="#gan">11. Generative Adversarial Networks (GANs)</a></li><li><a href="#evaluation">12. Model Evaluation</a></li><li><a href="#confusion">13. Confusion Matrix</a></li><li><a href="#workflow">14. Complete Preprocessing Workflow</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

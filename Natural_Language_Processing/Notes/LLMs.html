@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Training stages, scaling, context windows, decoding, open vs. commercial models and local inference.">
+    <title>Large Language Models · Natural Language Processing · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Natural Language Processing</a></li><li aria-current="page">Large Language Models</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Natural Language Processing · Unit 7: Large Language Models and Retrieval</p>
+    <h1>Large Language Models</h1>
+    <p class="lede">Training stages, scaling, context windows, decoding, open vs. commercial models and local inference.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 7.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Large language models (LLMs) are decoder-only Transformers with billions of parameters, trained on
+trillions of tokens and then adapted to follow instructions. This note covers how they are built and
+trained, what scaling laws say, context windows and decoding, their failure modes and evaluation, and the
+practical landscape of open, free and commercial models, including running models locally. Prompt design
+and reasoning strategies are treated in the Intelligent Agents course
+(<a href="../../Intelligent_Agents/Unit_04/Prompting_Engineering.html">prompt engineering</a>,
+<a href="../../Intelligent_Agents/Unit_04/Implicit_and_Explicit_Reasoning.html">reasoning in LLMs</a>).</p>
+<h2 id="architecture">1. Architecture</h2>
+<p>Almost all current LLMs are stacks of <a href="Transformers.html">Transformer decoder blocks</a> with causal
+self-attention, trained to predict the next token. Typical modern refinements: pre-layer normalisation
+(RMSNorm), SwiGLU feed-forward layers, rotary position embeddings, grouped-query attention (fewer key/value
+heads, smaller KV cache), and in some models <strong>mixture-of-experts</strong> layers, where a router activates
+only a few of many feed-forward "experts" per token, so total parameters grow without a proportional
+increase in compute per token.</p>
+<h2 id="training">2. Training stages</h2>
+<div class="flow">
+<div class="entity"><strong>Pre-training</strong><small>next-token prediction on web, books, code</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Supervised fine-tuning</strong><small>instruction–response examples</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Preference alignment</strong><small>RLHF, DPO; safety training</small></div>
+</div>
+<ul>
+<li><strong>Pre-training</strong> minimises cross-entropy \(-\sum_t \log P_\theta(x_t \mid x_{&lt;t})\) over a filtered,
+deduplicated corpus. It produces a <em>base model</em> that continues text but does not reliably follow
+instructions.</li>
+<li><strong>Supervised fine-tuning</strong> (instruction tuning) trains on curated prompts and ideal answers.</li>
+<li><strong>Alignment</strong>: in RLHF, humans rank several answers, a reward model is trained on the rankings,
+and the LLM is optimised against it with reinforcement learning (PPO); DPO optimises directly on preference
+pairs without a separate reward model. Newer "reasoning" models are additionally trained with
+reinforcement learning on tasks with verifiable answers (maths, code), which encourages long chains of
+thought.</li>
+</ul>
+<h2 id="scaling">3. Parameters, scaling laws and compute</h2>
+<p>Kaplan et al. (2020) found that test loss falls as a smooth power law in model size, data and compute.
+Hoffmann et al. (2022, "Chinchilla") showed that for a fixed compute budget, parameters \(N\) and training
+tokens \(D\) should grow together, roughly \(D \approx 20N\) tokens. Training compute is approximately</p>
+<div class="formula">\[ C \approx 6\,N\,D \ \text{FLOPs} \]</div>
+<p>For example, a 7-billion-parameter model trained on 2 trillion tokens needs about
+\(6 \times 7\times10^9 \times 2\times10^{12} \approx 8.4\times10^{22}\) FLOPs. Scaling laws are empirical fits,
+valid within the ranges studied; they predict loss, not specific abilities. Many current models are trained
+far beyond the Chinchilla ratio because smaller, longer-trained models are cheaper to <em>serve</em>.</p>
+<h2 id="context-window">4. Context windows and tokens</h2>
+<ul>
+<li>Models see text as <strong>tokens</strong> (subword pieces). In English one token is roughly ¾ of a word;
+other languages, including Spanish, and code often need more tokens per word.</li>
+<li>The <strong>context window</strong> is the maximum number of tokens (prompt plus output) the model can
+attend to; current models range from about 8k to over a million tokens. Everything the model "knows" about
+a conversation must fit in it; there is no memory between calls unless the application provides it.</li>
+<li>Long contexts are expensive (attention cost and KV-cache memory grow with length) and models use
+information in the middle of very long prompts less reliably ("lost in the middle"), which is one reason to
+use <a href="Semantic_Search_and_RAG.html">retrieval</a>.</li>
+</ul>
+<h2 id="sampling">5. Decoding: temperature, top-k and top-p</h2>
+<p>At each step the model outputs logits \(z_i\) over the vocabulary. Sampling turns them into a token:</p>
+<div class="formula">\[ P(i) = \frac{e^{z_i/T}}{\sum_j e^{z_j/T}} \]</div>
+<ul>
+<li><strong>Temperature</strong> \(T\): \(T \to 0\) approaches greedy decoding (deterministic, can be repetitive);
+\(T &gt; 1\) flattens the distribution (more diverse, more errors).</li>
+<li><strong>Top-k</strong>: sample only among the \(k\) most likely tokens.</li>
+<li><strong>Top-p</strong> (nucleus): sample among the smallest set of tokens whose cumulative probability
+reaches \(p\), so the candidate set adapts to how confident the model is.</li>
+</ul>
+<p>Use low temperature for extraction, classification and code; higher for brainstorming. Even at
+temperature 0, outputs are not always perfectly reproducible on GPU servers.</p>
+<h2 id="hallucinations">6. Hallucinations and limitations</h2>
+<ul>
+<li><strong>Hallucination</strong>: fluent, confident output that is false or unsupported (invented citations,
+wrong facts). Next-token training rewards plausible text, not verified truth.</li>
+<li><strong>Knowledge cut-off</strong>: the model does not know events after its training data.</li>
+<li>Arithmetic, counting characters and exact recall of rare facts are unreliable without tools.</li>
+<li>Sensitivity to prompt wording and the order of examples.</li>
+</ul>
+<p>Mitigations: grounding answers in retrieved documents with citations, tool use (calculators, code
+execution, search), asking the model to abstain when unsure, and verification by people for high-stakes
+use.</p>
+<h2 id="evaluation">7. Evaluating LLMs</h2>
+<ul>
+<li><strong>Benchmarks</strong>: multiple-choice knowledge (MMLU), maths (GSM8K, MATH), code (HumanEval,
+SWE-bench), reasoning and long-context suites. Scores can be inflated by <em>contamination</em> (test questions
+present in training data) and saturate quickly.</li>
+<li><strong>Human evaluation</strong> and pairwise preference arenas (Chatbot Arena) capture helpfulness but are
+costly and subjective.</li>
+<li><strong>LLM-as-a-judge</strong>: a strong model grades outputs against a rubric; cheap but biased towards
+longer answers and its own style.</li>
+<li>For an application, build a task-specific test set from real cases and measure accuracy, faithfulness to
+sources, latency and cost.</li>
+</ul>
+<h2 id="safety">8. Safety, bias and responsible use</h2>
+<p>LLMs can reproduce social biases from their data, generate harmful or private information, and be
+manipulated by <strong>prompt injection</strong> (instructions hidden in a web page or document that the model
+then follows). Responsible deployment includes data and model documentation, red-teaming, content filters,
+least-privilege access for tools, human oversight for consequential decisions, and compliance with data
+protection law.</p>
+<h2 id="model-ecosystem">9. Open, open-weight and commercial models</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Category</th><th>What you get</th><th>Examples (2024–2026)</th></tr></thead>
+<tbody>
+<tr><td>Open source (in the OSI sense)</td><td>Weights, code and training data/recipe under an open licence</td><td>OLMo, Pythia</td></tr>
+<tr><td>Open-weight</td><td>Downloadable weights; licence may restrict use; data not released</td><td>LLaMA, Mistral, Qwen, Gemma, DeepSeek</td></tr>
+<tr><td>Commercial API</td><td>Access through a paid API (often with a free tier); weights not available</td><td>GPT (OpenAI), Claude (Anthropic), Gemini (Google)</td></tr>
+</tbody></table></div>
+<p>Model names and rankings change every few months; check the providers' documentation for current
+offerings and prices.</p>
+<h3 id="local-models">Running models locally and quantisation</h3>
+<p>Memory for the weights is roughly parameters × bytes per parameter:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Precision</th><th>Bytes per parameter</th><th>7B model</th><th>70B model</th></tr></thead>
+<tbody>
+<tr><td>FP16 / BF16</td><td>2</td><td>≈ 14 GB</td><td>≈ 140 GB</td></tr>
+<tr><td>INT8</td><td>1</td><td>≈ 7 GB</td><td>≈ 70 GB</td></tr>
+<tr><td>INT4 (e.g. GGUF Q4)</td><td>≈ 0.5</td><td>≈ 4 GB</td><td>≈ 35–40 GB</td></tr>
+</tbody></table></div>
+<p>Add memory for the KV cache, which grows with context length. <strong>Quantisation</strong> stores weights in
+fewer bits with a small quality loss (usually modest at 8 bits, more noticeable at 4 bits and below for small
+models). Runtimes: <strong>Ollama</strong> and llama.cpp (CPU, Apple Silicon and consumer GPUs), vLLM for
+high-throughput GPU serving.</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">ollama pull llama3.2:3b          # download a quantised model
+ollama run llama3.2:3b "Explain TF-IDF in two sentences."
+curl http://localhost:11434/api/generate -d '{"model": "llama3.2:3b", "prompt": "Hola", "stream": false}'</code></pre>
+<h3 id="choosing">Choosing a model</h3>
+<ul>
+<li><strong>Quality</strong> on <em>your</em> task, measured on your own examples.</li>
+<li><strong>Cost</strong>: API prices per million input and output tokens, or hardware and energy for local
+models.</li>
+<li><strong>Latency and throughput</strong>; <strong>context length</strong> needed.</li>
+<li><strong>Privacy and data residency</strong>: local or self-hosted models keep data on your infrastructure.</li>
+<li><strong>Licence</strong>: commercial use, attribution, restrictions on use cases.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Jurafsky, D. &amp; Martin, J. H. <a href="https://web.stanford.edu/~jurafsky/slp3/">Speech and Language Processing</a>, 3rd ed. draft, chapters on large language models.</li>
+<li>Kaplan, J. et al. Scaling laws for neural language models. 2020. <a href="https://arxiv.org/abs/2001.08361">arXiv:2001.08361</a>; Hoffmann, J. et al. Training compute-optimal large language models. <em>NeurIPS</em>, 2022.</li>
+<li>Ouyang, L. et al. Training language models to follow instructions with human feedback. <em>NeurIPS</em>, 2022; Rafailov, R. et al. Direct preference optimization. <em>NeurIPS</em>, 2023.</li>
+<li>Holtzman, A. et al. The curious case of neural text degeneration (nucleus sampling). <em>ICLR</em>, 2020.</li>
+<li>Liu, N. F. et al. Lost in the middle: how language models use long contexts. <em>TACL</em> 12, 2024.</li>
+<li>Ji, Z. et al. Survey of hallucination in natural language generation. <em>ACM Computing Surveys</em> 55(12), 2023.</li>
+<li><a href="https://github.com/ollama/ollama/blob/main/docs/api.md">Ollama API documentation</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Transformers.html" rel="prev"><small>← Previous</small><span>Attention and Transformers</span></a><a class="next" href="Semantic_Search_and_RAG.html" rel="next"><small>Next →</small><span>Semantic Search and RAG</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#architecture">1. Architecture</a></li><li><a href="#training">2. Training stages</a></li><li><a href="#scaling">3. Parameters, scaling laws and compute</a></li><li><a href="#context-window">4. Context windows and tokens</a></li><li><a href="#sampling">5. Decoding: temperature, top-k and top-p</a></li><li><a href="#hallucinations">6. Hallucinations and limitations</a></li><li><a href="#evaluation">7. Evaluating LLMs</a></li><li><a href="#safety">8. Safety, bias and responsible use</a></li><li><a href="#model-ecosystem">9. Open, open-weight and commercial models</a><ol><li><a href="#local-models">Running models locally and quantisation</a></li><li><a href="#choosing">Choosing a model</a></li></ol></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

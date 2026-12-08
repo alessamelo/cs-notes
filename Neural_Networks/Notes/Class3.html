@@ -1,26 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="..\..\style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Perceptrón Multicapa — Class 03</title>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Perceptron, MLP, cost functions, learning rate and architecture choice (notes in Spanish).">
+    <title>Perceptrón Multicapa (MLP) · Neural Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
-
 <body>
-<header>
-    <h1>Lecture 3 – Perceptrón Multicapa</h1>
-    <p><strong>Date:</strong> 5 de febrero</p>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Neural Networks</a></li><li aria-current="page">Perceptrón Multicapa (MLP)</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Neural Networks · Unit 1: Foundations of Neural Networks</p>
+    <h1>Perceptrón Multicapa (MLP)</h1>
+    <p class="lede">Perceptron, MLP, cost functions, learning rate and architecture choice (notes in Spanish).</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip lang-es">Español</span><span class="chip">Note 1.2</span></div>
 </header>
-<main><a href="..\index.html">← Back to Neural Networks</a>
-
-
-
-    <section>
-        <h2 class="subtitle">Resumen de la clase</h2>
-        <p>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" lang="es">
+<section>
+<h2 class="subtitle" id="resumen-de-la-clase">Resumen de la clase</h2>
+<p>
             En esta clase se abordaron los conceptos fundamentales del
             perceptrón multicapa (MLP), incluyendo su arquitectura,
             funcionamiento, funciones de activación, y el proceso de
@@ -29,842 +37,686 @@
             el rendimiento del modelo, así como la importancia de la
             selección adecuada de la arquitectura para problemas específicos.
         </p>
-
-    </section>
-    <h2>1. Neurona de McCulloch y Pitts</h2>
-
-    <p>
+</section>
+<h2 id="neurona-de-mcculloch-y-pitts">1. Neurona de McCulloch y Pitts</h2>
+<p>
         La neurona de <strong>McCulloch y Pitts</strong> es uno de los primeros
         modelos matemáticos de una neurona artificial. Fue propuesta como una
         representación simplificada del funcionamiento de una neurona biológica.
         Su objetivo es recibir varias entradas, procesarlas mediante una función
         de agregación y producir una salida binaria utilizando una regla de umbral.
     </p>
-
-    <h3>Funcionamiento</h3>
-
-    <ol>
-        <li>
-            <strong>Entradas:</strong> recibe un conjunto de valores de entrada,
+<h3 id="funcionamiento">Funcionamiento</h3>
+<ol>
+<li>
+<strong>Entradas:</strong> recibe un conjunto de valores de entrada,
             representados como x<sub>1</sub>, x<sub>2</sub>, ..., x<sub>n</sub>.
         </li>
-        <li>
-            <strong>Agregación:</strong> combina las entradas mediante una suma.
+<li>
+<strong>Agregación:</strong> combina las entradas mediante una suma.
             En el modelo básico, todas las entradas tienen la misma importancia.
         </li>
-        <li>
-            <strong>Activación:</strong> compara el resultado de la agregación
+<li>
+<strong>Activación:</strong> compara el resultado de la agregación
             con un umbral para determinar la salida.
         </li>
-    </ol>
-
-    <h3>Función de agregación</h3>
-
-    <p>
+</ol>
+<h3 id="función-de-agregación">Función de agregación</h3>
+<p>
         Para dos entradas, la agregación puede expresarse como:
     </p>
-
-    <p>
-        <strong>s = x<sub>1</sub> + x<sub>2</sub></strong>
-    </p>
-
-    <p>
+<p>
+<strong>s = x<sub>1</sub> + x<sub>2</sub></strong>
+</p>
+<p>
         Para un número general de entradas:
     </p>
-
-    <p>
-        <strong>s = &Sigma;<sub>i=1</sub><sup>n</sup> x<sub>i</sub></strong>
+<p>
+<strong>s = Σ<sub>i=1</sub><sup>n</sup> x<sub>i</sub></strong>
+</p>
+<h3 id="función-de-activación-por-umbral">Función de activación por umbral</h3>
+<p>
+        La salida se determina comparando la suma con un umbral (θ):
     </p>
-
-    <h3>Función de activación por umbral</h3>
-
-    <p>
-        La salida se determina comparando la suma con un umbral (&theta;):
-    </p>
-
-    <p>
-        <strong>
-            y = 1, si s &ge; &theta;<br>
-            y = 0, si s &lt; &theta;
+<p>
+<strong>
+            y = 1, si s ≥ θ<br/>
+            y = 0, si s &lt; θ
         </strong>
-    </p>
-
-    <p>
+</p>
+<p>
         Por lo tanto, la neurona produce una salida binaria: se activa (1)
         o permanece inactiva (0).
     </p>
-
-    <h3>Características principales</h3>
-
-    <ul>
-        <li>Recibe múltiples entradas.</li>
-        <li>Realiza una función de agregación, normalmente una suma.</li>
-        <li>Utiliza una regla de umbral para producir una salida.</li>
-        <li>No tiene pesos ajustables.</li>
-        <li>No tiene un bias entrenable.</li>
-        <li>No aprende automáticamente a partir de los datos.</li>
-    </ul>
-
-    <p><strong>Ejemplo conceptual:</strong></p>
-
-    <pre>
+<h3 id="características-principales">Características principales</h3>
+<ul>
+<li>Recibe múltiples entradas.</li>
+<li>Realiza una función de agregación, normalmente una suma.</li>
+<li>Utiliza una regla de umbral para producir una salida.</li>
+<li>No tiene pesos ajustables.</li>
+<li>No tiene un bias entrenable.</li>
+<li>No aprende automáticamente a partir de los datos.</li>
+</ul>
+<p><strong>Ejemplo conceptual:</strong></p>
+<pre tabindex="0">
     x1 ─────┐
            ├──&gt; Agregación ───&gt; Umbral ───&gt; y
     x2 ─────┘
     </pre>
-
-    <hr>
-
-    <h2>2. Perceptrón (TLU – Threshold Logic Unit)</h2>
-
-    <p>
+<hr/>
+<h2 id="perceptrón-tlu-threshold-logic-unit">2. Perceptrón (TLU – Threshold Logic Unit)</h2>
+<p>
         El <strong>Perceptrón</strong> es una evolución del modelo de McCulloch
         y Pitts. Incorpora pesos y bias, lo que permite controlar la importancia
         de cada entrada y ajustar el comportamiento de la neurona durante el
         entrenamiento.
     </p>
-
-    <p>
+<p>
         El perceptrón también se conoce como <strong>Threshold Logic Unit (TLU)</strong>,
         porque utiliza una función de activación basada en un umbral.
     </p>
-
-    <h3>Características</h3>
-
-    <ul>
-        <li>
-            <strong>Pesos (w):</strong> determinan la importancia de cada entrada.
+<h3 id="características">Características</h3>
+<ul>
+<li>
+<strong>Pesos (w):</strong> determinan la importancia de cada entrada.
             Un peso mayor representa una influencia más significativa sobre
             el resultado de la agregación.
         </li>
-        <li>
-            <strong>Bias (b):</strong> es un término adicional que permite
+<li>
+<strong>Bias (b):</strong> es un término adicional que permite
             desplazar el umbral de activación y ajustar la salida de la neurona.
         </li>
-        <li>
-            <strong>Función de agregación:</strong> calcula una combinación
+<li>
+<strong>Función de agregación:</strong> calcula una combinación
             lineal de las entradas, los pesos y el bias.
         </li>
-        <li>
-            <strong>Función de activación:</strong> transforma el resultado
+<li>
+<strong>Función de activación:</strong> transforma el resultado
             de la agregación en una salida.
         </li>
-    </ul>
-
-    <h3>Funcionamiento matemático</h3>
-
-    <p>
+</ul>
+<h3 id="funcionamiento-matemático">Funcionamiento matemático</h3>
+<p>
         Primero se calcula la suma ponderada de las entradas y se añade el bias:
     </p>
-
-    <p>
-        <strong>
+<p>
+<strong>
             z = w<sub>1</sub>x<sub>1</sub> +
             w<sub>2</sub>x<sub>2</sub> + b
         </strong>
-    </p>
-
-    <p>
+</p>
+<p>
         Para n entradas, la expresión general es:
     </p>
-
-    <p>
-        <strong>z = &Sigma;<sub>i=1</sub><sup>n</sup> w<sub>i</sub>x<sub>i</sub> + b</strong>
-    </p>
-
-    <p>
+<p>
+<strong>z = Σ<sub>i=1</sub><sup>n</sup> w<sub>i</sub>x<sub>i</sub> + b</strong>
+</p>
+<p>
         Posteriormente, se aplica una función de activación:
     </p>
-
-    <p><strong>y = f(z)</strong></p>
-
-    <p>
+<p><strong>y = f(z)</strong></p>
+<p>
         Donde:
     </p>
-
-    <ul>
-        <li>x<sub>i</sub> representa cada entrada.</li>
-        <li>w<sub>i</sub> representa el peso asociado a cada entrada.</li>
-        <li>b representa el bias.</li>
-        <li>z representa el resultado de la agregación.</li>
-        <li>f representa la función de activación.</li>
-        <li>y representa la salida de la neurona.</li>
-    </ul>
-
-    <h3>Diferencia entre McCulloch-Pitts y Perceptrón</h3>
-
-    <ul>
-        <li>
+<ul>
+<li>x<sub>i</sub> representa cada entrada.</li>
+<li>w<sub>i</sub> representa el peso asociado a cada entrada.</li>
+<li>b representa el bias.</li>
+<li>z representa el resultado de la agregación.</li>
+<li>f representa la función de activación.</li>
+<li>y representa la salida de la neurona.</li>
+</ul>
+<h3 id="diferencia-entre-mcculloch-pitts-y-perceptrón">Diferencia entre McCulloch-Pitts y Perceptrón</h3>
+<ul>
+<li>
             McCulloch-Pitts utiliza entradas sin pesos ajustables y una regla
             de umbral.
         </li>
-        <li>
+<li>
             El perceptrón incorpora pesos y bias que pueden aprenderse
             mediante un proceso de entrenamiento.
         </li>
-        <li>
+<li>
             El perceptrón permite adaptar la frontera de decisión a partir
             de los datos.
         </li>
-    </ul>
-
-    <hr>
-
-    <h2>3. Función de Activación</h2>
-
-    <p>
+</ul>
+<hr/>
+<h2 id="función-de-activación">3. Función de Activación</h2>
+<p>
         La <strong>función de activación</strong> es una función matemática
         aplicada al resultado de la agregación de una neurona. Determina cómo
         se transforma dicho resultado para producir la salida.
     </p>
-
-    <p>
+<p>
         Su función principal es introducir transformaciones no lineales
         en la red neuronal. Sin funciones de activación no lineales, una red
         formada por varias capas tendría una capacidad equivalente a una
         transformación lineal, independientemente del número de capas.
     </p>
-
-    <h3>Funciones de activación comunes</h3>
-
-    <h4>3.1. Función escalón (Step Function)</h4>
-
-    <p>
+<h3 id="funciones-de-activación-comunes">Funciones de activación comunes</h3>
+<h4>3.1. Función escalón (Step Function)</h4>
+<p>
         Produce una salida binaria dependiendo de si el valor de entrada
         supera un umbral.
     </p>
-
-    <p>
-        <strong>
-            f(z) = 1, si z &ge; 0<br>
+<p>
+<strong>
+            f(z) = 1, si z ≥ 0<br/>
             f(z) = 0, si z &lt; 0
         </strong>
-    </p>
-
-    <p>
+</p>
+<p>
         Se utiliza en el perceptrón clásico para determinar si una neurona
         se activa o no.
     </p>
-
-    <h4>3.2. Función sigmoide (Sigmoid)</h4>
-
-    <p>
+<h4>3.2. Función sigmoide (Sigmoid)</h4>
+<p>
         Transforma cualquier valor real en un resultado comprendido entre
         0 y 1.
     </p>
-
-    <p>
-        <strong>f(z) = 1 / (1 + e<sup>-z</sup>)</strong>
-    </p>
-
-    <p>
+<p>
+<strong>f(z) = 1 / (1 + e<sup>-z</sup>)</strong>
+</p>
+<p>
         Es útil cuando se necesita interpretar la salida como una estimación
         de probabilidad, especialmente en clasificación binaria.
     </p>
-
-    <h4>3.3. Función ReLU (Rectified Linear Unit)</h4>
-
-    <p>
+<h4>3.3. Función ReLU (Rectified Linear Unit)</h4>
+<p>
         Produce cero cuando la entrada es negativa y conserva el valor
         de entrada cuando es positivo.
     </p>
-
-    <p>
-        <strong>f(z) = max(0, z)</strong>
-    </p>
-
-    <p>
+<p>
+<strong>f(z) = max(0, z)</strong>
+</p>
+<p>
         Es ampliamente utilizada en las capas ocultas de redes neuronales
         porque es sencilla de calcular y facilita el entrenamiento
         de redes profundas.
     </p>
-
-    <hr>
-
-    <h2>4. Perceptrón Multicapa (MLP)</h2>
-
-    <p>
+<hr/>
+<h2 id="perceptrón-multicapa-mlp">4. Perceptrón Multicapa (MLP)</h2>
+<p>
         Un <strong>Perceptrón Multicapa (Multilayer Perceptron o MLP)</strong>
         es una red neuronal artificial formada por varias capas de neuronas
         conectadas entre sí. A diferencia del perceptrón simple, permite
         incorporar una o más capas ocultas entre la entrada y la salida.
     </p>
-
-    <h3>Componentes de la arquitectura</h3>
-
-    <ol>
-        <li>
-            <strong>Capa de entrada (Input Layer):</strong>
+<h3 id="componentes-de-la-arquitectura">Componentes de la arquitectura</h3>
+<ol>
+<li>
+<strong>Capa de entrada (Input Layer):</strong>
             recibe los datos que se proporcionan al modelo. Cada neurona
             representa una característica o variable de entrada.
         </li>
-        <li>
-            <strong>Capas ocultas (Hidden Layers):</strong>
+<li>
+<strong>Capas ocultas (Hidden Layers):</strong>
             procesan la información recibida mediante combinaciones
             ponderadas y funciones de activación. Pueden existir una o
             varias capas ocultas.
         </li>
-        <li>
-            <strong>Capa de salida (Output Layer):</strong>
+<li>
+<strong>Capa de salida (Output Layer):</strong>
             produce el resultado final del modelo, que puede representar
             una clase, un valor numérico o una probabilidad, dependiendo
             del problema.
         </li>
-    </ol>
-
-    <h3>Funcionamiento general</h3>
-
-    <p>
+</ol>
+<h3 id="funcionamiento-general">Funcionamiento general</h3>
+<p>
         Los datos ingresan a la primera capa y se transmiten progresivamente
         hacia las capas siguientes. Cada neurona calcula una combinación
         ponderada de sus entradas, añade un bias y aplica una función
         de activación.
     </p>
-
-    <p>
+<p>
         Para una neurona de una capa:
     </p>
-
-    <p>
-        <strong>
+<p>
+<strong>
             z = w<sub>1</sub>x<sub>1</sub> +
             w<sub>2</sub>x<sub>2</sub> + ... + b
         </strong>
-    </p>
-
-    <p>
-        <strong>y = f(z)</strong>
-    </p>
-
-    <p>
+</p>
+<p>
+<strong>y = f(z)</strong>
+</p>
+<p>
         La salida de una capa se convierte en la entrada de la siguiente.
         Este proceso se conoce como <strong>propagación hacia adelante
         (Forward Propagation)</strong>.
     </p>
-
-    <p>
+<p>
         Al conectar varios perceptrones o TLU, se obtiene una red con
         mayor capacidad para representar patrones y relaciones complejas.
     </p>
-
-    <h3>Capacidad de aprendizaje</h3>
-
-    <p>
+<h3 id="capacidad-de-aprendizaje">Capacidad de aprendizaje</h3>
+<p>
         Una característica importante del MLP es su capacidad para aprender
         relaciones no lineales entre las variables de entrada y las salidas.
         Esto permite resolver problemas que no pueden separarse correctamente
         mediante una única frontera lineal.
     </p>
-
-    <hr>
-
-    <h2>5. Hiperparámetros y Parámetros</h2>
-
-    <p>
+<hr/>
+<h2 id="hiperparámetros-y-parámetros">5. Hiperparámetros y Parámetros</h2>
+<p>
         Durante el diseño y entrenamiento de una red neuronal se deben
         distinguir dos conceptos: los hiperparámetros y los parámetros.
     </p>
-
-    <h3>5.1. Hiperparámetros</h3>
-
-    <p>
+<h3 id="hiperparámetros">5.1. Hiperparámetros</h3>
+<p>
         Son valores definidos por el diseñador antes o durante la configuración
         del entrenamiento. Controlan la arquitectura de la red y el proceso
         mediante el cual aprende.
     </p>
-
-    <p><strong>Ejemplos:</strong></p>
-
-    <ul>
-        <li>Número de capas ocultas.</li>
-        <li>Número de neuronas por capa.</li>
-        <li>Learning rate.</li>
-        <li>Función de activación.</li>
-        <li>Tamaño del batch.</li>
-        <li>Número de épocas de entrenamiento.</li>
-        <li>Optimizador utilizado.</li>
-    </ul>
-
-    <h3>5.2. Parámetros</h3>
-
-    <p>
+<p><strong>Ejemplos:</strong></p>
+<ul>
+<li>Número de capas ocultas.</li>
+<li>Número de neuronas por capa.</li>
+<li>Learning rate.</li>
+<li>Función de activación.</li>
+<li>Tamaño del batch.</li>
+<li>Número de épocas de entrenamiento.</li>
+<li>Optimizador utilizado.</li>
+</ul>
+<h3 id="parámetros">5.2. Parámetros</h3>
+<p>
         Son los valores internos que el modelo aprende automáticamente
         durante el entrenamiento para minimizar el error.
     </p>
-
-    <p><strong>Ejemplos:</strong></p>
-
-    <ul>
-        <li>
-            <strong>Pesos (w):</strong> determinan la influencia de cada
+<p><strong>Ejemplos:</strong></p>
+<ul>
+<li>
+<strong>Pesos (w):</strong> determinan la influencia de cada
             conexión entre neuronas.
         </li>
-        <li>
-            <strong>Bias (b):</strong> permite ajustar la activación
+<li>
+<strong>Bias (b):</strong> permite ajustar la activación
             de cada neurona.
         </li>
-    </ul>
-
-    <p>
+</ul>
+<p>
         Los pesos y bias se inicializan normalmente mediante valores
         aleatorios o métodos de inicialización específicos, como Xavier
         o He. Posteriormente, se actualizan durante el entrenamiento.
     </p>
-
-    <h3>Diferencia principal</h3>
-
-    <ul>
-        <li>
+<h3 id="diferencia-principal">Diferencia principal</h3>
+<ul>
+<li>
             Los hiperparámetros controlan cómo se construye y entrena
             el modelo.
         </li>
-        <li>
+<li>
             Los parámetros representan lo que el modelo aprende a partir
             de los datos.
         </li>
-    </ul>
-
-    <hr>
-
-    <h2>6. Función de Costo y Aprendizaje</h2>
-
-    <p>
+</ul>
+<hr/>
+<h2 id="función-de-costo-y-aprendizaje">6. Función de Costo y Aprendizaje</h2>
+<p>
         Para entrenar una red neuronal es necesario medir qué tan diferentes
         son las predicciones del modelo respecto a los valores reales.
         Para ello se utiliza una <strong>función de costo (Cost Function)
         o función de pérdida (Loss Function)</strong>.
     </p>
-
-    <p>
+<p>
         La función de pérdida cuantifica el error cometido por el modelo.
         El objetivo del entrenamiento es encontrar valores de pesos y bias
         que minimicen dicho error.
     </p>
-
-    <h3>Descenso por gradiente (Gradient Descent)</h3>
-
-    <p>
+<h3 id="descenso-por-gradiente-gradient-descent">Descenso por gradiente (Gradient Descent)</h3>
+<p>
         El descenso por gradiente es un algoritmo de optimización utilizado
         para actualizar los parámetros de la red neuronal. Se basa en
         calcular la derivada de la función de pérdida respecto a cada
         parámetro y modificarlo en la dirección opuesta al gradiente.
     </p>
-
-    <p>
+<p>
         La regla de actualización de un peso es:
     </p>
-
-    <p>
-        <strong>
-            w = w - &eta; (&part;L / &part;w)
+<p>
+<strong>
+            w = w - η (∂L / ∂w)
         </strong>
-    </p>
-
-    <p>
+</p>
+<p>
         De manera similar, el bias se actualiza mediante:
     </p>
-
-    <p>
-        <strong>
-            b = b - &eta; (&part;L / &part;b)
+<p>
+<strong>
+            b = b - η (∂L / ∂b)
         </strong>
-    </p>
-
-    <p><strong>Donde:</strong></p>
-
-    <ul>
-        <li>w representa el peso del modelo.</li>
-        <li>b representa el bias.</li>
-        <li>&eta; representa el learning rate.</li>
-        <li>L representa la función de pérdida.</li>
-        <li>&part;L / &part;w representa la derivada de la pérdida respecto al peso.</li>
-        <li>&part;L / &part;b representa la derivada de la pérdida respecto al bias.</li>
-    </ul>
-
-    <h3>Interpretación de la derivada</h3>
-
-    <p>
+</p>
+<p><strong>Donde:</strong></p>
+<ul>
+<li>w representa el peso del modelo.</li>
+<li>b representa el bias.</li>
+<li>η representa el learning rate.</li>
+<li>L representa la función de pérdida.</li>
+<li>∂L / ∂w representa la derivada de la pérdida respecto al peso.</li>
+<li>∂L / ∂b representa la derivada de la pérdida respecto al bias.</li>
+</ul>
+<h3 id="interpretación-de-la-derivada">Interpretación de la derivada</h3>
+<p>
         La derivada indica cómo cambia la función de pérdida cuando
         modificamos un parámetro. Representa la pendiente local de la
         función respecto a dicho parámetro.
     </p>
-
-    <ul>
-        <li>
+<ul>
+<li>
             Si la derivada es positiva, el peso se reduce para avanzar
             en dirección de menor pérdida.
         </li>
-        <li>
+<li>
             Si la derivada es negativa, el peso aumenta.
         </li>
-        <li>
+<li>
             Si la derivada es cercana a cero, el cambio necesario puede
             ser pequeño.
         </li>
-    </ul>
-
-    <h3>Backpropagation</h3>
-
-    <p>
+</ul>
+<h3 id="backpropagation">Backpropagation</h3>
+<p>
         En un MLP, el cálculo de los gradientes se realiza habitualmente
         mediante <strong>Backpropagation (retropropagación del error)</strong>.
         Este procedimiento calcula cómo contribuye cada peso y bias al
         error final, propagando la información del gradiente desde la
         capa de salida hacia las capas anteriores.
     </p>
-
-    <p>
+<p>
         Los gradientes obtenidos se utilizan posteriormente en el algoritmo
         de optimización, como el descenso por gradiente, para actualizar
         los parámetros de la red.
     </p>
-
-    <hr>
-
-    <h2>7. Learning Rate</h2>
-
-    <p>
-        El <strong>Learning Rate (&eta;)</strong> es un hiperparámetro que
+<hr/>
+<h2 id="learning-rate">7. Learning Rate</h2>
+<p>
+        El <strong>Learning Rate (η)</strong> es un hiperparámetro que
         determina el tamaño del paso que se realiza al actualizar los
         parámetros durante el entrenamiento.
     </p>
-
-    <p>
+<p>
         Controla cuánto se modifican los pesos y bias en cada iteración
         del algoritmo de optimización.
     </p>
-
-    <h3>Learning rate demasiado pequeño</h3>
-
-    <ul>
-        <li>Los pasos de actualización son muy pequeños.</li>
-        <li>El entrenamiento puede ser extremadamente lento.</li>
-        <li>Puede requerir muchas iteraciones para alcanzar una región
+<h3 id="learning-rate-demasiado-pequeño">Learning rate demasiado pequeño</h3>
+<ul>
+<li>Los pasos de actualización son muy pequeños.</li>
+<li>El entrenamiento puede ser extremadamente lento.</li>
+<li>Puede requerir muchas iteraciones para alcanzar una región
             de baja pérdida.</li>
-    </ul>
-
-    <h3>Learning rate demasiado grande</h3>
-
-    <ul>
-        <li>Los pasos de actualización pueden ser excesivos.</li>
-        <li>El algoritmo puede sobrepasar repetidamente una región
+</ul>
+<h3 id="learning-rate-demasiado-grande">Learning rate demasiado grande</h3>
+<ul>
+<li>Los pasos de actualización pueden ser excesivos.</li>
+<li>El algoritmo puede sobrepasar repetidamente una región
             de mínimo.</li>
-        <li>La función de pérdida puede oscilar o incluso aumentar.</li>
-        <li>El entrenamiento puede volverse inestable o no converger.</li>
-    </ul>
-
-    <p>
+<li>La función de pérdida puede oscilar o incluso aumentar.</li>
+<li>El entrenamiento puede volverse inestable o no converger.</li>
+</ul>
+<p>
         Por lo tanto, es importante seleccionar un learning rate adecuado
         para conseguir un entrenamiento estable y eficiente.
     </p>
-
-    <hr>
-
-    <h2>8. Clasificación Binaria y MSE</h2>
-
-    <p>
+<hr/>
+<h2 id="clasificación-binaria-y-mse">8. Clasificación Binaria y MSE</h2>
+<p>
         En clasificación binaria, el objetivo es asignar cada ejemplo
         a una de dos clases posibles, normalmente representadas mediante
         las etiquetas 0 y 1.
     </p>
-
-    <p>
+<p>
         Por ejemplo, un modelo puede clasificar un correo electrónico
         como spam (1) o no spam (0).
     </p>
-
-    <h3>Error cuadrático medio (MSE)</h3>
-
-    <p>
+<h3 id="error-cuadrático-medio-mse">Error cuadrático medio (MSE)</h3>
+<p>
         El <strong>Mean Squared Error (MSE)</strong> es una función
         de pérdida que calcula el promedio de los errores al cuadrado
         entre las predicciones y los valores reales.
     </p>
-
-    <p>
-        <strong>
-            MSE = (1/n) &Sigma;<sub>i=1</sub><sup>n</sup>
-            (y<sub>i</sub> - &ycirc;<sub>i</sub>)<sup>2</sup>
-        </strong>
-    </p>
-
-    <p>
+<p>
+<strong>
+            MSE = (1/n) Σ<sub>i=1</sub><sup>n</sup>
+            (y<sub>i</sub> - ŷ<sub>i</sub>)<sup>2</sup>
+</strong>
+</p>
+<p>
         Donde:
     </p>
-
-    <ul>
-        <li>n representa el número de ejemplos.</li>
-        <li>y<sub>i</sub> representa el valor real.</li>
-        <li>&ycirc;<sub>i</sub> representa la predicción del modelo.</li>
-    </ul>
-
-    <h3>¿Por qué MSE puede ser problemático en clasificación binaria?</h3>
-
-    <p>
+<ul>
+<li>n representa el número de ejemplos.</li>
+<li>y<sub>i</sub> representa el valor real.</li>
+<li>ŷ<sub>i</sub> representa la predicción del modelo.</li>
+</ul>
+<h3 id="por-qué-mse-puede-ser-problemático-en-clasificación-binaria">¿Por qué MSE puede ser problemático en clasificación binaria?</h3>
+<p>
         Aunque MSE puede utilizarse para entrenar modelos de clasificación,
         no suele ser la opción más adecuada para una salida probabilística
         con activación sigmoide.
     </p>
-
-    <ul>
-        <li>
+<ul>
+<li>
             Puede producir gradientes pequeños cuando la función sigmoide
             se encuentra en regiones saturadas.
         </li>
-        <li>
+<li>
             Esto puede ralentizar el aprendizaje.
         </li>
-        <li>
+<li>
             La combinación de MSE y sigmoide puede dificultar la optimización
             en comparación con una función de entropía cruzada.
         </li>
-    </ul>
-
-    <h3>Entropía cruzada binaria (Binary Cross-Entropy)</h3>
-
-    <p>
+</ul>
+<h3 id="entropía-cruzada-binaria-binary-cross-entropy">Entropía cruzada binaria (Binary Cross-Entropy)</h3>
+<p>
         Para clasificación binaria se utiliza frecuentemente la
         <strong>Binary Cross-Entropy</strong>, que mide la diferencia
         entre las etiquetas reales y las probabilidades predichas.
     </p>
-
-    <p>
-        <strong>
-            L = - (1/n) &Sigma;<sub>i=1</sub><sup>n</sup>
-            [y<sub>i</sub> log(&ycirc;<sub>i</sub>) +
-            (1-y<sub>i</sub>) log(1-&ycirc;<sub>i</sub>)]
+<p>
+<strong>
+            L = - (1/n) Σ<sub>i=1</sub><sup>n</sup>
+            [y<sub>i</sub> log(ŷ<sub>i</sub>) +
+            (1-y<sub>i</sub>) log(1-ŷ<sub>i</sub>)]
         </strong>
-    </p>
-
-    <p>
+</p>
+<p>
         Esta función de pérdida es adecuada para problemas de clasificación
         binaria cuando el modelo produce probabilidades mediante una
         función sigmoide.
     </p>
-
-    <p>
-        <strong>Nota:</strong> utilizar MSE no implica necesariamente que
+<p>
+<strong>Nota:</strong> utilizar MSE no implica necesariamente que
         el modelo quede atrapado en un mínimo local ni que no pueda alcanzar
         un mínimo global. El comportamiento de optimización depende de la
         arquitectura, la función de activación, los datos y el algoritmo
         de entrenamiento. La entropía cruzada suele ofrecer gradientes más
         apropiados para clasificación probabilística.
     </p>
-
-    <hr>
-
-    <h2>9. Multilayer Perceptron (MLP)</h2>
-
-    <p>
+<hr/>
+<h2 id="multilayer-perceptron-mlp">9. Multilayer Perceptron (MLP)</h2>
+<p>
         Un <strong>Multilayer Perceptron</strong> es una arquitectura
         de red neuronal que utiliza múltiples capas de neuronas para
         procesar información y aprender relaciones entre variables.
     </p>
-
-    <p>
+<p>
         En el contexto de esta arquitectura, se destaca la presencia
         de una o más capas ocultas que permiten representar relaciones
         no lineales complejas.
     </p>
-
-    <h3>Características principales</h3>
-
-    <ul>
-        <li>Está compuesto por una capa de entrada.</li>
-        <li>Puede contener una o más capas ocultas.</li>
-        <li>Posee una capa de salida.</li>
-        <li>Utiliza pesos y bias que se aprenden durante el entrenamiento.</li>
-        <li>Aplica funciones de activación en sus neuronas.</li>
-        <li>Puede aprender relaciones no lineales complejas.</li>
-        <li>Se entrena normalmente mediante backpropagation y un optimizador.</li>
-    </ul>
-
-    <p>
+<h3 id="características-principales-2">Características principales</h3>
+<ul>
+<li>Está compuesto por una capa de entrada.</li>
+<li>Puede contener una o más capas ocultas.</li>
+<li>Posee una capa de salida.</li>
+<li>Utiliza pesos y bias que se aprenden durante el entrenamiento.</li>
+<li>Aplica funciones de activación en sus neuronas.</li>
+<li>Puede aprender relaciones no lineales complejas.</li>
+<li>Se entrena normalmente mediante backpropagation y un optimizador.</li>
+</ul>
+<p>
         La capacidad de aprendizaje de un MLP depende, entre otros factores,
         de su arquitectura, la cantidad y calidad de los datos, las funciones
         de activación y el proceso de optimización.
     </p>
-
-    <hr>
-
-    <h2>10. Búsqueda de Hiperparámetros</h2>
-
-    <p>
+<hr/>
+<h2 id="búsqueda-de-hiperparámetros">10. Búsqueda de Hiperparámetros</h2>
+<p>
         La búsqueda de hiperparámetros consiste en evaluar diferentes
         configuraciones de una red neuronal para encontrar aquellas que
         ofrecen el mejor rendimiento en un problema específico.
     </p>
-
-    <h3>Grid Search</h3>
-
-    <p>
-        <strong>Grid Search</strong> es un método de búsqueda exhaustiva
+<h3 id="grid-search">Grid Search</h3>
+<p>
+<strong>Grid Search</strong> es un método de búsqueda exhaustiva
         que prueba todas las combinaciones posibles de los valores
         definidos para un conjunto de hiperparámetros.
     </p>
-
-    <p>
+<p>
         Por ejemplo, se pueden evaluar diferentes combinaciones de:
     </p>
-
-    <ul>
-        <li>Número de capas ocultas.</li>
-        <li>Número de neuronas por capa.</li>
-        <li>Learning rate.</li>
-        <li>Función de activación.</li>
-        <li>Optimizador.</li>
-    </ul>
-
-    <h3>Ejemplo conceptual</h3>
-
-    <p>
+<ul>
+<li>Número de capas ocultas.</li>
+<li>Número de neuronas por capa.</li>
+<li>Learning rate.</li>
+<li>Función de activación.</li>
+<li>Optimizador.</li>
+</ul>
+<h3 id="ejemplo-conceptual">Ejemplo conceptual</h3>
+<p>
         Supongamos que se quieren evaluar:
     </p>
-
-    <ul>
-        <li>Capas ocultas: 1, 2 y 3.</li>
-        <li>Neuronas por capa: 32 y 64.</li>
-        <li>Learning rate: 0.001 y 0.01.</li>
-    </ul>
-
-    <p>
+<ul>
+<li>Capas ocultas: 1, 2 y 3.</li>
+<li>Neuronas por capa: 32 y 64.</li>
+<li>Learning rate: 0.001 y 0.01.</li>
+</ul>
+<p>
         Grid Search prueba todas las combinaciones posibles de estos valores.
         En este ejemplo existen:
     </p>
-
-    <p>
-        <strong>3 &times; 2 &times; 2 = 12 configuraciones</strong>
-    </p>
-
-    <p>
+<p>
+<strong>3 × 2 × 2 = 12 configuraciones</strong>
+</p>
+<p>
         Cada configuración se entrena y evalúa utilizando un conjunto
         de validación para comparar su rendimiento.
     </p>
-
-    <p>
+<p>
         El principal inconveniente de Grid Search es que el número de
         combinaciones crece rápidamente cuando se incorporan más
         hiperparámetros o más valores posibles.
     </p>
-
-    <hr>
-
-    <h2>11. Arquitectura de la Red</h2>
-
-    <h3>Fully Connected Neural Network</h3>
-
-    <p>
+<hr/>
+<h2 id="arquitectura-de-la-red">11. Arquitectura de la Red</h2>
+<h3 id="fully-connected-neural-network">Fully Connected Neural Network</h3>
+<p>
         Una red <strong>Fully Connected</strong>, también conocida como
         red completamente conectada o densa, es una arquitectura en la
         que cada neurona de una capa está conectada con todas las neuronas
         de la siguiente capa.
     </p>
-
-    <h3>Características</h3>
-
-    <ul>
-        <li>
+<h3 id="características-2">Características</h3>
+<ul>
+<li>
             Cada neurona recibe información de todas las neuronas de
             la capa anterior.
         </li>
-        <li>
+<li>
             Cada conexión tiene un peso asociado.
         </li>
-        <li>
+<li>
             Cada neurona posee normalmente un bias.
         </li>
-        <li>
+<li>
             La información se transmite entre capas mediante operaciones
             de agregación y funciones de activación.
         </li>
-    </ul>
-
-    <p>
+</ul>
+<p>
         En una red completamente conectada, si una capa tiene m neuronas
-        y la siguiente tiene n neuronas, existirán m &times; n conexiones
+        y la siguiente tiene n neuronas, existirán m × n conexiones
         entre ambas capas.
     </p>
-
-    <p>
+<p>
         Por lo tanto, una red con muchas neuronas puede requerir una cantidad
         considerable de parámetros, lo que incrementa el costo computacional
         y la memoria necesaria para entrenarla.
     </p>
-
-    <hr>
-
-    <h2>12. Pregunta Clave: ¿Cómo decidir qué arquitectura usar?</h2>
-
-    <p>
+<hr/>
+<h2 id="pregunta-clave-cómo-decidir-qué-arquitectura-usar">12. Pregunta Clave: ¿Cómo decidir qué arquitectura usar?</h2>
+<p>
         No existe una única arquitectura de red neuronal que sea óptima
         para todos los problemas. La selección depende de las características
         del problema y de los recursos disponibles.
     </p>
-
-    <h3>Factores que influyen en la elección</h3>
-
-    <ul>
-        <li>
-            <strong>Tipo de problema:</strong> clasificación, regresión,
+<h3 id="factores-que-influyen-en-la-elección">Factores que influyen en la elección</h3>
+<ul>
+<li>
+<strong>Tipo de problema:</strong> clasificación, regresión,
             reconocimiento de patrones u otra tarea.
         </li>
-        <li>
-            <strong>Cantidad de datos:</strong> una arquitectura demasiado
+<li>
+<strong>Cantidad de datos:</strong> una arquitectura demasiado
             compleja puede sobreajustarse cuando se dispone de pocos datos.
         </li>
-        <li>
-            <strong>Complejidad del problema:</strong> relaciones más complejas
+<li>
+<strong>Complejidad del problema:</strong> relaciones más complejas
             pueden requerir una arquitectura con mayor capacidad de aprendizaje.
         </li>
-        <li>
-            <strong>Recursos computacionales:</strong> arquitecturas más grandes
+<li>
+<strong>Recursos computacionales:</strong> arquitecturas más grandes
             pueden requerir más memoria y tiempo de entrenamiento.
         </li>
-        <li>
-            <strong>Rendimiento:</strong> se debe evaluar qué tan bien generaliza
+<li>
+<strong>Rendimiento:</strong> se debe evaluar qué tan bien generaliza
             el modelo sobre datos que no utilizó durante el entrenamiento.
         </li>
-    </ul>
-
-    <h3>Proceso de selección</h3>
-
-    <p>
+</ul>
+<h3 id="proceso-de-selección">Proceso de selección</h3>
+<p>
         Para decidir qué arquitectura utilizar, se suelen realizar
         experimentos controlados:
     </p>
-
-    <ol>
-        <li>Definir una arquitectura inicial.</li>
-        <li>Seleccionar los hiperparámetros que se desean evaluar.</li>
-        <li>Entrenar el modelo con los datos de entrenamiento.</li>
-        <li>Evaluar su rendimiento con datos de validación.</li>
-        <li>Comparar las diferentes configuraciones.</li>
-        <li>Seleccionar la arquitectura que presente el mejor equilibrio
+<ol>
+<li>Definir una arquitectura inicial.</li>
+<li>Seleccionar los hiperparámetros que se desean evaluar.</li>
+<li>Entrenar el modelo con los datos de entrenamiento.</li>
+<li>Evaluar su rendimiento con datos de validación.</li>
+<li>Comparar las diferentes configuraciones.</li>
+<li>Seleccionar la arquitectura que presente el mejor equilibrio
             entre rendimiento, complejidad y capacidad de generalización.</li>
-        <li>Evaluar finalmente el modelo seleccionado con un conjunto
+<li>Evaluar finalmente el modelo seleccionado con un conjunto
             de prueba independiente.</li>
-    </ol>
-
-    <p>
+</ol>
+<p>
         Entre los métodos que pueden utilizarse para este proceso se encuentran:
     </p>
-
-    <ul>
-        <li>Grid Search.</li>
-        <li>Random Search.</li>
-        <li>Optimización bayesiana.</li>
-        <li>Experimentación manual guiada por validación.</li>
-    </ul>
-
-    <h3>Conclusión</h3>
-
-    <p>
+<ul>
+<li>Grid Search.</li>
+<li>Random Search.</li>
+<li>Optimización bayesiana.</li>
+<li>Experimentación manual guiada por validación.</li>
+</ul>
+<h3 id="conclusión">Conclusión</h3>
+<p>
         La arquitectura adecuada depende del problema, la cantidad y
         complejidad de los datos, los recursos disponibles y el rendimiento
         esperado. Por ello, la selección debe basarse en experimentos,
         validación y comparación objetiva de diferentes configuraciones,
         en lugar de asumir que una red más grande siempre será mejor.
     </p>
-
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Class1.html" rel="prev"><small>← Previous</small><span>From Neurons to Deep Learning</span></a><a class="next" href="Training_Neural_Networks.html" rel="next"><small>Next →</small><span>Training Neural Networks</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#resumen-de-la-clase">Resumen de la clase</a></li><li><a href="#neurona-de-mcculloch-y-pitts">1. Neurona de McCulloch y Pitts</a></li><li><a href="#perceptrón-tlu-threshold-logic-unit">2. Perceptrón (TLU – Threshold Logic Unit)</a></li><li><a href="#función-de-activación">3. Función de Activación</a></li><li><a href="#perceptrón-multicapa-mlp">4. Perceptrón Multicapa (MLP)</a></li><li><a href="#hiperparámetros-y-parámetros">5. Hiperparámetros y Parámetros</a></li><li><a href="#función-de-costo-y-aprendizaje">6. Función de Costo y Aprendizaje</a></li><li><a href="#learning-rate">7. Learning Rate</a></li><li><a href="#clasificación-binaria-y-mse">8. Clasificación Binaria y MSE</a></li><li><a href="#multilayer-perceptron-mlp">9. Multilayer Perceptron (MLP)</a></li><li><a href="#búsqueda-de-hiperparámetros">10. Búsqueda de Hiperparámetros</a></li><li><a href="#arquitectura-de-la-red">11. Arquitectura de la Red</a></li><li><a href="#pregunta-clave-cómo-decidir-qué-arquitectura-usar">12. Pregunta Clave: ¿Cómo decidir qué arquitectura usar?</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

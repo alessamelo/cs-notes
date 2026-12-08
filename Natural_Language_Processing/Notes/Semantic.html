@@ -1,88 +1,31 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>NLP - Semantic Roles and Text Corpora</title>
-<style>
-    .diagram {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        margin: 20px auto;
-        max-width: 650px;
-    }
-    .sentence {
-        padding: 14px 20px;
-        border: 2px solid #777;
-        border-radius: 8px;
-        text-align: center;
-        width: 100%;
-        font-weight: bold;
-    }
-    .role-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-        width: 100%;
-    }
-    .role {
-        padding: 12px;
-        border: 1px solid #888;
-        border-radius: 6px;
-        text-align: center;
-    }
-    .role strong {
-        display: block;
-        margin-bottom: 5px;
-    }
-    .arrow {
-        font-size: 22px;
-    }
-    .comparison {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 15px;
-        margin: 20px 0;
-    }
-    .voice-box {
-        border: 1px solid #888;
-        border-radius: 8px;
-        padding: 15px;
-    }
-    .voice-box h3 {
-        margin-top: 0;
-    }
-    @media (max-width: 600px) {
-        .role-grid, .comparison {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Thematic roles, voice, variation and corpora.">
+    <title>Semantic Roles and Text Corpora · Natural Language Processing · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Natural Language Processing</a></li><li aria-current="page">Semantic Roles and Text Corpora</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
 <header class="page-header">
-<h1>Natural Language Processing — Semantic Roles and Text Corpora</h1>
+    <p class="kicker">Natural Language Processing · Unit 1: Linguistic Foundations of NLP</p>
+    <h1>Semantic Roles and Text Corpora</h1>
+    <p class="lede">Thematic roles, voice, variation and corpora.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.3</span></div>
 </header>
-<main>
-<a href="../index.html">← Back to course notes</a>
-<div class="page-layout">
-<aside class="contents">
-<h3>Contents</h3>
-<a href="#semantic-roles">1. Semantic Roles</a>
-<a href="#common-roles">2. Common Semantic Roles</a>
-<a href="#voice">3. Active and Passive Voice</a>
-<a href="#variation">4. Language Variation</a>
-<a href="#corpora">5. Introduction to Text Corpora</a>
-<a href="#corpus-practice">6. Corpora in NLP Practice</a>
-<a href="#takeaways">7. Key Takeaways</a>
-</aside>
-<div class="notes-content">
-
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <section id="semantic-roles">
 <h2>1. Semantic Roles in Verbs</h2>
 <p><strong>Semantic roles</strong> describe the function that each participant performs in the meaning of an event or situation expressed by a sentence.</p>
@@ -96,10 +39,9 @@
 </ul>
 <p>Semantic roles focus on the meaning of the participants rather than their grammatical position in the sentence.</p>
 </section>
-
 <section id="common-roles">
 <h2>2. Common Semantic Roles</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Role</th>
@@ -128,9 +70,8 @@
 <td>The means or object used to perform an action.</td>
 </tr>
 </tbody>
-</table>
-
-<h3>Example: Identifying Semantic Roles</h3>
+</table></div>
+<h3 id="example-identifying-semantic-roles">Example: Identifying Semantic Roles</h3>
 <p>Consider the sentence:</p>
 <blockquote>
 <p>The student solved the problem.</p>
@@ -140,7 +81,6 @@
 <li><strong>The problem:</strong> Patient — is affected by the action.</li>
 <li><strong>Solved:</strong> The verb describing the event.</li>
 </ul>
-
 <div class="diagram">
 <div class="sentence">The student solved the problem.</div>
 <div class="arrow">↓</div>
@@ -160,11 +100,9 @@ The problem
 </div>
 </div>
 </section>
-
 <section id="voice">
 <h2>3. Active and Passive Voice</h2>
 <p>Active and passive voice are grammatical structures that can describe the same event while changing how its participants are presented.</p>
-
 <div class="comparison">
 <div class="voice-box">
 <h3>Active Voice</h3>
@@ -187,10 +125,9 @@ The problem
 <p>The sentence presents the patient as the grammatical subject.</p>
 </div>
 </div>
-
-<h3>Relationship Between Voice and Semantic Roles</h3>
+<h3 id="relationship-between-voice-and-semantic-roles">Relationship Between Voice and Semantic Roles</h3>
 <p>Changing from active to passive voice changes the grammatical arrangement, but the underlying participant roles remain the same when both sentences describe the same event.</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Semantic Role</th>
@@ -210,11 +147,10 @@ The problem
 <td>The mouse</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Important:</strong> Passive sentences do not always explicitly mention the agent. For example, "The mouse was chased" leaves the agent unspecified.</p>
 <p>This distinction is useful in NLP because grammatical position alone does not always identify the semantic role of a participant.</p>
 </section>
-
 <section id="variation">
 <h2>4. Language Variation</h2>
 <p>Languages differ in how they express grammatical relationships and semantic roles.</p>
@@ -225,17 +161,15 @@ The problem
 <li><strong>Grammatical relations:</strong> How sentence elements function in relation to verbs and other elements.</li>
 </ul>
 <p>For example, languages do not necessarily use the same word order to express who performs an action and who receives it.</p>
-<h3>Relevance to NLP</h3>
+<h3 id="relevance-to-nlp">Relevance to NLP</h3>
 <p>NLP systems must account for these differences when processing multilingual data. A system designed around the grammatical patterns of one language may not interpret another language correctly without suitable linguistic representations and training data.</p>
 </section>
-
 <section id="corpora">
 <h2>5. Introduction to Text Corpora</h2>
-<h3>From Linguistics to Data</h3>
+<h3 id="from-linguistics-to-data">From Linguistics to Data</h3>
 <p>Linguistic concepts can be studied computationally using collections of real language data.</p>
 <p>Before text can be used in many NLP workflows, it must be represented as manageable computational units. This connects linguistic analysis with preprocessing techniques such as tokenization, which was introduced in the previous lecture.</p>
-
-<h3>What Is a Text Corpus?</h3>
+<h3 id="what-is-a-text-corpus">What Is a Text Corpus?</h3>
 <p>A <strong>text corpus</strong> is a collection of written or transcribed texts organized for linguistic analysis and computational processing.</p>
 <p>Corpora are commonly used for:</p>
 <ul>
@@ -244,12 +178,10 @@ The problem
 <li><strong>Statistical analysis:</strong> Measuring word frequencies, distributions, and linguistic patterns.</li>
 </ul>
 </section>
-
 <section id="corpus-practice">
 <h2>6. Corpora in NLP Practice</h2>
 <p>In NLP workflows, corpora can be treated as structured data collections. Working with them requires understanding how the data is organized and prepared.</p>
-
-<h3>Typical Corpus Preparation Tasks</h3>
+<h3 id="typical-corpus-preparation-tasks">Typical Corpus Preparation Tasks</h3>
 <ol>
 <li><strong>Understand the structure:</strong> Identify how texts and their associated information are stored.</li>
 <li><strong>Clean the data:</strong> Handle missing, duplicated, or irrelevant content.</li>
@@ -257,12 +189,10 @@ The problem
 <li><strong>Tokenize:</strong> Split text into units suitable for computational processing.</li>
 <li><strong>Prepare the data:</strong> Organize the processed text for analysis or model training.</li>
 </ol>
-
-<h3>Why Corpus Preparation Matters</h3>
+<h3 id="why-corpus-preparation-matters">Why Corpus Preparation Matters</h3>
 <p>The quality and organization of a corpus influence the data available to an NLP model. Inconsistent, noisy, or poorly prepared data can affect the patterns a model learns and the reliability of its results.</p>
 <p>Therefore, corpus preparation is an important connection between linguistic theory and practical NLP development.</p>
 </section>
-
 <section id="takeaways">
 <h2>7. Key Takeaways</h2>
 <ul>
@@ -273,9 +203,14 @@ The problem
 <li><strong>Corpus preparation</strong> connects linguistic knowledge with computational NLP workflows.</li>
 </ul>
 </section>
-
-</div>
-</div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Linguistic.html" rel="prev"><small>← Previous</small><span>Linguistics and NLP Techniques</span></a><a class="next" href="Class4.html" rel="next"><small>Next →</small><span>Homonyms and Lexical Ambiguity in LLMs</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#semantic-roles">1. Semantic Roles in Verbs</a></li><li><a href="#common-roles">2. Common Semantic Roles</a><ol><li><a href="#example-identifying-semantic-roles">Example: Identifying Semantic Roles</a></li></ol></li><li><a href="#voice">3. Active and Passive Voice</a><ol><li><a href="#relationship-between-voice-and-semantic-roles">Relationship Between Voice and Semantic Roles</a></li></ol></li><li><a href="#variation">4. Language Variation</a><ol><li><a href="#relevance-to-nlp">Relevance to NLP</a></li></ol></li><li><a href="#corpora">5. Introduction to Text Corpora</a><ol><li><a href="#from-linguistics-to-data">From Linguistics to Data</a></li><li><a href="#what-is-a-text-corpus">What Is a Text Corpus?</a></li></ol></li><li><a href="#corpus-practice">6. Corpora in NLP Practice</a><ol><li><a href="#typical-corpus-preparation-tasks">Typical Corpus Preparation Tasks</a></li><li><a href="#why-corpus-preparation-matters">Why Corpus Preparation Matters</a></li></ol></li><li><a href="#takeaways">7. Key Takeaways</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

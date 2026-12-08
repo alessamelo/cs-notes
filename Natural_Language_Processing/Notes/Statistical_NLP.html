@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="N-gram language models, perplexity, Naive Bayes, logistic regression and SVMs.">
+    <title>Statistical NLP and Classical Classifiers · Natural Language Processing · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Natural Language Processing</a></li><li aria-current="page">Statistical NLP and Classical Classifiers</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Natural Language Processing · Unit 3: Statistical NLP</p>
+    <h1>Statistical NLP and Classical Classifiers</h1>
+    <p class="lede">N-gram language models, perplexity, Naive Bayes, logistic regression and SVMs.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 3.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Before neural networks, NLP was dominated by probabilistic models estimated from word counts. They are
+still useful as fast, interpretable baselines, and their ideas (language models as probability
+distributions, perplexity, smoothing, feature-based classification) underlie modern systems. This note
+continues from <a href="Class1.html">text normalisation and representation</a>.</p>
+<h2 id="word-frequency">1. Word frequencies and Zipf's law</h2>
+<p>In any large corpus a few words are extremely frequent and most words are rare. <strong>Zipf's law</strong>
+states that the frequency of the \(r\)-th most frequent word is roughly proportional to \(1/r\). Consequences:
+stop words dominate raw counts, many words in new text were never seen in training (the sparsity problem),
+and probability estimates for rare events are unreliable.</p>
+<h2 id="language-models">2. Statistical language models</h2>
+<p>A language model assigns a probability to a sequence of words. By the chain rule:</p>
+<div class="formula">\[ P(w_1,\dots,w_n) = \prod_{i=1}^{n} P(w_i \mid w_1,\dots,w_{i-1}) \]</div>
+<p>An <strong>n-gram model</strong> makes the Markov assumption that only the previous \(n-1\) words matter. For a
+bigram model, with maximum-likelihood estimates from counts \(C\):</p>
+<div class="formula">\[ P(w_i \mid w_{i-1}) \approx \frac{C(w_{i-1}\, w_i)}{C(w_{i-1})} \]</div>
+<p>Sentences are padded with start and end symbols (<code>&lt;s&gt;</code>, <code>&lt;/s&gt;</code>) so that the first
+and last words are modelled too.</p>
+<h3 id="smoothing">Smoothing</h3>
+<p>Any n-gram absent from the training data gets probability 0, which makes the whole sentence impossible.
+<strong>Smoothing</strong> moves probability mass to unseen events. Laplace (add-one) smoothing, for a vocabulary
+of size \(V\):</p>
+<div class="formula">\[ P_{\text{Laplace}}(w_i \mid w_{i-1}) = \frac{C(w_{i-1} w_i) + 1}{C(w_{i-1}) + V} \]</div>
+<p>Add-one is simple but takes too much mass from frequent events; better methods are interpolation and
+back-off (mix trigram, bigram and unigram estimates) and Kneser–Ney smoothing, the standard for n-gram
+models.</p>
+<h3 id="perplexity">Evaluation: perplexity</h3>
+<p>On a held-out test set \(W = w_1\dots w_N\), <strong>perplexity</strong> is the inverse probability normalised by
+length:</p>
+<div class="formula">\[ \text{PP}(W) = P(w_1,\dots,w_N)^{-1/N} = \exp\!\Big(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid \text{history})\Big) \]</div>
+<p>Lower is better. Intuitively it is the average number of equally likely choices the model faces at each
+word. Perplexities are only comparable between models with the same vocabulary and tokenisation, and lower
+perplexity does not guarantee better performance on a downstream task. The same quantity (the exponential
+of the cross-entropy loss) is reported for neural language models.</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">from collections import Counter
+import math
+
+corpus = ["&lt;s&gt; i like nlp &lt;/s&gt;", "&lt;s&gt; i like deep learning &lt;/s&gt;", "&lt;s&gt; you like nlp &lt;/s&gt;"]
+tokens = [s.split() for s in corpus]
+unigrams = Counter(w for t in tokens for w in t)
+bigrams = Counter(b for t in tokens for b in zip(t, t[1:]))
+V = len(unigrams)
+
+def p(w, prev):                                   # add-one smoothed bigram probability
+    return (bigrams[(prev, w)] + 1) / (unigrams[prev] + V)
+
+def perplexity(sentence):
+    t = sentence.split()
+    log_p = sum(math.log(p(w, prev)) for prev, w in zip(t, t[1:]))
+    return math.exp(-log_p / (len(t) - 1))
+
+print(round(perplexity("&lt;s&gt; i like nlp &lt;/s&gt;"), 2))       # seen pattern: lower
+print(round(perplexity("&lt;s&gt; nlp like you &lt;/s&gt;"), 2))     # unusual order: higher</code></pre>
+<h2 id="text-classification">3. Text classification with classical models</h2>
+<p>Text classification assigns a label to a document: spam detection, sentiment, topic, language. The classic
+pipeline converts text to a feature vector (bag of words or
+<a href="Class1.html">TF-IDF</a>) and trains a linear classifier.</p>
+<h3 id="naive-bayes">Naive Bayes</h3>
+<p>By Bayes' rule, choose the class \(c\) that maximises \(P(c \mid d) \propto P(c)\,P(d \mid c)\). The
+<em>naive</em> assumption is that words are conditionally independent given the class:</p>
+<div class="formula">\[ \hat{c} = \arg\max_{c}\; \log P(c) + \sum_{w \in d} \log P(w \mid c), \qquad P(w \mid c) = \frac{\text{count}(w, c) + \alpha}{\sum_{w'} \text{count}(w', c) + \alpha V} \]</div>
+<p>The independence assumption is clearly false, yet Naive Bayes trains in one pass over the data, works well
+with little data, and is a strong baseline for short texts. Logs avoid numeric underflow from multiplying
+many small probabilities.</p>
+<h3 id="logistic-regression">Logistic regression</h3>
+<p>A <em>discriminative</em> model that learns weights for each feature directly:
+\(P(y=1 \mid x) = \sigma(w^\top x + b)\), with \(\sigma(z) = 1/(1+e^{-z})\); for several classes, softmax.
+It is trained by minimising cross-entropy with regularisation, handles correlated features better than Naive
+Bayes, and its weights are interpretable (the most positive weights show the words that most indicate a
+class).</p>
+<h3 id="svm">Support vector machines</h3>
+<p>A linear SVM finds the hyperplane that separates classes with the largest margin, minimising the hinge loss
+plus an L2 penalty. On high-dimensional sparse TF-IDF vectors, linear SVMs were for many years among the most
+accurate text classifiers.</p>
+<h2 id="pipeline">4. A traditional NLP pipeline in scikit-learn</h2>
+<pre data-lang="python" tabindex="0"><code class="language-python">from sklearn.datasets import fetch_20newsgroups
+from sklearn.pipeline import make_pipeline
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import LinearSVC
+from sklearn.metrics import f1_score
+
+cats = ["sci.space", "rec.autos", "comp.graphics"]
+train = fetch_20newsgroups(subset="train", categories=cats, remove=("headers", "footers", "quotes"))
+test = fetch_20newsgroups(subset="test", categories=cats, remove=("headers", "footers", "quotes"))
+
+for clf in [MultinomialNB(alpha=0.1), LogisticRegression(max_iter=2000, C=10), LinearSVC(C=1)]:
+    model = make_pipeline(TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True), clf)
+    model.fit(train.data, train.target)
+    print(type(clf).__name__, round(f1_score(test.target, model.predict(test.data), average="macro"), 3))</code></pre>
+<p>Typical observations: all three reach high macro-F1 on well-separated topics; logistic regression and SVM
+usually edge out Naive Bayes when enough data is available, while Naive Bayes is competitive on small
+training sets. These are empirical tendencies on benchmark data, not guarantees, so always compare on a
+validation set.</p>
+<h2 id="limitations">5. Limitations of count-based methods</h2>
+<ul>
+<li>Bag-of-words ignores word order beyond the n-gram window ("dog bites man" vs. "man bites dog").</li>
+<li>Vocabulary grows with the data, so vectors are huge and sparse, and unseen words carry no information.</li>
+<li>Words are atomic symbols: "car" and "automobile" are as different as "car" and "banana". This motivates
+<a href="Word_Embeddings.html">dense word embeddings</a>.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Jurafsky, D. &amp; Martin, J. H. <a href="https://web.stanford.edu/~jurafsky/slp3/">Speech and Language Processing</a>, 3rd ed. draft, ch. 3 (n-gram LMs), 4 (Naive Bayes), 5 (logistic regression).</li>
+<li>Manning, C. D. &amp; Schütze, H. <em>Foundations of Statistical Natural Language Processing</em>. MIT Press, 1999.</li>
+<li>Chen, S. F. &amp; Goodman, J. An empirical study of smoothing techniques for language modeling. <em>Computer Speech &amp; Language</em> 13(4), 1999.</li>
+<li>Wang, S. &amp; Manning, C. D. Baselines and bigrams: simple, good sentiment and topic classification. <em>ACL</em>, 2012.</li>
+<li>scikit-learn: <a href="https://scikit-learn.org/stable/tutorial/text_analytics/working_with_text_data.html">Working with text data</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Class2.html" rel="prev"><small>← Previous</small><span>Making Language Understandable to Machines</span></a><a class="next" href="Word_Embeddings.html" rel="next"><small>Next →</small><span>Word Embeddings and Vector Semantics</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#word-frequency">1. Word frequencies and Zipf&#x27;s law</a></li><li><a href="#language-models">2. Statistical language models</a><ol><li><a href="#smoothing">Smoothing</a></li><li><a href="#perplexity">Evaluation: perplexity</a></li></ol></li><li><a href="#text-classification">3. Text classification with classical models</a><ol><li><a href="#naive-bayes">Naive Bayes</a></li><li><a href="#logistic-regression">Logistic regression</a></li><li><a href="#svm">Support vector machines</a></li></ol></li><li><a href="#pipeline">4. A traditional NLP pipeline in scikit-learn</a></li><li><a href="#limitations">5. Limitations of count-based methods</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

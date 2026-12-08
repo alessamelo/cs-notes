@@ -1,223 +1,66 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Linguistic foundations, text preprocessing and vectorization, statistical models, word embeddings, recurrent models, Transformers, large language models, semantic search and RAG.">
+    <title>Natural Language Processing · CS Notes</title>
+    <link rel="icon" type="image/png" href="../assets/icon.png">
     <link rel="stylesheet" href="../style.css">
-    <title>Natural Language Processing</title>
+    <script src="../assets/js/site.js"></script>
 </head>
 <body>
-    <header>
-        <h1>Natural Language Processing</h1>
-        <p>Course notes covering linguistic foundations, text processing, statistical methods, neural networks, Transformers, and Large Language Models.</p>
-    </header>
-
-    <main>
-        <section>
-            <p><a href="../index.html">← Back to Courses</a></p>
-        </section>
-
-        <section>
-            <h2>Course Resources</h2>
-
-            <h3>Unit 1 — Linguistic Foundations of NLP</h3>
-            <ol>
-                <li><a href="Notes/Introduction.html">Introduction to Natural Language Processing</a></li>
-                <li><a href="Notes/Linguistic.html">Linguistic Fundamentals for NLP</a></li>
-                <li><a href="Notes/Semantic.html">Semantic Roles and Text Corpora</a></li>
-                <li><a href="Notes/Class1.html">Text Normalization and Representation</a></li>
-                <li><a href="Notes/Class2.html">Making Language Understandable to Machines</a></li>
-                <li><a href="Notes/Class3.html">Autoencoders and Representation Learning</a></li>
-                <li><a href="Notes/Class4.html">Homonyms and Word Sense Disambiguation</a></li>
-                <li><a href="Notes/Corpus_Linguistics.html">Corpus Linguistics and Linguistic Annotation</a></li>
-            </ol>
-
-            <h3>Unit 2 — Text Preprocessing and Representation</h3>
-            <ol>
-                <li><a href="Notes/Tokenization.html">Tokenization: Words, Subwords, and Characters</a></li>
-                <li><a href="Notes/Text_Cleaning.html">Text Cleaning and Normalization</a></li>
-                <li><a href="Notes/Stopwords_Stemming_Lemmatization.html">Stop Words, Stemming, and Lemmatization</a></li>
-                <li><a href="Notes/NGrams.html">N-Grams and Sequence Representation</a></li>
-                <li><a href="Notes/Bag_of_Words.html">Bag of Words (BoW)</a></li>
-                <li><a href="Notes/TF_IDF.html">Term Frequency–Inverse Document Frequency (TF-IDF)</a></li>
-                <li><a href="Notes/Sparse_and_Dense_Representations.html">Sparse vs. Dense Vector Representations</a></li>
-                <li><a href="Notes/Text_Feature_Extraction.html">Text Feature Extraction with Scikit-learn</a></li>
-            </ol>
-
-            <h3>Unit 3 — Statistical NLP and Traditional Machine Learning</h3>
-            <ol>
-                <li><a href="Notes/Statistical_Language_Models.html">Statistical Language Models</a></li>
-                <li><a href="Notes/Word_Frequency.html">Word Frequency and Probability Distributions</a></li>
-                <li><a href="Notes/Naive_Bayes_NLP.html">Naive Bayes for Text Classification</a></li>
-                <li><a href="Notes/Logistic_Regression_NLP.html">Logistic Regression for Text Classification</a></li>
-                <li><a href="Notes/SVM_NLP.html">Support Vector Machines for Text Classification</a></li>
-                <li><a href="Notes/Traditional_NLP_Pipelines.html">Traditional NLP Pipelines and Feature-Based Models</a></li>
-                <li><a href="Notes/Language_Model_Evaluation.html">Language Model Evaluation: Perplexity and Probability</a></li>
-            </ol>
-
-            <h3>Unit 4 — Word Embeddings and Vector Semantics</h3>
-            <ol>
-                <li><a href="Notes/Vector_Semantics.html">Vector Semantics and Distributional Hypothesis</a></li>
-                <li><a href="Notes/Word_Embeddings.html">Introduction to Word Embeddings</a></li>
-                <li><a href="Notes/Word2Vec.html">Word2Vec: CBOW and Skip-Gram</a></li>
-                <li><a href="Notes/GloVe.html">GloVe: Global Vectors for Word Representation</a></li>
-                <li><a href="Notes/FastText.html">FastText and Subword Embeddings</a></li>
-                <li><a href="Notes/Embedding_Similarity.html">Cosine Similarity and Vector Distance</a></li>
-                <li><a href="Notes/Embedding_Visualization.html">Embedding Visualization and Dimensionality Reduction</a></li>
-                <li><a href="Notes/Embedding_Limitations.html">Limitations of Static Word Embeddings</a></li>
-            </ol>
-
-            <h3>Unit 5 — Neural Networks for NLP</h3>
-            <ol>
-                <li><a href="Notes/Neural_NLP.html">Introduction to Neural Networks in NLP</a></li>
-                <li><a href="Notes/Embedding_Layers.html">Embedding Layers and Trainable Representations</a></li>
-                <li><a href="Notes/RNN.html">Recurrent Neural Networks (RNNs)</a></li>
-                <li><a href="Notes/Vanishing_Exploding_Gradients.html">Vanishing and Exploding Gradients</a></li>
-                <li><a href="Notes/LSTM.html">Long Short-Term Memory Networks (LSTM)</a></li>
-                <li><a href="Notes/GRU.html">Gated Recurrent Units (GRU)</a></li>
-                <li><a href="Notes/Seq2Seq.html">Sequence-to-Sequence Architectures</a></li>
-                <li><a href="Notes/Encoder_Decoder.html">Encoder-Decoder Architectures</a></li>
-                <li><a href="Notes/Neural_Machine_Translation.html">Neural Machine Translation</a></li>
-            </ol>
-
-            <h3>Unit 6 — Attention Mechanisms and Transformers</h3>
-            <ol>
-                <li><a href="Notes/Attention_Introduction.html">The Attention Mechanism: Motivation and Origins</a></li>
-                <li><a href="Notes/Attention_Seq2Seq.html">Attention in Sequence-to-Sequence Models</a></li>
-                <li><a href="Notes/Attention_Is_All_You_Need.html">Attention Is All You Need: The 2017 Transformer Paper</a></li>
-                <li><a href="Notes/Self_Attention.html">Self-Attention Mechanism</a></li>
-                <li><a href="Notes/Query_Key_Value.html">Query, Key, and Value Matrices</a></li>
-                <li><a href="Notes/Scaled_Dot_Product_Attention.html">Scaled Dot-Product Attention</a></li>
-                <li><a href="Notes/Multi_Head_Attention.html">Multi-Head Attention</a></li>
-                <li><a href="Notes/Positional_Encoding.html">Positional Encoding and Token Position</a></li>
-                <li><a href="Notes/Transformer_Architecture.html">Transformer Architecture: Encoder and Decoder</a></li>
-                <li><a href="Notes/Transformer_Training.html">Transformer Training and Inference</a></li>
-                <li><a href="Notes/Transformer_Variants.html">Transformer Variants: BERT, GPT, and T5</a></li>
-            </ol>
-
-            <h3>Unit 7 — Pretrained Language Models</h3>
-            <ol>
-                <li><a href="Notes/Pretraining.html">Pretraining and Transfer Learning in NLP</a></li>
-                <li><a href="Notes/BERT.html">BERT: Bidirectional Encoder Representations from Transformers</a></li>
-                <li><a href="Notes/GPT_Architecture.html">GPT Architecture and Autoregressive Language Modeling</a></li>
-                <li><a href="Notes/T5.html">T5: Text-to-Text Transfer Transformer</a></li>
-                <li><a href="Notes/Masked_Language_Modeling.html">Masked Language Modeling</a></li>
-                <li><a href="Notes/Next_Token_Prediction.html">Next-Token Prediction and Causal Language Modeling</a></li>
-                <li><a href="Notes/Fine_Tuning.html">Fine-Tuning Pretrained Language Models</a></li>
-                <li><a href="Notes/Transfer_Learning_NLP.html">Transfer Learning and Domain Adaptation</a></li>
-                <li><a href="Notes/Hugging_Face.html">Hugging Face: Models, Tokenizers, and Datasets</a></li>
-            </ol>
-
-            <h3>Unit 8 — Large Language Models (LLMs)</h3>
-            <ol>
-                <li><a href="Notes/LLM_Introduction.html">Introduction to Large Language Models</a></li>
-                <li><a href="Notes/LLM_Architecture.html">LLM Architecture and Transformer-Based Models</a></li>
-                <li><a href="Notes/LLM_Training.html">LLM Training: Pretraining, Instruction Tuning, and Alignment</a></li>
-                <li><a href="Notes/LLM_Scaling.html">Model Parameters, Scaling Laws, and Computational Requirements</a></li>
-                <li><a href="Notes/Context_Window.html">Context Windows and Token Limits</a></li>
-                <li><a href="Notes/Prompt_Engineering.html">Prompt Engineering and Instruction Following</a></li>
-                <li><a href="Notes/LLM_Temperature.html">Temperature, Top-k, and Top-p Sampling</a></li>
-                <li><a href="Notes/Hallucinations.html">Hallucinations, Limitations, and Reliability</a></li>
-                <li><a href="Notes/LLM_Evaluation.html">LLM Evaluation: Accuracy, Benchmarks, and Human Evaluation</a></li>
-                <li><a href="Notes/LLM_Safety.html">LLM Safety, Bias, and Responsible AI</a></li>
-            </ol>
-
-            <h3>Unit 9 — Embeddings and Semantic Search</h3>
-            <ol>
-                <li><a href="Notes/Modern_Embeddings.html">Modern Text and Sentence Embeddings</a></li>
-                <li><a href="Notes/Contextual_Embeddings.html">Contextual Embeddings and Transformer Representations</a></li>
-                <li><a href="Notes/Sentence_Transformers.html">Sentence Transformers and Semantic Similarity</a></li>
-                <li><a href="Notes/Embedding_Models.html">Embedding Models and Vector Dimensions</a></li>
-                <li><a href="Notes/Vector_Databases.html">Vector Databases and Similarity Search</a></li>
-                <li><a href="Notes/ANN_Search.html">Approximate Nearest Neighbor Search</a></li>
-                <li><a href="Notes/ChromaDB.html">ChromaDB and Vector Storage</a></li>
-                <li><a href="Notes/Retrieval_Semantic_Search.html">Semantic Search and Information Retrieval</a></li>
-            </ol>
-
-            <h3>Unit 10 — Open, Free, and Commercial Language Models</h3>
-            <ol>
-                <li><a href="Notes/Model_Ecosystem.html">The Language Model Ecosystem</a></li>
-                <li><a href="Notes/Open_Source_vs_Open_Weights.html">Open Source vs. Open-Weight Models</a></li>
-                <li><a href="Notes/Free_vs_Commercial_Models.html">Free Models, Free API Tiers, and Commercial Models</a></li>
-                <li><a href="Notes/Local_LLMs.html">Running Local LLMs and Model Inference</a></li>
-                <li><a href="Notes/Ollama.html">Ollama: Running and Managing Local Language Models</a></li>
-                <li><a href="Notes/Quantization.html">Model Quantization: FP16, INT8, and INT4</a></li>
-                <li><a href="Notes/Model_Hardware.html">Hardware Requirements: GPU, VRAM, RAM, and Storage</a></li>
-                <li><a href="Notes/LLM_APIs.html">Commercial LLM APIs and Cloud Inference</a></li>
-                <li><a href="Notes/Model_Selection.html">Choosing a Model: Cost, Performance, Privacy, and Licensing</a></li>
-            </ol>
-
-            <h3>Unit 11 — Retrieval-Augmented Generation and LLM Applications</h3>
-            <ol>
-                <li><a href="Notes/RAG_Introduction.html">Retrieval-Augmented Generation (RAG)</a></li>
-                <li><a href="Notes/RAG_Pipeline.html">RAG Pipeline: Ingestion, Chunking, Embedding, and Retrieval</a></li>
-                <li><a href="Notes/Document_Processing.html">Document Processing and Text Extraction</a></li>
-                <li><a href="Notes/Chunking.html">Text Chunking Strategies</a></li>
-                <li><a href="Notes/Retrieval_Strategies.html">Retrieval Strategies and Re-Ranking</a></li>
-                <li><a href="Notes/RAG_Generation.html">Grounded Generation and Context Construction</a></li>
-                <li><a href="Notes/RAG_Evaluation.html">RAG Evaluation and Retrieval Quality</a></li>
-                <li><a href="Notes/Function_Calling.html">Function Calling and Tool Use</a></li>
-                <li><a href="Notes/LLM_Agents.html">Introduction to LLM-Based Agents</a></li>
-                <li><a href="Notes/LLM_Workflows.html">LLM Workflows and Orchestration Frameworks</a></li>
-                <li><a href="Notes/LangChain.html">LangChain: Building LLM Applications</a></li>
-                <li><a href="Notes/LangGraph.html">LangGraph: Stateful and Multi-Agent Workflows</a></li>
-            </ol>
-
-            <h3>Unit 12 — Advanced NLP Tasks and Applications</h3>
-            <ol>
-                <li><a href="Notes/Text_Classification.html">Text Classification</a></li>
-                <li><a href="Notes/Sentiment_Analysis.html">Sentiment Analysis and Opinion Mining</a></li>
-                <li><a href="Notes/NER.html">Named Entity Recognition (NER)</a></li>
-                <li><a href="Notes/Question_Answering.html">Question Answering Systems</a></li>
-                <li><a href="Notes/Text_Summarization.html">Text Summarization: Extractive and Abstractive</a></li>
-                <li><a href="Notes/Machine_Translation.html">Machine Translation</a></li>
-                <li><a href="Notes/Text_Generation.html">Text Generation and Conversational Systems</a></li>
-                <li><a href="Notes/Speech_NLP.html">Speech Recognition and Speech-to-Text</a></li>
-                <li><a href="Notes/Multimodal_Models.html">Multimodal Models: Text, Images, and Audio</a></li>
-                <li><a href="Notes/Multilingual_NLP.html">Multilingual NLP and Low-Resource Languages</a></li>
-            </ol>
-
-            <h3>Unit 13 — NLP Engineering and Deployment</h3>
-            <ol>
-                <li><a href="Notes/NLP_Pipelines.html">Building Reproducible NLP Pipelines</a></li>
-                <li><a href="Notes/Model_Serving.html">Model Serving and Inference APIs</a></li>
-                <li><a href="Notes/FastAPI_NLP.html">Deploying NLP Models with FastAPI</a></li>
-                <li><a href="Notes/Docker_NLP.html">Containerizing NLP Applications with Docker</a></li>
-                <li><a href="Notes/LLM_Monitoring.html">Monitoring LLM Applications and Inference Costs</a></li>
-                <li><a href="Notes/Privacy_NLP.html">Data Privacy and Security in NLP Systems</a></li>
-                <li><a href="Notes/NLP_Optimization.html">Inference Optimization and Efficient Model Deployment</a></li>
-            </ol>
-
-            <h3>Unit 14 — Practical Projects</h3>
-            <ol>
-                <li><a href="Notes/Project_Text_Classification.html">Project: Traditional Machine Learning Text Classifier</a></li>
-                <li><a href="Notes/Project_Sentiment_Analysis.html">Project: Sentiment Analysis with Word Embeddings</a></li>
-                <li><a href="Notes/Project_BERT.html">Project: Fine-Tuning BERT for Text Classification</a></li>
-                <li><a href="Notes/Project_Semantic_Search.html">Project: Semantic Search with Sentence Embeddings</a></li>
-                <li><a href="Notes/Project_Local_LLM.html">Project: Local LLM Application with Ollama</a></li>
-                <li><a href="Notes/Project_RAG.html">Project: Document Question Answering with RAG</a></li>
-                <li><a href="Notes/Project_NLP_API.html">Project: Deploying an NLP Application with FastAPI and Docker</a></li>
-            </ol>
-        </section>
-
-        <section>
-            <h2>Official Documentation and Learning Resources</h2>
-            <ul>
-                <li><a href="https://www.nltk.org/" target="_blank" rel="noopener noreferrer">NLTK Documentation</a></li>
-                <li><a href="https://spacy.io/usage" target="_blank" rel="noopener noreferrer">spaCy Documentation</a></li>
-                <li><a href="https://scikit-learn.org/stable/" target="_blank" rel="noopener noreferrer">Scikit-learn Documentation</a></li>
-                <li><a href="https://pytorch.org/" target="_blank" rel="noopener noreferrer">PyTorch Documentation</a></li>
-                <li><a href="https://huggingface.co/docs" target="_blank" rel="noopener noreferrer">Hugging Face Documentation</a></li>
-                <li><a href="https://huggingface.co/models" target="_blank" rel="noopener noreferrer">Hugging Face Model Hub</a></li>
-                <li><a href="https://ollama.com/" target="_blank" rel="noopener noreferrer">Ollama</a></li>
-                <li><a href="https://www.sbert.net/" target="_blank" rel="noopener noreferrer">Sentence Transformers</a></li>
-                <li><a href="https://docs.trychroma.com/" target="_blank" rel="noopener noreferrer">ChromaDB Documentation</a></li>
-                <li><a href="https://platform.openai.com/docs" target="_blank" rel="noopener noreferrer">OpenAI API Documentation</a></li>
-                <li><a href="https://ai.google.dev/gemini-api/docs" target="_blank" rel="noopener noreferrer">Google Gemini API Documentation</a></li>
-                <li><a href="https://docs.anthropic.com/" target="_blank" rel="noopener noreferrer">Anthropic API Documentation</a></li>
-            </ul>
-        </section>
-    </main>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li aria-current="page">Natural Language Processing</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page course">
+<header class="page-header">
+    <p class="kicker">Machine Learning and Language Technologies</p>
+    <h1>Natural Language Processing</h1>
+    <p class="lede">Linguistic foundations, text preprocessing and vectorization, statistical models, word embeddings, recurrent models, Transformers, large language models, semantic search and RAG.</p>
+    <div class="meta"><span class="chip">14 notes</span><span class="chip">7 units</span></div>
+</header>
+<main id="main-content">
+<section class="panel prose" aria-labelledby="about"><h2 id="about">About this course</h2>
+<p>The notes follow the historical and technical progression of NLP: linguistic structure first, then
+symbolic and statistical representations of text, distributed representations (embeddings), neural
+sequence models, attention and Transformers, and finally the large language models and retrieval
+systems that are used to build applications today.</p>
+<div class="legend"><span class="chip k-theory">Theory</span><span class="chip k-practice">Practice</span><span class="chip k-exercise">Exercises</span><span class="chip k-reference">Review</span></div>
+</section>
+<section class="panel" aria-labelledby="units"><h2 id="units">Units and notes</h2>
+<section class="unit" aria-labelledby="unit-1">
+    <div class="unit-head"><h3 id="unit-1">Unit 1 · Linguistic Foundations of NLP</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Introduction.html"><span class="num">1.1</span><span class="title">Introduction to NLP</span><span class="desc">Perception, intelligence, the AI hierarchy and NLP tasks. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Introduction.html#perception">Perception and Intelligence</a></li><li><a href="Notes/Introduction.html#intelligence">Natural Intelligence vs. Artificial Intelligence</a></li><li><a href="Notes/Introduction.html#integration">Integrating Natural and Artificial Intelligence</a></li><li><a href="Notes/Introduction.html#problem-solving">From a Real-World Problem to an Intelligent System</a></li><li><a href="Notes/Introduction.html#representation">Perception and Data Representation</a></li><li><a href="Notes/Introduction.html#generalization">Tracking and Generalization</a></li><li><a href="Notes/Introduction.html#failure">Why Machine Learning Projects Fail</a></li><li><a href="Notes/Introduction.html#nlp-intro">Introduction to Natural Language Processing</a></li></ul></li><li><a class="unit-page" href="Notes/Linguistic.html"><span class="num">1.2</span><span class="title">Linguistics and NLP Techniques</span><span class="desc">Semantics, syntax, pragmatics and an overview of NLP methods. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Linguistic.html#introduction">Introduction to Natural Language Processing</a></li><li><a href="Notes/Linguistic.html#meaning">Meaning and Context in Language</a></li><li><a href="Notes/Linguistic.html#linguistics">Linguistic Foundations</a></li><li><a href="Notes/Linguistic.html#semantics">Semantics</a></li><li><a href="Notes/Linguistic.html#syntax">Syntax and Structure</a></li><li><a href="Notes/Linguistic.html#pragmatics">Pragmatics</a></li><li><a href="Notes/Linguistic.html#symbolism">Symbolism and Reference</a></li><li><a href="Notes/Linguistic.html#techniques">NLP Techniques</a></li></ul></li><li><a class="unit-page" href="Notes/Semantic.html"><span class="num">1.3</span><span class="title">Semantic Roles and Text Corpora</span><span class="desc">Thematic roles, voice, variation and corpora. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Semantic.html#semantic-roles">Semantic Roles in Verbs</a></li><li><a href="Notes/Semantic.html#common-roles">Common Semantic Roles</a></li><li><a href="Notes/Semantic.html#voice">Active and Passive Voice</a></li><li><a href="Notes/Semantic.html#variation">Language Variation</a></li><li><a href="Notes/Semantic.html#corpora">Introduction to Text Corpora</a></li><li><a href="Notes/Semantic.html#corpus-practice">Corpora in NLP Practice</a></li><li><a href="Notes/Semantic.html#takeaways">Key Takeaways</a></li></ul></li><li><a class="unit-page" href="Notes/Class4.html"><span class="num">1.4</span><span class="title">Homonyms and Lexical Ambiguity in LLMs</span><span class="desc">How contextual models resolve, and fail to resolve, ambiguity. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Class4.html#what-makes-homonyms-a-problem">What Makes Homonyms a Problem?</a></li><li><a href="Notes/Class4.html#how-llms-represent-words-important">How LLMs Represent Words (Important)</a></li><li><a href="Notes/Class4.html#how-an-llm-resolves-homonym-ambiguity">How an LLM Resolves Homonym Ambiguity</a></li><li><a href="Notes/Class4.html#ambiguity-that-is-not-resolved">Ambiguity That Is Not Resolved</a></li><li><a href="Notes/Class4.html#ambiguity-created-by-homonyms-model-induced">Ambiguity Created by Homonyms (Model-Induced)</a></li><li><a href="Notes/Class4.html#why-llms-do-not-know-they-are-ambiguous">Why LLMs Do Not &quot;Know&quot; They Are Ambiguous</a></li><li><a href="Notes/Class4.html#how-prompting-can-reduce-ambiguity">How Prompting Can Reduce Ambiguity</a></li><li><a href="Notes/Class4.html#key-takeaway">Key Takeaway</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-2">
+    <div class="unit-head"><h3 id="unit-2">Unit 2 · Text Preprocessing and Representation</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Class1.html"><span class="num">2.1</span><span class="title">Text Normalization and Representation</span><span class="desc">Normalization, tokenization, stemming, lemmatization, BoW and TF-IDF. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Class1.html#text-normalization">Text Normalization</a></li><li><a href="Notes/Class1.html#lowercasing">Lowercasing</a></li><li><a href="Notes/Class1.html#removing-punctuation">Removing Punctuation</a></li><li><a href="Notes/Class1.html#stemming">Stemming</a></li><li><a href="Notes/Class1.html#lemmatization">Lemmatization</a></li><li><a href="Notes/Class1.html#stopwords">Stopwords</a></li><li><a href="Notes/Class1.html#text-tokenization">Text Tokenization</a></li><li><a href="Notes/Class1.html#tokenization-with-nltk">Tokenization with NLTK</a></li></ul></li><li><a class="unit-page" href="Notes/Class2.html"><span class="num">2.2</span><span class="title">Making Language Understandable to Machines</span><span class="desc">Review of the preprocessing pipeline. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Class2.html#text-normalization">Text Normalization</a></li><li><a href="Notes/Class2.html#normalization-techniques">Normalization Techniques</a></li><li><a href="Notes/Class2.html#text-lemmatization">Text Lemmatization</a></li><li><a href="Notes/Class2.html#stopwords">Stopwords</a></li><li><a href="Notes/Class2.html#text-vectorization">Text Vectorization</a></li><li><a href="Notes/Class2.html#text-tokenization">Text Tokenization</a></li><li><a href="Notes/Class2.html#nlp-preprocessing-overview">NLP Preprocessing Overview</a></li><li><a href="Notes/Class2.html#key-concepts-to-remember">Key Concepts to Remember</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-3">
+    <div class="unit-head"><h3 id="unit-3">Unit 3 · Statistical NLP</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Statistical_NLP.html"><span class="num">3.1</span><span class="title">Statistical NLP and Classical Classifiers</span><span class="desc">N-gram language models, perplexity, Naive Bayes, logistic regression and SVMs. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Statistical_NLP.html#word-frequency">Word frequencies and Zipf&#x27;s law</a></li><li><a href="Notes/Statistical_NLP.html#language-models">Statistical language models</a></li><li><a href="Notes/Statistical_NLP.html#text-classification">Text classification with classical models</a></li><li><a href="Notes/Statistical_NLP.html#pipeline">A traditional NLP pipeline in scikit-learn</a></li><li><a href="Notes/Statistical_NLP.html#limitations">Limitations of count-based methods</a></li><li><a href="Notes/Statistical_NLP.html#references">References</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-4">
+    <div class="unit-head"><h3 id="unit-4">Unit 4 · Embeddings and Representation Learning</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Word_Embeddings.html"><span class="num">4.1</span><span class="title">Word Embeddings and Vector Semantics</span><span class="desc">Distributional hypothesis, Word2Vec, GloVe, FastText and cosine similarity. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Word_Embeddings.html#vector-semantics">Vector semantics and the distributional hypothesis</a></li><li><a href="Notes/Word_Embeddings.html#sparse-vs-dense">From sparse counts to dense embeddings</a></li><li><a href="Notes/Word_Embeddings.html#word2vec">Word2Vec: CBOW and skip-gram</a></li><li><a href="Notes/Word_Embeddings.html#glove">GloVe</a></li><li><a href="Notes/Word_Embeddings.html#fasttext">FastText and subword embeddings</a></li><li><a href="Notes/Word_Embeddings.html#similarity">Cosine similarity and vector distance</a></li><li><a href="Notes/Word_Embeddings.html#visualization">Visualising embeddings</a></li><li><a href="Notes/Word_Embeddings.html#limitations">Limitations of static embeddings</a></li></ul></li><li><a class="unit-page" href="Notes/Class3.html"><span class="num">4.2</span><span class="title">Generative AI and Variational Autoencoders</span><span class="desc">Autoencoders, the VAE objective and the reparameterization trick. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Class3.html#generative-ai">Generative AI</a></li><li><a href="Notes/Class3.html#autoencoders">Autoencoders</a></li><li><a href="Notes/Class3.html#why-not-just-use-autoencoders">Why Not Just Use Autoencoders?</a></li><li><a href="Notes/Class3.html#variational-autoencoders">Variational Autoencoders</a></li><li><a href="Notes/Class3.html#basic-bayesian-notation">Basic Bayesian Notation</a></li><li><a href="Notes/Class3.html#general-idea-of-a-vae">General Idea of a VAE</a></li><li><a href="Notes/Class3.html#the-two-important-distributions">The Two Important Distributions</a></li><li><a href="Notes/Class3.html#sampling-in-a-vae">Sampling in a VAE</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-5">
+    <div class="unit-head"><h3 id="unit-5">Unit 5 · Neural Sequence Models</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Neural_NLP.html"><span class="num">5.1</span><span class="title">Neural Networks for NLP</span><span class="desc">Embedding layers, recurrent encoders, seq2seq and neural machine translation. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Neural_NLP.html#neural-nlp">Why neural networks for language?</a></li><li><a href="Notes/Neural_NLP.html#embedding-layers">Tokens and embedding layers</a></li><li><a href="Notes/Neural_NLP.html#rnn-encoders">Recurrent encoders for text</a></li><li><a href="Notes/Neural_NLP.html#seq2seq">Sequence-to-sequence and encoder–decoder architectures</a></li><li><a href="Notes/Neural_NLP.html#nmt">Neural machine translation</a></li><li><a href="Notes/Neural_NLP.html#references">References</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-6">
+    <div class="unit-head"><h3 id="unit-6">Unit 6 · Attention, Transformers and Pretrained Models</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Transformers.html"><span class="num">6.1</span><span class="title">Attention and Transformers</span><span class="desc">Self-attention, multi-head attention, positional encoding, BERT, GPT, T5 and fine-tuning. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Transformers.html#attention">The attention mechanism</a></li><li><a href="Notes/Transformers.html#self-attention">Self-attention: queries, keys and values</a></li><li><a href="Notes/Transformers.html#positional-encoding">Positional encoding</a></li><li><a href="Notes/Transformers.html#architecture">The Transformer architecture</a></li><li><a href="Notes/Transformers.html#pretraining">Pre-training and transfer learning</a></li><li><a href="Notes/Transformers.html#hugging-face">Hugging Face in practice</a></li><li><a href="Notes/Transformers.html#references">References</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-7">
+    <div class="unit-head"><h3 id="unit-7">Unit 7 · Large Language Models and Retrieval</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/LLMs.html"><span class="num">7.1</span><span class="title">Large Language Models</span><span class="desc">Training stages, scaling, context windows, decoding, open vs. commercial models and local inference. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/LLMs.html#architecture">Architecture</a></li><li><a href="Notes/LLMs.html#training">Training stages</a></li><li><a href="Notes/LLMs.html#scaling">Parameters, scaling laws and compute</a></li><li><a href="Notes/LLMs.html#context-window">Context windows and tokens</a></li><li><a href="Notes/LLMs.html#sampling">Decoding: temperature, top-k and top-p</a></li><li><a href="Notes/LLMs.html#hallucinations">Hallucinations and limitations</a></li><li><a href="Notes/LLMs.html#evaluation">Evaluating LLMs</a></li><li><a href="Notes/LLMs.html#safety">Safety, bias and responsible use</a></li></ul></li><li><a class="unit-page" href="Notes/Semantic_Search_and_RAG.html"><span class="num">7.2</span><span class="title">Semantic Search and RAG</span><span class="desc">Sentence embeddings, vector search, chunking, retrieval and grounded generation. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Semantic_Search_and_RAG.html#sentence-embeddings">Contextual and sentence embeddings</a></li><li><a href="Notes/Semantic_Search_and_RAG.html#vector-search">Vector databases and nearest-neighbour search</a></li><li><a href="Notes/Semantic_Search_and_RAG.html#semantic-search">Semantic vs. lexical search</a></li><li><a href="Notes/Semantic_Search_and_RAG.html#rag">Retrieval-augmented generation</a></li><li><a href="Notes/Semantic_Search_and_RAG.html#rag-evaluation">Evaluating a RAG system</a></li><li><a href="Notes/Semantic_Search_and_RAG.html#agents">Beyond retrieval: tools, agents and orchestration</a></li><li><a href="Notes/Semantic_Search_and_RAG.html#references">References</a></li></ul></li><li><a class="unit-page" href="Notes/NLP_Applications.html"><span class="num">7.3</span><span class="title">NLP Applications and Deployment</span><span class="desc">Classification, NER, QA, summarization, evaluation and serving NLP models. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/NLP_Applications.html#tasks">Core NLP tasks</a></li><li><a href="Notes/NLP_Applications.html#speech-multimodal">Speech, multimodal and multilingual NLP</a></li><li><a href="Notes/NLP_Applications.html#pipelines">Reproducible NLP pipelines</a></li><li><a href="Notes/NLP_Applications.html#serving">Serving a model with FastAPI and Docker</a></li><li><a href="Notes/NLP_Applications.html#monitoring">Monitoring LLM and NLP applications</a></li><li><a href="Notes/NLP_Applications.html#privacy">Data privacy and security</a></li><li><a href="Notes/NLP_Applications.html#efficient-inference">Efficient inference</a></li><li><a href="Notes/NLP_Applications.html#references">References</a></li></ul></li></ul>
+</section>
+</section>
+<section class="panel prose" aria-labelledby="projects"><h2 id="projects">Suggested projects</h2><p>Practice projects that apply the notes above.</p><ul><li>Traditional text classifier with TF-IDF features and logistic regression.</li><li>Sentiment analysis with pretrained word embeddings.</li><li>Fine-tune BERT for a text classification task.</li><li>Semantic search over a document collection with sentence embeddings.</li><li>Document question answering with a RAG pipeline and a local model served by Ollama.</li><li>Deploy an NLP model behind a FastAPI endpoint in a Docker container.</li></ul></section>
+<section class="panel prose references" aria-labelledby="refs"><h2 id="refs">References and further reading</h2><ul><li>Jurafsky, D. &amp; Martin, J. H. Speech and Language Processing (3rd ed. draft). — <a href="https://web.stanford.edu/~jurafsky/slp3/">web.stanford.edu/~jurafsky/slp3</a></li><li>Vaswani, A. et al. Attention Is All You Need. NeurIPS, 2017. — <a href="https://arxiv.org/abs/1706.03762">arxiv.org/abs/1706.03762</a></li><li>NLTK documentation — <a href="https://www.nltk.org/">www.nltk.org</a></li><li>spaCy documentation — <a href="https://spacy.io/usage">spacy.io/usage</a></li><li>Hugging Face documentation — <a href="https://huggingface.co/docs">huggingface.co/docs</a></li><li>Sentence Transformers documentation — <a href="https://www.sbert.net/">www.sbert.net</a></li></ul></section>
+</main>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

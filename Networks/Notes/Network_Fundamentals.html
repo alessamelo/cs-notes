@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Network types, topologies, devices, switching, performance metrics, OSI and TCP/IP.">
+    <title>Network Fundamentals and Layered Models · Computer Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Networks</a></li><li aria-current="page">Network Fundamentals and Layered Models</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Networks · Unit 1: Foundations</p>
+    <h1>Network Fundamentals and Layered Models</h1>
+    <p class="lede">Network types, topologies, devices, switching, performance metrics, OSI and TCP/IP.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>This note introduces the vocabulary of computer networks (types, topologies, devices, communication
+modes and performance metrics) and the layered models (OSI and TCP/IP) used to organise every later
+topic.</p>
+<h2 id="introduction">1. What is a computer network?</h2>
+<p>A <strong>computer network</strong> is a set of devices (<em>nodes</em>) connected by communication links
+that exchange data according to agreed rules (<em>protocols</em>). End devices that run applications are
+<strong>hosts</strong>; devices that forward data are <strong>intermediary devices</strong>.</p>
+<h2 id="network-types">2. Network types by scope</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Scope</th><th>Typical technology</th></tr></thead>
+<tbody>
+<tr><td>PAN — personal area network</td><td>A few metres around a person</td><td>Bluetooth, USB</td></tr>
+<tr><td>LAN — local area network</td><td>A home, office or building</td><td>Ethernet, switches</td></tr>
+<tr><td>WLAN — wireless LAN</td><td>Same as a LAN, without cables</td><td>Wi-Fi (IEEE 802.11)</td></tr>
+<tr><td>MAN — metropolitan area network</td><td>A city or campus</td><td>Metro Ethernet, fibre rings</td></tr>
+<tr><td>WAN — wide area network</td><td>Countries and continents</td><td>Leased lines, MPLS, the Internet itself</td></tr>
+</tbody></table></div>
+<h2 id="network-topologies">3. Topologies</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Topology</th><th>Structure</th><th>Advantages</th><th>Disadvantages</th></tr></thead>
+<tbody>
+<tr><td>Bus</td><td>All nodes share one cable</td><td>Cheap, simple</td><td>Collisions; one break stops everything</td></tr>
+<tr><td>Star</td><td>All nodes connect to a central switch</td><td>Easy to manage; a failed cable affects one node</td><td>Central device is a single point of failure</td></tr>
+<tr><td>Ring</td><td>Each node connects to two neighbours</td><td>Predictable access</td><td>A break disrupts the ring unless doubled</td></tr>
+<tr><td>Mesh</td><td>Many (full mesh: all) pairs connected</td><td>Redundant paths, robust</td><td>Full mesh needs \(n(n-1)/2\) links</td></tr>
+<tr><td>Hybrid / tree</td><td>Combination, e.g. stars connected hierarchically</td><td>Scales to large networks</td><td>More complex design</td></tr>
+</tbody></table></div>
+<p>Physical topology (how cables run) and logical topology (how data flows) can differ: classic Ethernet
+hubs were physically a star but logically a bus.</p>
+<h2 id="network-components">4. Network components</h2>
+<ul>
+<li><strong>Hosts</strong>: clients (laptops, phones) and <strong>servers</strong> (provide services).</li>
+<li><strong>Switch</strong> (layer 2): forwards frames within a LAN using MAC addresses.</li>
+<li><strong>Router</strong> (layer 3): forwards packets between networks using IP addresses; your home "router"
+combines a router, switch, Wi-Fi access point, NAT and DHCP server.</li>
+<li><strong>Access point</strong>: bridges wireless clients to the wired LAN.</li>
+<li><strong>Firewall</strong>: filters traffic according to a security policy.</li>
+<li><strong>NIC</strong> (network interface card): connects a host to a medium and has a MAC address.</li>
+</ul>
+<h2 id="network-media">5. Transmission media</h2>
+<p>Copper twisted pair (Ethernet cables, cheap, up to 100 m), optical fibre (light pulses, immune to
+electromagnetic interference, kilometres) and wireless radio (mobility, shared and noisier). Details are in
+<a href="Physical_and_Data_Link.html#transmission-media">the physical layer note</a>.</p>
+<h2 id="network-communication">6. Unicast, broadcast and multicast</h2>
+<ul>
+<li><strong>Unicast</strong>: one sender to one receiver (loading a web page).</li>
+<li><strong>Broadcast</strong>: one sender to every device in the local network (ARP request, DHCP discover);
+routers do not forward broadcasts.</li>
+<li><strong>Multicast</strong>: one sender to a group of subscribed receivers (IPTV, routing protocol updates).</li>
+<li>Anycast: to the nearest of several servers sharing an address (DNS root servers, CDNs).</li>
+</ul>
+<h2 id="packet-switching">7. Circuit switching vs. packet switching</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Circuit switching</th><th>Packet switching</th></tr></thead>
+<tbody>
+<tr><td>Resources</td><td>Reserved end to end for the whole session</td><td>Shared on demand</td></tr>
+<tr><td>Setup</td><td>Required before sending</td><td>None (datagram networks)</td></tr>
+<tr><td>Performance</td><td>Guaranteed rate, constant delay</td><td>Variable delay, possible loss under congestion</td></tr>
+<tr><td>Efficiency for bursty data</td><td>Poor: idle reserved capacity</td><td>High: statistical multiplexing</td></tr>
+<tr><td>Example</td><td>Traditional telephone network</td><td>The Internet</td></tr>
+</tbody></table></div>
+<h2 id="network-performance">8. Performance: bandwidth, throughput, latency and jitter</h2>
+<p>The delay a packet experiences at each hop is the sum of four components:</p>
+<div class="formula">\[ d_{nodal} = d_{proc} + d_{queue} + \underbrace{\frac{L}{R}}_{d_{trans}} + \underbrace{\frac{D}{s}}_{d_{prop}} \]</div>
+<ul>
+<li><strong>Transmission delay</strong> \(L/R\): time to push \(L\) bits onto a link of rate \(R\).</li>
+<li><strong>Propagation delay</strong> \(D/s\): distance divided by signal speed (≈ \(2\times10^8\) m/s in fibre
+and copper).</li>
+<li><strong>Queueing delay</strong>: waiting behind other packets; grows sharply as link utilisation approaches
+100 %.</li>
+<li><strong>Bandwidth</strong> is a link's nominal capacity; <strong>throughput</strong> is the rate actually
+achieved end to end, limited by the slowest link (the bottleneck). <strong>Latency</strong> is the end-to-end
+delay (often measured as round-trip time, RTT). <strong>Jitter</strong> is the variation in delay, critical for
+voice and video.</li>
+</ul>
+<div class="example" data-label="Example">
+<p>Sending a 1 500-byte packet over a 100 Mb/s link 2 000 km long: \(d_{trans} = 12\,000/10^8 = 0.12\) ms,
+\(d_{prop} = 2\times10^6/2\times10^8 = 10\) ms. Over long distances propagation dominates; that is why a CDN
+places servers close to users.</p>
+</div>
+<h2 id="network-architectures">9. Client–server and peer-to-peer</h2>
+<p>In the <strong>client–server</strong> model an always-on server with a stable address serves many clients
+(the Web, e-mail). In <strong>peer-to-peer</strong> (P2P) systems, peers act as both clients and servers, so
+capacity grows with the number of users (BitTorrent, some VoIP and blockchain systems), at the cost of
+harder management and security.</p>
+<h2 id="layered-architecture">10. Layered architecture</h2>
+<p>Networking is split into <strong>layers</strong>; each layer provides a service to the layer above and uses
+the service of the layer below. Peers at the same layer communicate through a <strong>protocol</strong>: a
+set of rules for message format, order, and actions on sending and receiving. Layering lets each part be
+designed and replaced independently (Wi-Fi can replace Ethernet without changing HTTP).</p>
+<h3 id="osi-model">The OSI reference model</h3>
+<div class="stack">
+<div>7 Application<small>network services to applications (HTTP, DNS)</small></div>
+<div>6 Presentation<small>data representation, encryption, compression</small></div>
+<div>5 Session<small>dialogue control, checkpoints</small></div>
+<div>4 Transport<small>process-to-process delivery, reliability (TCP, UDP)</small></div>
+<div>3 Network<small>logical addressing and routing (IP)</small></div>
+<div>2 Data link<small>framing, MAC addressing, local delivery (Ethernet, Wi-Fi)</small></div>
+<div>1 Physical<small>bits as signals on a medium</small></div>
+</div>
+<h3 id="tcp-ip-model">The TCP/IP model and comparison</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>TCP/IP layer</th><th>OSI layers</th><th>PDU</th><th>Addressing</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>Application</td><td>7, 6, 5</td><td>Message / data</td><td>Names, URLs</td><td>HTTP, DNS, SMTP, SSH</td></tr>
+<tr><td>Transport</td><td>4</td><td>Segment (TCP) / datagram (UDP)</td><td>Port numbers</td><td>TCP, UDP, QUIC</td></tr>
+<tr><td>Internet</td><td>3</td><td>Packet</td><td>IP addresses</td><td>IPv4, IPv6, ICMP</td></tr>
+<tr><td>Link</td><td>2, 1</td><td>Frame / bits</td><td>MAC addresses</td><td>Ethernet, Wi-Fi</td></tr>
+</tbody></table></div>
+<p>OSI is a reference model used for teaching and troubleshooting ("a layer-2 problem"); TCP/IP is the model
+the Internet actually implements. In TCP/IP, presentation and session functions are left to applications
+(for example TLS for encryption).</p>
+<h3 id="encapsulation">Encapsulation and decapsulation</h3>
+<p>Each layer adds its own header (the link layer also a trailer) around the data from the layer above:</p>
+<div class="flow">
+<div class="entity"><strong>Data</strong><small>application</small></div><span class="arrow">→</span>
+<div class="entity"><strong>TCP hdr + data</strong><small>segment</small></div><span class="arrow">→</span>
+<div class="entity"><strong>IP hdr + segment</strong><small>packet</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Eth hdr + packet + FCS</strong><small>frame</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Bits</strong><small>signal</small></div>
+</div>
+<p>The receiver strips the headers in reverse order (decapsulation). Switches look only up to layer 2 and
+routers up to layer 3; only the end hosts process the transport and application layers.</p>
+<h3 id="addressing-overview">Addressing at each layer</h3>
+<ul>
+<li><strong>MAC address</strong> (48 bits, e.g. <code>3c:22:fb:12:34:56</code>): identifies an interface on the
+local link; changes at every hop.</li>
+<li><strong>IP address</strong> (32 or 128 bits): identifies a host's interface across networks; stays the same
+end to end (except through NAT).</li>
+<li><strong>Port</strong> (16 bits): identifies the application process on the host (443 for HTTPS).</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Kurose, J. F. &amp; Ross, K. W. <em>Computer Networking: A Top-Down Approach</em>, 8th ed., ch. 1.</li>
+<li>Tanenbaum, A. S., Feamster, N. &amp; Wetherall, D. <em>Computer Networks</em>, 6th ed., ch. 1.</li>
+<li>ISO/IEC 7498-1:1994. Open Systems Interconnection — Basic Reference Model.</li>
+<li>Braden, R. (ed.). <a href="https://www.rfc-editor.org/rfc/rfc1122">RFC 1122: Requirements for Internet Hosts — Communication Layers</a>, 1989.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Internet_History.html" rel="prev"><small>← Previous</small><span>History and Governance of the Internet</span></a><a class="next" href="Physical_and_Data_Link.html" rel="next"><small>Next →</small><span>Physical and Data Link Layers</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction">1. What is a computer network?</a></li><li><a href="#network-types">2. Network types by scope</a></li><li><a href="#network-topologies">3. Topologies</a></li><li><a href="#network-components">4. Network components</a></li><li><a href="#network-media">5. Transmission media</a></li><li><a href="#network-communication">6. Unicast, broadcast and multicast</a></li><li><a href="#packet-switching">7. Circuit switching vs. packet switching</a></li><li><a href="#network-performance">8. Performance: bandwidth, throughput, latency and jitter</a></li><li><a href="#network-architectures">9. Client–server and peer-to-peer</a></li><li><a href="#layered-architecture">10. Layered architecture</a><ol><li><a href="#osi-model">The OSI reference model</a></li><li><a href="#tcp-ip-model">The TCP/IP model and comparison</a></li><li><a href="#encapsulation">Encapsulation and decapsulation</a></li><li><a href="#addressing-overview">Addressing at each layer</a></li></ol></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

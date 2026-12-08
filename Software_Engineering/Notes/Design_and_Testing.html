@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="UML models, architecture patterns, SOLID, testing levels and maintenance.">
+    <title>Design, Testing and Evolution · Software Engineering · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Software Engineering</a></li><li aria-current="page">Design, Testing and Evolution</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Software Engineering · Unit 3: Design, Verification and Evolution</p>
+    <h1>Design, Testing and Evolution</h1>
+    <p class="lede">UML models, architecture patterns, SOLID, testing levels and maintenance.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 3.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>Once requirements are understood, software has to be designed, verified and maintained for years. This
+note covers system modelling with UML, architectural patterns, design principles and patterns, software
+testing at every level, and the evolution of software through maintenance, refactoring and configuration
+management.</p>
+<h2 id="uml">1. System modelling with UML</h2>
+<p>Models are abstractions that leave out detail to communicate one aspect of a system. The Unified Modeling
+Language (UML) standardises the notation.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Diagram</th><th>Perspective</th><th>Shows</th></tr></thead>
+<tbody>
+<tr><td>Use case</td><td>Context / interaction</td><td>Actors and the goals they achieve with the system</td></tr>
+<tr><td>Class</td><td>Structure</td><td>Classes, attributes, operations, associations, inheritance, multiplicities</td></tr>
+<tr><td>Sequence</td><td>Interaction</td><td>Messages exchanged between objects over time for one scenario</td></tr>
+<tr><td>Activity</td><td>Behaviour</td><td>Workflows, decisions and parallel activities</td></tr>
+<tr><td>State machine</td><td>Behaviour</td><td>States of an object and the events that change them</td></tr>
+<tr><td>Component / deployment</td><td>Architecture</td><td>Software components and the hardware nodes they run on</td></tr>
+</tbody></table></div>
+<p>Text-based tools such as PlantUML and Mermaid keep diagrams in version control next to the code.</p>
+<h2 id="architecture">2. Architectural design and patterns</h2>
+<p>Architecture is the high-level organisation of a system into components and their interactions. It is
+driven largely by non-functional requirements: performance, security, availability, maintainability.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Pattern</th><th>Idea</th><th>Strengths</th><th>Weaknesses</th></tr></thead>
+<tbody>
+<tr><td>Layered</td><td>Presentation → business logic → data access; each layer uses the one below</td><td>Separation of concerns, replaceable layers</td><td>Performance overhead; changes can cut across layers</td></tr>
+<tr><td>Client–server</td><td>Services provided by servers to many clients over a network</td><td>Centralised data and control</td><td>Server is a bottleneck / single point of failure</td></tr>
+<tr><td>Model–View–Controller (MVC) / MVVM</td><td>Separate data, presentation and input handling</td><td>Several views of the same data; testable logic</td><td>Extra complexity for simple UIs</td></tr>
+<tr><td>Pipe and filter</td><td>Data flows through a chain of transformations</td><td>Reusable, easy to reason about</td><td>Poor for interactive systems</td></tr>
+<tr><td>Microservices</td><td>Small, independently deployable services communicating over the network</td><td>Independent scaling and deployment, team autonomy</td><td>Distributed-systems complexity, operational cost</td></tr>
+<tr><td>Event-driven</td><td>Components publish and react to events through a broker</td><td>Loose coupling, scalability</td><td>Harder to trace and debug flows</td></tr>
+</tbody></table></div>
+<p>A well-structured <em>modular monolith</em> is often a better start than microservices for a small team.</p>
+<h2 id="design-principles">3. Design principles</h2>
+<ul>
+<li><strong>High cohesion, low coupling</strong>: each module has one clear purpose and depends on few
+others.</li>
+<li><strong>Information hiding</strong> (Parnas, 1972): hide design decisions likely to change behind stable
+interfaces.</li>
+<li><strong>SOLID</strong>: Single responsibility; Open–closed (extend without modifying); Liskov substitution
+(subtypes usable wherever the base type is); Interface segregation (small, specific interfaces); Dependency
+inversion (depend on abstractions, not concrete classes).</li>
+<li><strong>DRY</strong> and <strong>KISS</strong>: avoid duplicated knowledge; prefer the simplest design that works.</li>
+</ul>
+<h3 id="design-patterns">Design patterns</h3>
+<p>Design patterns are reusable solutions to recurring design problems (Gamma et al., 1994):</p>
+<ul>
+<li><strong>Creational</strong>: Factory Method, Builder, Singleton (use sparingly: it is global state).</li>
+<li><strong>Structural</strong>: Adapter (make an incompatible interface fit), Decorator (add behaviour by
+wrapping), Facade (simple interface to a subsystem).</li>
+<li><strong>Behavioural</strong>: Observer (notify subscribers of changes; the basis of event systems and reactive
+UIs), Strategy (interchangeable algorithms), Command, State.</li>
+</ul>
+<pre data-lang="python" tabindex="0"><code class="language-python">from typing import Protocol
+
+class PaymentStrategy(Protocol):                 # Strategy pattern
+    def pay(self, amount: float) -&gt; str: ...
+
+class CardPayment:
+    def pay(self, amount: float) -&gt; str: return f"Charged ${amount:.2f} to card"
+
+class TransferPayment:
+    def pay(self, amount: float) -&gt; str: return f"Transfer of ${amount:.2f} requested"
+
+class Checkout:
+    def __init__(self, strategy: PaymentStrategy):   # dependency injected (dependency inversion)
+        self.strategy = strategy
+    def complete(self, total: float) -&gt; str:
+        return self.strategy.pay(total)
+
+print(Checkout(TransferPayment()).complete(25))   # new methods need no change to Checkout (open–closed)</code></pre>
+<h2 id="testing">4. Software testing</h2>
+<p>Testing shows the presence of defects, not their absence (Dijkstra). Its goals are <strong>verification</strong>
+("are we building the product right?", against the specification) and <strong>validation</strong> ("are we
+building the right product?", against users' needs).</p>
+<h3 id="test-levels">Levels of testing</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Level</th><th>Scope</th><th>Who / how</th></tr></thead>
+<tbody>
+<tr><td>Unit</td><td>One function or class in isolation (dependencies replaced by mocks or fakes)</td><td>Developers, automated, fast</td></tr>
+<tr><td>Integration</td><td>Interaction between components (code and database, two services)</td><td>Developers, automated</td></tr>
+<tr><td>System</td><td>The complete system against its requirements, including non-functional tests (performance, security)</td><td>Test team, automated and manual</td></tr>
+<tr><td>Acceptance</td><td>Whether the customer accepts the system (UAT, alpha/beta testing)</td><td>Users and customers</td></tr>
+</tbody></table></div>
+<p>The <strong>test pyramid</strong> recommends many fast unit tests, fewer integration tests and few slow
+end-to-end tests. <strong>Regression testing</strong> re-runs the suite after every change, ideally in
+<a href="../../Web_Applications/Unit_03/CICD.html">continuous integration</a>.</p>
+<h3 id="test-design">Designing test cases</h3>
+<ul>
+<li><strong>Black-box</strong> (from the specification): equivalence partitioning (one test per class of
+inputs that should behave alike) and boundary value analysis (errors cluster at edges: 0, 1, max, max+1).</li>
+<li><strong>White-box</strong> (from the code): statement and branch coverage. Coverage shows what was not tested;
+high coverage does not prove the tests check the right things.</li>
+<li><strong>Test-driven development</strong>: write a failing test, write the minimum code to pass it, refactor
+(red–green–refactor).</li>
+</ul>
+<pre data-lang="python" tabindex="0"><code class="language-python">import pytest
+
+def grade_label(score: float) -&gt; str:
+    if not 0 &lt;= score &lt;= 10:
+        raise ValueError("score must be in [0, 10]")
+    return "pass" if score &gt;= 7 else "fail"
+
+@pytest.mark.parametrize("score, expected", [
+    (0, "fail"), (6.99, "fail"), (7, "pass"), (10, "pass"),     # boundaries of each partition
+])
+def test_grade_label(score, expected):
+    assert grade_label(score) == expected
+
+@pytest.mark.parametrize("bad", [-0.01, 10.01])
+def test_out_of_range(bad):
+    with pytest.raises(ValueError):
+        grade_label(bad)</code></pre>
+<p>Reviews and inspections complement testing: reading code finds different defects (maintainability,
+security, misunderstood requirements) and needs no executable system. Static analysis tools (linters, type
+checkers) catch classes of errors automatically.</p>
+<h2 id="evolution">5. Software evolution and maintenance</h2>
+<p>Most of the cost of long-lived software occurs after its first release. Maintenance is
+<strong>corrective</strong> (fix defects), <strong>adaptive</strong> (new platforms, laws, APIs),
+<strong>perfective</strong> (new features, performance) or <strong>preventive</strong> (refactoring to ease future
+change). Lehman's laws observe that a used system must keep changing or become less useful, and that its
+complexity increases unless work is done to reduce it.</p>
+<ul>
+<li><strong>Technical debt</strong>: shortcuts that speed up delivery now but make future change slower; it
+must be tracked and repaid.</li>
+<li><strong>Refactoring</strong>: improving internal structure without changing behaviour, protected by
+tests.</li>
+<li><strong>Legacy systems</strong> may be maintained, wrapped behind new interfaces, re-engineered or
+replaced, depending on their business value and technical quality.</li>
+</ul>
+<h2 id="configuration-management">6. Configuration management</h2>
+<p>Configuration management controls change in a system's artefacts: version control (Git, with branching and
+code review through pull requests), build automation, release management with semantic versioning
+(MAJOR.MINOR.PATCH), and change management (issues, change requests). Together with CI/CD they make every
+release reproducible: it is always possible to know exactly which code, dependencies and configuration
+produced it. See <a href="../../Web_Applications/Unit_02/Github.html">Git and GitHub</a>.</p>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Sommerville, I. <em>Software Engineering</em>, 10th ed., ch. 5–9 and 25.</li>
+<li>Gamma, E., Helm, R., Johnson, R. &amp; Vlissides, J. <em>Design Patterns: Elements of Reusable Object-Oriented Software</em>. Addison-Wesley, 1994.</li>
+<li>Parnas, D. L. On the criteria to be used in decomposing systems into modules. <em>Comm. ACM</em> 15(12), 1972.</li>
+<li>Martin, R. C. <em>Clean Architecture</em>. Prentice Hall, 2017.</li>
+<li>Lehman, M. M. Programs, life cycles, and laws of software evolution. <em>Proc. IEEE</em> 68(9), 1980.</li>
+<li><a href="https://www.omg.org/spec/UML/">OMG Unified Modeling Language specification</a>; <a href="https://docs.pytest.org/">pytest documentation</a>; <a href="https://semver.org/">Semantic Versioning 2.0.0</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Software_Processes.html" rel="prev"><small>← Previous</small><span>Software Processes and Requirements</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#uml">1. System modelling with UML</a></li><li><a href="#architecture">2. Architectural design and patterns</a></li><li><a href="#design-principles">3. Design principles</a><ol><li><a href="#design-patterns">Design patterns</a></li></ol></li><li><a href="#testing">4. Software testing</a><ol><li><a href="#test-levels">Levels of testing</a></li><li><a href="#test-design">Designing test cases</a></li></ol></li><li><a href="#evolution">5. Software evolution and maintenance</a></li><li><a href="#configuration-management">6. Configuration management</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

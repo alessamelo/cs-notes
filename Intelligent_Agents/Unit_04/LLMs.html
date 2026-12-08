@@ -1,66 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
-    <link rel="stylesheet" href="../../style.css">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Running local models and composing LLM pipelines.">
+    <title>LLMs, Ollama, LangChain and Prompt Engineering · Intelligent Agents · CS Notes</title>
     <link rel="icon" type="image/png" href="../../assets/icon.png">
-    <title>LLMs, Ollama, LangChain and Prompt Engineering</title>
-    <style>
-        .key-point {
-            font-weight: bold;
-        }
-        .definition {
-            background: #f0f0f0;
-            padding: 15px;
-            border-left: 4px solid #555;
-            margin: 15px 0;
-        }
-
-        .formula {
-            background: #f0f0f0;
-            padding: 15px;
-            margin: 15px 0;
-            text-align: center;
-            border-radius: 6px;
-            font-family: "Times New Roman", serif;
-            font-size: 1.15em;
-        }
-
-        code {
-            font-family: Consolas, monospace;
-        }
-
-        .important {
-            font-weight: bold;
-        }
-    </style>
-    <script>
-        MathJax = {
-            tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']]
-            }
-        };
-    </script>
-    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)'], ['$', '$']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
-    <header>
-        <h1>LLMs, Ollama, LangChain and Prompt Engineering</h1>
-        <p>Prompt Engineering and LLM Application Developmentg </p>
-    </header>
-    <main>
-        <section>
-        <p> <a href="../index.html"> ← Back to Intelligent Agents</a></p>
-        </section>
-
-    <br>
-    <h2>1. Introduction to Large Language Models (LLMs)</h2>
-
-    <h3>1.1 What is an LLM?</h3>
-
-    <p>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Intelligent Agents</a></li><li aria-current="page">LLMs, Ollama, LangChain and Prompt Engineering</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Intelligent Agents · Unit 4: Large Language Models as Agents</p>
+    <h1>LLMs, Ollama, LangChain and Prompt Engineering</h1>
+    <p class="lede">Running local models and composing LLM pipelines.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 4.3</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="dollar">
+<section>
+</section>
+<br/>
+<h2 id="introduction-to-large-language-models-llms">1. Introduction to Large Language Models (LLMs)</h2>
+<h3 id="what-is-an-llm">1.1 What is an LLM?</h3>
+<p>
         A <strong>Large Language Model (LLM)</strong> is an artificial
         intelligence model trained on large amounts of textual data
         to recognize language patterns and generate human-like text.
@@ -68,289 +41,246 @@
         documents, translating languages, generating code, and extracting
         information.
     </p>
-
-    <p>
+<p>
         Unlike traditional programs that follow explicitly defined
         instructions, LLMs generate responses based on patterns learned
         during training and the context provided in their input.
     </p>
-
-    <h3>1.2 How does an LLM work?</h3>
-
-    <p>
+<h3 id="how-does-an-llm-work">1.2 How does an LLM work?</h3>
+<p>
         Most modern LLMs are based on the <strong>Transformer architecture</strong>,
         which uses attention mechanisms to process relationships between
         tokens in a sequence.
     </p>
-
-    <p>
+<p>
         The general process can be divided into the following stages:
     </p>
-
-    <ol>
-        <li>
-            <strong>Input text:</strong>
+<ol>
+<li>
+<strong>Input text:</strong>
             The user provides a question, instruction, or other text.
         </li>
-        <li>
-            <strong>Tokenization:</strong>
+<li>
+<strong>Tokenization:</strong>
             The input is divided into smaller units called tokens.
             A token can represent a complete word, part of a word,
             punctuation, or another text unit.
         </li>
-        <li>
-            <strong>Embedding:</strong>
+<li>
+<strong>Embedding:</strong>
             Tokens are converted into numerical vector representations
             that the neural network can process.
         </li>
-        <li>
-            <strong>Transformer processing:</strong>
+<li>
+<strong>Transformer processing:</strong>
             The model processes token representations through layers
             that include attention mechanisms and neural network
             transformations.
         </li>
-        <li>
-            <strong>Probability distribution:</strong>
+<li>
+<strong>Probability distribution:</strong>
             The model calculates probabilities for possible next tokens
             based on the preceding context.
         </li>
-        <li>
-            <strong>Text generation:</strong>
+<li>
+<strong>Text generation:</strong>
             A token is selected according to the generation strategy.
             The process is repeated until the response is completed.
         </li>
-        <li>
-            <strong>Detokenization:</strong>
+<li>
+<strong>Detokenization:</strong>
             The generated tokens are converted back into readable text.
         </li>
-    </ol>
-
-    <h3>1.3 The Transformer and Attention Mechanism</h3>
-
-    <p>
+</ol>
+<h3 id="the-transformer-and-attention-mechanism">1.3 The Transformer and Attention Mechanism</h3>
+<p>
         The Transformer is an architecture that allows a model to process
         relationships between different parts of an input sequence.
         Its most important mechanisms include embeddings, self-attention,
         and feed-forward neural networks.
     </p>
-
-    <p>
-        <strong>Self-attention</strong> allows each token to incorporate
+<p>
+<strong>Self-attention</strong> allows each token to incorporate
         information from other relevant tokens in the sequence.
         This helps the model interpret words according to their context.
     </p>
-
-    <p>
+<p>
         For example, consider the word <em>bank</em>:
     </p>
-
-    <ul>
-        <li>
+<ul>
+<li>
             "I deposited money at the bank."
-            <br>
+            <br/>
             The financial context helps identify the intended meaning.
         </li>
-        <li>
+<li>
             "The boat reached the bank of the river."
-            <br>
+            <br/>
             The geographical context indicates a river edge.
         </li>
-    </ul>
-
-    <p>
+</ul>
+<p>
         The model uses contextual information to generate an appropriate
         continuation instead of relying on a single fixed meaning for
         each word.
     </p>
-
-    <h3>1.4 How does an LLM generate an answer?</h3>
-
-    <p>
+<h3 id="how-does-an-llm-generate-an-answer">1.4 How does an LLM generate an answer?</h3>
+<p>
         An LLM generates text by estimating the probability of the next
         token given the previous tokens.
     </p>
-
-    <p>
-        <strong>P(x<sub>t</sub> | x<sub>1</sub>, x<sub>2</sub>, ..., x<sub>t-1</sub>)</strong>
-    </p>
-
-    <p>
+<p>
+<strong>P(x<sub>t</sub> | x<sub>1</sub>, x<sub>2</sub>, ..., x<sub>t-1</sub>)</strong>
+</p>
+<p>
         This means that the model predicts which token is most likely
         to follow the existing sequence, considering the context.
     </p>
-
-    <p>
+<p>
         The generation process is autoregressive: each generated token
         becomes part of the context used to generate the next token.
     </p>
-
-    <h3>1.5 Important LLM limitations</h3>
-
-    <ul>
-        <li>
-            <strong>Hallucinations:</strong>
+<h3 id="important-llm-limitations">1.5 Important LLM limitations</h3>
+<ul>
+<li>
+<strong>Hallucinations:</strong>
             Models can generate information that sounds plausible
             but is incorrect or unsupported.
         </li>
-        <li>
-            <strong>Context limitations:</strong>
+<li>
+<strong>Context limitations:</strong>
             Models can only process a limited amount of information
             within their context window.
         </li>
-        <li>
-            <strong>Training data limitations:</strong>
+<li>
+<strong>Training data limitations:</strong>
             Their knowledge depends on the information and patterns
             represented in their training data.
         </li>
-        <li>
-            <strong>Ambiguity:</strong>
+<li>
+<strong>Ambiguity:</strong>
             Insufficient or contradictory context can lead to incorrect
             interpretations.
         </li>
-        <li>
-            <strong>Non-deterministic generation:</strong>
+<li>
+<strong>Non-deterministic generation:</strong>
             Depending on the generation configuration, the same prompt
             can produce different responses.
         </li>
-    </ul>
-
-    <hr>
-
-    <h2>2. Ollama and Local Language Models</h2>
-
-    <h3>2.1 What is Ollama?</h3>
-
-    <p>
-        <strong>Ollama</strong> is a tool that allows users to download,
+</ul>
+<hr/>
+<h2 id="ollama-and-local-language-models">2. Ollama and Local Language Models</h2>
+<h3 id="what-is-ollama">2.1 What is Ollama?</h3>
+<p>
+<strong>Ollama</strong> is a tool that allows users to download,
         run, and interact with language models locally on their computers.
         It provides a runtime for executing models without requiring
         every inference request to be sent to an external cloud API.
     </p>
-
-    <p>
+<p>
         Ollama simplifies model management and provides an interface
         through which applications can communicate with locally
         running models.
     </p>
-
-    <h3>2.2 How does Ollama work?</h3>
-
-    <ol>
-        <li>
-            <strong>Install Ollama:</strong>
+<h3 id="how-does-ollama-work">2.2 How does Ollama work?</h3>
+<ol>
+<li>
+<strong>Install Ollama:</strong>
             Install the Ollama application on the operating system.
         </li>
-        <li>
-            <strong>Download a model:</strong>
+<li>
+<strong>Download a model:</strong>
             Obtain a model from the available model library.
         </li>
-        <li>
-            <strong>Load the model:</strong>
+<li>
+<strong>Load the model:</strong>
             Ollama loads the model into the available system resources
             when it is needed.
         </li>
-        <li>
-            <strong>Send a prompt:</strong>
+<li>
+<strong>Send a prompt:</strong>
             The user or application sends instructions and context
             to the model.
         </li>
-        <li>
-            <strong>Generate a response:</strong>
+<li>
+<strong>Generate a response:</strong>
             The model processes the input and returns generated text
             or another supported output format.
         </li>
-    </ol>
-
-    <h3>2.3 Ollama models</h3>
-
-    <p>
+</ol>
+<h3 id="ollama-models">2.3 Ollama models</h3>
+<p>
         Ollama supports different model families. Each model can have
         different architectures, parameter counts, capabilities,
         and hardware requirements.
     </p>
-
-    <p>Examples of model families include:</p>
-
-    <ul>
-        <li>
-            <strong>Llama:</strong>
+<p>Examples of model families include:</p>
+<ul>
+<li>
+<strong>Llama:</strong>
             A family of language models developed by Meta.
         </li>
-        <li>
-            <strong>Qwen:</strong>
+<li>
+<strong>Qwen:</strong>
             A family of language models developed by Alibaba.
         </li>
-        <li>
-            <strong>Gemma:</strong>
+<li>
+<strong>Gemma:</strong>
             A family of models developed by Google.
         </li>
-        <li>
-            <strong>Mistral:</strong>
+<li>
+<strong>Mistral:</strong>
             A family of language models developed by Mistral AI.
         </li>
-    </ul>
-
-    <p>
+</ul>
+<p>
         Models are available in different sizes and variants. For example,
         a model with 3 billion parameters generally requires fewer
         computational resources than a comparable model with 7 billion
         parameters.
     </p>
-
-    <h3>2.4 Model size and quantization</h3>
-
-    <p>
+<h3 id="model-size-and-quantization">2.4 Model size and quantization</h3>
+<p>
         The number of parameters influences a model's memory requirements
         and computational cost. However, a larger model is not automatically
         better for every task.
     </p>
-
-    <p>
-        <strong>Quantization</strong> reduces the precision used to represent
+<p>
+<strong>Quantization</strong> reduces the precision used to represent
         model weights. This can reduce memory usage and improve inference
         efficiency, usually with some potential trade-off in model quality.
     </p>
-
-    <p>
+<p>
         For example, a Q4 model uses approximately four-bit weight
         representations in its quantized weights. The actual memory
         requirement also depends on architecture, metadata, context
         length, and runtime overhead.
     </p>
-
-    <h3>2.5 Running a model with Ollama</h3>
-
-    <p>
+<h3 id="running-a-model-with-ollama">2.5 Running a model with Ollama</h3>
+<p>
         A model can be downloaded and executed through the terminal.
     </p>
-
-    <pre>
+<pre tabindex="0">
 ollama pull qwen2.5:3b
 ollama run qwen2.5:3b
     </pre>
-
-    <p>
+<p>
         The first command downloads the selected model, while the second
         starts an interactive session.
     </p>
-
-    <p>
+<p>
         Ollama also provides an API that applications can use to send
         prompts and receive responses.
     </p>
-
-    <h3>2.6 Connecting Ollama with an application</h3>
-
-    <p>
+<h3 id="connecting-ollama-with-an-application">2.6 Connecting Ollama with an application</h3>
+<p>
         An application can communicate with Ollama through its local
         API or through an integration library such as LangChain.
     </p>
-
-    <p>
+<p>
         The general architecture is:
     </p>
-
-    <pre>
+<pre tabindex="0">
 User
   |
   v
@@ -368,87 +298,72 @@ Local LLM
   v
 Generated response
     </pre>
-
-    <p>
+<p>
         The application is responsible for preparing the input,
         managing the workflow, and processing the model's output.
         Ollama provides the local model execution environment.
     </p>
-
-    <h3>2.7 Advantages and limitations of local models</h3>
-
-    <h4>Advantages</h4>
-
-    <ul>
-        <li>Can run without sending inference requests to an external model provider.</li>
-        <li>Provide greater control over model selection and configuration.</li>
-        <li>Can reduce dependence on external API availability.</li>
-        <li>Allow experimentation with different models.</li>
-        <li>Can support applications that require local data processing.</li>
-    </ul>
-
-    <h4>Limitations</h4>
-
-    <ul>
-        <li>Performance depends on available hardware.</li>
-        <li>Large models may require substantial RAM or GPU memory.</li>
-        <li>Smaller models may have lower reasoning or instruction-following capabilities.</li>
-        <li>Local inference can be slower than hosted inference on powerful servers.</li>
-        <li>Model updates and resource management must be handled locally.</li>
-    </ul>
-
-    <hr>
-
-    <h2>3. Introduction to LangChain</h2>
-
-    <h3>3.1 What is LangChain?</h3>
-
-    <p>
-        <strong>LangChain</strong> is a framework for developing applications
+<h3 id="advantages-and-limitations-of-local-models">2.7 Advantages and limitations of local models</h3>
+<h4>Advantages</h4>
+<ul>
+<li>Can run without sending inference requests to an external model provider.</li>
+<li>Provide greater control over model selection and configuration.</li>
+<li>Can reduce dependence on external API availability.</li>
+<li>Allow experimentation with different models.</li>
+<li>Can support applications that require local data processing.</li>
+</ul>
+<h4>Limitations</h4>
+<ul>
+<li>Performance depends on available hardware.</li>
+<li>Large models may require substantial RAM or GPU memory.</li>
+<li>Smaller models may have lower reasoning or instruction-following capabilities.</li>
+<li>Local inference can be slower than hosted inference on powerful servers.</li>
+<li>Model updates and resource management must be handled locally.</li>
+</ul>
+<hr/>
+<h2 id="introduction-to-langchain">3. Introduction to LangChain</h2>
+<h3 id="what-is-langchain">3.1 What is LangChain?</h3>
+<p>
+<strong>LangChain</strong> is a framework for developing applications
         powered by language models. It provides components for constructing
         prompts, communicating with models, processing outputs, connecting
         external tools, and organizing multiple operations into workflows.
     </p>
-
-    <p>
+<p>
         Instead of manually implementing every interaction with an LLM,
         developers can combine reusable components into chains.
     </p>
-
-    <h3>3.2 Why use LangChain?</h3>
-
-    <ul>
-        <li>
-            <strong>Prompt management:</strong>
+<h3 id="why-use-langchain">3.2 Why use LangChain?</h3>
+<ul>
+<li>
+<strong>Prompt management:</strong>
             Create reusable prompt templates with variables.
         </li>
-        <li>
-            <strong>Model integration:</strong>
+<li>
+<strong>Model integration:</strong>
             Connect applications to different model providers,
             including local models through Ollama.
         </li>
-        <li>
-            <strong>Output processing:</strong>
+<li>
+<strong>Output processing:</strong>
             Convert model responses into structured data.
         </li>
-        <li>
-            <strong>Chain construction:</strong>
+<li>
+<strong>Chain construction:</strong>
             Combine several operations into a single workflow.
         </li>
-        <li>
-            <strong>Parallel execution:</strong>
+<li>
+<strong>Parallel execution:</strong>
             Execute independent operations simultaneously.
         </li>
-        <li>
-            <strong>Routing:</strong>
+<li>
+<strong>Routing:</strong>
             Direct inputs to different processing chains according
             to their content or category.
         </li>
-    </ul>
-
-    <h3>3.3 Basic LangChain architecture</h3>
-
-    <pre>
+</ul>
+<h3 id="basic-langchain-architecture">3.3 Basic LangChain architecture</h3>
+<pre tabindex="0">
 Input
   |
   v
@@ -463,94 +378,70 @@ Output Parser
   v
 Final Response
     </pre>
-
-    <p>
+<p>
         A simple LangChain application receives an input, inserts it
         into a prompt template, sends the resulting prompt to an LLM,
         and processes the generated response.
     </p>
-
-    <hr>
-
-    <h2>4. Prompt Engineering and Prompt Construction</h2>
-
-    <h3>4.1 What is a prompt?</h3>
-
-    <p>
+<hr/>
+<h2 id="prompt-engineering-and-prompt-construction">4. Prompt Engineering and Prompt Construction</h2>
+<h3 id="what-is-a-prompt">4.1 What is a prompt?</h3>
+<p>
         A <strong>prompt</strong> is the instruction or input provided
         to a language model to guide its behavior and generate a response.
         Prompt engineering consists of designing these instructions
         to improve the relevance, clarity, and reliability of the output.
     </p>
-
-    <h3>4.2 System Prompt and User Task</h3>
-
-    <p>
+<h3 id="system-prompt-and-user-task">4.2 System Prompt and User Task</h3>
+<p>
         A prompt can contain different message roles. Two important
         concepts are the system message and the user message.
     </p>
-
-    <h4>System Prompt</h4>
-
-    <p>
+<h4>System Prompt</h4>
+<p>
         The <strong>system prompt</strong> establishes general behavior,
         instructions, role, and constraints for the model.
     </p>
-
-    <p>
+<p>
         Example:
     </p>
-
-    <blockquote>
+<blockquote>
         You are an expert in computer science and artificial intelligence.
         Provide technically accurate explanations and use clear examples.
     </blockquote>
-
-    <h4>User Task</h4>
-
-    <p>
+<h4>User Task</h4>
+<p>
         The <strong>user task</strong> specifies the particular operation
         that the model must perform.
     </p>
-
-    <p>
+<p>
         Example:
     </p>
-
-    <blockquote>
+<blockquote>
         Explain how a multilayer perceptron works and describe the
         purpose of its hidden layers.
     </blockquote>
-
-    <h3>4.3 Basic Prompt</h3>
-
-    <p>
+<h3 id="basic-prompt">4.3 Basic Prompt</h3>
+<p>
         A basic prompt is a simple and direct instruction. It generally
         consists of a single request without a complex workflow or
         multiple processing stages.
     </p>
-
-    <p>Example:</p>
-
-    <blockquote>
+<p>Example:</p>
+<blockquote>
         Explain what reinforcement learning is.
     </blockquote>
-
-    <p>
+<p>
         Basic prompts are useful for simple tasks, such as definitions,
         short explanations, and direct questions.
     </p>
-
-    <h3>4.4 Prompt Template</h3>
-
-    <p>
+<h3 id="prompt-template">4.4 Prompt Template</h3>
+<p>
         A prompt template is a reusable structure containing variables
         that are filled with different values at runtime.
     </p>
-
-    <p>Example:</p>
-
-    <pre>
+<p>Example:</p>
+<pre tabindex="0">
 from langchain_core.prompts import PromptTemplate
 
 prompt = PromptTemplate.from_template(
@@ -561,20 +452,16 @@ formatted_prompt = prompt.format(
     topic="reinforcement learning"
 )
     </pre>
-
-    <p>
+<p>
         Instead of writing a new prompt for every request, the application
         reuses the same template and changes its variables.
     </p>
-
-    <h3>4.5 ChatPromptTemplate</h3>
-
-    <p>
+<h3 id="chatprompttemplate">4.5 ChatPromptTemplate</h3>
+<p>
         A ChatPromptTemplate allows developers to define prompts using
         different message roles, such as system and human messages.
     </p>
-
-    <pre>
+<pre tabindex="0">
 from langchain_core.prompts import ChatPromptTemplate
 
 prompt = ChatPromptTemplate.from_messages([
@@ -582,48 +469,37 @@ prompt = ChatPromptTemplate.from_messages([
     ("human", "{task}")
 ])
     </pre>
-
-    <p>
+<p>
         The system message defines the model's general role, while
         the human message contains the task to execute.
     </p>
-
-    <hr>
-
-    <h2>5. Sequential Chains</h2>
-
-    <h3>5.1 What is a Sequential Chain?</h3>
-
-    <p>
+<hr/>
+<h2 id="sequential-chains">5. Sequential Chains</h2>
+<h3 id="what-is-a-sequential-chain">5.1 What is a Sequential Chain?</h3>
+<p>
         A <strong>Sequential Chain</strong> is a workflow in which
         operations are executed one after another. The output of
         one step becomes the input of the next step.
     </p>
-
-    <p>
+<p>
         This is useful when a task requires several dependent operations
         and each operation needs information produced by the previous one.
     </p>
-
-    <h3>5.2 How does it work?</h3>
-
-    <ol>
-        <li>The application receives an initial input.</li>
-        <li>The first prompt processes that input.</li>
-        <li>The LLM generates an output.</li>
-        <li>The output is passed to the next prompt or processing component.</li>
-        <li>The next LLM generates another output.</li>
-        <li>The process continues until the final result is produced.</li>
-    </ol>
-
-    <h3>5.3 Example</h3>
-
-    <p>
+<h3 id="how-does-it-work">5.2 How does it work?</h3>
+<ol>
+<li>The application receives an initial input.</li>
+<li>The first prompt processes that input.</li>
+<li>The LLM generates an output.</li>
+<li>The output is passed to the next prompt or processing component.</li>
+<li>The next LLM generates another output.</li>
+<li>The process continues until the final result is produced.</li>
+</ol>
+<h3 id="example">5.3 Example</h3>
+<p>
         Suppose the task is to analyze a scientific article and produce
         a summary.
     </p>
-
-    <pre>
+<pre tabindex="0">
 User input: Scientific article
           |
           v
@@ -638,20 +514,16 @@ Chain B: Summarize the extracted ideas
           v
 LLM Output B: Final summary
     </pre>
-
-    <p>
+<p>
         Chain B depends on the output of Chain A. Therefore, these
         operations must execute in sequence.
     </p>
-
-    <h3>5.4 RunnableSequence and LCEL</h3>
-
-    <p>
+<h3 id="runnablesequence-and-lcel">5.4 RunnableSequence and LCEL</h3>
+<p>
         LangChain Expression Language (LCEL) provides a way to compose
         operations using the pipe operator.
     </p>
-
-    <pre>
+<pre tabindex="0">
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
 from langchain_core.output_parsers import StrOutputParser
@@ -672,73 +544,58 @@ sequential_chain = (
     | chain_b
 )
     </pre>
-
-    <p>
+<p>
         The pipe operator connects components so that the output
         of one operation is passed to the next compatible operation.
     </p>
-
-    <p>
+<p>
         The transformation between Chain A and Chain B ensures that
         the output is converted into the input structure expected
         by the second prompt.
     </p>
-
-    <hr>
-
-    <h2>6. Parallel Chains</h2>
-
-    <h3>6.1 What is a Parallel Chain?</h3>
-
-    <p>
+<hr/>
+<h2 id="parallel-chains">6. Parallel Chains</h2>
+<h3 id="what-is-a-parallel-chain">6.1 What is a Parallel Chain?</h3>
+<p>
         A <strong>Parallel Chain</strong> allows multiple independent
         operations to execute at the same time using the same initial
         input.
     </p>
-
-    <p>
+<p>
         Unlike a sequential chain, the operations do not need to wait
         for the results of one another.
     </p>
-
-    <h3>6.2 The main question</h3>
-
-    <p>
-        <strong>
+<h3 id="the-main-question">6.2 The main question</h3>
+<p>
+<strong>
             How can I run independent steps at once and merge their results?
         </strong>
-    </p>
-
-    <p>
+</p>
+<p>
         LangChain provides <strong>RunnableParallel</strong> to execute
         multiple runnable components concurrently and collect their
         outputs in a dictionary.
     </p>
-
-    <h3>6.3 Example: Two independent chains</h3>
-
-    <p>
+<h3 id="example-two-independent-chains">6.3 Example: Two independent chains</h3>
+<p>
         Suppose the application receives a scientific article and
         needs two independent analyses:
     </p>
-
-    <ul>
-        <li>
-            <strong>Chain A:</strong>
+<ul>
+<li>
+<strong>Chain A:</strong>
             Extract the main ideas from the article.
         </li>
-        <li>
-            <strong>Chain B:</strong>
+<li>
+<strong>Chain B:</strong>
             Identify the limitations and weaknesses of the article.
         </li>
-    </ul>
-
-    <p>
+</ul>
+<p>
         Both chains receive the same input, but they perform different
         operations.
     </p>
-
-    <pre>
+<pre tabindex="0">
                     User Input
                         |
              +----------+----------+
@@ -758,16 +615,13 @@ sequential_chain = (
                         v
                   Final Output
     </pre>
-
-    <h3>6.4 RunnableParallel</h3>
-
-    <p>
+<h3 id="runnableparallel">6.4 RunnableParallel</h3>
+<p>
         RunnableParallel receives a dictionary of runnable components.
         Each component is executed using the same input, and the
         results are returned together.
     </p>
-
-    <pre>
+<pre tabindex="0">
 from langchain_core.runnables import RunnableParallel
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
@@ -800,32 +654,26 @@ result = parallel_chain.invoke({
     "text": "The article content goes here."
 })
     </pre>
-
-    <p>
+<p>
         The result contains both outputs:
     </p>
-
-    <pre>
+<pre tabindex="0">
 {
     "main_ideas": "...",
     "limitations": "..."
 }
     </pre>
-
-    <h3>6.5 Merging the results</h3>
-
-    <p>
+<h3 id="merging-the-results">6.5 Merging the results</h3>
+<p>
         RunnableParallel collects the outputs, but it does not
         automatically synthesize them into a single natural-language
         answer.
     </p>
-
-    <p>
+<p>
         To merge the results semantically, another chain can receive
         the outputs of both branches and produce a final response.
     </p>
-
-    <pre>
+<pre tabindex="0">
 from langchain_core.prompts import ChatPromptTemplate
 
 merge_chain = (
@@ -840,61 +688,47 @@ merge_chain = (
 
 full_chain = parallel_chain | merge_chain
     </pre>
-
-    <p>
-        <strong>Important distinction:</strong>
+<p>
+<strong>Important distinction:</strong>
         parallel execution collects independent outputs, while
         a subsequent chain can combine and interpret those outputs.
     </p>
-
-    <hr>
-
-    <h2>7. Router Chains</h2>
-
-    <h3>7.1 What is a Router Chain?</h3>
-
-    <p>
+<hr/>
+<h2 id="router-chains">7. Router Chains</h2>
+<h3 id="what-is-a-router-chain">7.1 What is a Router Chain?</h3>
+<p>
         A <strong>Router Chain</strong> is a workflow that determines
         which processing chain should receive an input.
     </p>
-
-    <p>
+<p>
         The main objective is to direct each request to the most
         appropriate prompt or specialized chain based on its content.
     </p>
-
-    <h3>7.2 The main question</h3>
-
-    <p>
-        <strong>
+<h3 id="the-main-question-2">7.2 The main question</h3>
+<p>
+<strong>
             How do I send each input to the correct prompt?
         </strong>
-    </p>
-
-    <p>
+</p>
+<p>
         Instead of sending every input through the same chain,
         a router analyzes the request and selects the most suitable
         destination.
     </p>
-
-    <h3>7.3 Example: Semantic Router</h3>
-
-    <p>
+<h3 id="example-semantic-router">7.3 Example: Semantic Router</h3>
+<p>
         Suppose an application receives questions about three categories:
     </p>
-
-    <ul>
-        <li><strong>Music:</strong> questions about artists, instruments, and musical genres.</li>
-        <li><strong>Art:</strong> questions about paintings, artists, and artistic movements.</li>
-        <li><strong>History:</strong> questions about historical events, periods, and civilizations.</li>
-    </ul>
-
-    <p>
+<ul>
+<li><strong>Music:</strong> questions about artists, instruments, and musical genres.</li>
+<li><strong>Art:</strong> questions about paintings, artists, and artistic movements.</li>
+<li><strong>History:</strong> questions about historical events, periods, and civilizations.</li>
+</ul>
+<p>
         The system must determine which category best matches the
         user's input and send it to the corresponding chain.
     </p>
-
-    <pre>
+<pre tabindex="0">
                  User Input
                      |
                      v
@@ -909,100 +743,85 @@ full_chain = parallel_chain | merge_chain
           v          v          v
        Response   Response   Response
     </pre>
-
-    <h3>7.4 How does semantic routing work?</h3>
-
-    <p>
+<h3 id="how-does-semantic-routing-work">7.4 How does semantic routing work?</h3>
+<p>
         A semantic router can use embeddings to represent the user query
         and predefined category descriptions as numerical vectors.
     </p>
-
-    <ol>
-        <li>
-            <strong>Receive the user input:</strong>
+<ol>
+<li>
+<strong>Receive the user input:</strong>
             The router receives the question or request.
         </li>
-        <li>
-            <strong>Generate an embedding:</strong>
+<li>
+<strong>Generate an embedding:</strong>
             An embedding model converts the query into a numerical
             vector.
         </li>
-        <li>
-            <strong>Represent the categories:</strong>
+<li>
+<strong>Represent the categories:</strong>
             Each destination category is represented by an embedding
             derived from its description or representative examples.
         </li>
-        <li>
-            <strong>Calculate similarity:</strong>
+<li>
+<strong>Calculate similarity:</strong>
             The router compares the query vector with the category
             vectors.
         </li>
-        <li>
-            <strong>Select a destination:</strong>
+<li>
+<strong>Select a destination:</strong>
             The category with the highest similarity score is selected,
             provided that it satisfies the routing threshold.
         </li>
-        <li>
-            <strong>Execute the specialized chain:</strong>
+<li>
+<strong>Execute the specialized chain:</strong>
             The input is sent to the selected chain.
         </li>
-    </ol>
-
-    <h3>7.5 Embeddings and numerical similarity</h3>
-
-    <p>
+</ol>
+<h3 id="embeddings-and-numerical-similarity">7.5 Embeddings and numerical similarity</h3>
+<p>
         An embedding is a numerical representation of text in a
         multidimensional vector space.
     </p>
-
-    <p>
+<p>
         For example, a user query about a musical instrument can be
         converted into a vector:
     </p>
-
-    <pre>
+<pre tabindex="0">
 Query: "How does a violin produce sound?"
 
 Embedding:
 [0.21, -0.14, 0.73, 0.08, ...]
     </pre>
-
-    <p>
+<p>
         The router compares this vector with the embeddings associated
         with categories such as music, art, and history.
     </p>
-
-    <p>
+<p>
         A common similarity measure is cosine similarity:
     </p>
-
-    <p>
-        <strong>
+<p>
+<strong>
             Similarity(A, B) =
-            (A &middot; B) / (||A|| ||B||)
+            (A · B) / (||A|| ||B||)
         </strong>
-    </p>
-
-    <p>
+</p>
+<p>
         A higher cosine similarity indicates that the vectors have
         a smaller angular difference and are more closely aligned.
     </p>
-
-    <p>
+<p>
         The router can select the category with the highest similarity.
         However, similarity alone does not guarantee that the category
         is correct.
     </p>
-
-    <h3>7.6 Router implementation with RunnableBranch</h3>
-
-    <p>
+<h3 id="router-implementation-with-runnablebranch">7.6 Router implementation with RunnableBranch</h3>
+<p>
         LangChain provides components such as RunnableBranch that
         allow developers to select different execution paths according
         to conditions.
     </p>
-
-    <pre>
+<pre tabindex="0">
 from langchain_core.runnables import RunnableBranch
 
 router = RunnableBranch(
@@ -1021,183 +840,146 @@ router = RunnableBranch(
     default_chain
 )
     </pre>
-
-    <p>
+<p>
         In this example, the category must already be available in
         the input dictionary. A separate classifier or semantic
         routing component must determine that category before
         RunnableBranch selects the destination.
     </p>
-
-    <h3>7.7 Important distinction: Routing and classification</h3>
-
-    <p>
+<h3 id="important-distinction-routing-and-classification">7.7 Important distinction: Routing and classification</h3>
+<p>
         A router is responsible for selecting the appropriate processing
         path. The mechanism used to make that decision can vary.
     </p>
-
-    <ul>
-        <li>
-            <strong>Rule-based routing:</strong>
+<ul>
+<li>
+<strong>Rule-based routing:</strong>
             Uses predefined conditions, keywords, or explicit rules.
         </li>
-        <li>
-            <strong>Semantic routing:</strong>
+<li>
+<strong>Semantic routing:</strong>
             Uses embeddings and similarity measures to select a category.
         </li>
-        <li>
-            <strong>LLM-based routing:</strong>
+<li>
+<strong>LLM-based routing:</strong>
             Uses a language model to classify the request and select
             a destination.
         </li>
-    </ul>
-
-    <p>
+</ul>
+<p>
         These approaches can also be combined. For example, an application
         can use semantic similarity to identify a likely category and
         deterministic rules to validate the decision.
     </p>
-
-    <h3>7.8 Router chains in real applications</h3>
-
-    <p>
+<h3 id="router-chains-in-real-applications">7.8 Router chains in real applications</h3>
+<p>
         Routing is useful when an application supports multiple types
         of requests that require different prompts, models, or tools.
     </p>
-
-    <p>
+<p>
         OpenAI and Anthropic provide models and APIs that developers
         can use to build applications with routing and tool orchestration.
         However, the specific router-chain architecture described here
         is an application-level design pattern, not a requirement that
         every OpenAI or Anthropic application uses internally.
     </p>
-
-    <hr>
-
-    <h2>8. Chain-of-Thought and Zero-Shot Prompting</h2>
-
-    <h3>8.1 Zero-Shot Prompting</h3>
-
-    <p>
-        <strong>Zero-shot prompting</strong> means asking a model
+<hr/>
+<h2 id="chain-of-thought-and-zero-shot-prompting">8. Chain-of-Thought and Zero-Shot Prompting</h2>
+<h3 id="zero-shot-prompting">8.1 Zero-Shot Prompting</h3>
+<p>
+<strong>Zero-shot prompting</strong> means asking a model
         to perform a task without providing explicit examples of
         the expected input-output behavior in the prompt.
     </p>
-
-    <p>Example:</p>
-
-    <blockquote>
+<p>Example:</p>
+<blockquote>
         Classify the following text as positive or negative:
         "The movie was excellent and entertaining."
     </blockquote>
-
-    <p>
+<p>
         The model must perform the task using its previously learned
         capabilities and the instructions provided.
     </p>
-
-    <h3>8.2 Few-Shot Prompting</h3>
-
-    <p>
-        <strong>Few-shot prompting</strong> provides a small number
+<h3 id="few-shot-prompting">8.2 Few-Shot Prompting</h3>
+<p>
+<strong>Few-shot prompting</strong> provides a small number
         of examples before presenting the actual task. These examples
         demonstrate the expected format or behavior.
     </p>
-
-    <p>Example:</p>
-
-    <blockquote>
+<p>Example:</p>
+<blockquote>
         Text: "I loved this product."
-        <br>
+        <br/>
         Classification: Positive
-        <br><br>
+        <br/><br/>
         Text: "The service was terrible."
-        <br>
+        <br/>
         Classification: Negative
-        <br><br>
+        <br/><br/>
         Text: "The experience was wonderful."
-        <br>
+        <br/>
         Classification:
     </blockquote>
-
-    <h3>8.3 Chain-of-Thought (CoT) Prompting</h3>
-
-    <p>
-        <strong>Chain-of-Thought (CoT)</strong> prompting encourages
+<h3 id="chain-of-thought-cot-prompting">8.3 Chain-of-Thought (CoT) Prompting</h3>
+<p>
+<strong>Chain-of-Thought (CoT)</strong> prompting encourages
         the model to approach a problem through intermediate reasoning
         steps instead of immediately producing a final answer.
     </p>
-
-    <p>
+<p>
         This technique can be useful for tasks involving calculations,
         logical relationships, multi-step decisions, and complex
         problem-solving.
     </p>
-
-    <p>Example:</p>
-
-    <blockquote>
+<p>Example:</p>
+<blockquote>
         Solve the following problem step by step. Explain the relevant
         intermediate calculations and provide the final answer.
     </blockquote>
-
-    <p>
+<p>
         CoT is a prompting strategy. It should not be confused with
         a guarantee that the model's reasoning is correct or that
         its explanation accurately represents every internal
         computation.
     </p>
-
-    <h3>8.4 Difference between Zero-Shot and CoT</h3>
-
-    <p>
+<h3 id="difference-between-zero-shot-and-cot">8.4 Difference between Zero-Shot and CoT</h3>
+<p>
         Zero-shot and CoT describe different aspects of prompting:
         zero-shot specifies that examples are not provided, while
         CoT requests intermediate reasoning.
     </p>
-
-    <p>
+<p>
         They are not mutually exclusive. A model can receive a
         zero-shot CoT prompt without examples.
     </p>
-
-    <ul>
-        <li><strong>Zero-shot:</strong> perform the task without examples.</li>
-        <li><strong>Few-shot:</strong> perform the task using provided examples.</li>
-        <li><strong>CoT:</strong> approach the task using intermediate reasoning steps.</li>
-    </ul>
-
-    <hr>
-
-    <h2>9. Self-Consistency and Self-Feedback</h2>
-
-    <h3>9.1 Self-Consistency</h3>
-
-    <p>
-        <strong>Self-consistency</strong> is a technique that generates
+<ul>
+<li><strong>Zero-shot:</strong> perform the task without examples.</li>
+<li><strong>Few-shot:</strong> perform the task using provided examples.</li>
+<li><strong>CoT:</strong> approach the task using intermediate reasoning steps.</li>
+</ul>
+<hr/>
+<h2 id="self-consistency-and-self-feedback">9. Self-Consistency and Self-Feedback</h2>
+<h3 id="self-consistency">9.1 Self-Consistency</h3>
+<p>
+<strong>Self-consistency</strong> is a technique that generates
         multiple candidate answers or reasoning paths for the same
         input and compares their final results.
     </p>
-
-    <p>
+<p>
         The main idea is that a single model response may contain an
         error. Generating several independent candidates can provide
         additional evidence about which answer is more consistent.
     </p>
-
-    <h3>How does it work?</h3>
-
-    <ol>
-        <li>Provide the same problem to the model.</li>
-        <li>Generate multiple candidate responses.</li>
-        <li>Extract the final answer from each response.</li>
-        <li>Compare the answers.</li>
-        <li>Select the most frequent answer or use another predefined
+<h3 id="how-does-it-work-2">How does it work?</h3>
+<ol>
+<li>Provide the same problem to the model.</li>
+<li>Generate multiple candidate responses.</li>
+<li>Extract the final answer from each response.</li>
+<li>Compare the answers.</li>
+<li>Select the most frequent answer or use another predefined
             aggregation method.</li>
-    </ol>
-
-    <pre>
+</ol>
+<pre tabindex="0">
                  User Input
                      |
           +----------+----------+
@@ -1213,41 +995,34 @@ router = RunnableBranch(
                      v
               Final Selection
     </pre>
-
-    <p>
+<p>
         Self-consistency can improve reliability when different
         generations independently arrive at the same correct result.
         However, agreement does not prove correctness: multiple
         responses can share the same error.
     </p>
-
-    <h3>9.2 Self-Feedback</h3>
-
-    <p>
-        <strong>Self-feedback</strong> is a process in which the model
+<h3 id="self-feedback">9.2 Self-Feedback</h3>
+<p>
+<strong>Self-feedback</strong> is a process in which the model
         evaluates a previously generated response and attempts to
         identify problems or improve the result.
     </p>
-
-    <p>
+<p>
         The model receives its original answer together with evaluation
         criteria and produces feedback that can be used to generate
         a revised answer.
     </p>
-
-    <h3>How does it work?</h3>
-
-    <ol>
-        <li>The model receives the original task.</li>
-        <li>The model generates an initial response.</li>
-        <li>The response is evaluated against predefined criteria.</li>
-        <li>Potential errors, missing information, or inconsistencies
+<h3 id="how-does-it-work-3">How does it work?</h3>
+<ol>
+<li>The model receives the original task.</li>
+<li>The model generates an initial response.</li>
+<li>The response is evaluated against predefined criteria.</li>
+<li>Potential errors, missing information, or inconsistencies
             are identified.</li>
-        <li>The model receives the feedback and generates a revised answer.</li>
-        <li>The revised answer is validated again.</li>
-    </ol>
-
-    <pre>
+<li>The model receives the feedback and generates a revised answer.</li>
+<li>The revised answer is validated again.</li>
+</ol>
+<pre tabindex="0">
           Original Input
                 |
                 v
@@ -1265,76 +1040,59 @@ router = RunnableBranch(
                 v
           Final Validation
     </pre>
-
-    <h3>9.3 Self-Consistency vs. Self-Feedback</h3>
-
-    <ul>
-        <li>
-            <strong>Self-consistency:</strong>
+<h3 id="self-consistency-vs-self-feedback">9.3 Self-Consistency vs. Self-Feedback</h3>
+<ul>
+<li>
+<strong>Self-consistency:</strong>
             compares multiple candidate answers to identify agreement.
         </li>
-        <li>
-            <strong>Self-feedback:</strong>
+<li>
+<strong>Self-feedback:</strong>
             evaluates an existing answer and attempts to improve it.
         </li>
-    </ul>
-
-    <p>
+</ul>
+<p>
         Both techniques can require additional model calls, which
         increases computational cost and latency.
     </p>
-
-    <hr>
-
-    <h2>10. How Can We Validate Whether an LLM Output Is Correct?</h2>
-
-    <h3>10.1 The validation problem</h3>
-
-    <p>
+<hr/>
+<h2 id="how-can-we-validate-whether-an-llm-output-is-correct">10. How Can We Validate Whether an LLM Output Is Correct?</h2>
+<h3 id="the-validation-problem">10.1 The validation problem</h3>
+<p>
         An LLM can generate a response that is grammatically correct
         and convincing but factually incorrect. Therefore, a generated
         response should not automatically be considered valid simply
         because it sounds reasonable.
     </p>
-
-    <p>
-        <strong>
+<p>
+<strong>
             How can we adequately validate that the information
             generated by the model is correct?
         </strong>
-    </p>
-
-    <h3>10.2 Validation Techniques</h3>
-
-    <h4>1. Rule-Based Validation</h4>
-
-    <p>
+</p>
+<h3 id="validation-techniques">10.2 Validation Techniques</h3>
+<h4>1. Rule-Based Validation</h4>
+<p>
         Define explicit rules that the output must satisfy.
         These rules can validate values, conditions, ranges,
         and required fields.
     </p>
-
-    <p>Example:</p>
-
-    <ul>
-        <li>A predicted classification must belong to an allowed category.</li>
-        <li>A numerical value must be within an acceptable range.</li>
-        <li>A required field cannot be empty.</li>
-    </ul>
-
-    <h4>2. Structured Output Validation</h4>
-
-    <p>
+<p>Example:</p>
+<ul>
+<li>A predicted classification must belong to an allowed category.</li>
+<li>A numerical value must be within an acceptable range.</li>
+<li>A required field cannot be empty.</li>
+</ul>
+<h4>2. Structured Output Validation</h4>
+<p>
         Require the model to return information in a predefined
         structure, such as JSON, and validate it using a schema.
     </p>
-
-    <p>
+<p>
         Pydantic can be used to validate the types, required fields,
         and constraints of the generated data.
     </p>
-
-    <pre>
+<pre tabindex="0">
 from pydantic import BaseModel, Field
 from typing import Literal
 
@@ -1343,28 +1101,23 @@ class Classification(BaseModel):
     confidence: float = Field(ge=0, le=1)
     explanation: str
     </pre>
-
-    <p>
+<p>
         Structured validation checks whether the output follows
         the expected format. It does not independently prove that
         the content is factually correct.
     </p>
-
-    <h4>3. Grounding and Retrieval-Augmented Generation (RAG)</h4>
-
-    <p>
-        <strong>Retrieval-Augmented Generation (RAG)</strong> combines
+<h4>3. Grounding and Retrieval-Augmented Generation (RAG)</h4>
+<p>
+<strong>Retrieval-Augmented Generation (RAG)</strong> combines
         information retrieval with language generation.
     </p>
-
-    <p>
+<p>
         Instead of relying exclusively on information learned during
         training, the application retrieves relevant documents from
         an external knowledge source and provides them to the model
         as additional context.
     </p>
-
-    <pre>
+<pre tabindex="0">
        User Question
              |
              v
@@ -1379,92 +1132,73 @@ class Classification(BaseModel):
              v
        Grounded Response
     </pre>
-
-    <p>
+<p>
         RAG can improve factual grounding when the retrieved documents
         are relevant, reliable, and sufficiently complete.
     </p>
-
-    <h4>4. Citation Validation</h4>
-
-    <p>
+<h4>4. Citation Validation</h4>
+<p>
         If the model generates citations, the application should verify
         that the cited sources actually exist and support the associated
         statements.
     </p>
-
-    <ul>
-        <li>Check whether the source exists.</li>
-        <li>Verify that the cited passage is relevant.</li>
-        <li>Compare the generated claim with the source content.</li>
-        <li>Identify unsupported or contradictory statements.</li>
-    </ul>
-
-    <h4>5. Cross-Validation with Other Sources</h4>
-
-    <p>
+<ul>
+<li>Check whether the source exists.</li>
+<li>Verify that the cited passage is relevant.</li>
+<li>Compare the generated claim with the source content.</li>
+<li>Identify unsupported or contradictory statements.</li>
+</ul>
+<h4>5. Cross-Validation with Other Sources</h4>
+<p>
         Important claims can be compared against independent and
         authoritative sources. This is especially useful when the
         task involves technical, scientific, legal, or medical
         information.
     </p>
-
-    <h4>6. Human Evaluation</h4>
-
-    <p>
+<h4>6. Human Evaluation</h4>
+<p>
         A human reviewer can evaluate whether the answer is correct,
         complete, relevant, and consistent with the task requirements.
         Human evaluation is particularly important for high-impact
         decisions.
     </p>
-
-    <h4>7. Automated Testing</h4>
-
-    <p>
+<h4>7. Automated Testing</h4>
+<p>
         A predefined evaluation dataset can be used to measure model
         performance systematically.
     </p>
-
-    <p>
+<p>
         For classification tasks, common metrics include:
     </p>
-
-    <ul>
-        <li><strong>Accuracy:</strong> proportion of correct predictions.</li>
-        <li><strong>Precision:</strong> proportion of positive predictions that are correct.</li>
-        <li><strong>Recall:</strong> proportion of actual positive cases correctly identified.</li>
-        <li><strong>F1-score:</strong> harmonic mean of precision and recall.</li>
-        <li><strong>Confusion matrix:</strong> summarizes correct and incorrect classifications by category.</li>
-    </ul>
-
-    <h3>10.3 LLM-as-a-Judge</h3>
-
-    <p>
+<ul>
+<li><strong>Accuracy:</strong> proportion of correct predictions.</li>
+<li><strong>Precision:</strong> proportion of positive predictions that are correct.</li>
+<li><strong>Recall:</strong> proportion of actual positive cases correctly identified.</li>
+<li><strong>F1-score:</strong> harmonic mean of precision and recall.</li>
+<li><strong>Confusion matrix:</strong> summarizes correct and incorrect classifications by category.</li>
+</ul>
+<h3 id="llm-as-a-judge">10.3 LLM-as-a-Judge</h3>
+<p>
         Another approach is to use an LLM to evaluate the response
         generated by another model or by itself.
     </p>
-
-    <p>
+<p>
         The evaluator receives the original task, the generated
         response, and explicit evaluation criteria. It then produces
         a score or assessment.
     </p>
-
-    <p>
+<p>
         However, an LLM evaluator can also make mistakes, favor certain
         response styles, or reproduce the errors of the evaluated model.
         Its judgments should therefore be calibrated against human
         evaluations or known reference answers.
     </p>
-
-    <h3>10.4 A Combined Validation Workflow</h3>
-
-    <p>
+<h3 id="a-combined-validation-workflow">10.4 A Combined Validation Workflow</h3>
+<p>
         A robust application can combine several validation techniques
         rather than depending on a single mechanism.
     </p>
-
-    <pre>
+<pre tabindex="0">
              LLM Generated Output
                       |
                       v
@@ -1490,127 +1224,117 @@ class Classification(BaseModel):
                                v
                          Revalidation
     </pre>
-
-    <p>
+<p>
         This approach separates format validation, logical validation,
         factual grounding, and overall quality assessment.
     </p>
-
-    <hr>
-
-    <h2>11. Comparison of LangChain Chain Types</h2>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Chain Type</th>
-                <th>Main Purpose</th>
-                <th>Execution</th>
-                <th>Example</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Basic Prompt</td>
-                <td>Perform a simple task.</td>
-                <td>Single prompt and model call.</td>
-                <td>Explain reinforcement learning.</td>
-            </tr>
-            <tr>
-                <td>Sequential Chain</td>
-                <td>Connect dependent operations.</td>
-                <td>One step after another.</td>
-                <td>Extract information, then summarize it.</td>
-            </tr>
-            <tr>
-                <td>Parallel Chain</td>
-                <td>Execute independent operations.</td>
-                <td>Multiple branches concurrently.</td>
-                <td>Extract ideas and limitations simultaneously.</td>
-            </tr>
-            <tr>
-                <td>Router Chain</td>
-                <td>Choose the appropriate processing path.</td>
-                <td>Input is classified or matched to a route.</td>
-                <td>Send music questions to a music chain.</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <hr>
-
-    <h2>12. Final Summary</h2>
-
-    <ul>
-        <li>
-            <strong>LLMs</strong> are neural network models that process
+<hr/>
+<h2 id="comparison-of-langchain-chain-types">11. Comparison of LangChain Chain Types</h2>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Chain Type</th>
+<th>Main Purpose</th>
+<th>Execution</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basic Prompt</td>
+<td>Perform a simple task.</td>
+<td>Single prompt and model call.</td>
+<td>Explain reinforcement learning.</td>
+</tr>
+<tr>
+<td>Sequential Chain</td>
+<td>Connect dependent operations.</td>
+<td>One step after another.</td>
+<td>Extract information, then summarize it.</td>
+</tr>
+<tr>
+<td>Parallel Chain</td>
+<td>Execute independent operations.</td>
+<td>Multiple branches concurrently.</td>
+<td>Extract ideas and limitations simultaneously.</td>
+</tr>
+<tr>
+<td>Router Chain</td>
+<td>Choose the appropriate processing path.</td>
+<td>Input is classified or matched to a route.</td>
+<td>Send music questions to a music chain.</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="final-summary">12. Final Summary</h2>
+<ul>
+<li>
+<strong>LLMs</strong> are neural network models that process
             tokens and generate responses using learned statistical
             patterns.
         </li>
-        <li>
-            <strong>Transformers</strong> use attention mechanisms
+<li>
+<strong>Transformers</strong> use attention mechanisms
             to incorporate contextual information.
         </li>
-        <li>
-            <strong>Ollama</strong> allows users to execute supported
+<li>
+<strong>Ollama</strong> allows users to execute supported
             language models locally.
         </li>
-        <li>
-            <strong>LangChain</strong> provides reusable components
+<li>
+<strong>LangChain</strong> provides reusable components
             for constructing LLM-powered applications.
         </li>
-        <li>
-            <strong>Basic prompts</strong> provide direct instructions
+<li>
+<strong>Basic prompts</strong> provide direct instructions
             for simple tasks.
         </li>
-        <li>
-            <strong>System prompts</strong> define general model behavior,
+<li>
+<strong>System prompts</strong> define general model behavior,
             while user messages specify particular tasks.
         </li>
-        <li>
-            <strong>Sequential chains</strong> execute dependent operations
+<li>
+<strong>Sequential chains</strong> execute dependent operations
             in a specific order.
         </li>
-        <li>
-            <strong>Parallel chains</strong> execute independent operations
+<li>
+<strong>Parallel chains</strong> execute independent operations
             concurrently and collect their outputs.
         </li>
-        <li>
-            <strong>Router chains</strong> direct inputs to specialized
+<li>
+<strong>Router chains</strong> direct inputs to specialized
             processing paths.
         </li>
-        <li>
-            <strong>Semantic routing</strong> can use embeddings and
+<li>
+<strong>Semantic routing</strong> can use embeddings and
             similarity measures to select the most relevant category.
         </li>
-        <li>
-            <strong>Zero-shot and few-shot prompting</strong> describe
+<li>
+<strong>Zero-shot and few-shot prompting</strong> describe
             whether examples are provided to the model.
         </li>
-        <li>
-            <strong>Chain-of-Thought</strong> encourages intermediate
+<li>
+<strong>Chain-of-Thought</strong> encourages intermediate
             reasoning steps.
         </li>
-        <li>
-            <strong>Self-consistency</strong> compares multiple candidate
+<li>
+<strong>Self-consistency</strong> compares multiple candidate
             answers, while self-feedback evaluates and revises an
             existing response.
         </li>
-        <li>
-            <strong>Output validation</strong> combines structural,
+<li>
+<strong>Output validation</strong> combines structural,
             logical, factual, and empirical checks to improve reliability.
         </li>
-    </ul>
-
-    <h2>13. Key Conceptual Question</h2>
-
-    <p>
-        <strong>
+</ul>
+<h2 id="key-conceptual-question">13. Key Conceptual Question</h2>
+<p>
+<strong>
             Is a response generated by an LLM necessarily correct?
         </strong>
-    </p>
-
-    <p>
+</p>
+<p>
         No. LLMs generate responses based on learned patterns and
         contextual information, but they can produce incorrect
         or unsupported information. Reliable applications must
@@ -1618,6 +1342,14 @@ class Classification(BaseModel):
         structured output schemas, deterministic rules, retrieval,
         citation verification, automated tests, and human review.
     </p>
-
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Prompting_Engineering.html" rel="prev"><small>← Previous</small><span>Prompt Engineering: Principles and Sampling</span></a><a class="next" href="Implicit_and_Explicit_Reasoning.html" rel="next"><small>Next →</small><span>Implicit and Explicit Reasoning in LLMs</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction-to-large-language-models-llms">1. Introduction to Large Language Models (LLMs)</a></li><li><a href="#ollama-and-local-language-models">2. Ollama and Local Language Models</a></li><li><a href="#introduction-to-langchain">3. Introduction to LangChain</a></li><li><a href="#prompt-engineering-and-prompt-construction">4. Prompt Engineering and Prompt Construction</a></li><li><a href="#sequential-chains">5. Sequential Chains</a></li><li><a href="#parallel-chains">6. Parallel Chains</a></li><li><a href="#router-chains">7. Router Chains</a></li><li><a href="#chain-of-thought-and-zero-shot-prompting">8. Chain-of-Thought and Zero-Shot Prompting</a></li><li><a href="#self-consistency-and-self-feedback">9. Self-Consistency and Self-Feedback</a></li><li><a href="#how-can-we-validate-whether-an-llm-output-is-correct">10. How Can We Validate Whether an LLM Output Is Correct?</a></li><li><a href="#comparison-of-langchain-chain-types">11. Comparison of LangChain Chain Types</a></li><li><a href="#final-summary">12. Final Summary</a></li><li><a href="#key-conceptual-question">13. Key Conceptual Question</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

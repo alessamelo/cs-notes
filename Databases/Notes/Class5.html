@@ -1,1000 +1,762 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Database Systems — Logical Design: Entities and Attributes</title>
-<style>
-    .subtitle { color: #666; margin-bottom: 25px; }
-    .definition {
-        background: #f0f0f0;
-        border-left: 4px solid #555;
-        padding: 14px;
-        margin: 15px 0;
-    }
-    .important {
-        background: #fff4d6;
-        border-left: 4px solid #c28b00;
-        padding: 14px;
-        margin: 15px 0;
-    }
-    .diagram {
-        border: 1px solid #cbd3df;
-        border-radius: 8px;
-        padding: 16px;
-        margin: 20px 0;
-        overflow-x: auto;
-    }
-    .diagram-title {
-        text-align: center;
-        font-weight: bold;
-        margin-bottom: 15px;
-    }
-    .entity {
-        border: 1px solid #7891b2;
-        border-radius: 6px;
-        background: #edf3fa;
-        padding: 12px;
-        text-align: center;
-        min-width: 110px;
-    }
-    .entity strong { display: block; }
-    .entity small { color: #555; }
-    .entity-flow {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin: 14px 0;
-    }
-    .arrow {
-        font-size: 1.25rem;
-        font-weight: bold;
-        color: #345b88;
-    }
-    .example-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-    }
-    .example-card {
-        border: 1px solid #cbd3df;
-        border-radius: 7px;
-        padding: 12px;
-    }
-    .example-card h4 { margin-top: 0; }
-    .data-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 14px 0;
-    }
-    .data-table th, .data-table td {
-        border: 1px solid #cbd3df;
-        padding: 9px;
-        text-align: left;
-        vertical-align: top;
-    }
-    .data-table th { background: #edf2f8; }
-    .key {
-        font-weight: bold;
-        text-decoration: underline;
-    }
-    .valid { background: #e8f3e9; }
-    .invalid { background: #ffe5e5; }
-    .code-example {
-        background: #f2f2f2;
-        border: 1px solid #ccc;
-        border-radius: 6px;
-        padding: 12px;
-        overflow-x: auto;
-        font-family: monospace;
-        white-space: pre;
-    }
-    .attribute-list {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 8px;
-        margin: 12px 0;
-    }
-    .attribute {
-        background: #e5eff3;
-        border: 1px solid #7296a5;
-        border-radius: 18px;
-        padding: 8px 13px;
-        text-align: center;
-    }
-    @media (max-width: 700px) {
-        .example-grid { grid-template-columns: 1fr; }
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Attribute types, keys and their representation.">
+    <title>Logical Design: Entities and Attributes · Databases · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
-
 <body>
-<header>
-    <h1>DB Design — Logical Design (Entities / Attributes)</h1>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Databases</a></li><li aria-current="page">Logical Design: Entities and Attributes</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Databases · Unit 1: Database Design</p>
+    <h1>Logical Design: Entities and Attributes</h1>
+    <p class="lede">Attribute types, keys and their representation.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.5</span></div>
 </header>
-
-<main>
-<a href="../index.html">← Back to course notes</a>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <p class="subtitle">Database Systems · Logical Database Design</p>
-
 <section id="overview">
 <h2>1. Overview of Logical Database Design</h2>
-
 <p>As database design progresses from the conceptual stage toward implementation, the next step is <strong>logical database design</strong>.</p>
-
 <p>Once the conceptual model has been created and approved, it can be transformed into a logical data model. This model is suitable for implementation in a relational database, although it has not yet been implemented in a specific DBMS.</p>
-
-<h3>Advantages of the logical model</h3>
+<h3 id="advantages-of-the-logical-model">Advantages of the logical model</h3>
 <ul>
-    <li><strong>Reflects business information requirements:</strong> represents the information that the organization needs to store.</li>
-    <li><strong>Represents data rules:</strong> defines properties and restrictions that apply to the data.</li>
-    <li><strong>Independent of physical implementation:</strong> the model is not tied to a particular DBMS.</li>
-    <li><strong>Supports portability:</strong> it can be used as the basis for implementing the database in a different DBMS if necessary.</li>
-    <li><strong>Ready for implementation:</strong> its structure is sufficiently detailed to be translated into a relational database.</li>
+<li><strong>Reflects business information requirements:</strong> represents the information that the organization needs to store.</li>
+<li><strong>Represents data rules:</strong> defines properties and restrictions that apply to the data.</li>
+<li><strong>Independent of physical implementation:</strong> the model is not tied to a particular DBMS.</li>
+<li><strong>Supports portability:</strong> it can be used as the basis for implementing the database in a different DBMS if necessary.</li>
+<li><strong>Ready for implementation:</strong> its structure is sufficiently detailed to be translated into a relational database.</li>
 </ul>
-
 <div class="definition">
-    <strong>Logical database model:</strong> A detailed representation of the database structure, including normalized entities, attributes, keys, data types, constraints, and relationships, before physical implementation.
+<strong>Logical database model:</strong> A detailed representation of the database structure, including normalized entities, attributes, keys, data types, constraints, and relationships, before physical implementation.
 </div>
-
-<h3>What does a logical data model contain?</h3>
+<h3 id="what-does-a-logical-data-model-contain">What does a logical data model contain?</h3>
 <ul>
-    <li>Fully normalized entities.</li>
-    <li>All required attributes.</li>
-    <li>Primary and foreign keys.</li>
-    <li>Attribute domains and data types.</li>
-    <li>Constraints and nullability rules.</li>
-    <li>Relationships and their cardinality.</li>
-    <li>Whether relationships are optional or mandatory.</li>
+<li>Fully normalized entities.</li>
+<li>All required attributes.</li>
+<li>Primary and foreign keys.</li>
+<li>Attribute domains and data types.</li>
+<li>Constraints and nullability rules.</li>
+<li>Relationships and their cardinality.</li>
+<li>Whether relationships are optional or mandatory.</li>
 </ul>
-
 <div class="diagram">
-    <div class="diagram-title">Transition from conceptual to logical design</div>
-    <div class="entity-flow">
-        <div class="entity">
-            <strong>Conceptual Model</strong>
-            <small>Entities, attributes, relationships</small>
-        </div>
-        <span class="arrow">→</span>
-        <div class="entity">
-            <strong>Logical Model</strong>
-            <small>Tables, keys, types, constraints</small>
-        </div>
-        <span class="arrow">→</span>
-        <div class="entity">
-            <strong>Physical Database</strong>
-            <small>Implementation in a DBMS</small>
-        </div>
-    </div>
-    <p>The logical model is detailed enough to be implemented, but it remains independent of the specific physical database implementation.</p>
+<div class="diagram-title">Transition from conceptual to logical design</div>
+<div class="entity-flow">
+<div class="entity">
+<strong>Conceptual Model</strong>
+<small>Entities, attributes, relationships</small>
+</div>
+<span class="arrow">→</span>
+<div class="entity">
+<strong>Logical Model</strong>
+<small>Tables, keys, types, constraints</small>
+</div>
+<span class="arrow">→</span>
+<div class="entity">
+<strong>Physical Database</strong>
+<small>Implementation in a DBMS</small>
+</div>
+</div>
+<p>The logical model is detailed enough to be implemented, but it remains independent of the specific physical database implementation.</p>
 </div>
 </section>
-
 <section id="entities">
 <h2>2. Defining Entities</h2>
-
 <p>Defining entities at the logical level is similar to defining them during conceptual design. However, this stage introduces refinements to ensure consistency and prepare the database structure for implementation.</p>
-
 <p>Entities typically translate directly into <strong>tables</strong> in the relational database.</p>
-
-<h3>2.1 Entity identification</h3>
+<h3 id="entity-identification">2.1 Entity identification</h3>
 <p>When defining an entity, it is necessary to ensure that every individual instance can be uniquely identified.</p>
-
 <p>For example, consider an entity called Customer. It may contain information about different customers, but the database needs a way to distinguish one customer from another.</p>
-
 <div class="diagram">
-    <div class="diagram-title">Customer entity and its identifier</div>
-    <div class="entity">
-        <strong>Customer</strong>
-        <small>Customer_ID (PK)</small>
-        <small>Customer_Name</small>
-        <small>Phone_Number</small>
-        <small>Address</small>
-    </div>
-    <p>The Customer_ID uniquely identifies each customer record.</p>
+<div class="diagram-title">Customer entity and its identifier</div>
+<div class="entity">
+<strong>Customer</strong>
+<small>Customer_ID (PK)</small>
+<small>Customer_Name</small>
+<small>Phone_Number</small>
+<small>Address</small>
 </div>
-
+<p>The Customer_ID uniquely identifies each customer record.</p>
+</div>
 <div class="definition">
-    <strong>Primary key:</strong> An attribute or combination of attributes used to uniquely identify each instance of an entity.
+<strong>Primary key:</strong> An attribute or combination of attributes used to uniquely identify each instance of an entity.
 </div>
-
-<h3>2.2 Strong entities</h3>
+<h3 id="strong-entities">2.2 Strong entities</h3>
 <p>A <strong>strong entity</strong> is an entity that is not existence-dependent on another entity.</p>
-
 <ul>
-    <li>It can exist independently.</li>
-    <li>Each instance can be uniquely identified using its own primary key.</li>
-    <li>It may act as a parent entity when related to a weak entity.</li>
+<li>It can exist independently.</li>
+<li>Each instance can be uniquely identified using its own primary key.</li>
+<li>It may act as a parent entity when related to a weak entity.</li>
 </ul>
-
-<h3>2.3 Weak entities</h3>
+<h3 id="weak-entities">2.3 Weak entities</h3>
 <p>A <strong>weak entity</strong>, also called a child or dependent entity, is existence-dependent on another entity type.</p>
-
 <ul>
-    <li>Its existence depends on a parent entity.</li>
-    <li>Its attributes alone may not be sufficient to identify an instance uniquely.</li>
-    <li>It may require a connection to the parent entity to establish its identity.</li>
+<li>Its existence depends on a parent entity.</li>
+<li>Its attributes alone may not be sufficient to identify an instance uniquely.</li>
+<li>It may require a connection to the parent entity to establish its identity.</li>
 </ul>
-
 <div class="example-grid">
-    <div class="example-card">
-        <h4>Strong entity: Product</h4>
-        <p>A product can be identified independently.</p>
-        <div class="entity">
-            <strong>Product</strong>
-            <small>Product_ID</small>
-            <small>Product_Name</small>
-            <small>Vendor</small>
-        </div>
-        <p>Its own identifier is sufficient to identify the product.</p>
-    </div>
-    <div class="example-card">
-        <h4>Weak entity: Product_Part</h4>
-        <p>A product part may depend on the product to which it belongs.</p>
-        <div class="entity">
-            <strong>Product_Part</strong>
-            <small>Part_ID</small>
-            <small>Part_Name</small>
-            <small>Vendor</small>
-        </div>
-        <p>Its relationship with the parent Product provides additional context for identifying it.</p>
-    </div>
+<div class="example-card">
+<h4>Strong entity: Product</h4>
+<p>A product can be identified independently.</p>
+<div class="entity">
+<strong>Product</strong>
+<small>Product_ID</small>
+<small>Product_Name</small>
+<small>Vendor</small>
 </div>
-
+<p>Its own identifier is sufficient to identify the product.</p>
+</div>
+<div class="example-card">
+<h4>Weak entity: Product_Part</h4>
+<p>A product part may depend on the product to which it belongs.</p>
+<div class="entity">
+<strong>Product_Part</strong>
+<small>Part_ID</small>
+<small>Part_Name</small>
+<small>Vendor</small>
+</div>
+<p>Its relationship with the parent Product provides additional context for identifying it.</p>
+</div>
+</div>
 <div class="diagram">
-    <div class="diagram-title">Strong and weak entity relationship</div>
-    <div class="entity-flow">
-        <div class="entity">
-            <strong>Product</strong>
-            <small>Product_ID (PK)</small>
-        </div>
-        <span class="arrow">1 ───── N</span>
-        <div class="entity">
-            <strong>Product_Part</strong>
-            <small>Part_ID</small>
-            <small>Product_ID (FK)</small>
-        </div>
-    </div>
-    <p>The Product entity is the parent. Product_Part is dependent on the product to which it belongs.</p>
+<div class="diagram-title">Strong and weak entity relationship</div>
+<div class="entity-flow">
+<div class="entity">
+<strong>Product</strong>
+<small>Product_ID (PK)</small>
 </div>
-
+<span class="arrow">1 ───── N</span>
+<div class="entity">
+<strong>Product_Part</strong>
+<small>Part_ID</small>
+<small>Product_ID (FK)</small>
+</div>
+</div>
+<p>The Product entity is the parent. Product_Part is dependent on the product to which it belongs.</p>
+</div>
 <div class="important">
-    <strong>Important distinction:</strong> A weak entity may have its own identifying attribute. The defining characteristic is that it is existence-dependent on another entity, not necessarily that it has no identifier at all.
+<strong>Important distinction:</strong> A weak entity may have its own identifying attribute. The defining characteristic is that it is existence-dependent on another entity, not necessarily that it has no identifier at all.
 </div>
-
-<h3>2.4 Naming entities</h3>
+<h3 id="naming-entities">2.4 Naming entities</h3>
 <p>Entity names usually become table names in the physical database. The lecture recommends following these conventions:</p>
 <ul>
-    <li><strong>Singular:</strong> use a singular noun, such as Customer rather than Customers.</li>
-    <li><strong>Clear:</strong> the name should communicate what information is stored.</li>
-    <li><strong>Unabbreviated:</strong> avoid unclear or unnecessary abbreviations.</li>
-    <li><strong>Unambiguous:</strong> the name should have a clear meaning.</li>
-    <li><strong>Descriptive:</strong> it should accurately describe the entity or the result of an event.</li>
-    <li><strong>Simple:</strong> prefer short, readable names.</li>
-    <li><strong>No spaces:</strong> avoid spaces because they often require quotation marks or special handling in SQL.</li>
+<li><strong>Singular:</strong> use a singular noun, such as Customer rather than Customers.</li>
+<li><strong>Clear:</strong> the name should communicate what information is stored.</li>
+<li><strong>Unabbreviated:</strong> avoid unclear or unnecessary abbreviations.</li>
+<li><strong>Unambiguous:</strong> the name should have a clear meaning.</li>
+<li><strong>Descriptive:</strong> it should accurately describe the entity or the result of an event.</li>
+<li><strong>Simple:</strong> prefer short, readable names.</li>
+<li><strong>No spaces:</strong> avoid spaces because they often require quotation marks or special handling in SQL.</li>
 </ul>
-
 <div class="definition">
-    <strong>Naming example:</strong> Customer, Employee, Product_Part, and Department are clearer than ambiguous abbreviations or names containing spaces.
+<strong>Naming example:</strong> Customer, Employee, Product_Part, and Department are clearer than ambiguous abbreviations or names containing spaces.
 </div>
 </section>
-
 <section id="attributes">
 <h2>3. Defining Attributes</h2>
-
 <p>After identifying the entities, the next step is to define their attributes.</p>
-
 <p><strong>Attributes</strong> describe instances of an entity. They represent the properties and information that must be stored about each instance.</p>
-
 <div class="diagram">
-    <div class="diagram-title">Mapping entities and attributes to relational structures</div>
-    <div class="entity-flow">
-        <div class="entity">
-            <strong>Entity</strong>
-            <small>Customer</small>
-        </div>
-        <span class="arrow">→</span>
-        <div class="entity">
-            <strong>Table</strong>
-            <small>Customer</small>
-        </div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity">
-            <strong>Attributes</strong>
-            <small>Name, Phone, Address</small>
-        </div>
-        <span class="arrow">→</span>
-        <div class="entity">
-            <strong>Columns</strong>
-            <small>Name, Phone, Address</small>
-        </div>
-    </div>
+<div class="diagram-title">Mapping entities and attributes to relational structures</div>
+<div class="entity-flow">
+<div class="entity">
+<strong>Entity</strong>
+<small>Customer</small>
 </div>
-
-<h3>3.1 Purposes of attributes</h3>
+<span class="arrow">→</span>
+<div class="entity">
+<strong>Table</strong>
+<small>Customer</small>
+</div>
+</div>
+<div class="entity-flow">
+<div class="entity">
+<strong>Attributes</strong>
+<small>Name, Phone, Address</small>
+</div>
+<span class="arrow">→</span>
+<div class="entity">
+<strong>Columns</strong>
+<small>Name, Phone, Address</small>
+</div>
+</div>
+</div>
+<h3 id="purposes-of-attributes">3.1 Purposes of attributes</h3>
 <p>Attributes should serve one or more of the following purposes:</p>
 <ul>
-    <li>Identify the entity.</li>
-    <li>Describe the entity.</li>
-    <li>Quantify the entity.</li>
-    <li>Qualify or classify the entity.</li>
-    <li>Provide the information needed by the business process.</li>
+<li>Identify the entity.</li>
+<li>Describe the entity.</li>
+<li>Quantify the entity.</li>
+<li>Qualify or classify the entity.</li>
+<li>Provide the information needed by the business process.</li>
 </ul>
-
-<h3>3.2 Reconsidering entities during logical design</h3>
+<h3 id="reconsidering-entities-during-logical-design">3.2 Reconsidering entities during logical design</h3>
 <p>During logical design, it may become clear that an entity identified earlier is not actually a separate entity.</p>
-
 <p>Depending on the circumstances, it may be more appropriate to:</p>
 <ul>
-    <li>Transform the entity into an attribute of another entity.</li>
-    <li>Remove the entity if it is unnecessary.</li>
-    <li>Keep it as a separate entity if it represents an independent concept.</li>
+<li>Transform the entity into an attribute of another entity.</li>
+<li>Remove the entity if it is unnecessary.</li>
+<li>Keep it as a separate entity if it represents an independent concept.</li>
 </ul>
-
 <div class="important">
-    <strong>Design consideration:</strong> An entity should not be kept as a separate table automatically. Its role and independence must be evaluated during logical modeling.
+<strong>Design consideration:</strong> An entity should not be kept as a separate table automatically. Its role and independence must be evaluated during logical modeling.
 </div>
-
-<h3>3.3 Categories of attributes</h3>
+<h3 id="categories-of-attributes">3.3 Categories of attributes</h3>
 <p>The lecture identifies three categories of attributes:</p>
 <ol>
-    <li>Single-valued attributes.</li>
-    <li>Multi-valued attributes.</li>
-    <li>Derived attributes.</li>
+<li>Single-valued attributes.</li>
+<li>Multi-valued attributes.</li>
+<li>Derived attributes.</li>
 </ol>
-
-<h3>Single-valued attributes</h3>
+<h3 id="single-valued-attributes">Single-valued attributes</h3>
 <p>A <strong>single-valued attribute</strong> contains one value for each occurrence of an entity.</p>
-
 <p>This is the most common type of attribute. Each record has one value for the corresponding column.</p>
-
 <div class="diagram">
-    <div class="diagram-title">Single-valued attribute example</div>
-    <table class="data-table">
-        <thead>
-            <tr><th>Employee_ID</th><th>Employee_Name</th><th>Birth_Date</th></tr>
-        </thead>
-        <tbody>
-            <tr><td>EMP01</td><td>Alice</td><td>2001-05-12</td></tr>
-            <tr><td>EMP02</td><td>Bob</td><td>1999-08-20</td></tr>
-            <tr><td>EMP03</td><td>Carol</td><td>2000-11-03</td></tr>
-        </tbody>
-    </table>
-    <p>Each employee has one value for Employee_Name and one value for Birth_Date in this example.</p>
+<div class="diagram-title">Single-valued attribute example</div>
+<table class="data-table">
+<thead>
+<tr><th>Employee_ID</th><th>Employee_Name</th><th>Birth_Date</th></tr>
+</thead>
+<tbody>
+<tr><td>EMP01</td><td>Alice</td><td>2001-05-12</td></tr>
+<tr><td>EMP02</td><td>Bob</td><td>1999-08-20</td></tr>
+<tr><td>EMP03</td><td>Carol</td><td>2000-11-03</td></tr>
+</tbody>
+</table>
+<p>Each employee has one value for Employee_Name and one value for Birth_Date in this example.</p>
 </div>
-
-<h3>Multi-valued attributes</h3>
+<h3 id="multi-valued-attributes">Multi-valued attributes</h3>
 <p>A <strong>multi-valued attribute</strong> can contain multiple values for a single instance of an entity.</p>
-
 <p>For example, an employee may have several skills:</p>
 <ul>
-    <li>Advanced typing.</li>
-    <li>Word processing.</li>
-    <li>Intermediate typing.</li>
-    <li>Writing.</li>
+<li>Advanced typing.</li>
+<li>Word processing.</li>
+<li>Intermediate typing.</li>
+<li>Writing.</li>
 </ul>
-
 <p>Storing multiple skills in a single column is generally not the best relational design. The lecture explains that the attribute may be transformed into a separate entity.</p>
-
-<h3>Transforming a multi-valued attribute into an entity</h3>
+<h3 id="transforming-a-multi-valued-attribute-into-an-entity">Transforming a multi-valued attribute into an entity</h3>
 <p>Consider an Employee entity and a Skill entity:</p>
-
 <div class="diagram">
-    <div class="diagram-title">Resolving the multi-valued Skill attribute</div>
-    <div class="entity-flow">
-        <div class="entity">
-            <strong>Employee</strong>
-            <small>Employee_ID (PK)</small>
-        </div>
-        <span class="arrow">N ───── M</span>
-        <div class="entity">
-            <strong>Skill</strong>
-            <small>Skill_ID (PK)</small>
-            <small>Skill_Name</small>
-        </div>
-    </div>
-    <p>One employee can possess many skills, and one skill can be possessed by multiple employees.</p>
-    <div class="entity-flow">
-        <div class="entity">
-            <strong>Employee</strong>
-            <small>Employee_ID (PK)</small>
-        </div>
-        <span class="arrow">1 ───── N</span>
-        <div class="entity">
-            <strong>Employee_Skills</strong>
-            <small>Employee_ID (FK)</small>
-            <small>Skill_ID (FK)</small>
-        </div>
-        <span class="arrow">N ───── 1</span>
-        <div class="entity">
-            <strong>Skill</strong>
-            <small>Skill_ID (PK)</small>
-        </div>
-    </div>
-    <p>The Employee_Skills table is an intersection table that resolves the many-to-many relationship.</p>
+<div class="diagram-title">Resolving the multi-valued Skill attribute</div>
+<div class="entity-flow">
+<div class="entity">
+<strong>Employee</strong>
+<small>Employee_ID (PK)</small>
 </div>
-
-<h3>Derived attributes</h3>
+<span class="arrow">N ───── M</span>
+<div class="entity">
+<strong>Skill</strong>
+<small>Skill_ID (PK)</small>
+<small>Skill_Name</small>
+</div>
+</div>
+<p>One employee can possess many skills, and one skill can be possessed by multiple employees.</p>
+<div class="entity-flow">
+<div class="entity">
+<strong>Employee</strong>
+<small>Employee_ID (PK)</small>
+</div>
+<span class="arrow">1 ───── N</span>
+<div class="entity">
+<strong>Employee_Skills</strong>
+<small>Employee_ID (FK)</small>
+<small>Skill_ID (FK)</small>
+</div>
+<span class="arrow">N ───── 1</span>
+<div class="entity">
+<strong>Skill</strong>
+<small>Skill_ID (PK)</small>
+</div>
+</div>
+<p>The Employee_Skills table is an intersection table that resolves the many-to-many relationship.</p>
+</div>
+<h3 id="derived-attributes">Derived attributes</h3>
 <p>A <strong>derived attribute</strong> represents a value calculated from other attributes or entities.</p>
-
 <p>For example, a subtotal can be calculated using the unit price and quantity:</p>
-
 <div class="definition">
-    <strong>Subtotal = Unit Price × Quantity</strong>
+<strong>Subtotal = Unit Price × Quantity</strong>
 </div>
-
-<table class="data-table">
-    <thead>
-        <tr><th>Unit Price</th><th>Quantity</th><th>Derived Subtotal</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>$10</td><td>3</td><td>$30</td></tr>
-        <tr><td>$15</td><td>2</td><td>$30</td></tr>
-        <tr><td>$8</td><td>5</td><td>$40</td></tr>
-    </tbody>
-</table>
-
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr><th>Unit Price</th><th>Quantity</th><th>Derived Subtotal</th></tr>
+</thead>
+<tbody>
+<tr><td>$10</td><td>3</td><td>$30</td></tr>
+<tr><td>$15</td><td>2</td><td>$30</td></tr>
+<tr><td>$8</td><td>5</td><td>$40</td></tr>
+</tbody>
+</table></div>
 <p>Derived values are usually calculated when needed rather than stored permanently. This avoids storing information that can be obtained from other attributes.</p>
-
 <div class="important">
-    <strong>Remember:</strong>
-    <ul>
-        <li>Single-valued: one value per entity instance.</li>
-        <li>Multi-valued: multiple values per entity instance.</li>
-        <li>Derived: calculated from other information.</li>
-    </ul>
+<strong>Remember:</strong>
+<ul>
+<li>Single-valued: one value per entity instance.</li>
+<li>Multi-valued: multiple values per entity instance.</li>
+<li>Derived: calculated from other information.</li>
+</ul>
 </div>
 </section>
-
 <section id="datatypes">
 <h2>4. Defining Data Types</h2>
-
 <p>After defining attributes, the designer must assign an appropriate <strong>data type</strong> to each attribute.</p>
-
 <p>A data type specifies what kind of information can be stored in a column. Each logical domain must be mapped to an appropriate data type.</p>
-
-<h3>4.1 Example: User entity</h3>
+<h3 id="example-user-entity">4.1 Example: User entity</h3>
 <p>Consider a User entity with the following attributes:</p>
-
-<table class="data-table">
-    <thead>
-        <tr><th>Attribute</th><th>Data Type</th><th>Purpose</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>Name</td><td>Character</td><td>Stores text-based information.</td></tr>
-        <tr><td>Gender</td><td>Character</td><td>Stores a character-based value.</td></tr>
-        <tr><td>Birthday</td><td>Date</td><td>Stores a date value.</td></tr>
-    </tbody>
-</table>
-
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr><th>Attribute</th><th>Data Type</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td>Name</td><td>Character</td><td>Stores text-based information.</td></tr>
+<tr><td>Gender</td><td>Character</td><td>Stores a character-based value.</td></tr>
+<tr><td>Birthday</td><td>Date</td><td>Stores a date value.</td></tr>
+</tbody>
+</table></div>
 <p>The Name and Gender attributes contain character-based information, while Birthday uses a date data type.</p>
-
-<h3>4.2 Why data types matter</h3>
+<h3 id="why-data-types-matter">4.2 Why data types matter</h3>
 <ul>
-    <li>They define which values can be stored.</li>
-    <li>They help ensure that data follows the expected format.</li>
-    <li>They determine which operations can be performed on values.</li>
-    <li>They influence storage requirements.</li>
+<li>They define which values can be stored.</li>
+<li>They help ensure that data follows the expected format.</li>
+<li>They determine which operations can be performed on values.</li>
+<li>They influence storage requirements.</li>
 </ul>
-
 <p>For example, storing a birthday as a date allows the database to perform date calculations, such as calculating a person's age by comparing the birthday with the current date.</p>
-
 <p>If the birthday were stored as ordinary text, those date operations would not work in the same way.</p>
-
-<h3>4.3 Data types and constraints</h3>
+<h3 id="data-types-and-constraints">4.3 Data types and constraints</h3>
 <p>A data type may be combined with constraints to restrict which values can be inserted.</p>
-
 <p>For example, if Gender is represented using only the characters M and F, a constraint can prevent other values from being inserted.</p>
-
-<h3>4.4 Data types depend on the DBMS</h3>
+<h3 id="data-types-depend-on-the-dbms">4.4 Data types depend on the DBMS</h3>
 <p>The data types specified during logical design may need to be adjusted depending on the DBMS selected for physical implementation.</p>
-
 <p>The lecture compares data types from Microsoft SQL Server and Oracle.</p>
-
-<table class="data-table">
-    <thead>
-        <tr><th>Microsoft SQL Server</th><th>Oracle</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>BIGINT</td><td>NUMBER(19)</td></tr>
-        <tr><td>BINARY</td><td>RAW</td></tr>
-        <tr><td>BIT</td><td>NUMBER(1)</td></tr>
-        <tr><td>CHAR</td><td>CHAR</td></tr>
-        <tr><td>DATETIME</td><td>DATE</td></tr>
-        <tr><td>DECIMAL</td><td>NUMBER(p,s)</td></tr>
-        <tr><td>MONEY</td><td>NUMBER(19,4)</td></tr>
-        <tr><td>NCHAR</td><td>NCHAR</td></tr>
-        <tr><td>NTEXT</td><td>LONG</td></tr>
-        <tr><td>NVARCHAR</td><td>NCHAR</td></tr>
-        <tr><td>NUMERIC</td><td>NUMBER(p,s)</td></tr>
-    </tbody>
-</table>
-
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr><th>Microsoft SQL Server</th><th>Oracle</th></tr>
+</thead>
+<tbody>
+<tr><td>BIGINT</td><td>NUMBER(19)</td></tr>
+<tr><td>BINARY</td><td>RAW</td></tr>
+<tr><td>BIT</td><td>NUMBER(1)</td></tr>
+<tr><td>CHAR</td><td>CHAR</td></tr>
+<tr><td>DATETIME</td><td>DATE</td></tr>
+<tr><td>DECIMAL</td><td>NUMBER(p,s)</td></tr>
+<tr><td>MONEY</td><td>NUMBER(19,4)</td></tr>
+<tr><td>NCHAR</td><td>NCHAR</td></tr>
+<tr><td>NTEXT</td><td>LONG</td></tr>
+<tr><td>NVARCHAR</td><td>NCHAR</td></tr>
+<tr><td>NUMERIC</td><td>NUMBER(p,s)</td></tr>
+</tbody>
+</table></div>
 <p>Some DBMSs also support user-defined data types, which are based on or combine existing system-provided types.</p>
-
-<h3>4.5 Choosing an appropriate numeric type</h3>
+<h3 id="choosing-an-appropriate-numeric-type">4.5 Choosing an appropriate numeric type</h3>
 <p>Numeric types may support different ranges and storage sizes.</p>
-
 <p>Examples include:</p>
 <ul>
-    <li>TINYINT.</li>
-    <li>SMALLINT.</li>
-    <li>INTEGER.</li>
-    <li>BIGINT.</li>
-    <li>DECIMAL.</li>
+<li>TINYINT.</li>
+<li>SMALLINT.</li>
+<li>INTEGER.</li>
+<li>BIGINT.</li>
+<li>DECIMAL.</li>
 </ul>
-
 <p>The appropriate type depends on the range and precision of the values that must be stored.</p>
-
 <div class="important">
-    <strong>Important:</strong> Larger numeric ranges may require more storage. Select a type that supports the expected values without allocating unnecessarily large storage.
+<strong>Important:</strong> Larger numeric ranges may require more storage. Select a type that supports the expected values without allocating unnecessarily large storage.
 </div>
 </section>
-
 <section id="constraints">
 <h2>5. Defining Constraints</h2>
-
 <p><strong>Constraints</strong> are rules applied to column values to restrict which data can be stored.</p>
-
 <p>They are based on business rules and help ensure that the information entered into the database follows the requirements of the organization.</p>
-
-<h3>5.1 CHECK constraints</h3>
+<h3 id="check-constraints">5.1 CHECK constraints</h3>
 <p>A CHECK constraint verifies whether a value satisfies a specified condition.</p>
-
 <p>For example, if a Gender attribute is restricted to the values MALE and FEMALE, a CHECK constraint can prevent other values from being inserted.</p>
-
 <div class="code-example">CHECK (Gender IN ('MALE', 'FEMALE'))</div>
-
 <p>Another example is a maximum credit limit for a customer. A CHECK constraint can ensure that the credit value does not exceed the permitted maximum.</p>
-
-<div class="code-example">CHECK (Credit_Limit <= 5000)</div>
-
+<div class="code-example">CHECK (Credit_Limit &lt;= 5000)</div>
 <p>The database evaluates the condition when a value is inserted or updated.</p>
-
-<h3>5.2 Format restrictions</h3>
+<h3 id="format-restrictions">5.2 Format restrictions</h3>
 <p>Constraints can also enforce requirements about the format of data.</p>
-
 <p>For example, a date attribute may need to follow a particular valid date format. The specific implementation depends on the data type and DBMS.</p>
-
-<h3>5.3 Default values</h3>
+<h3 id="default-values">5.3 Default values</h3>
 <p>A <strong>DEFAULT constraint</strong> specifies a value that is automatically assigned when the user does not provide one.</p>
-
 <p>Default values simplify data entry when a predefined value is appropriate.</p>
-
 <div class="code-example">DEFAULT 'ACTIVE'</div>
-
 <p>When a default value is part of the logical design, it should be documented so that it can be implemented correctly and its purpose is clear.</p>
-
-<h3>5.4 Nullability</h3>
+<h3 id="nullability">5.4 Nullability</h3>
 <p><strong>Nullability</strong> determines whether an attribute is allowed to contain a NULL value.</p>
-
 <p>In practical terms, it answers the question: Is the user allowed to leave this field blank?</p>
-
-<table class="data-table">
-    <thead>
-        <tr><th>Attribute</th><th>NULL allowed?</th><th>Reason</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>Customer_ID</td><td>No</td><td>A customer must be identifiable.</td></tr>
-        <tr><td>Customer_Name</td><td>No</td><td>The customer name is required in this example.</td></tr>
-        <tr><td>Fax_Number</td><td>Yes</td><td>A customer may not have a fax number.</td></tr>
-    </tbody>
-</table>
-
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr><th>Attribute</th><th>NULL allowed?</th><th>Reason</th></tr>
+</thead>
+<tbody>
+<tr><td>Customer_ID</td><td>No</td><td>A customer must be identifiable.</td></tr>
+<tr><td>Customer_Name</td><td>No</td><td>The customer name is required in this example.</td></tr>
+<tr><td>Fax_Number</td><td>Yes</td><td>A customer may not have a fax number.</td></tr>
+</tbody>
+</table></div>
 <p>Primary keys cannot contain NULL values because they must identify every record.</p>
-
 <p>When a value is required, the database can:</p>
 <ul>
-    <li>Require the user to enter it.</li>
-    <li>Generate a value automatically, such as an incrementing identifier.</li>
-    <li>Assign a documented default value when appropriate.</li>
+<li>Require the user to enter it.</li>
+<li>Generate a value automatically, such as an incrementing identifier.</li>
+<li>Assign a documented default value when appropriate.</li>
 </ul>
-
 <div class="definition">
-    <strong>NOT NULL:</strong> The attribute must contain a value.</div>
+<strong>NOT NULL:</strong> The attribute must contain a value.</div>
 <div class="definition">
-    <strong>NULL allowed:</strong> The attribute may have no value assigned.</div>
-
+<strong>NULL allowed:</strong> The attribute may have no value assigned.</div>
 <div class="important">
-    <strong>Important distinction:</strong> NULL is not the same as zero, an empty string, or a default value. It represents the absence of a value.
+<strong>Important distinction:</strong> NULL is not the same as zero, an empty string, or a default value. It represents the absence of a value.
 </div>
 </section>
-
 <section id="keys">
 <h2>6. Defining Keys</h2>
-
 <p>A <strong>key</strong> is used to uniquely identify a specific instance of an entity in a table. Keys also help define relationships between entities.</p>
-
 <p>Keys generally have no descriptive meaning. Their primary purpose is identification rather than describing the entity.</p>
-
-<h3>6.1 Primary keys</h3>
+<h3 id="primary-keys">6.1 Primary keys</h3>
 <p>A <strong>primary key (PK)</strong> is the selected key used to uniquely identify every record in a table.</p>
-
 <p>For example, a Customer table may contain:</p>
-
-<table class="data-table">
-    <thead>
-        <tr><th>Customer_ID (PK)</th><th>Customer_Name</th><th>Phone_Number</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>C01</td><td>Alice</td><td>0991111111</td></tr>
-        <tr><td>C02</td><td>Bob</td><td>0992222222</td></tr>
-        <tr><td>C03</td><td>Carol</td><td>0993333333</td></tr>
-    </tbody>
-</table>
-
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr><th>Customer_ID (PK)</th><th>Customer_Name</th><th>Phone_Number</th></tr>
+</thead>
+<tbody>
+<tr><td>C01</td><td>Alice</td><td>0991111111</td></tr>
+<tr><td>C02</td><td>Bob</td><td>0992222222</td></tr>
+<tr><td>C03</td><td>Carol</td><td>0993333333</td></tr>
+</tbody>
+</table></div>
 <p>Customer_ID identifies the customer. Customer_Name and Phone_Number describe the customer.</p>
-
-<h3>6.2 Foreign keys</h3>
+<h3 id="foreign-keys">6.2 Foreign keys</h3>
 <p>A <strong>foreign key (FK)</strong> is an attribute that references a key in another table. It establishes a connection between related records.</p>
-
 <p>Consider an Orders table:</p>
-
-<table class="data-table">
-    <thead>
-        <tr><th>Order_ID (PK)</th><th>Order_Date</th><th>Customer_ID (FK)</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>O01</td><td>2025-01-10</td><td>C01</td></tr>
-        <tr><td>O02</td><td>2025-01-11</td><td>C02</td></tr>
-        <tr><td>O03</td><td>2025-01-12</td><td>C01</td></tr>
-    </tbody>
-</table>
-
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr><th>Order_ID (PK)</th><th>Order_Date</th><th>Customer_ID (FK)</th></tr>
+</thead>
+<tbody>
+<tr><td>O01</td><td>2025-01-10</td><td>C01</td></tr>
+<tr><td>O02</td><td>2025-01-11</td><td>C02</td></tr>
+<tr><td>O03</td><td>2025-01-12</td><td>C01</td></tr>
+</tbody>
+</table></div>
 <div class="diagram">
-    <div class="diagram-title">Customer and Orders relationship</div>
-    <div class="entity-flow">
-        <div class="entity">
-            <strong>Customer</strong>
-            <small>Customer_ID (PK)</small>
-            <small>Customer_Name</small>
-        </div>
-        <span class="arrow">1 ───── N</span>
-        <div class="entity">
-            <strong>Orders</strong>
-            <small>Order_ID (PK)</small>
-            <small>Customer_ID (FK)</small>
-        </div>
-    </div>
-    <p>One customer can have multiple orders. Customer_ID is the primary key in Customer and a foreign key in Orders.</p>
+<div class="diagram-title">Customer and Orders relationship</div>
+<div class="entity-flow">
+<div class="entity">
+<strong>Customer</strong>
+<small>Customer_ID (PK)</small>
+<small>Customer_Name</small>
 </div>
-
-<h3>6.3 Simple and composite keys</h3>
+<span class="arrow">1 ───── N</span>
+<div class="entity">
+<strong>Orders</strong>
+<small>Order_ID (PK)</small>
+<small>Customer_ID (FK)</small>
+</div>
+</div>
+<p>One customer can have multiple orders. Customer_ID is the primary key in Customer and a foreign key in Orders.</p>
+</div>
+<h3 id="simple-and-composite-keys">6.3 Simple and composite keys</h3>
 <p>Keys can be classified according to the number of attributes used to identify a record.</p>
-
 <div class="example-grid">
-    <div class="example-card">
-        <h4>Simple key</h4>
-        <p>A key consisting of a single attribute.</p>
-        <div class="code-example">Employee_ID</div>
-        <p>One attribute is sufficient to guarantee uniqueness.</p>
-    </div>
-    <div class="example-card">
-        <h4>Composite key</h4>
-        <p>A key consisting of more than one attribute.</p>
-        <div class="code-example">Employee_ID + Project_ID</div>
-        <p>The combination of attributes guarantees uniqueness.</p>
-    </div>
+<div class="example-card">
+<h4>Simple key</h4>
+<p>A key consisting of a single attribute.</p>
+<div class="code-example">Employee_ID</div>
+<p>One attribute is sufficient to guarantee uniqueness.</p>
 </div>
-
-<h3>6.4 Candidate keys</h3>
+<div class="example-card">
+<h4>Composite key</h4>
+<p>A key consisting of more than one attribute.</p>
+<div class="code-example">Employee_ID + Project_ID</div>
+<p>The combination of attributes guarantees uniqueness.</p>
+</div>
+</div>
+<h3 id="candidate-keys">6.4 Candidate keys</h3>
 <p>A <strong>candidate key</strong> is an attribute or combination of attributes that can uniquely identify an occurrence of an entity.</p>
-
 <p>An entity may have several candidate keys. One of them is selected to become the primary key.</p>
-
-<h3>6.5 Superkeys</h3>
+<h3 id="superkeys">6.5 Superkeys</h3>
 <p>The lecture describes the primary key in conjunction with candidate keys as part of the superkey concept.</p>
-
 <p>A <strong>superkey</strong> is a set of one or more attributes that uniquely identifies a record. It may contain additional attributes beyond those strictly required for uniqueness.</p>
-
 <div class="diagram">
-    <div class="diagram-title">Candidate keys and primary key selection</div>
-    <div class="entity">
-        <strong>Employee</strong>
-        <small>EMPLOYEE_ID</small>
-        <small>EMPLOYEE_NAME</small>
-        <small>EMPLOYEE_DOB</small>
-        <small>EMP_ADDRESS</small>
-        <small>EMP_PASSPORT_NUM</small>
-        <small>LICENSE_NUMBER</small>
-        <small>SSN</small>
-    </div>
-    <div class="entity-flow">
-        <span class="arrow">↓</span>
-    </div>
-    <div class="example-grid">
-        <div class="example-card">
-            <h4>Primary key</h4>
-            <p>EMPLOYEE_ID</p>
-            <p>The selected identifier for the Employee table.</p>
-        </div>
-        <div class="example-card">
-            <h4>Candidate keys</h4>
-            <p>Other attributes that can uniquely identify an employee, such as a passport number or another unique identifier when the business rules guarantee uniqueness.</p>
-        </div>
-    </div>
-    <div class="entity-flow">
-        <span class="arrow">↓</span>
-    </div>
-    <div class="entity">
-        <strong>Superkey</strong>
-        <small>Primary key and other unique attribute combinations</small>
-    </div>
+<div class="diagram-title">Candidate keys and primary key selection</div>
+<div class="entity">
+<strong>Employee</strong>
+<small>EMPLOYEE_ID</small>
+<small>EMPLOYEE_NAME</small>
+<small>EMPLOYEE_DOB</small>
+<small>EMP_ADDRESS</small>
+<small>EMP_PASSPORT_NUM</small>
+<small>LICENSE_NUMBER</small>
+<small>SSN</small>
 </div>
-
-<h3>6.6 Selecting the primary key</h3>
+<div class="entity-flow">
+<span class="arrow">↓</span>
+</div>
+<div class="example-grid">
+<div class="example-card">
+<h4>Primary key</h4>
+<p>EMPLOYEE_ID</p>
+<p>The selected identifier for the Employee table.</p>
+</div>
+<div class="example-card">
+<h4>Candidate keys</h4>
+<p>Other attributes that can uniquely identify an employee, such as a passport number or another unique identifier when the business rules guarantee uniqueness.</p>
+</div>
+</div>
+<div class="entity-flow">
+<span class="arrow">↓</span>
+</div>
+<div class="entity">
+<strong>Superkey</strong>
+<small>Primary key and other unique attribute combinations</small>
+</div>
+</div>
+<h3 id="selecting-the-primary-key">6.6 Selecting the primary key</h3>
 <p>After identifying candidate keys, the designer selects one as the primary key.</p>
-
 <ul>
-    <li>There is one primary key per table.</li>
-    <li>A primary key may contain one attribute or multiple attributes.</li>
-    <li>Candidate keys represent possible choices for unique identification.</li>
-    <li>The selected primary key must guarantee uniqueness.</li>
+<li>There is one primary key per table.</li>
+<li>A primary key may contain one attribute or multiple attributes.</li>
+<li>Candidate keys represent possible choices for unique identification.</li>
+<li>The selected primary key must guarantee uniqueness.</li>
 </ul>
-
 <div class="important">
-    <strong>Remember:</strong> A table has one primary key constraint, even when that key is composed of multiple columns.
+<strong>Remember:</strong> A table has one primary key constraint, even when that key is composed of multiple columns.
 </div>
-
-<h3>6.7 Many-to-many relationships and intersection tables</h3>
+<h3 id="many-to-many-relationships-and-intersection-tables">6.7 Many-to-many relationships and intersection tables</h3>
 <p>A many-to-many relationship occurs when multiple instances of one entity can be associated with multiple instances of another entity.</p>
-
 <p>The lecture provides an example involving Employees and Projects:</p>
 <ul>
-    <li>One employee can work on many projects.</li>
-    <li>One project can involve many employees.</li>
+<li>One employee can work on many projects.</li>
+<li>One project can involve many employees.</li>
 </ul>
-
 <p>This relationship is resolved using an <strong>intersection table</strong>, also called a junction table.</p>
-
 <div class="diagram">
-    <div class="diagram-title">Employee–Project many-to-many relationship</div>
-    <div class="entity-flow">
-        <div class="entity">
-            <strong>Employee</strong>
-            <small>Emp_ID (PK)</small>
-            <small>Emp_Name</small>
-            <small>Emp_DOB</small>
-        </div>
-        <span class="arrow">N ─── M</span>
-        <div class="entity">
-            <strong>Project</strong>
-            <small>Proj_ID (PK)</small>
-            <small>Proj_Name</small>
-            <small>Proj_Desc</small>
-        </div>
-    </div>
-    <div class="entity-flow">
-        <span class="arrow">↓</span>
-    </div>
-    <div class="entity">
-        <strong>Employee_Projects</strong>
-        <small>Emp_ID (PK, FK)</small>
-        <small>Proj_ID (PK, FK)</small>
-        <small>Start_Date</small>
-        <small>Required_By</small>
-        <small>End_Date</small>
-        <small>Status</small>
-    </div>
-    <p>The intersection table contains the foreign keys from both parent tables. Together, these two columns form a composite primary key in the lecture's example.</p>
+<div class="diagram-title">Employee–Project many-to-many relationship</div>
+<div class="entity-flow">
+<div class="entity">
+<strong>Employee</strong>
+<small>Emp_ID (PK)</small>
+<small>Emp_Name</small>
+<small>Emp_DOB</small>
 </div>
-
-<h3>Example records</h3>
-<table class="data-table">
-    <thead>
-        <tr><th>Emp_ID (PK, FK)</th><th>Proj_ID (PK, FK)</th><th>Status</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>E01</td><td>P01</td><td>Active</td></tr>
-        <tr><td>E01</td><td>P02</td><td>Completed</td></tr>
-        <tr><td>E02</td><td>P01</td><td>Active</td></tr>
-        <tr><td>E03</td><td>P03</td><td>Active</td></tr>
-    </tbody>
-</table>
-
+<span class="arrow">N ─── M</span>
+<div class="entity">
+<strong>Project</strong>
+<small>Proj_ID (PK)</small>
+<small>Proj_Name</small>
+<small>Proj_Desc</small>
+</div>
+</div>
+<div class="entity-flow">
+<span class="arrow">↓</span>
+</div>
+<div class="entity">
+<strong>Employee_Projects</strong>
+<small>Emp_ID (PK, FK)</small>
+<small>Proj_ID (PK, FK)</small>
+<small>Start_Date</small>
+<small>Required_By</small>
+<small>End_Date</small>
+<small>Status</small>
+</div>
+<p>The intersection table contains the foreign keys from both parent tables. Together, these two columns form a composite primary key in the lecture's example.</p>
+</div>
+<h3 id="example-records">Example records</h3>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr><th>Emp_ID (PK, FK)</th><th>Proj_ID (PK, FK)</th><th>Status</th></tr>
+</thead>
+<tbody>
+<tr><td>E01</td><td>P01</td><td>Active</td></tr>
+<tr><td>E01</td><td>P02</td><td>Completed</td></tr>
+<tr><td>E02</td><td>P01</td><td>Active</td></tr>
+<tr><td>E03</td><td>P03</td><td>Active</td></tr>
+</tbody>
+</table></div>
 <p>The same employee can appear in multiple rows because they can participate in multiple projects. The same project can also appear in multiple rows because it can involve multiple employees.</p>
-
-<h3>6.8 Characteristics of good keys</h3>
+<h3 id="characteristics-of-good-keys">6.8 Characteristics of good keys</h3>
 <p>The lecture identifies the following characteristics:</p>
 <ul>
-    <li><strong>Uniqueness:</strong> values must not repeat between records in the table.</li>
-    <li><strong>Non-nullability:</strong> a key value cannot be left NULL.</li>
-    <li><strong>Stability:</strong> identifiers should be unlikely to change.</li>
-    <li><strong>Meaning:</strong> natural keys may have meaning outside the database, such as passport or identification numbers.</li>
+<li><strong>Uniqueness:</strong> values must not repeat between records in the table.</li>
+<li><strong>Non-nullability:</strong> a key value cannot be left NULL.</li>
+<li><strong>Stability:</strong> identifiers should be unlikely to change.</li>
+<li><strong>Meaning:</strong> natural keys may have meaning outside the database, such as passport or identification numbers.</li>
 </ul>
-
 <p>The lecture recommends identifiers whose meaning is limited to the organization when this reduces the possibility of changes caused by external institutions or organizations.</p>
-
 <div class="definition">
-    <strong>Natural key:</strong> An identifier that already has meaning outside the database, such as a passport number or identification number.
+<strong>Natural key:</strong> An identifier that already has meaning outside the database, such as a passport number or identification number.
 </div>
 </section>
-
 <section id="summary">
 <h2>7. Summary of Core Concepts</h2>
-
-<table class="data-table">
-    <thead>
-        <tr><th>Concept</th><th>Definition</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>Logical model</td><td>A detailed database design that is ready for implementation but not tied to a specific physical DBMS.</td></tr>
-        <tr><td>Entity</td><td>A concept that maps to a table.</td></tr>
-        <tr><td>Strong entity</td><td>An entity that can exist independently and be identified through its own key.</td></tr>
-        <tr><td>Weak entity</td><td>An entity that depends on another entity for its existence.</td></tr>
-        <tr><td>Attribute</td><td>A property of an entity that maps to a table column.</td></tr>
-        <tr><td>Single-valued attribute</td><td>An attribute with one value per entity instance.</td></tr>
-        <tr><td>Multi-valued attribute</td><td>An attribute that can contain multiple values per entity instance.</td></tr>
-        <tr><td>Derived attribute</td><td>An attribute calculated from other information.</td></tr>
-        <tr><td>Data type</td><td>Defines the type of information stored in an attribute.</td></tr>
-        <tr><td>Constraint</td><td>A rule that restricts the values allowed in a column.</td></tr>
-        <tr><td>Nullability</td><td>Determines whether an attribute can contain NULL.</td></tr>
-        <tr><td>Primary key</td><td>The selected key that uniquely identifies records in a table.</td></tr>
-        <tr><td>Foreign key</td><td>An attribute that references a key in another table.</td></tr>
-        <tr><td>Candidate key</td><td>A possible unique identifier for an entity instance.</td></tr>
-        <tr><td>Composite key</td><td>A key formed from multiple attributes.</td></tr>
-        <tr><td>Superkey</td><td>A set of attributes that uniquely identifies a record.</td></tr>
-        <tr><td>Intersection table</td><td>A table used to resolve a many-to-many relationship.</td></tr>
-        <tr><td>Default value</td><td>A predefined value assigned when one is not explicitly provided.</td></tr>
-    </tbody>
-</table>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr><th>Concept</th><th>Definition</th></tr>
+</thead>
+<tbody>
+<tr><td>Logical model</td><td>A detailed database design that is ready for implementation but not tied to a specific physical DBMS.</td></tr>
+<tr><td>Entity</td><td>A concept that maps to a table.</td></tr>
+<tr><td>Strong entity</td><td>An entity that can exist independently and be identified through its own key.</td></tr>
+<tr><td>Weak entity</td><td>An entity that depends on another entity for its existence.</td></tr>
+<tr><td>Attribute</td><td>A property of an entity that maps to a table column.</td></tr>
+<tr><td>Single-valued attribute</td><td>An attribute with one value per entity instance.</td></tr>
+<tr><td>Multi-valued attribute</td><td>An attribute that can contain multiple values per entity instance.</td></tr>
+<tr><td>Derived attribute</td><td>An attribute calculated from other information.</td></tr>
+<tr><td>Data type</td><td>Defines the type of information stored in an attribute.</td></tr>
+<tr><td>Constraint</td><td>A rule that restricts the values allowed in a column.</td></tr>
+<tr><td>Nullability</td><td>Determines whether an attribute can contain NULL.</td></tr>
+<tr><td>Primary key</td><td>The selected key that uniquely identifies records in a table.</td></tr>
+<tr><td>Foreign key</td><td>An attribute that references a key in another table.</td></tr>
+<tr><td>Candidate key</td><td>A possible unique identifier for an entity instance.</td></tr>
+<tr><td>Composite key</td><td>A key formed from multiple attributes.</td></tr>
+<tr><td>Superkey</td><td>A set of attributes that uniquely identifies a record.</td></tr>
+<tr><td>Intersection table</td><td>A table used to resolve a many-to-many relationship.</td></tr>
+<tr><td>Default value</td><td>A predefined value assigned when one is not explicitly provided.</td></tr>
+</tbody>
+</table></div>
 </section>
-
 <section id="review">
 <h2>8. Review Questions</h2>
 <p>Try answering each question before expanding the answer.</p>
-
 <details>
-    <summary>1. What is the purpose of logical database design?</summary>
-    <p>To transform the approved conceptual model into a detailed logical structure suitable for implementation in a relational database.</p>
+<summary>1. What is the purpose of logical database design?</summary>
+<p>To transform the approved conceptual model into a detailed logical structure suitable for implementation in a relational database.</p>
 </details>
-
 <details>
-    <summary>2. What information should a logical data model contain?</summary>
-    <p>Normalized entities, attributes, primary and foreign keys, domains, data types, constraints, relationships, cardinality, and optional or mandatory participation.</p>
+<summary>2. What information should a logical data model contain?</summary>
+<p>Normalized entities, attributes, primary and foreign keys, domains, data types, constraints, relationships, cardinality, and optional or mandatory participation.</p>
 </details>
-
 <details>
-    <summary>3. How do entities and attributes map to relational databases?</summary>
-    <p>Entities become tables, and attributes become columns within those tables.</p>
+<summary>3. How do entities and attributes map to relational databases?</summary>
+<p>Entities become tables, and attributes become columns within those tables.</p>
 </details>
-
 <details>
-    <summary>4. What is a strong entity?</summary>
-    <p>An entity that is not existence-dependent on another entity and can be uniquely identified using its own primary key.</p>
+<summary>4. What is a strong entity?</summary>
+<p>An entity that is not existence-dependent on another entity and can be uniquely identified using its own primary key.</p>
 </details>
-
 <details>
-    <summary>5. What is a weak entity?</summary>
-    <p>An entity that is existence-dependent on another entity. Its identification may require a connection to its parent entity.</p>
+<summary>5. What is a weak entity?</summary>
+<p>An entity that is existence-dependent on another entity. Its identification may require a connection to its parent entity.</p>
 </details>
-
 <details>
-    <summary>6. What naming conventions are recommended for entities?</summary>
-    <p>Names should be singular, clear, unabbreviated, unambiguous, descriptive, and simple. Spaces should be avoided.</p>
+<summary>6. What naming conventions are recommended for entities?</summary>
+<p>Names should be singular, clear, unabbreviated, unambiguous, descriptive, and simple. Spaces should be avoided.</p>
 </details>
-
 <details>
-    <summary>7. What are the three categories of attributes?</summary>
-    <p>Single-valued, multi-valued, and derived attributes.</p>
+<summary>7. What are the three categories of attributes?</summary>
+<p>Single-valued, multi-valued, and derived attributes.</p>
 </details>
-
 <details>
-    <summary>8. What is a single-valued attribute?</summary>
-    <p>An attribute that contains one value for each occurrence of an entity.</p>
+<summary>8. What is a single-valued attribute?</summary>
+<p>An attribute that contains one value for each occurrence of an entity.</p>
 </details>
-
 <details>
-    <summary>9. What is a multi-valued attribute?</summary>
-    <p>An attribute that can contain multiple values for a single entity instance, such as an employee having several skills.</p>
+<summary>9. What is a multi-valued attribute?</summary>
+<p>An attribute that can contain multiple values for a single entity instance, such as an employee having several skills.</p>
 </details>
-
 <details>
-    <summary>10. How can a multi-valued attribute be represented relationally?</summary>
-    <p>It can be transformed into a separate entity or table. For example, Employee and Skill can be connected through an Employee_Skills intersection table.</p>
+<summary>10. How can a multi-valued attribute be represented relationally?</summary>
+<p>It can be transformed into a separate entity or table. For example, Employee and Skill can be connected through an Employee_Skills intersection table.</p>
 </details>
-
 <details>
-    <summary>11. What is a derived attribute?</summary>
-    <p>An attribute whose value is calculated from other attributes or entities. A subtotal calculated from unit price multiplied by quantity is an example.</p>
+<summary>11. What is a derived attribute?</summary>
+<p>An attribute whose value is calculated from other attributes or entities. A subtotal calculated from unit price multiplied by quantity is an example.</p>
 </details>
-
 <details>
-    <summary>12. Why are derived attributes usually not stored?</summary>
-    <p>Because their values can be calculated from other stored information when needed.</p>
+<summary>12. Why are derived attributes usually not stored?</summary>
+<p>Because their values can be calculated from other stored information when needed.</p>
 </details>
-
 <details>
-    <summary>13. What is the purpose of a data type?</summary>
-    <p>It specifies the kind of information that can be stored in an attribute and helps determine which operations can be performed on that information.</p>
+<summary>13. What is the purpose of a data type?</summary>
+<p>It specifies the kind of information that can be stored in an attribute and helps determine which operations can be performed on that information.</p>
 </details>
-
 <details>
-    <summary>14. Why should data types be selected carefully?</summary>
-    <p>Different types support different ranges, formats, and storage requirements. The selected type should accommodate the expected values without unnecessary storage allocation.</p>
+<summary>14. Why should data types be selected carefully?</summary>
+<p>Different types support different ranges, formats, and storage requirements. The selected type should accommodate the expected values without unnecessary storage allocation.</p>
 </details>
-
 <details>
-    <summary>15. What are constraints?</summary>
-    <p>Rules applied to column values to restrict which data can be stored and enforce business requirements.</p>
+<summary>15. What are constraints?</summary>
+<p>Rules applied to column values to restrict which data can be stored and enforce business requirements.</p>
 </details>
-
 <details>
-    <summary>16. What is a CHECK constraint?</summary>
-    <p>A constraint that evaluates whether a value satisfies a specified condition, such as restricting Gender to allowed values or enforcing a maximum credit limit.</p>
+<summary>16. What is a CHECK constraint?</summary>
+<p>A constraint that evaluates whether a value satisfies a specified condition, such as restricting Gender to allowed values or enforcing a maximum credit limit.</p>
 </details>
-
 <details>
-    <summary>17. What is a DEFAULT constraint?</summary>
-    <p>It assigns a predefined value when the user does not explicitly provide one.</p>
+<summary>17. What is a DEFAULT constraint?</summary>
+<p>It assigns a predefined value when the user does not explicitly provide one.</p>
 </details>
-
 <details>
-    <summary>18. What is nullability?</summary>
-    <p>It determines whether an attribute is allowed to contain NULL or must always contain a value.</p>
+<summary>18. What is nullability?</summary>
+<p>It determines whether an attribute is allowed to contain NULL or must always contain a value.</p>
 </details>
-
 <details>
-    <summary>19. Can a primary key contain NULL?</summary>
-    <p>No. A primary key must contain a value for every record because it is used to identify that record uniquely.</p>
+<summary>19. Can a primary key contain NULL?</summary>
+<p>No. A primary key must contain a value for every record because it is used to identify that record uniquely.</p>
 </details>
-
 <details>
-    <summary>20. What is the difference between a primary key and a foreign key?</summary>
-    <p>A primary key uniquely identifies a record in its own table. A foreign key references a key in another table to establish a relationship.</p>
+<summary>20. What is the difference between a primary key and a foreign key?</summary>
+<p>A primary key uniquely identifies a record in its own table. A foreign key references a key in another table to establish a relationship.</p>
 </details>
-
 <details>
-    <summary>21. What is a candidate key?</summary>
-    <p>An attribute or combination of attributes that can uniquely identify an entity instance and could be selected as the primary key.</p>
+<summary>21. What is a candidate key?</summary>
+<p>An attribute or combination of attributes that can uniquely identify an entity instance and could be selected as the primary key.</p>
 </details>
-
 <details>
-    <summary>22. What is a composite key?</summary>
-    <p>A key composed of more than one attribute, where the combination guarantees uniqueness.</p>
+<summary>22. What is a composite key?</summary>
+<p>A key composed of more than one attribute, where the combination guarantees uniqueness.</p>
 </details>
-
 <details>
-    <summary>23. What is a superkey?</summary>
-    <p>A set of one or more attributes that uniquely identifies a record. It may contain additional attributes beyond those necessary for uniqueness.</p>
+<summary>23. What is a superkey?</summary>
+<p>A set of one or more attributes that uniquely identifies a record. It may contain additional attributes beyond those necessary for uniqueness.</p>
 </details>
-
 <details>
-    <summary>24. How many primary keys can a table have?</summary>
-    <p>One primary key constraint per table. That key may consist of one or multiple attributes.</p>
+<summary>24. How many primary keys can a table have?</summary>
+<p>One primary key constraint per table. That key may consist of one or multiple attributes.</p>
 </details>
-
 <details>
-    <summary>25. Why is an intersection table necessary?</summary>
-    <p>It resolves a many-to-many relationship by storing references to both related entities. The lecture's Employee_Projects example uses Employee_ID and Project_ID as foreign keys that together form a composite primary key.</p>
+<summary>25. Why is an intersection table necessary?</summary>
+<p>It resolves a many-to-many relationship by storing references to both related entities. The lecture's Employee_Projects example uses Employee_ID and Project_ID as foreign keys that together form a composite primary key.</p>
 </details>
-
 <details>
-    <summary>26. What are the characteristics of a good key?</summary>
-    <p>It should guarantee uniqueness, cannot be NULL, and should ideally remain stable over time.</p>
+<summary>26. What are the characteristics of a good key?</summary>
+<p>It should guarantee uniqueness, cannot be NULL, and should ideally remain stable over time.</p>
 </details>
-
 <details>
-    <summary>27. What is a natural key?</summary>
-    <p>A key that has an existing meaning outside the database, such as a passport number or identification number.</p>
+<summary>27. What is a natural key?</summary>
+<p>A key that has an existing meaning outside the database, such as a passport number or identification number.</p>
 </details>
 </section>
-
 <section id="references">
 <h2>9. Reference</h2>
-
 <p>Aaron Sampson. <em>Generic Design and Modeling Databases: Logical and Physical Design.</em> Skillsoft Course.</p>
-
 <p class="subtitle">These notes follow the content and examples presented in the course PDF, “DB Design: Logical Design (Entities / Attributes)”.</p>
 </section>
-
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Class4.html" rel="prev"><small>← Previous</small><span>Conceptual Design</span></a><a class="next" href="Class6.html" rel="next"><small>Next →</small><span>Logical Design: Relationships</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#overview">1. Overview of Logical Database Design</a></li><li><a href="#entities">2. Defining Entities</a></li><li><a href="#attributes">3. Defining Attributes</a></li><li><a href="#datatypes">4. Defining Data Types</a></li><li><a href="#constraints">5. Defining Constraints</a></li><li><a href="#keys">6. Defining Keys</a></li><li><a href="#summary">7. Summary of Core Concepts</a></li><li><a href="#review">8. Review Questions</a></li><li><a href="#references">9. Reference</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

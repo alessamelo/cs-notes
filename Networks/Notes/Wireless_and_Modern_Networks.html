@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Wi-Fi, cellular, Bluetooth, IoT, SDN, CDNs and cloud networking.">
+    <title>Wireless and Modern Networks · Computer Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Networks</a></li><li aria-current="page">Wireless and Modern Networks</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Networks · Unit 3: Modern Networks, Security and Programming</p>
+    <h1>Wireless and Modern Networks</h1>
+    <p class="lede">Wi-Fi, cellular, Bluetooth, IoT, SDN, CDNs and cloud networking.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 3.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>Most devices now reach the Internet over radio, and much of the Internet's infrastructure is software
+running in data centres. This note surveys wireless LANs, cellular networks, Bluetooth and IoT, then the
+ideas that shape modern networks: software-defined networking, content delivery networks and cloud
+networking.</p>
+<h2 id="wireless-architecture">1. Wireless network architecture</h2>
+<ul>
+<li><strong>Infrastructure mode</strong>: stations associate with an access point (AP) connected to a wired
+network. The set of stations served by one AP is a BSS, identified by its BSSID (the AP's MAC address); the
+network name is the SSID.</li>
+<li><strong>Ad hoc / mesh</strong>: devices communicate directly or relay for each other.</li>
+<li><strong>Roaming</strong>: several APs with the same SSID form an extended service set; clients move between
+them.</li>
+</ul>
+<p>Wireless links are shared, lossy and variable, which is why 802.11 uses link-layer acknowledgments and
+<a href="Physical_and_Data_Link.html#wifi">CSMA/CA</a>, and why rate adaptation lowers the modulation
+when the signal weakens.</p>
+<h2 id="wifi-standards">2. Wi-Fi standards</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Name</th><th>IEEE standard</th><th>Year</th><th>Bands</th><th>Notable features</th></tr></thead>
+<tbody>
+<tr><td>Wi-Fi 4</td><td>802.11n</td><td>2009</td><td>2.4 / 5 GHz</td><td>MIMO, 40 MHz channels</td></tr>
+<tr><td>Wi-Fi 5</td><td>802.11ac</td><td>2013</td><td>5 GHz</td><td>80/160 MHz channels, multi-user MIMO (downlink)</td></tr>
+<tr><td>Wi-Fi 6 / 6E</td><td>802.11ax</td><td>2019 / 2020</td><td>2.4 / 5 (/ 6) GHz</td><td>OFDMA, better efficiency in crowded areas</td></tr>
+<tr><td>Wi-Fi 7</td><td>802.11be</td><td>2024</td><td>2.4 / 5 / 6 GHz</td><td>320 MHz channels, multi-link operation</td></tr>
+</tbody></table></div>
+<p>Security: WEP is broken; WPA2 (AES-CCMP) is the baseline; WPA3 adds SAE, which resists offline password
+guessing. Enterprise networks use 802.1X with per-user credentials (for example eduroam).</p>
+<h2 id="cellular">3. Cellular networks</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Generation</th><th>Main technologies</th><th>Key change</th></tr></thead>
+<tbody>
+<tr><td>2G (1990s)</td><td>GSM, GPRS/EDGE</td><td>Digital voice, SMS, slow packet data</td></tr>
+<tr><td>3G (2000s)</td><td>UMTS/HSPA, CDMA2000</td><td>Mobile Internet at Mb/s rates</td></tr>
+<tr><td>4G (2010s)</td><td>LTE, LTE-Advanced</td><td>All-IP network (voice as VoLTE), tens to hundreds of Mb/s</td></tr>
+<tr><td>5G (2019–)</td><td>5G NR, 5G core</td><td>Higher bandwidth (including mmWave), lower latency, massive IoT, network slicing</td></tr>
+</tbody></table></div>
+<p>A cellular network divides an area into cells served by base stations (eNodeB in LTE, gNodeB in 5G); the
+<strong>core network</strong> handles authentication (SIM), mobility (handover between cells) and the gateway
+to the Internet. 5G's core is built from cloud-native, software-based network functions.</p>
+<h2 id="bluetooth">4. Bluetooth and personal area networks</h2>
+<p>Bluetooth Classic (BR/EDR) streams audio and data over short distances in the 2.4 GHz band, using
+frequency hopping to resist interference. <strong>Bluetooth Low Energy</strong> (BLE) is designed for devices
+that run for months on a coin cell (wearables, sensors, beacons); it organises data as services and
+characteristics (GATT) and sends small packets infrequently.</p>
+<h2 id="iot">5. Internet of Things</h2>
+<p>IoT devices are constrained in power, memory and bandwidth, so they use specialised links and
+protocols:</p>
+<ul>
+<li>Links: BLE, Zigbee and Thread (802.15.4 mesh), LoRaWAN and NB-IoT (long range, low rate).</li>
+<li>Protocols: <strong>MQTT</strong> (publish/subscribe through a broker, over TCP) and <strong>CoAP</strong>
+(REST-like, over UDP).</li>
+<li>Challenges: security of cheap devices with default passwords and no updates (Mirai botnet, 2016),
+battery life, and interoperability (Matter standard).</li>
+</ul>
+<h2 id="sdn">6. Software-defined networking</h2>
+<p>Traditional routers combine the <strong>control plane</strong> (deciding routes) and the <strong>data
+plane</strong> (forwarding packets) in each box. SDN separates them: a logically centralised controller
+computes forwarding rules and installs them in simple switches through an API such as OpenFlow. This makes
+networks programmable: traffic engineering, isolation of tenants and fast reconfiguration are written as
+software. Large operators run their data-centre and WAN networks this way (Google's B4).</p>
+<h2 id="cdn">7. Content delivery networks</h2>
+<p>A CDN (Cloudflare, Akamai, Amazon CloudFront) replicates content in many points of presence close to
+users. DNS or anycast routing directs each user to a nearby server, which serves cached content and fetches
+misses from the origin. Benefits: lower latency (shorter propagation delay), less load on the origin, and
+absorption of DDoS traffic.</p>
+<h2 id="cloud-networking">8. Cloud networking and virtual networks</h2>
+<ul>
+<li><strong>Virtual private clouds</strong> (VPC): isolated virtual networks with your own address ranges,
+subnets, route tables and gateways, implemented in software over the provider's physical network.</li>
+<li><strong>Security groups</strong> and network ACLs act as virtual firewalls.</li>
+<li><strong>Overlays</strong> (VXLAN, Geneve) encapsulate tenant traffic so virtual networks can span physical
+servers; container platforms such as Kubernetes add their own virtual networks and service load
+balancing.</li>
+<li><strong>Load balancers</strong> distribute requests across instances in several availability zones.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Kurose, J. F. &amp; Ross, K. W. <em>Computer Networking</em>, 8th ed., ch. 5 (SDN) and 7 (wireless and mobile networks).</li>
+<li>Wi-Fi Alliance: <a href="https://www.wi-fi.org/discover-wi-fi">Discover Wi-Fi</a>; 3GPP: <a href="https://www.3gpp.org/technologies">technologies overview</a>.</li>
+<li>McKeown, N. et al. OpenFlow: enabling innovation in campus networks. <em>ACM SIGCOMM CCR</em> 38(2), 2008.</li>
+<li>Bluetooth SIG: <a href="https://www.bluetooth.com/learn-about-bluetooth/tech-overview/">technology overview</a>; <a href="https://mqtt.org/">MQTT</a>.</li>
+<li>Cloudflare Learning Center: <a href="https://www.cloudflare.com/learning/cdn/what-is-a-cdn/">What is a CDN?</a></li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Application_Layer.html" rel="prev"><small>← Previous</small><span>Application Layer</span></a><a class="next" href="Network_Security.html" rel="next"><small>Next →</small><span>Network Security</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#wireless-architecture">1. Wireless network architecture</a></li><li><a href="#wifi-standards">2. Wi-Fi standards</a></li><li><a href="#cellular">3. Cellular networks</a></li><li><a href="#bluetooth">4. Bluetooth and personal area networks</a></li><li><a href="#iot">5. Internet of Things</a></li><li><a href="#sdn">6. Software-defined networking</a></li><li><a href="#cdn">7. Content delivery networks</a></li><li><a href="#cloud-networking">8. Cloud networking and virtual networks</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

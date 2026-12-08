@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Autoencoders, VAEs, GANs, attention and fine-tuning.">
+    <title>Advanced Neural Network Architectures · Neural Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Neural Networks</a></li><li aria-current="page">Advanced Neural Network Architectures</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Neural Networks · Unit 5: Advanced Architectures</p>
+    <h1>Advanced Neural Network Architectures</h1>
+    <p class="lede">Autoencoders, VAEs, GANs, attention and fine-tuning.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 5.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>This note surveys architectures beyond the basic feed-forward, convolutional and recurrent networks:
+autoencoders and variational autoencoders for representation learning, attention and Transformers,
+generative adversarial networks and diffusion models, and the transfer-learning practices that make large
+pretrained models useful for small datasets. Several topics have dedicated notes elsewhere, linked below, so
+this page focuses on the ideas and how they relate.</p>
+<h2 id="autoencoders">1. Autoencoders and representation learning</h2>
+<p>An autoencoder learns to reproduce its input through a narrow bottleneck: an encoder
+\(z = f_\phi(x)\) compresses the input into a code, and a decoder \(\hat x = g_\theta(z)\) reconstructs it,
+trained to minimise reconstruction error \(\lVert x - \hat x\rVert^2\). Because the code is smaller than the
+input, the network must keep the most informative structure.</p>
+<ul>
+<li><strong>Uses</strong>: dimensionality reduction (a non-linear generalisation of PCA), denoising (train to map
+corrupted inputs to clean ones), anomaly detection (unusual inputs reconstruct poorly), pretraining.</li>
+<li><strong>Limitation</strong>: the latent space of a plain autoencoder has no imposed structure, so decoding a
+random point usually gives nonsense; it is not a good generator.</li>
+</ul>
+<h2 id="vae">2. Variational autoencoders</h2>
+<p>A VAE makes the latent space probabilistic: the encoder outputs a mean and variance \(q_\phi(z\mid x) =
+\mathcal{N}(\mu, \sigma^2)\), a sample is drawn with the reparameterisation trick \(z = \mu + \sigma \odot
+\varepsilon\), \(\varepsilon \sim \mathcal{N}(0, I)\), and training maximises the evidence lower bound:</p>
+<div class="formula">\[ \mathcal{L} = \mathbb{E}_{q_\phi(z\mid x)}\big[\log p_\theta(x\mid z)\big] - D_{KL}\big(q_\phi(z\mid x)\,\|\,\mathcal{N}(0, I)\big) \]</div>
+<p>The KL term pulls the latent codes towards a standard normal, so sampling \(z \sim \mathcal{N}(0, I)\) and
+decoding produces new data. A full derivation is in the NLP course note
+<a href="../../Natural_Language_Processing/Notes/Class3.html">Generative AI and Variational Autoencoders</a>.</p>
+<h2 id="attention">3. Attention and Transformers</h2>
+<p>Attention computes each output as a weighted average of value vectors, with weights given by the
+similarity of a query to keys: \(\operatorname{softmax}(QK^\top/\sqrt{d_k})V\). Transformers stack self-attention
+and feed-forward layers with residual connections, process all positions in parallel, and now dominate
+language, vision (ViT), speech and multimodal models. See
+<a href="../../Natural_Language_Processing/Notes/Transformers.html">Attention and Transformers</a> for the complete
+treatment.</p>
+<h2 id="generative-models">4. Generative models: GANs and diffusion</h2>
+<h3 id="gans">Generative adversarial networks</h3>
+<p>A GAN (Goodfellow et al., 2014) trains two networks against each other: a generator \(G\) maps noise
+\(z\) to samples, and a discriminator \(D\) tries to tell real samples from generated ones:</p>
+<div class="formula">\[ \min_G \max_D\; \mathbb{E}_{x\sim p_{data}}[\log D(x)] + \mathbb{E}_{z\sim p_z}[\log(1 - D(G(z)))] \]</div>
+<p>At the theoretical optimum the generator reproduces the data distribution. In practice training is
+unstable: <em>mode collapse</em> (the generator produces few distinct outputs) and oscillation are common, and
+techniques such as Wasserstein losses, spectral normalisation and progressive growing were developed to cope.
+StyleGAN produced highly realistic faces.</p>
+<h3 id="diffusion">Diffusion models</h3>
+<p>Diffusion models (Ho et al., 2020) learn to reverse a gradual noising process: training adds Gaussian noise
+to images over many steps and teaches a network (usually a U-Net or Transformer) to predict the noise;
+generation starts from pure noise and denoises step by step. They train stably, cover the data distribution
+well, and power current text-to-image systems (Stable Diffusion, DALL·E), at the cost of slower sampling.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Model</th><th>Training</th><th>Sampling</th><th>Typical weakness</th></tr></thead>
+<tbody>
+<tr><td>VAE</td><td>Stable (likelihood bound)</td><td>Fast (one decoder pass)</td><td>Blurry samples</td></tr>
+<tr><td>GAN</td><td>Unstable adversarial game</td><td>Fast</td><td>Mode collapse</td></tr>
+<tr><td>Diffusion</td><td>Stable (denoising loss)</td><td>Slow (many steps; reduced by distillation)</td><td>Compute cost</td></tr>
+<tr><td>Autoregressive (GPT-style)</td><td>Stable (next-token likelihood)</td><td>Sequential, one token at a time</td><td>Latency for long outputs</td></tr>
+</tbody></table></div>
+<h2 id="transfer-learning">5. Transfer learning and fine-tuning</h2>
+<p>Large models pretrained on broad data learn general features that transfer to new tasks with far less
+labelled data:</p>
+<ul>
+<li><strong>Feature extraction</strong>: freeze the pretrained network and train a small head on its outputs
+(<a href="CNNs.html#transfer-learning">example with ResNet</a>).</li>
+<li><strong>Full fine-tuning</strong>: update all weights with a small learning rate; best accuracy when enough
+data is available, but risks forgetting and needs more memory.</li>
+<li><strong>Parameter-efficient fine-tuning</strong> (adapters, LoRA, prompt tuning): train a few percent of the
+parameters or less; standard for large language models.</li>
+<li>Transfer works best when source and target domains are related; for very different data (medical images
+from natural images) gains shrink and domain-specific pretraining can help.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Goodfellow, I., Bengio, Y. &amp; Courville, A. <a href="https://www.deeplearningbook.org/">Deep Learning</a>, ch. 14 and 20.</li>
+<li>Kingma, D. P. &amp; Welling, M. Auto-encoding variational Bayes. <em>ICLR</em>, 2014. <a href="https://arxiv.org/abs/1312.6114">arXiv:1312.6114</a></li>
+<li>Goodfellow, I. et al. Generative adversarial nets. <em>NeurIPS</em>, 2014.</li>
+<li>Ho, J., Jain, A. &amp; Abbeel, P. Denoising diffusion probabilistic models. <em>NeurIPS</em>, 2020. <a href="https://arxiv.org/abs/2006.11239">arXiv:2006.11239</a></li>
+<li>Vaswani, A. et al. Attention is all you need. <em>NeurIPS</em>, 2017.</li>
+<li>Yosinski, J. et al. How transferable are features in deep neural networks? <em>NeurIPS</em>, 2014.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="RNNs.html" rel="prev"><small>← Previous</small><span>Recurrent Neural Networks</span></a><a class="next" href="Frameworks_and_Practice.html" rel="next"><small>Next →</small><span>Frameworks and Practice</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#autoencoders">1. Autoencoders and representation learning</a></li><li><a href="#vae">2. Variational autoencoders</a></li><li><a href="#attention">3. Attention and Transformers</a></li><li><a href="#generative-models">4. Generative models: GANs and diffusion</a><ol><li><a href="#gans">Generative adversarial networks</a></li><li><a href="#diffusion">Diffusion models</a></li></ol></li><li><a href="#transfer-learning">5. Transfer learning and fine-tuning</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

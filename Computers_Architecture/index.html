@@ -1,202 +1,60 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="From Boolean algebra and logic circuits to a working 8-bit CPU, then memory hierarchies, GPUs, pipelined and superscalar processors, and the components of a modern computer.">
+    <title>Computer Architecture · CS Notes</title>
+    <link rel="icon" type="image/png" href="../assets/icon.png">
     <link rel="stylesheet" href="../style.css">
-    <title>Computer Architecture</title>
+    <script src="../assets/js/site.js"></script>
 </head>
 <body>
-    <header>
-        <h1>Computer Architecture</h1>
-        <p>Digital logic, computer organization, CPU design, memory systems, GPU architecture, and modern computing hardware.</p>
-    </header>
-
-    <main>
-        <section>
-            <p><a href="../index.html">← Back to Courses</a></p>
-        </section>
-
-        <section>
-            <h2>Course Resources</h2>
-
-            <h3>Unit 1 — Boolean Algebra and Digital Logic</h3>
-            <ol>
-                <li><a href="Notes/Boolean_Algebra_Review.html">Boolean Algebra Review</a></li>
-                <li><a href="Notes/Logic_Gates.html">Logic Gates: AND, OR, NOT, NAND, NOR, XOR, and XNOR</a></li>
-                <li><a href="Notes/Boolean_Expressions.html">Boolean Expressions and Truth Tables</a></li>
-                <li><a href="Notes/Boolean_Laws.html">Boolean Laws, De Morgan's Theorems, and Simplification</a></li>
-                <li><a href="Notes/Karnaugh_Maps.html">Karnaugh Maps and Logic Minimization</a></li>
-                <li><a href="Notes/Number_Systems.html">Number Systems: Binary, Decimal, Hexadecimal, and Octal</a></li>
-                <li><a href="Notes/Binary_Arithmetic.html">Binary Arithmetic and Signed Number Representation</a></li>
-            </ol>
-
-            <h3>Unit 2 — Fundamentals of Digital Circuits</h3>
-            <ol>
-                <li><a href="Notes/Digital_Circuits.html">Introduction to Digital Circuits</a></li>
-                <li><a href="Notes/Combinational_Circuits.html">Combinational Circuits</a></li>
-                <li><a href="Notes/Adders_and_Subtractors.html">Half Adders, Full Adders, and Subtractors</a></li>
-                <li><a href="Notes/Multiplexers_and_Demultiplexers.html">Multiplexers and Demultiplexers</a></li>
-                <li><a href="Notes/Encoders_and_Decoders.html">Encoders and Decoders</a></li>
-                <li><a href="Notes/Sequential_Circuits.html">Sequential Circuits and State</a></li>
-                <li><a href="Notes/Latches_and_Flip_Flops.html">Latches and Flip-Flops: SR, D, JK, and T</a></li>
-                <li><a href="Notes/Clock_Signals.html">Clock Signals, Frequency, Period, and Timing</a></li>
-                <li><a href="Notes/Counters.html">Digital Counters and Shift Registers</a></li>
-                <li><a href="Notes/Finite_State_Machines.html">Finite State Machines: Moore and Mealy Models</a></li>
-            </ol>
-
-            <h3>Unit 3 — Building an 8-Bit Computer: Clock and Registers</h3>
-            <p><strong>Main resource:</strong> <a href="https://www.youtube.com/watch?v=HyznrdDSSGM&list=PLowKtXNTBypGqImE405J2565dvjafglHU" target="_blank" rel="noopener noreferrer">Ben Eater — Building an 8-bit Breadboard Computer (44 videos)</a></p>
-            <ol>
-                <li><a href="Notes/Computer_Architecture_Overview.html">Computer Architecture: From Logic Gates to a Programmable Computer</a></li>
-                <li><a href="Notes/Computer_Clock.html">The Computer Clock: Astable, Monostable, and Bistable Circuits</a></li>
-                <li><a href="Notes/Clock_Control.html">Clock Logic, Manual Clocking, and Clock Control</a></li>
-                <li><a href="Notes/Latches_and_Flip_Flops_Implementation.html">SR Latches, D Latches, and D Flip-Flops in Computer Design</a></li>
-                <li><a href="Notes/Bus_Architecture.html">Bus Architecture and Data Transfers</a></li>
-                <li><a href="Notes/Tri_State_Logic.html">Tri-State Logic and Shared Bus Connections</a></li>
-                <li><a href="Notes/Registers_Architecture.html">Registers: Building and Understanding an 8-Bit Register</a></li>
-                <li><a href="Notes/Register_Transfers.html">Register Transfers and Control Signals</a></li>
-            </ol>
-
-            <h3>Unit 4 — ALU and Arithmetic Representation</h3>
-            <ol>
-                <li><a href="Notes/Signed_Binary_Numbers.html">Signed Binary Numbers and Two's Complement</a></li>
-                <li><a href="Notes/ALU_Architecture.html">Arithmetic Logic Unit (ALU): Design and Architecture</a></li>
-                <li><a href="Notes/ALU_Implementation.html">Building an ALU: Arithmetic and Logical Operations</a></li>
-                <li><a href="Notes/ALU_Flags.html">ALU Status Flags: Zero, Carry, Sign, and Overflow</a></li>
-            </ol>
-
-            <h3>Unit 5 — Memory and Program Execution</h3>
-            <ol>
-                <li><a href="Notes/Memory_Fundamentals.html">Memory Fundamentals: Bits, Bytes, Addresses, and Capacity</a></li>
-                <li><a href="Notes/RAM_Architecture.html">Random Access Memory (RAM) and Memory Modules</a></li>
-                <li><a href="Notes/Memory_Read_Write.html">Memory Read and Write Operations</a></li>
-                <li><a href="Notes/Program_Counter.html">Program Counter: Design and Implementation</a></li>
-                <li><a href="Notes/Instruction_Register.html">Instruction Register and Instruction Storage</a></li>
-                <li><a href="Notes/Instruction_Set_Architecture.html">Instruction Set Architecture (ISA)</a></li>
-                <li><a href="Notes/Instruction_Cycle.html">Instruction Cycle: Fetch, Decode, and Execute</a></li>
-                <li><a href="Notes/Machine_Language.html">Machine Language and Instruction Encoding</a></li>
-                <li><a href="Notes/Control_Unit.html">CPU Control Unit and Control Signals</a></li>
-                <li><a href="Notes/Control_Logic.html">Hardwired Control Logic and Microcode</a></li>
-                <li><a href="Notes/EEPROM_Microcode.html">EEPROM, Microinstructions, and Microcode Programming</a></li>
-                <li><a href="Notes/CPU_Architecture_Integration.html">Integrating the CPU: Registers, ALU, RAM, and Control Unit</a></li>
-                <li><a href="Notes/CPU_Instructions.html">Machine Instructions: Load, Store, Add, and Jump</a></li>
-                <li><a href="Notes/Conditional_Jumps.html">Conditional Jumps, Flags, and Program Flow</a></li>
-                <li><a href="Notes/Turing_Completeness.html">Turing Completeness and the Computational Capabilities of a CPU</a></li>
-            </ol>
-
-            <h3>Unit 6 — Computer Organization and Processor Architecture</h3>
-            <ol>
-                <li><a href="Notes/CPU_Components.html">CPU Components: ALU, Registers, Control Unit, and Datapath</a></li>
-                <li><a href="Notes/CPU_Datapath.html">CPU Datapath and Data Flow</a></li>
-                <li><a href="Notes/Addressing_Modes.html">Instruction Addressing Modes</a></li>
-                <li><a href="Notes/Assembly_Language.html">Assembly Language and Its Relationship with Machine Code</a></li>
-                <li><a href="Notes/Stack_and_Subroutines.html">Stack, Subroutines, and Function Calls</a></li>
-                <li><a href="Notes/Interrupts.html">Hardware Interrupts and Interrupt Handling</a></li>
-                <li><a href="Notes/DMA.html">Direct Memory Access (DMA)</a></li>
-                <li><a href="Notes/IO_Architecture.html">Input/Output Architecture and Peripheral Devices</a></li>
-                <li><a href="Notes/System_Buses.html">System Buses: Data, Address, and Control Buses</a></li>
-            </ol>
-
-            <h3>Unit 7 — Memory Hierarchy and Storage</h3>
-            <ol>
-                <li><a href="Notes/Memory_Hierarchy.html">Memory Hierarchy: Registers, Cache, RAM, and Storage</a></li>
-                <li><a href="Notes/Cache_Memory.html">Cache Memory: L1, L2, and L3</a></li>
-                <li><a href="Notes/Cache_Mapping.html">Cache Mapping, Cache Lines, and Replacement Policies</a></li>
-                <li><a href="Notes/Cache_Coherence.html">Cache Coherence and Memory Consistency</a></li>
-                <li><a href="Notes/Virtual_Memory.html">Virtual Memory, Paging, and Address Translation</a></li>
-                <li><a href="Notes/RAM_Types.html">RAM Technologies: SRAM and DRAM</a></li>
-                <li><a href="Notes/Storage_Devices.html">Secondary Storage: HDDs, SSDs, and Flash Memory</a></li>
-            </ol>
-
-            <h3>Unit 8 — Graphics Hardware and VGA</h3>
-            <p><strong>Main resource:</strong> <a href="https://www.youtube.com/watch?v=l7rce6IQDWs" target="_blank" rel="noopener noreferrer">Ben Eater — The World's Worst Video Card?</a></p>
-            <ol>
-                <li><a href="Notes/Graphics_Hardware.html">Introduction to Graphics Hardware and Video Cards</a></li>
-                <li><a href="Notes/Video_Signals.html">Video Signals and VGA Fundamentals</a></li>
-                <li><a href="Notes/Horizontal_Vertical_Sync.html">Horizontal and Vertical Synchronization</a></li>
-                <li><a href="Notes/Pixel_Generation.html">Pixel Generation and Screen Coordinates</a></li>
-                <li><a href="Notes/Video_Memory.html">Video Memory, Framebuffers, and Image Storage</a></li>
-                <li><a href="Notes/EEPROM_Graphics.html">EEPROM-Based Image Storage and Lookup</a></li>
-                <li><a href="Notes/RGB_and_DAC.html">RGB Signals and Digital-to-Analog Conversion (DAC)</a></li>
-                <li><a href="Notes/Graphics_Card_Integration.html">Integrating and Testing a VGA Video Card</a></li>
-            </ol>
-
-            <h3>Unit 9 — GPU Architecture and Parallel Processing</h3>
-            <ol>
-                <li><a href="Notes/CPU_vs_GPU.html">CPU vs. GPU: Architectural Differences</a></li>
-                <li><a href="Notes/GPU_Architecture.html">GPU Architecture: Processing Units and Execution Model</a></li>
-                <li><a href="Notes/Parallel_Computing.html">Parallel Computing and Data Parallelism</a></li>
-                <li><a href="Notes/SIMD_SIMT.html">SIMD, SIMT, and GPU Execution Models</a></li>
-                <li><a href="Notes/GPU_Cores.html">GPU Cores, Streaming Multiprocessors, and Warps</a></li>
-                <li><a href="Notes/GPU_Memory.html">GPU Memory: VRAM, Bandwidth, and Memory Hierarchy</a></li>
-                <li><a href="Notes/Graphics_Pipeline.html">Graphics Pipeline: Vertex Processing, Rasterization, and Fragment Shading</a></li>
-                <li><a href="Notes/Shaders.html">Shaders and Programmable Graphics Processing</a></li>
-                <li><a href="Notes/GPGPU.html">General-Purpose GPU Computing (GPGPU)</a></li>
-                <li><a href="Notes/GPU_ML_Acceleration.html">GPU Acceleration for Scientific Computing and Machine Learning</a></li>
-            </ol>
-
-            <h3>Unit 10 — Advanced Processor Architecture</h3>
-            <ol>
-                <li><a href="Notes/Instruction_Pipelining.html">Instruction Pipelining and Pipeline Hazards</a></li>
-                <li><a href="Notes/Superscalar_Processors.html">Superscalar Processors and Instruction-Level Parallelism</a></li>
-                <li><a href="Notes/Out_of_Order_Execution.html">Out-of-Order Execution and Branch Prediction</a></li>
-                <li><a href="Notes/Multicore_Processors.html">Multicore Processors and Shared Memory</a></li>
-                <li><a href="Notes/Multithreading_Architecture.html">Hardware Multithreading and Simultaneous Multithreading</a></li>
-                <li><a href="Notes/RISC_CISC.html">RISC vs. CISC Architectures</a></li>
-                <li><a href="Notes/ARM_x86.html">ARM and x86 Processor Architectures</a></li>
-                <li><a href="Notes/Performance_Metrics.html">Processor Performance: Clock Speed, CPI, IPC, and Latency</a></li>
-                <li><a href="Notes/Power_and_Thermal.html">Power Consumption, Heat, and Thermal Management</a></li>
-            </ol>
-
-            <h3>Unit 11 — Modern Computer Systems</h3>
-            <ol>
-                <li><a href="Notes/Motherboard_Architecture.html">Motherboard Architecture and System Components</a></li>
-                <li><a href="Notes/Chipsets_and_Interconnects.html">Chipsets and Hardware Interconnects</a></li>
-                <li><a href="Notes/PCIe.html">PCI Express (PCIe) and Peripheral Communication</a></li>
-                <li><a href="Notes/USB_and_Peripherals.html">USB, Peripheral Controllers, and Device Communication</a></li>
-                <li><a href="Notes/Firmware_and_Boot.html">Firmware, BIOS, UEFI, and the Boot Process</a></li>
-                <li><a href="Notes/Virtualization_Hardware.html">Hardware Virtualization and Hypervisors</a></li>
-                <li><a href="Notes/Embedded_Systems.html">Introduction to Embedded Systems and Microcontrollers</a></li>
-                <li><a href="Notes/FPGA_and_Logic_Design.html">FPGAs, Programmable Logic, and Hardware Description Languages</a></li>
-            </ol>
-
-            <h3>Unit 12 — Practical Projects and Architecture Analysis</h3>
-            <ol>
-                <li><a href="Notes/Logic_Circuit_Simulation.html">Simulating Digital Circuits</a></li>
-                <li><a href="Notes/8_Bit_Computer_Project.html">Project: Build or Simulate an 8-Bit Computer</a></li>
-                <li><a href="Notes/CPU_Emulator.html">Project: Implement an 8-Bit CPU Emulator</a></li>
-                <li><a href="Notes/VGA_Project.html">Project: Build a Basic VGA Video Generator</a></li>
-                <li><a href="Notes/Computer_Architecture_Analysis.html">Computer Architecture Analysis: Comparing Real Processors</a></li>
-            </ol>
-        </section>
-
-        <section>
-            <h2>External Learning Resources</h2>
-            <ul>
-                <li>
-                    <a href="https://www.youtube.com/watch?v=HyznrdDSSGM&list=PLowKtXNTBypGqImE405J2565dvjafglHU" target="_blank" rel="noopener noreferrer">
-                        Ben Eater — Building an 8-Bit Breadboard Computer
-                    </a>
-                </li>
-                <li>
-                    <a href="https://eater.net/8bit" target="_blank" rel="noopener noreferrer">
-                        Ben Eater — 8-Bit Computer Schematics and Resources
-                    </a>
-                </li>
-                <li>
-                    <a href="https://www.youtube.com/watch?v=l7rce6IQDWs" target="_blank" rel="noopener noreferrer">
-                        Ben Eater — The World's Worst Video Card?
-                    </a>
-                </li>
-                <li>
-                    <a href="https://www.youtube.com/@BenEater" target="_blank" rel="noopener noreferrer">
-                        Ben Eater — YouTube Channel
-                    </a>
-                </li>
-            </ul>
-        </section>
-    </main>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li aria-current="page">Computer Architecture</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page course">
+<header class="page-header">
+    <p class="kicker">Computer Systems and Networks</p>
+    <h1>Computer Architecture</h1>
+    <p class="lede">From Boolean algebra and logic circuits to a working 8-bit CPU, then memory hierarchies, GPUs, pipelined and superscalar processors, and the components of a modern computer.</p>
+    <div class="meta"><span class="chip">8 notes</span><span class="chip">5 units</span></div>
+</header>
+<main id="main-content">
+<section class="panel prose" aria-labelledby="about"><h2 id="about">About this course</h2>
+<p>The course climbs the abstraction ladder from gates to systems. Units 1–2 build combinational and
+sequential logic; Units 3–6 assemble those parts into a programmable 8-bit computer in the style of
+Ben Eater's breadboard CPU (SAP-1); and Units 7–11 explain how real processors go faster with caches,
+pipelines, parallel cores and GPUs.</p>
+<div class="legend"><span class="chip k-theory">Theory</span><span class="chip k-practice">Practice</span><span class="chip k-exercise">Exercises</span><span class="chip k-reference">Review</span></div>
+</section>
+<section class="panel" aria-labelledby="units"><h2 id="units">Units and notes</h2>
+<section class="unit" aria-labelledby="unit-1">
+    <div class="unit-head"><h3 id="unit-1">Unit 1 · Number Systems, Boolean Algebra and Logic</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Digital_Logic.html"><span class="num">1.1</span><span class="title">Number Systems and Digital Logic</span><span class="desc">Binary and hexadecimal, two&#x27;s complement, Boolean laws, gates and Karnaugh maps. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Digital_Logic.html#number-systems">Number systems</a></li><li><a href="Notes/Digital_Logic.html#binary-arithmetic">Binary arithmetic and signed numbers</a></li><li><a href="Notes/Digital_Logic.html#boolean-algebra">Boolean algebra and logic gates</a></li><li><a href="Notes/Digital_Logic.html#practice">Practice in code</a></li><li><a href="Notes/Digital_Logic.html#exercises">Exercises</a></li><li><a href="Notes/Digital_Logic.html#references">References</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-2">
+    <div class="unit-head"><h3 id="unit-2">Unit 2 · Digital Circuits</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Digital_Circuits.html"><span class="num">2.1</span><span class="title">Combinational and Sequential Circuits</span><span class="desc">Adders, multiplexers, decoders, latches, flip-flops, counters and FSMs. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Digital_Circuits.html#digital-circuits">From gates to circuits</a></li><li><a href="Notes/Digital_Circuits.html#combinational">Combinational circuits</a></li><li><a href="Notes/Digital_Circuits.html#sequential">Sequential circuits and state</a></li><li><a href="Notes/Digital_Circuits.html#fsm">Finite state machines</a></li><li><a href="Notes/Digital_Circuits.html#exercises">Exercises</a></li><li><a href="Notes/Digital_Circuits.html#references">References</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-3">
+    <div class="unit-head"><h3 id="unit-3">Unit 3 · Building an 8-Bit Computer</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Eight_Bit_Computer.html"><span class="num">3.1</span><span class="title">Clock, Bus, Registers and ALU</span><span class="desc">The SAP-1 datapath: clock modules, tri-state bus, registers, ALU and flags. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Eight_Bit_Computer.html#overview">From logic gates to a programmable computer</a></li><li><a href="Notes/Eight_Bit_Computer.html#computer-clock">The clock module</a></li><li><a href="Notes/Eight_Bit_Computer.html#latches">Storing a bit: latches and flip-flops in practice</a></li><li><a href="Notes/Eight_Bit_Computer.html#bus-architecture">Bus architecture and tri-state logic</a></li><li><a href="Notes/Eight_Bit_Computer.html#registers">Registers and register transfers</a></li><li><a href="Notes/Eight_Bit_Computer.html#alu">The ALU and arithmetic representation</a></li><li><a href="Notes/Eight_Bit_Computer.html#output">The output register</a></li><li><a href="Notes/Eight_Bit_Computer.html#exercises">Exercises</a></li></ul></li><li><a class="unit-page" href="Notes/CPU_Control_and_Execution.html"><span class="num">3.2</span><span class="title">Memory, Control Unit and Program Execution</span><span class="desc">RAM, program counter, instruction cycle, microcode, jumps and Turing completeness. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/CPU_Control_and_Execution.html#memory-fundamentals">Memory fundamentals</a></li><li><a href="Notes/CPU_Control_and_Execution.html#ram">RAM and read/write operations</a></li><li><a href="Notes/CPU_Control_and_Execution.html#program-counter">The program counter and instruction register</a></li><li><a href="Notes/CPU_Control_and_Execution.html#isa">Instruction set and machine language</a></li><li><a href="Notes/CPU_Control_and_Execution.html#instruction-cycle">The instruction cycle: fetch, decode, execute</a></li><li><a href="Notes/CPU_Control_and_Execution.html#control-unit">The control unit</a></li><li><a href="Notes/CPU_Control_and_Execution.html#program-example">A complete program</a></li><li><a href="Notes/CPU_Control_and_Execution.html#turing-completeness">Turing completeness</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-4">
+    <div class="unit-head"><h3 id="unit-4">Unit 4 · Processor Organization and Memory</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Processor_Organization.html"><span class="num">4.1</span><span class="title">Processor Organization and I/O</span><span class="desc">Datapath, addressing modes, assembly, stack and subroutines, interrupts, DMA and buses. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Processor_Organization.html#cpu-components">CPU components and the datapath</a></li><li><a href="Notes/Processor_Organization.html#addressing-modes">Addressing modes</a></li><li><a href="Notes/Processor_Organization.html#assembly">Assembly language and machine code</a></li><li><a href="Notes/Processor_Organization.html#stack-and-subroutines">The stack, subroutines and function calls</a></li><li><a href="Notes/Processor_Organization.html#interrupts">Interrupts</a></li><li><a href="Notes/Processor_Organization.html#dma">Direct memory access (DMA)</a></li><li><a href="Notes/Processor_Organization.html#io-and-buses">I/O architecture and system buses</a></li><li><a href="Notes/Processor_Organization.html#references">References</a></li></ul></li><li><a class="unit-page" href="Notes/Memory_Hierarchy.html"><span class="num">4.2</span><span class="title">Memory Hierarchy and Storage</span><span class="desc">Locality, caches and mapping, coherence, virtual memory, DRAM and SSDs. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Memory_Hierarchy.html#hierarchy">The memory hierarchy</a></li><li><a href="Notes/Memory_Hierarchy.html#cache-memory">Cache organisation</a></li><li><a href="Notes/Memory_Hierarchy.html#virtual-memory">Virtual memory</a></li><li><a href="Notes/Memory_Hierarchy.html#ram-types">RAM technologies: SRAM and DRAM</a></li><li><a href="Notes/Memory_Hierarchy.html#storage">Secondary storage</a></li><li><a href="Notes/Memory_Hierarchy.html#exercises">Exercises</a></li><li><a href="Notes/Memory_Hierarchy.html#references">References</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-5">
+    <div class="unit-head"><h3 id="unit-5">Unit 5 · Performance, Parallelism and Modern Systems</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Graphics_and_GPUs.html"><span class="num">5.1</span><span class="title">Graphics Hardware and GPUs</span><span class="desc">VGA timing and framebuffers, GPU execution model, graphics pipeline and GPGPU. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Graphics_and_GPUs.html#vga">Video signals and VGA</a></li><li><a href="Notes/Graphics_and_GPUs.html#cpu-vs-gpu">CPU vs. GPU</a></li><li><a href="Notes/Graphics_and_GPUs.html#gpu-architecture">GPU architecture and execution model</a></li><li><a href="Notes/Graphics_and_GPUs.html#graphics-pipeline">The graphics pipeline and shaders</a></li><li><a href="Notes/Graphics_and_GPUs.html#gpgpu">General-purpose GPU computing</a></li><li><a href="Notes/Graphics_and_GPUs.html#references">References</a></li></ul></li><li><a class="unit-page" href="Notes/Advanced_Processors.html"><span class="num">5.2</span><span class="title">Advanced Processors and Modern Systems</span><span class="desc">Pipelining, hazards, superscalar and out-of-order execution, multicore, RISC/CISC, PCIe and boot. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Advanced_Processors.html#performance">Measuring processor performance</a></li><li><a href="Notes/Advanced_Processors.html#pipelining">Instruction pipelining</a></li><li><a href="Notes/Advanced_Processors.html#ilp">Instruction-level parallelism</a></li><li><a href="Notes/Advanced_Processors.html#multicore">Multicore and hardware multithreading</a></li><li><a href="Notes/Advanced_Processors.html#risc-cisc">RISC vs. CISC; ARM and x86</a></li><li><a href="Notes/Advanced_Processors.html#power">Power, heat and thermal management</a></li><li><a href="Notes/Advanced_Processors.html#modern-systems">Modern computer systems</a></li><li><a href="Notes/Advanced_Processors.html#exercises">Exercises</a></li></ul></li></ul>
+</section>
+</section>
+<section class="panel prose" aria-labelledby="projects"><h2 id="projects">Suggested projects</h2><p>Practice projects that apply the notes above.</p><ul><li>Simulate the digital circuits of Units 1–2 in Logisim Evolution or Digital.</li><li>Build or simulate the 8-bit SAP-1 computer module by module.</li><li>Write an emulator for the 8-bit CPU instruction set in Python or C++.</li><li>Generate a VGA test pattern with counters and an EEPROM.</li><li>Compare two real processors (for example an ARM laptop chip and an x86 desktop chip) using their published specifications.</li></ul></section>
+<section class="panel prose references" aria-labelledby="refs"><h2 id="refs">References and further reading</h2><ul><li>Patterson, D. A. &amp; Hennessy, J. L. Computer Organization and Design: The Hardware/Software Interface (RISC-V ed., 2nd ed.). Morgan Kaufmann, 2020.</li><li>Harris, S. &amp; Harris, D. Digital Design and Computer Architecture (RISC-V ed.). Morgan Kaufmann, 2021.</li><li>Malvino, A. P. &amp; Brown, J. A. Digital Computer Electronics (3rd ed.). McGraw-Hill, 1993 (origin of the SAP-1 design).</li><li>Ben Eater — Building an 8-bit breadboard computer — <a href="https://eater.net/8bit">eater.net/8bit</a></li><li>Ben Eater — The world&#x27;s worst video card — <a href="https://eater.net/vga">eater.net/vga</a></li></ul></section>
+</main>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

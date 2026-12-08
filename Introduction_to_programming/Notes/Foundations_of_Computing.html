@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mechanical calculators to stored-program computers, Turing machines and the origins of AI.">
+    <title>History and Foundations of Computing · Introduction to Programming · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Introduction to Programming</a></li><li aria-current="page">History and Foundations of Computing</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Introduction to Programming · Unit 1: Computing Foundations</p>
+    <h1>History and Foundations of Computing</h1>
+    <p class="lede">Mechanical calculators to stored-program computers, Turing machines and the origins of AI.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Before writing programs it helps to know what a computer <em>is</em> and where the idea of a
+general-purpose machine came from. This note traces the path from mechanical calculators to stored-program
+computers, explains Alan Turing's model of computation, and closes with the origins of artificial
+intelligence.</p>
+<h2 id="history">1. A short history of computation</h2>
+<p>For most of history "computer" was a job title: people who carried out long calculations by hand,
+often with tables of logarithms. Machines were built to make that work faster and less error-prone.</p>
+<div class="timeline">
+<div class="timeline-item"><strong>c. 2400 BCE – abacus.</strong> Beads on rods store digits; the human performs the algorithm.</div>
+<div class="timeline-item"><strong>1642 – Pascal's Pascaline; 1673 – Leibniz's stepped reckoner.</strong> Gear-based machines that add (and, for Leibniz, multiply) automatically.</div>
+<div class="timeline-item"><strong>1804 – Jacquard loom.</strong> Punched cards control the woven pattern: the first widely used machine driven by a replaceable "program".</div>
+<div class="timeline-item"><strong>1822–1837 – Babbage's Difference and Analytical Engines.</strong> The Analytical Engine design had a "mill" (arithmetic unit), a "store" (memory), punched-card input and conditional branching. It was never completed.</div>
+<div class="timeline-item"><strong>1843 – Ada Lovelace's Note G.</strong> An algorithm for the Analytical Engine to compute Bernoulli numbers, and the observation that such a machine could manipulate symbols other than numbers.</div>
+<div class="timeline-item"><strong>1847–1854 – Boole's algebra of logic.</strong> Reasoning expressed as algebra over true/false values; in 1937 Claude Shannon showed it describes relay switching circuits.</div>
+<div class="timeline-item"><strong>1936 – Turing's paper "On Computable Numbers".</strong> A precise mathematical definition of what it means to compute.</div>
+<div class="timeline-item"><strong>1941–1946 – first electronic and electromechanical computers.</strong> Zuse's Z3 (relays, programmable), Colossus (codebreaking), ENIAC (general-purpose, programmed by rewiring).</div>
+<div class="timeline-item"><strong>1945–1949 – the stored-program computer.</strong> Von Neumann's EDVAC report describes keeping the program in the same memory as the data; the Manchester Baby (1948) and EDSAC (1949) run the first stored programs.</div>
+<div class="timeline-item"><strong>1947–1971 – transistor, integrated circuit, microprocessor.</strong> The transistor (Bell Labs, 1947), the integrated circuit (1958–59) and the Intel 4004 (1971) make computers small and cheap.</div>
+</div>
+<h3 id="von-neumann">The von Neumann architecture</h3>
+<p>Almost every computer you will use still follows the stored-program design: a processor fetches
+instructions from memory, decodes them and executes them, one after another.</p>
+<div class="stack">
+<div>Input / Output devices<small>keyboard, screen, disk, network</small></div>
+<div>Central Processing Unit<small>control unit + arithmetic logic unit + registers</small></div>
+<div>Main memory<small>holds both the program and its data</small></div>
+</div>
+<p>Because programs are data, a program can load, generate or modify other programs. That is what makes
+compilers, operating systems and interpreters such as Python possible. The
+<a href="../../Computers_Architecture/index.html">Computer Architecture</a> course builds such a machine
+from logic gates.</p>
+<h2 id="turing">2. Alan Turing and the theory of computation</h2>
+<p>In 1928 David Hilbert asked whether there is a mechanical procedure that decides, for any statement of
+first-order logic, whether it is provable (the <em>Entscheidungsproblem</em>). To answer, one first needs a
+precise definition of "mechanical procedure". Alan Turing (1912–1954) provided one.</p>
+<h3 id="turing-machine">The Turing machine</h3>
+<div class="definition" data-label="Definition">
+<p>A <strong>Turing machine</strong> consists of an infinite tape divided into cells, a head that reads and
+writes one symbol at a time and moves left or right, and a finite set of states. A transition table
+\(\delta(q, s) = (q', s', d)\) says: in state \(q\) reading symbol \(s\), write \(s'\), move in direction
+\(d \in \{L, R\}\), and switch to state \(q'\). The machine halts when it reaches a halting state.</p>
+</div>
+<p>The machine is deliberately primitive, yet it can carry out any step-by-step procedure. The
+<strong>Church–Turing thesis</strong> states that every function that can be computed by an effective
+procedure can be computed by a Turing machine. It is a thesis, not a theorem, because "effective
+procedure" is an informal notion; but every model proposed since (lambda calculus, register machines,
+modern programming languages) has turned out to be equivalent.</p>
+<h3 id="universal-machine">The universal machine</h3>
+<p>Turing also described a <strong>universal Turing machine</strong> that reads the description of any other
+machine from its tape and simulates it. This is the theoretical ancestor of the stored-program computer:
+one fixed piece of hardware that runs any program you load into it. A programming language is called
+<strong>Turing complete</strong> if it can simulate a universal Turing machine (given unbounded memory).
+Python, C++, JavaScript and even spreadsheets with iterative formulas are Turing complete.</p>
+<h3 id="halting-problem">Limits: the halting problem</h3>
+<p>Turing proved that no program can decide, for every program \(P\) and input \(x\), whether \(P\) halts on
+\(x\). Suppose a function <code>halts(P, x)</code> existed. Build:</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">def paradox(P):
+    if halts(P, P):      # would P stop when given its own source as input?
+        while True:      # ...then loop forever
+            pass
+    return               # ...otherwise stop immediately</code></pre>
+<p>Now ask whether <code>paradox(paradox)</code> halts. If <code>halts</code> answers yes, it loops forever;
+if no, it halts. Either answer is wrong, so <code>halts</code> cannot exist. This answered Hilbert's question
+negatively and shows that some well-defined problems are <em>undecidable</em>, which is why, for example, no
+tool can find every infinite loop in your code.</p>
+<h3 id="turing-test">Turing and machine intelligence</h3>
+<p>During the Second World War Turing worked at Bletchley Park on breaking the German Enigma cipher, and
+after the war on the design of the ACE computer. In 1950, in "Computing Machinery and Intelligence", he
+replaced the vague question "Can machines think?" with the <strong>imitation game</strong>, now called the
+Turing test: a human judge exchanges text messages with a hidden human and a hidden machine; if the judge
+cannot reliably tell which is which, the machine is said to pass. The test is historically important but
+debated: imitating conversation is not the same as understanding, as Searle's "Chinese room" argument
+(1980) illustrates.</p>
+<h2 id="ai-introduction">3. The origins of artificial intelligence</h2>
+<p>The term "artificial intelligence" was coined for the 1956 Dartmouth summer workshop organised by John
+McCarthy, Marvin Minsky, Nathaniel Rochester and Claude Shannon. The field has alternated between optimism
+and "AI winters" when results fell short of promises.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Period</th><th>Main idea</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>1950s–1970s</td><td>Symbolic AI: intelligence as search and rule manipulation</td><td>Logic Theorist, General Problem Solver, ELIZA</td></tr>
+<tr><td>1980s</td><td>Expert systems: hand-written if–then rules from human experts</td><td>MYCIN, XCON</td></tr>
+<tr><td>1990s–2000s</td><td>Statistical machine learning: models fitted to data</td><td>Spam filters, Deep Blue (search), support vector machines</td></tr>
+<tr><td>2012–today</td><td>Deep learning on large datasets and GPUs</td><td>Image recognition, AlphaGo, large language models</td></tr>
+</tbody></table></div>
+<p>A useful distinction is between <strong>programming</strong> a behaviour (writing the rules yourself) and
+<strong>learning</strong> it (writing a program that finds the rules from examples). Both are programs; the
+second kind is what the <a href="../../AI/index.html">Artificial Intelligence</a> and
+<a href="../../Machine_Learning/index.html">Machine Learning</a> courses study.</p>
+<h2 id="review">4. Review questions</h2>
+<div class="exercise" data-label="Exercise">
+<ol>
+<li>Which feature of the Analytical Engine design makes it a general-purpose computer rather than a
+calculator?</li>
+<li>Why is the Church–Turing thesis not a mathematical theorem?</li>
+<li>Explain in two sentences why a perfect "infinite loop detector" cannot exist.</li>
+</ol>
+<details><summary>Answers</summary>
+<ol>
+<li>Conditional branching combined with a separate store and mill: the machine can choose what to do next
+based on results, so it can execute arbitrary algorithms.</li>
+<li>Because it relates a formal notion (Turing-computable) to an informal one (effectively computable); it
+can be supported by evidence but not proved.</li>
+<li>If such a detector existed, we could build a program that does the opposite of what the detector
+predicts about itself. That contradiction shows the detector cannot be correct on every input.</li>
+</ol></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Turing, A. M. On computable numbers, with an application to the Entscheidungsproblem. <em>Proc. London Math. Soc.</em> s2-42(1), 230–265, 1936. <a href="https://doi.org/10.1112/plms/s2-42.1.230">doi:10.1112/plms/s2-42.1.230</a></li>
+<li>Turing, A. M. Computing machinery and intelligence. <em>Mind</em> 59(236), 433–460, 1950. <a href="https://doi.org/10.1093/mind/LIX.236.433">doi:10.1093/mind/LIX.236.433</a></li>
+<li>von Neumann, J. <em>First Draft of a Report on the EDVAC</em>. University of Pennsylvania, 1945.</li>
+<li>Ceruzzi, P. E. <em>A History of Modern Computing</em>, 2nd ed. MIT Press, 2003.</li>
+<li>Sipser, M. <em>Introduction to the Theory of Computation</em>, 3rd ed. Cengage, 2012, ch. 3–4.</li>
+<li>Russell, S. &amp; Norvig, P. <em>Artificial Intelligence: A Modern Approach</em>, 4th ed. Pearson, 2020, ch. 1.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="next" href="Python_Environment.html" rel="next"><small>Next →</small><span>Python Environment and First Programs</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#history">1. A short history of computation</a><ol><li><a href="#von-neumann">The von Neumann architecture</a></li></ol></li><li><a href="#turing">2. Alan Turing and the theory of computation</a><ol><li><a href="#turing-machine">The Turing machine</a></li><li><a href="#universal-machine">The universal machine</a></li><li><a href="#halting-problem">Limits: the halting problem</a></li><li><a href="#turing-test">Turing and machine intelligence</a></li></ol></li><li><a href="#ai-introduction">3. The origins of artificial intelligence</a></li><li><a href="#review">4. Review questions</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

@@ -1,68 +1,31 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Machine Learning — Hyperparameter Optimization Methods</title>
-<style>
-    .comparison-diagram {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        margin: 20px 0;
-    }
-    .method {
-        border: 1px solid #888;
-        border-radius: 8px;
-        padding: 14px;
-    }
-    .method h3 {
-        margin-top: 0;
-    }
-    .flow {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        margin: 14px 0;
-    }
-    .flow-step {
-        border: 1px solid #888;
-        border-radius: 6px;
-        padding: 10px;
-        text-align: center;
-        flex: 1 1 120px;
-    }
-    .flow-arrow {
-        font-weight: bold;
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Grid search, random search and the search-space view.">
+    <title>Hyperparameter Optimization Methods · Machine Learning · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Machine Learning</a></li><li aria-current="page">Hyperparameter Optimization Methods</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
 <header class="page-header">
-<h1>Machine Learning — Hyperparameter Optimization Methods</h1>
+    <p class="kicker">Machine Learning · Unit 3: Hyperparameter Optimization</p>
+    <h1>Hyperparameter Optimization Methods</h1>
+    <p class="lede">Grid search, random search and the search-space view.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 3.1</span></div>
 </header>
-<main>
-<a href="../index.html">← Back to course notes</a>
-<div class="page-layout">
-<aside class="contents">
-<h3>Contents</h3>
-<a href="#introduction">1. Introduction</a>
-<a href="#hyperparameters">2. Hyperparameters</a>
-<a href="#hyperband">3. Hyperband</a>
-<a href="#genetic">4. Genetic Algorithms</a>
-<a href="#bayesian">5. Bayesian Optimization</a>
-<a href="#comparison">6. Comparison</a>
-<a href="#selection">7. Choosing a Method</a>
-<a href="#workflow">8. Optimization Workflow</a>
-<a href="#takeaways">9. Key Takeaways</a>
-</aside>
-<div class="notes-content">
-
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <section id="introduction">
 <h2>1. Introduction to Hyperparameter Optimization</h2>
 <p>Machine learning models have parameters learned during training and hyperparameters selected before or during model selection.</p>
@@ -84,11 +47,10 @@
 </ul>
 <p>Different optimization algorithms explore this hyperparameter space using different strategies.</p>
 </section>
-
 <section id="hyperparameters">
 <h2>2. Hyperparameters and the Search Space</h2>
 <p>A search space defines the possible values or ranges that an optimization algorithm can explore.</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Hyperparameter</th><th>Type</th><th>Example search space</th></tr>
 </thead>
@@ -99,35 +61,32 @@
 <tr><td>Activation function</td><td>Categorical</td><td>ReLU, Tanh, Sigmoid</td></tr>
 <tr><td>Optimizer</td><td>Categorical</td><td>Adam, SGD, RMSprop</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>The objective function evaluates a configuration using a validation metric, such as accuracy, F1-score, or mean absolute error.</p>
 <p>For example, if we want to maximize F1-score:</p>
-<pre><code>Objective = F1_score(validation_predictions, y_validation)</code></pre>
+<pre tabindex="0"><code>Objective = F1_score(validation_predictions, y_validation)</code></pre>
 <p>The optimization algorithm searches for a configuration that maximizes this objective.</p>
 <p><strong>Important:</strong> Hyperparameter optimization should use validation data or cross-validation, not the final test set. Repeatedly selecting configurations based on test performance introduces test-set leakage.</p>
 </section>
-
 <section id="hyperband">
 <h2>3. Hyperband</h2>
-<h3>3.1. What is Hyperband?</h3>
+<h3 id="what-is-hyperband">3.1. What is Hyperband?</h3>
 <p>Hyperband is a hyperparameter optimization method based on <strong>successive halving</strong> and adaptive resource allocation.</p>
 <p>Instead of training every configuration for the maximum number of epochs, Hyperband initially allocates a small amount of resources to many configurations. It evaluates their performance, removes weaker candidates, and allocates more resources to the remaining configurations.</p>
-
-<h3>3.2. How does it work?</h3>
+<h3 id="how-does-it-work">3.2. How does it work?</h3>
 <div class="flow">
-<div class="flow-step"><strong>1. Generate</strong><br>Many configurations</div>
+<div class="flow-step"><strong>1. Generate</strong><br/>Many configurations</div>
 <div class="flow-arrow">→</div>
-<div class="flow-step"><strong>2. Evaluate</strong><br>Small resource budget</div>
+<div class="flow-step"><strong>2. Evaluate</strong><br/>Small resource budget</div>
 <div class="flow-arrow">→</div>
-<div class="flow-step"><strong>3. Eliminate</strong><br>Remove weaker candidates</div>
+<div class="flow-step"><strong>3. Eliminate</strong><br/>Remove weaker candidates</div>
 <div class="flow-arrow">→</div>
-<div class="flow-step"><strong>4. Allocate</strong><br>More resources to survivors</div>
+<div class="flow-step"><strong>4. Allocate</strong><br/>More resources to survivors</div>
 </div>
 <p>This process is repeated until the available budget is exhausted or a final candidate is selected.</p>
-
-<h3>3.3. Example</h3>
+<h3 id="example">3.3. Example</h3>
 <p>Suppose we want to optimize a neural network using a maximum budget of 81 epochs.</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Stage</th><th>Configurations</th><th>Epochs per configuration</th></tr>
 </thead>
@@ -138,26 +97,23 @@
 <tr><td>Fourth</td><td>3</td><td>27</td></tr>
 <tr><td>Final</td><td>1</td><td>81</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>This is an illustrative successive-halving schedule. Hyperband runs multiple brackets with different initial numbers of configurations and resource allocations.</p>
-
-<h3>3.4. Advantages</h3>
+<h3 id="advantages">3.4. Advantages</h3>
 <ul>
 <li>Efficient resource allocation: weak configurations receive fewer resources.</li>
 <li>Works well when training can be evaluated at intermediate stages, such as neural networks trained over epochs.</li>
 <li>Can evaluate many configurations without fully training all of them.</li>
 <li>Available in tools such as KerasTuner and Ray Tune.</li>
 </ul>
-
-<h3>3.5. Limitations</h3>
+<h3 id="limitations">3.5. Limitations</h3>
 <ul>
 <li>Requires a defined resource budget, such as epochs, training steps, or data samples.</li>
 <li>A configuration that performs poorly early may perform well after more training. Early elimination can discard it.</li>
 <li>Performance must be meaningfully measurable at intermediate resource levels.</li>
 <li>It does not build a probabilistic model of the objective function to guide each new configuration.</li>
 </ul>
-
-<h3>3.6. When to use Hyperband</h3>
+<h3 id="when-to-use-hyperband">3.6. When to use Hyperband</h3>
 <ul>
 <li>Training is expensive and can be evaluated incrementally.</li>
 <li>There are many candidate configurations.</li>
@@ -165,14 +121,12 @@
 <li>Resource efficiency is a priority.</li>
 </ul>
 </section>
-
 <section id="genetic">
 <h2>4. Genetic Algorithms</h2>
-<h3>4.1. What are Genetic Algorithms?</h3>
+<h3 id="what-are-genetic-algorithms">4.1. What are Genetic Algorithms?</h3>
 <p>Genetic Algorithms (GAs) are population-based optimization methods inspired by biological evolution.</p>
 <p>Instead of evaluating only one configuration at a time, a genetic algorithm maintains a population of candidate solutions. New configurations are generated through selection, crossover, and mutation.</p>
-
-<h3>4.2. Main concepts</h3>
+<h3 id="main-concepts">4.2. Main concepts</h3>
 <ul>
 <li><strong>Population:</strong> A group of candidate hyperparameter configurations.</li>
 <li><strong>Individual:</strong> One candidate configuration.</li>
@@ -182,24 +136,22 @@
 <li><strong>Mutation:</strong> Randomly modifying some hyperparameter values to introduce variation.</li>
 <li><strong>Generation:</strong> One iteration of the evolutionary process.</li>
 </ul>
-
-<h3>4.3. How does it work?</h3>
+<h3 id="how-does-it-work-2">4.3. How does it work?</h3>
 <div class="flow">
-<div class="flow-step"><strong>1. Initialize</strong><br>Create a population</div>
+<div class="flow-step"><strong>1. Initialize</strong><br/>Create a population</div>
 <div class="flow-arrow">→</div>
-<div class="flow-step"><strong>2. Evaluate</strong><br>Calculate fitness</div>
+<div class="flow-step"><strong>2. Evaluate</strong><br/>Calculate fitness</div>
 <div class="flow-arrow">→</div>
-<div class="flow-step"><strong>3. Select</strong><br>Choose parents</div>
+<div class="flow-step"><strong>3. Select</strong><br/>Choose parents</div>
 <div class="flow-arrow">→</div>
-<div class="flow-step"><strong>4. Reproduce</strong><br>Crossover and mutation</div>
+<div class="flow-step"><strong>4. Reproduce</strong><br/>Crossover and mutation</div>
 <div class="flow-arrow">→</div>
-<div class="flow-step"><strong>5. Repeat</strong><br>Build new generations</div>
+<div class="flow-step"><strong>5. Repeat</strong><br/>Build new generations</div>
 </div>
 <p>The process continues until a stopping condition is reached, such as a maximum number of generations, a computational budget, or a target fitness.</p>
-
-<h3>4.4. Example</h3>
+<h3 id="example-2">4.4. Example</h3>
 <p>Suppose we want to optimize a Random Forest classifier using three hyperparameters:</p>
-<pre><code>Individual A:
+<pre tabindex="0"><code>Individual A:
 n_estimators = 100
 max_depth = 10
 min_samples_split = 2
@@ -210,13 +162,12 @@ max_depth = 20
 min_samples_split = 5</code></pre>
 <p>After evaluating both individuals, the algorithm may select them as parents. Crossover can combine values from each parent, while mutation can randomly modify one or more values.</p>
 <p>A resulting individual might be:</p>
-<pre><code>Child:
+<pre tabindex="0"><code>Child:
 n_estimators = 300
 max_depth = 10
 min_samples_split = 3</code></pre>
 <p>The child is evaluated like any other candidate. The algorithm uses fitness to guide future generations.</p>
-
-<h3>4.5. Advantages</h3>
+<h3 id="advantages-2">4.5. Advantages</h3>
 <ul>
 <li>Can explore complex and irregular search spaces.</li>
 <li>Supports continuous, integer, and categorical hyperparameters.</li>
@@ -224,8 +175,7 @@ min_samples_split = 3</code></pre>
 <li>Mutation and crossover introduce variation and can help explore different regions.</li>
 <li>Can be adapted to multi-objective optimization, such as maximizing F1-score while minimizing inference time.</li>
 </ul>
-
-<h3>4.6. Limitations</h3>
+<h3 id="limitations-2">4.6. Limitations</h3>
 <ul>
 <li>May require many model evaluations across multiple generations.</li>
 <li>Computational cost can become high when each model takes a long time to train.</li>
@@ -233,8 +183,7 @@ min_samples_split = 3</code></pre>
 <li>Its performance depends on population size, mutation rate, crossover strategy, and selection method.</li>
 <li>Population diversity can decrease, causing premature convergence.</li>
 </ul>
-
-<h3>4.7. When to use Genetic Algorithms</h3>
+<h3 id="when-to-use-genetic-algorithms">4.7. When to use Genetic Algorithms</h3>
 <ul>
 <li>The search space contains mixed continuous, integer, and categorical variables.</li>
 <li>The objective function is irregular or difficult to model.</li>
@@ -243,14 +192,12 @@ min_samples_split = 3</code></pre>
 <li>Multi-objective optimization is required.</li>
 </ul>
 </section>
-
 <section id="bayesian">
 <h2>5. Bayesian Optimization</h2>
-<h3>5.1. What is Bayesian Optimization?</h3>
+<h3 id="what-is-bayesian-optimization">5.1. What is Bayesian Optimization?</h3>
 <p>Bayesian Optimization is a sequential optimization method that uses a probabilistic model to estimate the objective function and select promising configurations to evaluate.</p>
 <p>It is particularly useful when evaluating a configuration is expensive, because it attempts to obtain good results with relatively few objective-function evaluations.</p>
-
-<h3>5.2. Main concepts</h3>
+<h3 id="main-concepts-2">5.2. Main concepts</h3>
 <ul>
 <li><strong>Objective function:</strong> The metric we want to maximize or minimize.</li>
 <li><strong>Surrogate model:</strong> A probabilistic approximation of the objective function.</li>
@@ -258,22 +205,20 @@ min_samples_split = 3</code></pre>
 <li><strong>Observation:</strong> A configuration and its measured objective value.</li>
 </ul>
 <p>Gaussian Processes (GPs) are a common surrogate model, but Bayesian Optimization is not restricted to them. Other approaches include Tree-structured Parzen Estimators (TPE) and Random Forest-based surrogate models.</p>
-
-<h3>5.3. How does it work?</h3>
+<h3 id="how-does-it-work-3">5.3. How does it work?</h3>
 <div class="flow">
-<div class="flow-step"><strong>1. Initialize</strong><br>Evaluate initial configurations</div>
+<div class="flow-step"><strong>1. Initialize</strong><br/>Evaluate initial configurations</div>
 <div class="flow-arrow">→</div>
-<div class="flow-step"><strong>2. Model</strong><br>Build a surrogate model</div>
+<div class="flow-step"><strong>2. Model</strong><br/>Build a surrogate model</div>
 <div class="flow-arrow">→</div>
-<div class="flow-step"><strong>3. Select</strong><br>Use an acquisition function</div>
+<div class="flow-step"><strong>3. Select</strong><br/>Use an acquisition function</div>
 <div class="flow-arrow">→</div>
-<div class="flow-step"><strong>4. Evaluate</strong><br>Train the selected configuration</div>
+<div class="flow-step"><strong>4. Evaluate</strong><br/>Train the selected configuration</div>
 <div class="flow-arrow">→</div>
-<div class="flow-step"><strong>5. Update</strong><br>Improve the model and repeat</div>
+<div class="flow-step"><strong>5. Update</strong><br/>Improve the model and repeat</div>
 </div>
 <p>Each new evaluation provides information that updates the surrogate model. The next configuration is selected using both previous results and uncertainty estimates.</p>
-
-<h3>5.4. Exploration vs. Exploitation</h3>
+<h3 id="exploration-vs-exploitation">5.4. Exploration vs. Exploitation</h3>
 <p>Bayesian Optimization balances two goals:</p>
 <ul>
 <li><strong>Exploration:</strong> Evaluate regions where the objective function is uncertain.</li>
@@ -286,16 +231,14 @@ min_samples_split = 3</code></pre>
 <li><strong>Probability of Improvement (PI):</strong> Estimates the probability that a configuration will outperform the current best.</li>
 <li><strong>Upper Confidence Bound (UCB):</strong> Balances predicted performance and uncertainty.</li>
 </ul>
-
-<h3>5.5. Example</h3>
+<h3 id="example-3">5.5. Example</h3>
 <p>Suppose we want to maximize the validation F1-score of an SVM by tuning:</p>
-<pre><code>C: 0.01 to 1000
+<pre tabindex="0"><code>C: 0.01 to 1000
 gamma: 0.0001 to 10
 kernel: linear, rbf, polynomial</code></pre>
 <p>The optimizer evaluates a few initial configurations. It then builds a surrogate model using the observed results and proposes another configuration based on the acquisition function.</p>
 <p>Unlike random search, the next evaluation is informed by previous evaluations.</p>
-
-<h3>5.6. Advantages</h3>
+<h3 id="advantages-3">5.6. Advantages</h3>
 <ul>
 <li>Can achieve strong results with relatively few evaluations.</li>
 <li>Uses previous observations to guide the search.</li>
@@ -303,8 +246,7 @@ kernel: linear, rbf, polynomial</code></pre>
 <li>Useful when model training or evaluation is computationally expensive.</li>
 <li>Can support continuous, integer, and categorical variables, depending on the surrogate model and implementation.</li>
 </ul>
-
-<h3>5.7. Limitations</h3>
+<h3 id="limitations-3">5.7. Limitations</h3>
 <ul>
 <li>Some implementations become computationally expensive as the number of observations or dimensions increases.</li>
 <li>Performance depends on the surrogate model and acquisition function.</li>
@@ -312,8 +254,7 @@ kernel: linear, rbf, polynomial</code></pre>
 <li>It does not guarantee finding the global optimum.</li>
 <li>Gaussian Process implementations may require additional assumptions and careful kernel selection.</li>
 </ul>
-
-<h3>5.8. When to use Bayesian Optimization</h3>
+<h3 id="when-to-use-bayesian-optimization">5.8. When to use Bayesian Optimization</h3>
 <ul>
 <li>Each model evaluation is expensive.</li>
 <li>The search space has a manageable number of hyperparameters.</li>
@@ -321,10 +262,9 @@ kernel: linear, rbf, polynomial</code></pre>
 <li>Previous evaluations can provide useful information for selecting future configurations.</li>
 </ul>
 </section>
-
 <section id="comparison">
 <h2>6. Comparison: Hyperband vs. Genetic vs. Bayesian</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Criterion</th>
@@ -377,9 +317,8 @@ kernel: linear, rbf, polynomial</code></pre>
 <td>Can struggle in high-dimensional spaces</td>
 </tr>
 </tbody>
-</table>
-
-<h3>6.1. Conceptual differences</h3>
+</table></div>
+<h3 id="conceptual-differences">6.1. Conceptual differences</h3>
 <div class="comparison-diagram">
 <div class="method">
 <h3>Hyperband</h3>
@@ -398,12 +337,10 @@ kernel: linear, rbf, polynomial</code></pre>
 </div>
 </div>
 </section>
-
 <section id="selection">
 <h2>7. Choosing an Optimization Method</h2>
 <p>There is no universally best optimization method. The appropriate choice depends on the search space, evaluation cost, available computational resources, and model behavior.</p>
-
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Scenario</th><th>Potential choice</th><th>Reason</th></tr>
 </thead>
@@ -429,9 +366,8 @@ kernel: linear, rbf, polynomial</code></pre>
 <td>Can be adapted to optimize multiple objectives, such as performance and inference time.</td>
 </tr>
 </tbody>
-</table>
-
-<h3>Important considerations</h3>
+</table></div>
+<h3 id="important-considerations">Important considerations</h3>
 <ul>
 <li>Hyperband is most useful when partial training performance is informative about final performance.</li>
 <li>Genetic Algorithms are flexible, but a large search space does not automatically mean they will explore it effectively.</li>
@@ -439,7 +375,6 @@ kernel: linear, rbf, polynomial</code></pre>
 <li>Random Search is also a useful baseline. More sophisticated optimization methods should be compared against it under a fair computational budget.</li>
 </ul>
 </section>
-
 <section id="workflow">
 <h2>8. General Hyperparameter Optimization Workflow</h2>
 <p>Regardless of the optimization method, a reliable experiment should follow a controlled procedure.</p>
@@ -453,8 +388,7 @@ kernel: linear, rbf, polynomial</code></pre>
 <li><strong>Retrain the model:</strong> Train using the selected configuration and the appropriate development data.</li>
 <li><strong>Evaluate once on the test set:</strong> Report final generalization performance using data that was not used for model selection.</li>
 </ol>
-
-<h3>8.1. Fair comparison between optimizers</h3>
+<h3 id="fair-comparison-between-optimizers">8.1. Fair comparison between optimizers</h3>
 <p>When comparing optimization algorithms, control the experimental conditions:</p>
 <ul>
 <li>Use the same dataset and data splits.</li>
@@ -473,7 +407,6 @@ kernel: linear, rbf, polynomial</code></pre>
 </ul>
 <p>A method that finds a slightly better score after ten times the computational cost may not be the most efficient choice.</p>
 </section>
-
 <section id="takeaways">
 <h2>9. Key Takeaways</h2>
 <ul>
@@ -485,9 +418,14 @@ kernel: linear, rbf, polynomial</code></pre>
 <p>Hyperband prioritizes resource efficiency, Genetic Algorithms provide flexible population-based search, and Bayesian Optimization prioritizes informed, sample-efficient evaluations.</p>
 <p>The best method should be determined experimentally, using a fair computational budget and an independent test set for final evaluation.</p>
 </section>
-
-</div>
-</div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Decision_Tree.html" rel="prev"><small>← Previous</small><span>Decision Trees and Ensemble Learning</span></a><a class="next" href="Bayessian.html" rel="next"><small>Next →</small><span>Bayesian Optimization</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction">1. Introduction to Hyperparameter Optimization</a></li><li><a href="#hyperparameters">2. Hyperparameters and the Search Space</a></li><li><a href="#hyperband">3. Hyperband</a></li><li><a href="#genetic">4. Genetic Algorithms</a></li><li><a href="#bayesian">5. Bayesian Optimization</a></li><li><a href="#comparison">6. Comparison: Hyperband vs. Genetic vs. Bayesian</a></li><li><a href="#selection">7. Choosing an Optimization Method</a></li><li><a href="#workflow">8. General Hyperparameter Optimization Workflow</a></li><li><a href="#takeaways">9. Key Takeaways</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

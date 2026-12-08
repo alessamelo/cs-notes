@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Binary and hexadecimal, two&#x27;s complement, Boolean laws, gates and Karnaugh maps.">
+    <title>Number Systems and Digital Logic · Computer Architecture · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Architecture</a></li><li aria-current="page">Number Systems and Digital Logic</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Architecture · Unit 1: Number Systems, Boolean Algebra and Logic</p>
+    <h1>Number Systems and Digital Logic</h1>
+    <p class="lede">Binary and hexadecimal, two&#x27;s complement, Boolean laws, gates and Karnaugh maps.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Digital hardware represents information with two voltage levels, read as 0 and 1. This note covers the
+number systems used to describe binary data, binary arithmetic and signed representations, and Boolean
+algebra: the gates, laws and minimisation methods used to design logic circuits.</p>
+<h2 id="number-systems">1. Number systems</h2>
+<p>In a positional system with base \(b\), the digits \(d_{n-1}\dots d_1 d_0\) represent
+\(\sum_{i=0}^{n-1} d_i\, b^i\).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Decimal</th><th>Binary (base 2)</th><th>Octal (base 8)</th><th>Hexadecimal (base 16)</th></tr></thead>
+<tbody>
+<tr><td>10</td><td>1010</td><td>12</td><td>A</td></tr>
+<tr><td>15</td><td>1111</td><td>17</td><td>F</td></tr>
+<tr><td>100</td><td>0110 0100</td><td>144</td><td>64</td></tr>
+<tr><td>255</td><td>1111 1111</td><td>377</td><td>FF</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Decimal → binary</strong>: divide by 2 repeatedly and read the remainders bottom-up
+(\(13 \to 1101_2\)).</li>
+<li><strong>Binary ↔ hexadecimal</strong>: group bits in fours from the right (\(1011\,0110_2 = \text{B6}_{16}\));
+for octal, group in threes. Hex is a compact way of writing bytes: one hex digit = one <em>nibble</em>.</li>
+<li>With \(n\) bits there are \(2^n\) patterns; an unsigned \(n\)-bit number ranges from \(0\) to \(2^n-1\).</li>
+</ul>
+<h2 id="binary-arithmetic">2. Binary arithmetic and signed numbers</h2>
+<p>Binary addition works column by column with carries: \(1+1 = 10_2\) (write 0, carry 1).</p>
+<pre tabindex="0"><code>    0110   (6)
+  + 0111   (7)
+  ------
+    1101   (13)</code></pre>
+<h3 id="twos-complement">Two's complement</h3>
+<div class="definition" data-label="Definition">
+<p>In \(n\)-bit <strong>two's complement</strong>, the most significant bit has weight \(-2^{n-1}\) instead of
+\(+2^{n-1}\): \(\;v = -b_{n-1}2^{n-1} + \sum_{i=0}^{n-2} b_i 2^i\). The range is \(-2^{n-1}\) to
+\(2^{n-1}-1\) (for 8 bits, −128 to 127).</p>
+</div>
+<p>To negate a number, invert all bits and add 1: \(5 = 0000\,0101 \to 1111\,1010 + 1 = 1111\,1011 = -5\).
+The great advantage is that the <em>same adder</em> handles signed and unsigned numbers, and subtraction is
+addition of the negation: \(a - b = a + \bar{b} + 1\). Alternatives (sign–magnitude, one's complement) have
+two zeros and need extra hardware, which is why every modern CPU uses two's complement.</p>
+<p><strong>Overflow</strong> occurs when the true result does not fit: adding two positives gives a negative or
+two negatives give a positive. In hardware it is detected as the carry into the sign bit differing from
+the carry out of it (see <a href="Eight_Bit_Computer.html#flags">ALU flags</a>).</p>
+<h2 id="boolean-algebra">3. Boolean algebra and logic gates</h2>
+<p>Boolean algebra works on the values {0, 1} with three basic operations: AND (\(A \cdot B\)), OR
+(\(A + B\)) and NOT (\(\overline{A}\)). Every logic gate implements a Boolean function.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>A</th><th>B</th><th>AND</th><th>OR</th><th>NAND</th><th>NOR</th><th>XOR</th><th>XNOR</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+</tbody></table></div>
+<p>NAND and NOR are <strong>universal</strong>: any Boolean function can be built from NAND gates alone
+(\(\overline{A} = A\ \text{NAND}\ A\); AND and OR follow). XOR is "odd parity" and is the sum bit of an
+adder. In CMOS technology, NAND and NOR are the natural primitives, each needing four transistors.</p>
+<h3 id="truth-tables">Truth tables and canonical forms</h3>
+<p>Any function of \(n\) inputs is fully described by a truth table of \(2^n\) rows. It can be written
+directly as a <strong>sum of products</strong> (SOP): OR together one minterm (an AND of all inputs, each
+possibly negated) for every row where the output is 1. Example, the majority function of three inputs:</p>
+<div class="formula">\[ M = \overline{A}BC + A\overline{B}C + AB\overline{C} + ABC = \textstyle\sum m(3,5,6,7) \]</div>
+<h3 id="boolean-laws">Laws and simplification</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Law</th><th>AND form</th><th>OR form</th></tr></thead>
+<tbody>
+<tr><td>Identity</td><td>\(A\cdot1 = A\)</td><td>\(A+0 = A\)</td></tr>
+<tr><td>Null</td><td>\(A\cdot0 = 0\)</td><td>\(A+1 = 1\)</td></tr>
+<tr><td>Idempotent</td><td>\(A\cdot A = A\)</td><td>\(A+A=A\)</td></tr>
+<tr><td>Complement</td><td>\(A\cdot\overline{A} = 0\)</td><td>\(A+\overline{A} = 1\)</td></tr>
+<tr><td>Distributive</td><td>\(A(B+C) = AB+AC\)</td><td>\(A+BC = (A+B)(A+C)\)</td></tr>
+<tr><td>Absorption</td><td>\(A(A+B) = A\)</td><td>\(A+AB = A\)</td></tr>
+<tr><td>De Morgan</td><td>\(\overline{AB} = \overline{A}+\overline{B}\)</td><td>\(\overline{A+B} = \overline{A}\,\overline{B}\)</td></tr>
+</tbody></table></div>
+<p>Applying them to the majority function: \(M = BC(\overline{A}+A) + A\overline{B}C + AB\overline{C}\)
+→ … → \(M = AB + BC + AC\). Fewer terms mean fewer gates, less area and shorter delays.</p>
+<h3 id="karnaugh-maps">Karnaugh maps</h3>
+<p>A Karnaugh map arranges the truth table in a grid whose rows and columns follow Gray-code order, so that
+neighbouring cells (including wrap-around) differ in exactly one variable. Grouping adjacent 1s in
+rectangles of size 1, 2, 4 or 8 eliminates the variables that change inside each group.</p>
+<div class="table-wrap"><table class="matrix">
+<thead><tr><th>A \ BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr></thead>
+<tbody>
+<tr><th>0</th><td>0</td><td>0</td><td><mark>1</mark></td><td>0</td></tr>
+<tr><th>1</th><td>0</td><td><mark>1</mark></td><td><mark>1</mark></td><td><mark>1</mark></td></tr>
+</tbody></table></div>
+<p>The three overlapping pairs give \(BC\) (column 11), \(AC\) (row 1, columns 01–11) and \(AB\) (row 1,
+columns 11–10): again \(M = AB+BC+AC\). Rules: groups must be powers of two, should be as large as possible,
+may overlap, and every 1 must be covered. "Don't care" cells (inputs that never occur) may be treated as 1
+when that enlarges a group. K-maps are practical up to about five variables; tools use the
+Quine–McCluskey algorithm or heuristics such as Espresso.</p>
+<h2 id="practice">4. Practice in code</h2>
+<pre data-lang="python" tabindex="0"><code class="language-python">from itertools import product
+
+def truth_table(f, n):
+    for bits in product([0, 1], repeat=n):
+        print(*bits, "|", int(f(*bits)))
+
+majority_sop = lambda a, b, c: (not a and b and c) or (a and not b and c) or (a and b and not c) or (a and b and c)
+majority_min = lambda a, b, c: (a and b) or (b and c) or (a and c)
+
+# exhaustive check that the simplification is correct
+assert all(bool(majority_sop(*x)) == bool(majority_min(*x)) for x in product([0, 1], repeat=3))
+truth_table(majority_min, 3)
+
+def twos_complement(value, bits=8):
+    return format(value &amp; (2 ** bits - 1), f"0{bits}b")
+print(twos_complement(-5))   # 11111011</code></pre>
+<h2 id="exercises">5. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<ol>
+<li>Convert 0x3C to binary and decimal.</li>
+<li>Compute \(45 - 60\) in 8-bit two's complement and interpret the result.</li>
+<li>Simplify \(F = \overline{A}\,\overline{B} + \overline{A}B + A\overline{B}\).</li>
+</ol>
+<details><summary>Answers</summary>
+<ol>
+<li>\(0011\,1100_2 = 60\).</li>
+<li>\(45 = 0010\,1101\); \(-60 = 1100\,0100\); sum \(= 1111\,0001 = -15\). No overflow (operands have
+different signs).</li>
+<li>\(F = \overline{A} + \overline{B} = \overline{AB}\) (a NAND gate).</li>
+</ol></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Harris, S. &amp; Harris, D. <em>Digital Design and Computer Architecture</em>, RISC-V ed. Morgan Kaufmann, 2021, ch. 1–2.</li>
+<li>Mano, M. M. &amp; Ciletti, M. D. <em>Digital Design</em>, 6th ed. Pearson, 2018, ch. 1–3.</li>
+<li>Shannon, C. E. A symbolic analysis of relay and switching circuits. <em>Trans. AIEE</em> 57(12), 1938.</li>
+<li>Karnaugh, M. The map method for synthesis of combinational logic circuits. <em>Trans. AIEE</em> 72(5), 1953.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="next" href="Digital_Circuits.html" rel="next"><small>Next →</small><span>Combinational and Sequential Circuits</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#number-systems">1. Number systems</a></li><li><a href="#binary-arithmetic">2. Binary arithmetic and signed numbers</a><ol><li><a href="#twos-complement">Two&#x27;s complement</a></li></ol></li><li><a href="#boolean-algebra">3. Boolean algebra and logic gates</a><ol><li><a href="#truth-tables">Truth tables and canonical forms</a></li><li><a href="#boolean-laws">Laws and simplification</a></li><li><a href="#karnaugh-maps">Karnaugh maps</a></li></ol></li><li><a href="#practice">4. Practice in code</a></li><li><a href="#exercises">5. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

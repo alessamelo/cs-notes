@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Python sockets, HTTP clients, diagnostics, Wireshark, RPC and message queues.">
+    <title>Network Programming and Distributed Systems · Computer Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Networks</a></li><li aria-current="page">Network Programming and Distributed Systems</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Networks · Unit 3: Modern Networks, Security and Programming</p>
+    <h1>Network Programming and Distributed Systems</h1>
+    <p class="lede">Python sockets, HTTP clients, diagnostics, Wireshark, RPC and message queues.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 3.3</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>This note turns the protocol stack into code. It builds TCP and UDP client–server programs with Python
+sockets, makes HTTP requests, introduces the command-line tools and Wireshark for diagnosing problems, and
+ends with the communication patterns used by distributed systems.</p>
+<h2 id="sockets">1. The socket API</h2>
+<p>The Berkeley socket API (1983) is the standard interface between applications and the transport layer in
+every major operating system; Python's <code>socket</code> module wraps it directly.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>TCP server</th><th>TCP client</th></tr></thead>
+<tbody>
+<tr><td><code>socket()</code> → <code>bind(addr)</code> → <code>listen()</code> → <code>accept()</code> → <code>recv()</code>/<code>send()</code> → <code>close()</code></td><td><code>socket()</code> → <code>connect(addr)</code> → <code>send()</code>/<code>recv()</code> → <code>close()</code></td></tr>
+</tbody></table></div>
+<p><code>accept()</code> returns a <em>new</em> socket for each client; the listening socket keeps waiting for more
+connections.</p>
+<h2 id="tcp-client-server">2. TCP client–server communication</h2>
+<pre data-lang="python" tabindex="0"><code class="language-python"># echo_server.py — handles each client in its own thread
+import socket
+import threading
+
+def handle(conn: socket.socket, addr) -&gt; None:
+    with conn:
+        while data := conn.recv(1024):          # b"" means the client closed the connection
+            conn.sendall(data.upper())
+
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)   # allow quick restarts
+    srv.bind(("127.0.0.1", 5000))
+    srv.listen()
+    while True:
+        conn, addr = srv.accept()
+        threading.Thread(target=handle, args=(conn, addr), daemon=True).start()</code></pre>
+<pre data-lang="python" tabindex="0"><code class="language-python"># echo_client.py
+import socket
+
+with socket.create_connection(("127.0.0.1", 5000), timeout=5) as s:
+    s.sendall(b"hello network")
+    print(s.recv(1024).decode())     # HELLO NETWORK</code></pre>
+<div class="warning" data-label="TCP is a stream, not messages">
+<p>One <code>send</code> may arrive as several <code>recv</code> results, and two sends may arrive together.
+Real protocols must <strong>frame</strong> messages: end each with a delimiter (<code>\n</code>) or prefix it
+with its length, and loop until the whole message has been read. Use <code>sendall</code>, since
+<code>send</code> may transmit only part of the buffer.</p>
+</div>
+<h2 id="udp-sockets">3. UDP datagram sockets</h2>
+<pre data-lang="python" tabindex="0"><code class="language-python"># udp_server.py
+import socket
+with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+    s.bind(("127.0.0.1", 6000))
+    while True:
+        data, addr = s.recvfrom(2048)       # one datagram, with the sender's address
+        s.sendto(b"pong " + data, addr)
+
+# udp_client.py
+import socket
+with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+    s.settimeout(1.0)                       # datagrams can be lost: never wait forever
+    s.sendto(b"ping 1", ("127.0.0.1", 6000))
+    try:
+        print(s.recvfrom(2048)[0])
+    except socket.timeout:
+        print("lost — retry or give up")</code></pre>
+<h2 id="http-requests">4. HTTP requests with Python</h2>
+<pre data-lang="python" tabindex="0"><code class="language-python">import requests          # pip install requests
+
+r = requests.get("https://api.github.com/repos/python/cpython",
+                 headers={"Accept": "application/vnd.github+json"}, timeout=10)
+r.raise_for_status()     # raises for 4xx/5xx responses
+info = r.json()
+print(info["stargazers_count"], r.headers["content-type"])
+
+r = requests.post("https://httpbin.org/post", json={"name": "Ana"}, timeout=10)
+print(r.status_code, r.json()["json"])</code></pre>
+<p>The standard library offers <code>urllib.request</code> and <code>http.server</code> (a minimal HTTP server:
+<code>python3 -m http.server 8000</code> serves the current directory). Always set timeouts on network calls.</p>
+<h2 id="tools">5. Networking commands and troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Task</th><th>Linux / macOS</th><th>Windows</th></tr></thead>
+<tbody>
+<tr><td>Interface addresses</td><td><code>ip addr</code> (macOS: <code>ifconfig</code>)</td><td><code>ipconfig /all</code></td></tr>
+<tr><td>Reachability and RTT</td><td><code>ping 8.8.8.8</code></td><td><code>ping 8.8.8.8</code></td></tr>
+<tr><td>Path to a host</td><td><code>traceroute example.com</code></td><td><code>tracert example.com</code></td></tr>
+<tr><td>Routing table</td><td><code>ip route</code></td><td><code>route print</code></td></tr>
+<tr><td>Open connections and listening ports</td><td><code>ss -tulpn</code> (older: <code>netstat</code>)</td><td><code>netstat -ano</code></td></tr>
+<tr><td>DNS lookup</td><td><code>dig example.com</code></td><td><code>nslookup example.com</code></td></tr>
+<tr><td>ARP / neighbour cache</td><td><code>ip neigh</code></td><td><code>arp -a</code></td></tr>
+<tr><td>HTTP test</td><td><code>curl -v https://example.com</code></td><td><code>curl -v https://example.com</code></td></tr>
+</tbody></table></div>
+<p>Troubleshoot bottom-up: is the link up and is there an IP address? Can you ping the default gateway?
+An external IP address? Does DNS resolve names? Is the service listening (<code>ss</code>) and allowed by the
+firewall? Changing one thing at a time and writing down each result saves time.</p>
+<h2 id="wireshark">6. Packet analysis with Wireshark</h2>
+<p>Wireshark captures packets from an interface and decodes every layer. Useful techniques:</p>
+<ul>
+<li><strong>Capture filters</strong> (BPF syntax, applied while capturing): <code>port 53</code>,
+<code>host 192.168.1.10</code>.</li>
+<li><strong>Display filters</strong> (applied after capturing): <code>dns</code>, <code>tcp.flags.syn == 1</code>,
+<code>http.request</code>, <code>ip.addr == 10.0.0.5 &amp;&amp; tcp.port == 443</code>.</li>
+<li><em>Follow TCP stream</em> reassembles a conversation; <em>Statistics → Conversations / I/O graphs</em>
+summarise traffic; expert info flags retransmissions and resets.</li>
+<li>For a first exercise, capture while loading a page and identify the DNS query and response, the TCP
+three-way handshake, the TLS ClientHello (with the server name, SNI) and the connection teardown.</li>
+</ul>
+<p><code>tcpdump</code> is the command-line equivalent, convenient on servers:
+<code>sudo tcpdump -i eth0 -w capture.pcap port 443</code>.</p>
+<h2 id="distributed-systems">7. Distributed systems and networked applications</h2>
+<p>A distributed system is a set of computers that cooperate through messages and appear to users as a
+single system. Networks make this hard: messages are delayed or lost, nodes fail independently, and there
+is no global clock.</p>
+<ul>
+<li><strong>Remote procedure calls</strong> (gRPC, JSON-RPC) make a network call look like a local function call.
+The abstraction leaks: calls can time out without the caller knowing whether the operation happened, so
+operations should be idempotent or carry request IDs.</li>
+<li><strong>Message queues</strong> (RabbitMQ, Kafka, cloud queues) decouple producers from consumers in time:
+the producer continues even if the consumer is slow or down, and load spikes are buffered.</li>
+<li><strong>Microservices</strong> split an application into independently deployable services that talk over the
+network; this improves team autonomy and scaling at the cost of operational complexity.</li>
+<li><strong>Load balancing and high availability</strong>: several replicas behind a load balancer with health
+checks; failover when one dies.</li>
+<li><strong>Replication and consistency</strong>: keeping copies of data improves availability and read speed but
+raises the question of what clients see during updates. The <strong>CAP theorem</strong> states that when a
+network partition occurs, a system must choose between consistency and availability. Consensus algorithms
+(Paxos, Raft) let replicas agree despite failures.</li>
+</ul>
+<h2 id="exercises">8. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<p>Extend the echo server into a chat server: every line a client sends is broadcast to all other connected
+clients. Which shared data structure needs protection by a lock, and how do you frame messages?</p>
+<details><summary>Hint</summary>
+<p>Keep a set of client sockets protected by a <code>threading.Lock</code> (or use <code>asyncio</code> and
+avoid threads). Frame messages with newlines: wrap each socket with <code>conn.makefile("r")</code> and read
+with <code>readline()</code>.</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Hall, B. <a href="https://beej.us/guide/bgnet/">Beej's Guide to Network Programming</a>.</li>
+<li>Python documentation: <a href="https://docs.python.org/3/library/socket.html">socket</a>, <a href="https://docs.python.org/3/howto/sockets.html">Socket Programming HOWTO</a>; <a href="https://requests.readthedocs.io/">Requests</a>.</li>
+<li><a href="https://www.wireshark.org/docs/wsug_html_chunked/">Wireshark User's Guide</a>.</li>
+<li>van Steen, M. &amp; Tanenbaum, A. S. <a href="https://www.distributed-systems.net/">Distributed Systems</a>, 4th ed., 2023.</li>
+<li>Kleppmann, M. <em>Designing Data-Intensive Applications</em>. O'Reilly, 2017.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Network_Security.html" rel="prev"><small>← Previous</small><span>Network Security</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#sockets">1. The socket API</a></li><li><a href="#tcp-client-server">2. TCP client–server communication</a></li><li><a href="#udp-sockets">3. UDP datagram sockets</a></li><li><a href="#http-requests">4. HTTP requests with Python</a></li><li><a href="#tools">5. Networking commands and troubleshooting</a></li><li><a href="#wireshark">6. Packet analysis with Wireshark</a></li><li><a href="#distributed-systems">7. Distributed systems and networked applications</a></li><li><a href="#exercises">8. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

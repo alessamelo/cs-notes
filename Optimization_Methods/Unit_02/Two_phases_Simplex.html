@@ -1,120 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Two-Phase Simplex Method</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Artificial variables and finding an initial feasible basis.">
+    <title>Two-Phase Simplex Method · Optimization Methods · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
-
 <body>
-<header>
-<h1>Two-Phase Simplex Method</h1>
-</header>
-<main><a href="..\index.html">← Back to Optimization Methods</a>
-
-
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Optimization Methods</a></li><li aria-current="page">Two-Phase Simplex Method</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Optimization Methods · Unit 2: Linear and Integer Programming</p>
     <h1>Two-Phase Simplex Method</h1>
-
-    <h2>1. Introduction</h2>
-    <p>
+    <p class="lede">Artificial variables and finding an initial feasible basis.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.3</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<h2 id="introduction">1. Introduction</h2>
+<p>
         The Two-Phase Simplex Method is an algorithm used to solve Linear
         Programming problems when an initial basic feasible solution
         cannot be obtained directly using only slack variables.
     </p>
-    <p>
+<p>
         In the standard Simplex Method, constraints with a less-than-or-equal
         sign (&lt;=) can be converted into equations by adding slack variables.
         These variables usually provide an initial basic feasible solution.
     </p>
-    <p>
+<p>
         However, constraints involving greater-than-or-equal signs (&gt;=)
         or equality (=) do not necessarily provide an initial identity
         matrix that can be used as a starting basis.
     </p>
-    <p>
+<p>
         To solve this problem, the Two-Phase Method introduces artificial
         variables. These variables help construct an initial basic feasible
         solution, which is then used to solve the original optimization problem.
     </p>
-
-    <h2>2. Structure of the Two-Phase Method</h2>
-    <p>The algorithm consists of two main stages:</p>
-    <h3>Phase I: Find a Feasible Solution</h3>
-    <p>
+<h2 id="structure-of-the-two-phase-method">2. Structure of the Two-Phase Method</h2>
+<p>The algorithm consists of two main stages:</p>
+<h3 id="phase-i-find-a-feasible-solution">Phase I: Find a Feasible Solution</h3>
+<p>
         An auxiliary objective function is created to minimize the sum
         of artificial variables. The purpose is to eliminate artificial
         variables from the basis and obtain a feasible solution to the
         original constraints.
     </p>
-    <h3>Phase II: Optimize the Original Objective Function</h3>
-    <p>
+<h3 id="phase-ii-optimize-the-original-objective-function">Phase II: Optimize the Original Objective Function</h3>
+<p>
         Once a feasible solution has been obtained, the artificial
         variables are removed from the problem. The original objective
         function is restored, and the Simplex Method continues until
         the optimal solution is reached.
     </p>
-
-    <h2>3. Example Problem</h2>
-    <p>
+<h2 id="example-problem">3. Example Problem</h2>
+<p>
         Consider a company that manufactures two products, represented
         by x1 and x2. The company wants to maximize its profit while
         satisfying the following production restrictions:
     </p>
-    <pre><code>Maximize:
+<pre tabindex="0"><code>Maximize:
 
 Z = 3x1 + 2x2
 
 Subject to:
 
-x1 + x2 >= 4
-x1 + 2x2 <= 6
+x1 + x2 &gt;= 4
+x1 + 2x2 &lt;= 6
 
-x1, x2 >= 0</code></pre>
-
-    <p>
+x1, x2 &gt;= 0</code></pre>
+<p>
         The objective function represents the total profit. The constraints
         define the minimum and maximum production requirements.
     </p>
-
-    <h2>4. Convert the Problem into Standard Form</h2>
-    <p>
+<h2 id="convert-the-problem-into-standard-form">4. Convert the Problem into Standard Form</h2>
+<p>
         Before applying the Two-Phase Method, the inequalities must be
         converted into equations.
     </p>
-    <h3>4.1 First Constraint: Greater Than or Equal To</h3>
-    <pre><code>x1 + x2 >= 4</code></pre>
-    <p>
+<h3 id="first-constraint-greater-than-or-equal-to">4.1 First Constraint: Greater Than or Equal To</h3>
+<pre tabindex="0"><code>x1 + x2 &gt;= 4</code></pre>
+<p>
         For a greater-than-or-equal constraint, we subtract a surplus
         variable. A surplus variable represents the amount by which
         the left-hand side exceeds the minimum requirement.
     </p>
-    <pre><code>x1 + x2 - s1 = 4</code></pre>
-    <p>
+<pre tabindex="0"><code>x1 + x2 - s1 = 4</code></pre>
+<p>
         The variable s1 is called a surplus variable. It must be
         non-negative.
     </p>
-    <p>
+<p>
         However, s1 cannot directly provide an initial basic variable
         because its coefficient is -1, not +1. Therefore, an artificial
         variable will be required.
     </p>
-
-    <h3>4.2 Second Constraint: Less Than or Equal To</h3>
-    <pre><code>x1 + 2x2 <= 6</code></pre>
-    <p>
+<h3 id="second-constraint-less-than-or-equal-to">4.2 Second Constraint: Less Than or Equal To</h3>
+<pre tabindex="0"><code>x1 + 2x2 &lt;= 6</code></pre>
+<p>
         For a less-than-or-equal constraint, we add a slack variable:
     </p>
-    <pre><code>x1 + 2x2 + s2 = 6</code></pre>
-    <p>
+<pre tabindex="0"><code>x1 + 2x2 + s2 = 6</code></pre>
+<p>
         The variable s2 represents unused production capacity.
         Its coefficient is +1, so it can be used as an initial basic
         variable.
     </p>
-
-    <h3>4.3 Standard Form Before Adding Artificial Variables</h3>
-    <pre><code>Maximize:
+<h3 id="standard-form-before-adding-artificial-variables">4.3 Standard Form Before Adding Artificial Variables</h3>
+<pre tabindex="0"><code>Maximize:
 
 Z = 3x1 + 2x2
 
@@ -123,31 +126,30 @@ Subject to:
 x1 + x2 - s1 = 4
 x1 + 2x2 + s2 = 6
 
-x1, x2, s1, s2 >= 0</code></pre>
-
-    <h2>5. Add Artificial Variables</h2>
-    <p>
+x1, x2, s1, s2 &gt;= 0</code></pre>
+<h2 id="add-artificial-variables">5. Add Artificial Variables</h2>
+<p>
         We now examine the constraints to determine whether they provide
         an initial basic feasible solution.
     </p>
-    <p>
+<p>
         The second constraint contains s2 with a coefficient of +1.
         Therefore, s2 can be used as a basic variable.
     </p>
-    <p>
+<p>
         The first constraint contains -s1. This does not provide a
         suitable initial basic column. We introduce an artificial
         variable a1 with a coefficient of +1.
     </p>
-    <pre><code>x1 + x2 - s1 + a1 = 4
+<pre tabindex="0"><code>x1 + x2 - s1 + a1 = 4
 x1 + 2x2 + s2 = 6</code></pre>
-    <p>
+<p>
         The artificial variable is not part of the original production
         problem. It is introduced only to construct an initial basis
         for the Simplex algorithm.
     </p>
-    <h3>5.1 Complete Standard Form</h3>
-    <pre><code>Maximize:
+<h3 id="complete-standard-form">5.1 Complete Standard Form</h3>
+<pre tabindex="0"><code>Maximize:
 
 Z = 3x1 + 2x2
 
@@ -156,80 +158,77 @@ Subject to:
 x1 + x2 - s1 + a1 = 4
 x1 + 2x2 + s2 = 6
 
-x1, x2, s1, s2, a1 >= 0</code></pre>
-
-    <h2>6. Why Do We Introduce Artificial Variables?</h2>
-    <p>
+x1, x2, s1, s2, a1 &gt;= 0</code></pre>
+<h2 id="why-do-we-introduce-artificial-variables">6. Why Do We Introduce Artificial Variables?</h2>
+<p>
         The Simplex Method requires an initial basic feasible solution.
         A convenient initial basis is obtained when the constraint
         matrix contains columns that form an identity matrix.
     </p>
-    <p>
+<p>
         Slack variables from less-than-or-equal constraints can often
         provide these columns. However, surplus variables from
         greater-than-or-equal constraints have negative coefficients,
         and equality constraints do not automatically provide a
         suitable basic variable.
     </p>
-    <p>
+<p>
         Artificial variables solve this initialization problem by
         introducing temporary variables with coefficients of +1.
         They allow us to construct an initial basis and begin the
         Simplex iterations.
     </p>
-    <p>
+<p>
         However, artificial variables must not remain positive in
         the final solution because they do not represent real
         quantities in the original problem.
     </p>
-
-    <h2>7. Phase I: Construct a New Objective Function</h2>
-    <p>
+<h2 id="phase-i-construct-a-new-objective-function">7. Phase I: Construct a New Objective Function</h2>
+<p>
         In Phase I, we temporarily replace the original objective
         function with a new objective function that minimizes the
         sum of all artificial variables.
     </p>
-    <p>In this example, there is only one artificial variable:</p>
-    <pre><code>Minimize:
+<p>In this example, there is only one artificial variable:</p>
+<pre tabindex="0"><code>Minimize:
 
 W = a1</code></pre>
-    <p>
+<p>
         The purpose is to find a feasible solution in which all
         artificial variables are equal to zero.
     </p>
-    <h3>7.1 Why Minimize the Artificial Variables?</h3>
-    <p>
+<h3 id="why-minimize-the-artificial-variables">7.1 Why Minimize the Artificial Variables?</h3>
+<p>
         Artificial variables were introduced only to obtain an initial
         basis. They do not belong to the original problem.
     </p>
-    <p>
+<p>
         If we can reduce all artificial variables to zero, the remaining
         variables satisfy the original constraints without relying on
         artificial quantities.
     </p>
-    <p>
+<p>
         There are two possible outcomes:
     </p>
-    <ul>
-        <li>
+<ul>
+<li>
             If the minimum value of W is zero, a feasible solution
             to the original constraints has been found.
         </li>
-        <li>
+<li>
             If the minimum value of W is greater than zero, the original
             problem is infeasible. At least one artificial variable
             must remain positive in every solution of the auxiliary
             problem.
         </li>
-    </ul>
-
-    <h3>7.2 Convert Minimization into Maximization</h3>
-    <p>
+</ul>
+<h3 id="convert-minimization-into-maximization">7.2 Convert Minimization into Maximization</h3>
+<p>
         The Simplex procedure used in this lecture is formulated for
         maximization problems. Therefore, we multiply the Phase I
         objective function by -1.
     </p>
-    <pre><code>Minimize:
+<pre tabindex="0"><code>Minimize:
 
 W = a1
 
@@ -238,117 +237,114 @@ Equivalent maximization:
 Maximize:
 
 P = -a1</code></pre>
-    <p>
+<p>
         Notice that we are not maximizing the artificial variable itself.
         We are maximizing its negative, which is equivalent to minimizing
         the artificial variable.
     </p>
-    <p>
+<p>
         This allows us to use the same Simplex tableau procedure:
         select the most negative coefficient in the objective row,
         identify the leaving variable using the minimum ratio test,
         and perform the pivot operations.
     </p>
-
-    <h2>8. Initial Basic Feasible Solution for Phase I</h2>
-    <p>
+<h2 id="initial-basic-feasible-solution-for-phase-i">8. Initial Basic Feasible Solution for Phase I</h2>
+<p>
         The constraints are:
     </p>
-    <pre><code>x1 + x2 - s1 + a1 = 4
+<pre tabindex="0"><code>x1 + x2 - s1 + a1 = 4
 x1 + 2x2 + s2 = 6</code></pre>
-    <p>
+<p>
         We initially assign zero to the non-basic variables:
     </p>
-    <pre><code>x1 = 0
+<pre tabindex="0"><code>x1 = 0
 x2 = 0
 s1 = 0</code></pre>
-    <p>
+<p>
         Substituting these values into the constraints:
     </p>
-    <pre><code>a1 = 4
+<pre tabindex="0"><code>a1 = 4
 s2 = 6</code></pre>
-    <p>
+<p>
         Therefore, the initial basis is:
     </p>
-    <pre><code>Basic variables: a1, s2
+<pre tabindex="0"><code>Basic variables: a1, s2
 
 Non-basic variables: x1, x2, s1</code></pre>
-    <p>
+<p>
         The initial basic solution is feasible for the auxiliary
         Phase I problem because all variables are non-negative.
         However, it is not yet a feasible solution of the original
         problem because a1 is positive.
     </p>
-
-    <h2>9. Initial Phase I Simplex Tableau</h2>
-    <p>
+<h2 id="initial-phase-i-simplex-tableau">9. Initial Phase I Simplex Tableau</h2>
+<p>
         We use the variable order x1, x2, s1, s2, a1.
         The objective function is:
     </p>
-    <pre><code>Maximize P = -a1</code></pre>
-    <p>
+<pre tabindex="0"><code>Maximize P = -a1</code></pre>
+<p>
         Using the negative objective-row convention, the initial
         objective row is constructed and then adjusted to eliminate
         the coefficient of the basic artificial variable.
     </p>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Base</th>
-                <th>x1</th>
-                <th>x2</th>
-                <th>s1</th>
-                <th>s2</th>
-                <th>a1</th>
-                <th>LD</th>
-                <th>Ratio</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>a1</td>
-                <td>1</td>
-                <td>1</td>
-                <td>-1</td>
-                <td>0</td>
-                <td>1</td>
-                <td>4</td>
-                <td>4/1 = 4</td>
-            </tr>
-            <tr>
-                <td>s2</td>
-                <td>1</td>
-                <td>2</td>
-                <td>0</td>
-                <td>1</td>
-                <td>0</td>
-                <td>6</td>
-                <td>6/1 = 6</td>
-            </tr>
-            <tr>
-                <td>P</td>
-                <td>-1</td>
-                <td>-1</td>
-                <td>1</td>
-                <td>0</td>
-                <td>0</td>
-                <td>-4</td>
-                <td>—</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <h3>9.1 How Is the Phase I Objective Row Obtained?</h3>
-    <p>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Base</th>
+<th>x1</th>
+<th>x2</th>
+<th>s1</th>
+<th>s2</th>
+<th>a1</th>
+<th>LD</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a1</td>
+<td>1</td>
+<td>1</td>
+<td>-1</td>
+<td>0</td>
+<td>1</td>
+<td>4</td>
+<td>4/1 = 4</td>
+</tr>
+<tr>
+<td>s2</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>6</td>
+<td>6/1 = 6</td>
+</tr>
+<tr>
+<td>P</td>
+<td>-1</td>
+<td>-1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>-4</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="how-is-the-phase-i-objective-row-obtained">9.1 How Is the Phase I Objective Row Obtained?</h3>
+<p>
         Initially, the maximization objective P = -a1 has a coefficient
         of +1 in the negative-objective-row representation for a1.
         However, a1 is already a basic variable.
     </p>
-    <p>
+<p>
         Therefore, its coefficient must be eliminated from the objective
         row by subtracting the first constraint row.
     </p>
-    <pre><code>Initial objective row:
+<pre tabindex="0"><code>Initial objective row:
 [0, 0, 0, 0, 1 | 0]
 
 Subtract row 1:
@@ -356,579 +352,555 @@ Subtract row 1:
 
 New objective row:
 [-1, -1, 1, 0, 0 | -4]</code></pre>
-    <p>
+<p>
         This is the canonical Phase I objective row. It allows us
         to apply the normal entering-variable and leaving-variable rules.
     </p>
-
-    <h2>10. First Phase I Iteration</h2>
-    <h3>10.1 Select the Entering Variable</h3>
-    <p>
+<h2 id="first-phase-i-iteration">10. First Phase I Iteration</h2>
+<h3 id="select-the-entering-variable">10.1 Select the Entering Variable</h3>
+<p>
         Examine the Phase I objective row:
     </p>
-    <pre><code>x1 = -1
+<pre tabindex="0"><code>x1 = -1
 x2 = -1
 s1 = 1</code></pre>
-    <p>
+<p>
         Both x1 and x2 have the most negative coefficient, -1.
         There is a tie. We select x1 as the entering variable.
     </p>
-    <pre><code>Entering variable = x1</code></pre>
-
-    <h3>10.2 Calculate the Ratios</h3>
-    <p>
+<pre tabindex="0"><code>Entering variable = x1</code></pre>
+<h3 id="calculate-the-ratios">10.2 Calculate the Ratios</h3>
+<p>
         Divide the LD by the positive coefficients in the x1 column.
     </p>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Base</th>
-                <th>x1 coefficient</th>
-                <th>LD</th>
-                <th>Calculation</th>
-                <th>Ratio</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>a1</td>
-                <td>1</td>
-                <td>4</td>
-                <td>4/1</td>
-                <td>4</td>
-            </tr>
-            <tr>
-                <td>s2</td>
-                <td>1</td>
-                <td>6</td>
-                <td>6/1</td>
-                <td>6</td>
-            </tr>
-        </tbody>
-    </table>
-    <p>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Base</th>
+<th>x1 coefficient</th>
+<th>LD</th>
+<th>Calculation</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a1</td>
+<td>1</td>
+<td>4</td>
+<td>4/1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>s2</td>
+<td>1</td>
+<td>6</td>
+<td>6/1</td>
+<td>6</td>
+</tr>
+</tbody>
+</table></div>
+<p>
         The smallest non-negative ratio is 4, corresponding to the
         a1 row.
     </p>
-    <pre><code>Leaving variable = a1
+<pre tabindex="0"><code>Leaving variable = a1
 Pivot element = 1</code></pre>
-    <p>
+<p>
         The artificial variable a1 leaves the basis, and x1 enters.
         This is the key objective of Phase I: eliminate the artificial
         variable from the current basis.
     </p>
-
-    <h3>10.3 Perform the Pivot Operations</h3>
-    <p>
+<h3 id="perform-the-pivot-operations">10.3 Perform the Pivot Operations</h3>
+<p>
         The pivot element is already 1, so the pivot row remains unchanged.
     </p>
-    <pre><code>F1 = [1, 1, -1, 0, 1 | 4]</code></pre>
-    <p>
+<pre tabindex="0"><code>F1 = [1, 1, -1, 0, 1 | 4]</code></pre>
+<p>
         Eliminate the x1 coefficient in the second row:
     </p>
-    <pre><code>F2 = F2 - F1
+<pre tabindex="0"><code>F2 = F2 - F1
 
 [1, 2, 0, 1, 0 | 6]
 -
 [1, 1, -1, 0, 1 | 4]
 
 = [0, 1, 1, 1, -1 | 2]</code></pre>
-    <p>
+<p>
         Eliminate the x1 coefficient in the objective row:
     </p>
-    <pre><code>FP = FP + F1
+<pre tabindex="0"><code>FP = FP + F1
 
 [-1, -1, 1, 0, 0 | -4]
 +
 [1, 1, -1, 0, 1 | 4]
 
 = [0, 0, 0, 0, 1 | 0]</code></pre>
-    <p>
+<p>
         The resulting objective row has no negative coefficients.
         The Phase I objective value is zero.
     </p>
-
-    <h2>11. Phase I: New Simplex Tableau</h2>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Base</th>
-                <th>x1</th>
-                <th>x2</th>
-                <th>s1</th>
-                <th>s2</th>
-                <th>a1</th>
-                <th>LD</th>
-                <th>Ratio</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>x1</td>
-                <td>1</td>
-                <td>1</td>
-                <td>-1</td>
-                <td>0</td>
-                <td>1</td>
-                <td>4</td>
-                <td>—</td>
-            </tr>
-            <tr>
-                <td>s2</td>
-                <td>0</td>
-                <td>1</td>
-                <td>1</td>
-                <td>1</td>
-                <td>-1</td>
-                <td>2</td>
-                <td>—</td>
-            </tr>
-            <tr>
-                <td>P</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>1</td>
-                <td>0</td>
-                <td>—</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <h3>11.1 Check the Phase I Objective Value</h3>
-    <p>
+<h2 id="phase-i-new-simplex-tableau">11. Phase I: New Simplex Tableau</h2>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Base</th>
+<th>x1</th>
+<th>x2</th>
+<th>s1</th>
+<th>s2</th>
+<th>a1</th>
+<th>LD</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x1</td>
+<td>1</td>
+<td>1</td>
+<td>-1</td>
+<td>0</td>
+<td>1</td>
+<td>4</td>
+<td>—</td>
+</tr>
+<tr>
+<td>s2</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>-1</td>
+<td>2</td>
+<td>—</td>
+</tr>
+<tr>
+<td>P</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="check-the-phase-i-objective-value">11.1 Check the Phase I Objective Value</h3>
+<p>
         The final value of the Phase I objective is:
     </p>
-    <pre><code>P = 0
+<pre tabindex="0"><code>P = 0
 
 W = -P = 0</code></pre>
-    <p>
+<p>
         Since the minimum sum of artificial variables is zero,
         the original problem has a feasible solution.
     </p>
-    <p>
+<p>
         The current basic solution is:
     </p>
-    <pre><code>x1 = 4
+<pre tabindex="0"><code>x1 = 4
 x2 = 0
 s1 = 0
 s2 = 2
 a1 = 0</code></pre>
-    <p>
+<p>
         The artificial variable has been eliminated from the basis
         and its value is zero. Therefore, Phase I is complete.
     </p>
-
-    <h2>12. Return to the Original Problem: Phase II</h2>
-    <p>
+<h2 id="return-to-the-original-problem-phase-ii">12. Return to the Original Problem: Phase II</h2>
+<p>
         Once a feasible solution has been found, we must return to
         the original optimization problem.
     </p>
-    <p>
+<p>
         This means:
     </p>
-    <ol>
-        <li>Remove the artificial variables from the tableau.</li>
-        <li>Keep the original decision variables and slack or surplus variables.</li>
-        <li>Restore the original objective function.</li>
-        <li>Recalculate the objective row using the current basis.</li>
-        <li>Continue the Simplex iterations until optimality is reached.</li>
-    </ol>
-
-    <h3>12.1 Remove the Artificial Variable</h3>
-    <p>
+<ol>
+<li>Remove the artificial variables from the tableau.</li>
+<li>Keep the original decision variables and slack or surplus variables.</li>
+<li>Restore the original objective function.</li>
+<li>Recalculate the objective row using the current basis.</li>
+<li>Continue the Simplex iterations until optimality is reached.</li>
+</ol>
+<h3 id="remove-the-artificial-variable">12.1 Remove the Artificial Variable</h3>
+<p>
         The artificial variable a1 is no longer necessary. We remove
         its column from the tableau.
     </p>
-    <p>
+<p>
         The remaining constraint equations are:
     </p>
-    <pre><code>x1 + x2 - s1 = 4
+<pre tabindex="0"><code>x1 + x2 - s1 = 4
 x2 + s1 + s2 = 2</code></pre>
-    <p>
+<p>
         The current basis consists of x1 and s2.
     </p>
-
-    <h3>12.2 Restore the Original Objective Function</h3>
-    <p>
+<h3 id="restore-the-original-objective-function">12.2 Restore the Original Objective Function</h3>
+<p>
         The original objective function was:
     </p>
-    <pre><code>Maximize:
+<pre tabindex="0"><code>Maximize:
 
 Z = 3x1 + 2x2</code></pre>
-    <p>
+<p>
         We now use this objective instead of the temporary Phase I
         objective.
     </p>
-    <p>
+<p>
         Using the negative-objective-row convention, the initial
         Phase II objective row is:
     </p>
-    <pre><code>[-3, -2, 0, 0 | 0]</code></pre>
-    <p>
+<pre tabindex="0"><code>[-3, -2, 0, 0 | 0]</code></pre>
+<p>
         However, x1 is currently a basic variable with coefficient
         3 in the original objective. Its coefficient must be
         eliminated from the objective row.
     </p>
-    <p>
+<p>
         We add three times the x1 constraint row to the objective row:
     </p>
-    <pre><code>FZ = FZ + 3F1
+<pre tabindex="0"><code>FZ = FZ + 3F1
 
 [-3, -2, 0, 0 | 0]
 +
 3[1, 1, -1, 0 | 4]
 
 = [0, 1, -3, 0 | 12]</code></pre>
-
-    <h2>13. Initial Phase II Simplex Tableau</h2>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Base</th>
-                <th>x1</th>
-                <th>x2</th>
-                <th>s1</th>
-                <th>s2</th>
-                <th>LD</th>
-                <th>Ratio</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>x1</td>
-                <td>1</td>
-                <td>1</td>
-                <td>-1</td>
-                <td>0</td>
-                <td>4</td>
-                <td>—</td>
-            </tr>
-            <tr>
-                <td>s2</td>
-                <td>0</td>
-                <td>1</td>
-                <td>1</td>
-                <td>1</td>
-                <td>2</td>
-                <td>—</td>
-            </tr>
-            <tr>
-                <td>Z</td>
-                <td>0</td>
-                <td>1</td>
-                <td>-3</td>
-                <td>0</td>
-                <td>12</td>
-                <td>—</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <h3>13.1 Check the Optimality Condition</h3>
-    <p>
+<h2 id="initial-phase-ii-simplex-tableau">13. Initial Phase II Simplex Tableau</h2>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Base</th>
+<th>x1</th>
+<th>x2</th>
+<th>s1</th>
+<th>s2</th>
+<th>LD</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x1</td>
+<td>1</td>
+<td>1</td>
+<td>-1</td>
+<td>0</td>
+<td>4</td>
+<td>—</td>
+</tr>
+<tr>
+<td>s2</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>0</td>
+<td>1</td>
+<td>-3</td>
+<td>0</td>
+<td>12</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="check-the-optimality-condition">13.1 Check the Optimality Condition</h3>
+<p>
         For a maximization problem using the negative-objective-row
         convention, the optimality condition requires that no negative
         coefficients remain in the Z row.
     </p>
-    <p>
+<p>
         The current objective row is:
     </p>
-    <pre><code>x1 = 0
+<pre tabindex="0"><code>x1 = 0
 x2 = 1
 s1 = -3
 s2 = 0</code></pre>
-    <p>
+<p>
         There is still a negative coefficient, -3, under s1.
         Therefore, the solution is not yet optimal.
     </p>
-
-    <h2>14. Phase II: First Iteration</h2>
-    <h3>14.1 Select the Entering Variable</h3>
-    <p>
+<h2 id="phase-ii-first-iteration">14. Phase II: First Iteration</h2>
+<h3 id="select-the-entering-variable-2">14.1 Select the Entering Variable</h3>
+<p>
         The most negative coefficient in the Z row is -3, corresponding
         to s1.
     </p>
-    <pre><code>Entering variable = s1</code></pre>
-
-    <h3>14.2 Apply the Minimum Ratio Test</h3>
-    <p>
+<pre tabindex="0"><code>Entering variable = s1</code></pre>
+<h3 id="apply-the-minimum-ratio-test">14.2 Apply the Minimum Ratio Test</h3>
+<p>
         Examine the s1 column:
     </p>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Base</th>
-                <th>s1 coefficient</th>
-                <th>LD</th>
-                <th>Calculation</th>
-                <th>Ratio</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>x1</td>
-                <td>-1</td>
-                <td>4</td>
-                <td>Not considered</td>
-                <td>—</td>
-            </tr>
-            <tr>
-                <td>s2</td>
-                <td>1</td>
-                <td>2</td>
-                <td>2/1</td>
-                <td>2</td>
-            </tr>
-        </tbody>
-    </table>
-    <p>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Base</th>
+<th>s1 coefficient</th>
+<th>LD</th>
+<th>Calculation</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x1</td>
+<td>-1</td>
+<td>4</td>
+<td>Not considered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>s2</td>
+<td>1</td>
+<td>2</td>
+<td>2/1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>
         The only valid ratio is 2, corresponding to the s2 row.
     </p>
-    <pre><code>Leaving variable = s2
+<pre tabindex="0"><code>Leaving variable = s2
 Pivot element = 1</code></pre>
-
-    <h3>14.3 Perform the Pivot Operation</h3>
-    <p>
+<h3 id="perform-the-pivot-operation">14.3 Perform the Pivot Operation</h3>
+<p>
         The pivot row is the s2 row:
     </p>
-    <pre><code>F2 = [0, 1, 1, 1 | 2]</code></pre>
-    <p>
+<pre tabindex="0"><code>F2 = [0, 1, 1, 1 | 2]</code></pre>
+<p>
         Since the pivot element is 1, the row remains unchanged.
     </p>
-    <p>
+<p>
         Eliminate the coefficient in the x2? No. The entering variable
         is s1, so we eliminate the other coefficients in the s1 column.
     </p>
-    <p><strong>First row:</strong></p>
-    <pre><code>F1 = F1 + F2
+<p><strong>First row:</strong></p>
+<pre tabindex="0"><code>F1 = F1 + F2
 
 [1, 1, -1, 0 | 4]
 +
 [0, 1, 1, 1 | 2]
 
 = [1, 2, 0, 1 | 6]</code></pre>
-    <p><strong>Objective row:</strong></p>
-    <pre><code>FZ = FZ + 3F2
+<p><strong>Objective row:</strong></p>
+<pre tabindex="0"><code>FZ = FZ + 3F2
 
 [0, 1, -3, 0 | 12]
 +
 3[0, 1, 1, 1 | 2]
 
 = [0, 4, 0, 3 | 18]</code></pre>
-
-    <h2>15. Final Phase II Tableau</h2>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Base</th>
-                <th>x1</th>
-                <th>x2</th>
-                <th>s1</th>
-                <th>s2</th>
-                <th>LD</th>
-                <th>Ratio</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>x1</td>
-                <td>1</td>
-                <td>2</td>
-                <td>0</td>
-                <td>1</td>
-                <td>6</td>
-                <td>—</td>
-            </tr>
-            <tr>
-                <td>s1</td>
-                <td>0</td>
-                <td>1</td>
-                <td>1</td>
-                <td>1</td>
-                <td>2</td>
-                <td>—</td>
-            </tr>
-            <tr>
-                <td>Z</td>
-                <td>0</td>
-                <td>4</td>
-                <td>0</td>
-                <td>3</td>
-                <td>18</td>
-                <td>—</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <h3>15.1 Verify Optimality</h3>
-    <p>
+<h2 id="final-phase-ii-tableau">15. Final Phase II Tableau</h2>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Base</th>
+<th>x1</th>
+<th>x2</th>
+<th>s1</th>
+<th>s2</th>
+<th>LD</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x1</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>6</td>
+<td>—</td>
+</tr>
+<tr>
+<td>s1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>0</td>
+<td>4</td>
+<td>0</td>
+<td>3</td>
+<td>18</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="verify-optimality">15.1 Verify Optimality</h3>
+<p>
         All coefficients in the final objective row are non-negative.
         Therefore, the optimality condition has been satisfied.
     </p>
-    <p>
+<p>
         No additional pivot operations are necessary.
     </p>
-
-    <h2>16. Read the Final Solution</h2>
-    <p>
+<h2 id="read-the-final-solution">16. Read the Final Solution</h2>
+<p>
         The basic variables are read from the Base column and their
         corresponding values are taken from LD.
     </p>
-    <pre><code>x1 = 6
+<pre tabindex="0"><code>x1 = 6
 s1 = 2</code></pre>
-    <p>
+<p>
         The non-basic variables are assigned zero:
     </p>
-    <pre><code>x2 = 0
+<pre tabindex="0"><code>x2 = 0
 s2 = 0</code></pre>
-    <p>
+<p>
         Therefore, the optimal decision-variable values are:
     </p>
-    <pre><code>x1 = 6
+<pre tabindex="0"><code>x1 = 6
 x2 = 0</code></pre>
-
-    <h3>16.1 Calculate the Maximum Profit</h3>
-    <p>
+<h3 id="calculate-the-maximum-profit">16.1 Calculate the Maximum Profit</h3>
+<p>
         Substitute the values into the original objective function:
     </p>
-    <pre><code>Z = 3x1 + 2x2
+<pre tabindex="0"><code>Z = 3x1 + 2x2
 
 Z = 3(6) + 2(0)
 
 Z = 18</code></pre>
+<h3 id="verify-the-original-constraints">16.2 Verify the Original Constraints</h3>
+<p><strong>First constraint:</strong></p>
+<pre tabindex="0"><code>x1 + x2 &gt;= 4
 
-    <h3>16.2 Verify the Original Constraints</h3>
-    <p><strong>First constraint:</strong></p>
-    <pre><code>x1 + x2 >= 4
+6 + 0 &gt;= 4
 
-6 + 0 >= 4
-
-6 >= 4</code></pre>
-    <p>
+6 &gt;= 4</code></pre>
+<p>
         The first constraint is satisfied. The surplus variable is:
     </p>
-    <pre><code>s1 = 6 - 4 = 2</code></pre>
+<pre tabindex="0"><code>s1 = 6 - 4 = 2</code></pre>
+<p><strong>Second constraint:</strong></p>
+<pre tabindex="0"><code>x1 + 2x2 &lt;= 6
 
-    <p><strong>Second constraint:</strong></p>
-    <pre><code>x1 + 2x2 <= 6
+6 + 2(0) &lt;= 6
 
-6 + 2(0) <= 6
-
-6 <= 6</code></pre>
-    <p>
+6 &lt;= 6</code></pre>
+<p>
         The second constraint is satisfied. The slack variable is:
     </p>
-    <pre><code>s2 = 0</code></pre>
-
-    <h2>17. Summary of the Two Phases</h2>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Stage</th>
-                <th>Objective</th>
-                <th>Entering Variable</th>
-                <th>Leaving Variable</th>
-                <th>Result</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Phase I</td>
-                <td>Minimize a1, equivalently maximize -a1.</td>
-                <td>x1</td>
-                <td>a1</td>
-                <td>Artificial variable eliminated; feasible solution found.</td>
-            </tr>
-            <tr>
-                <td>Phase II, iteration 1</td>
-                <td>Maximize original Z.</td>
-                <td>s1</td>
-                <td>s2</td>
-                <td>Optimality reached.</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <h2>18. Important Conditions in the Two-Phase Method</h2>
-    <h3>After Phase I</h3>
-    <ul>
-        <li>
+<pre tabindex="0"><code>s2 = 0</code></pre>
+<h2 id="summary-of-the-two-phases">17. Summary of the Two Phases</h2>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Stage</th>
+<th>Objective</th>
+<th>Entering Variable</th>
+<th>Leaving Variable</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phase I</td>
+<td>Minimize a1, equivalently maximize -a1.</td>
+<td>x1</td>
+<td>a1</td>
+<td>Artificial variable eliminated; feasible solution found.</td>
+</tr>
+<tr>
+<td>Phase II, iteration 1</td>
+<td>Maximize original Z.</td>
+<td>s1</td>
+<td>s2</td>
+<td>Optimality reached.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="important-conditions-in-the-two-phase-method">18. Important Conditions in the Two-Phase Method</h2>
+<h3 id="after-phase-i">After Phase I</h3>
+<ul>
+<li>
             If the minimum value of the sum of artificial variables is
             zero, the original problem is feasible.
         </li>
-        <li>
+<li>
             If the minimum value is positive, the original problem is
             infeasible.
         </li>
-        <li>
+<li>
             Artificial variables should be removed from the Phase II
             formulation.
         </li>
-        <li>
+<li>
             If an artificial variable remains basic at value zero,
             special care is needed. It may be possible to pivot it out
             using a non-artificial column. If no such pivot exists,
             a redundant constraint may be present.
         </li>
-    </ul>
-
-    <h3>During Phase II</h3>
-    <ul>
-        <li>Restore the original objective function.</li>
-        <li>Recalculate the objective row using the current basis.</li>
-        <li>Continue selecting entering and leaving variables.</li>
-        <li>Stop when the optimality condition is satisfied.</li>
-    </ul>
-
-    <h2>19. Difference Between Slack, Surplus, and Artificial Variables</h2>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Variable</th>
-                <th>Constraint Type</th>
-                <th>Operation</th>
-                <th>Purpose</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Slack</td>
-                <td>&lt;=</td>
-                <td>Add the variable.</td>
-                <td>Represents unused resources and can provide an initial basic variable.</td>
-            </tr>
-            <tr>
-                <td>Surplus</td>
-                <td>&gt;=</td>
-                <td>Subtract the variable.</td>
-                <td>Represents the excess over a minimum requirement.</td>
-            </tr>
-            <tr>
-                <td>Artificial</td>
-                <td>Usually &gt;= or =</td>
-                <td>Add the variable.</td>
-                <td>Creates a temporary initial basic variable for Phase I.</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <h2>20. Final Result</h2>
-    <p>
+</ul>
+<h3 id="during-phase-ii">During Phase II</h3>
+<ul>
+<li>Restore the original objective function.</li>
+<li>Recalculate the objective row using the current basis.</li>
+<li>Continue selecting entering and leaving variables.</li>
+<li>Stop when the optimality condition is satisfied.</li>
+</ul>
+<h2 id="difference-between-slack-surplus-and-artificial-variables">19. Difference Between Slack, Surplus, and Artificial Variables</h2>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Variable</th>
+<th>Constraint Type</th>
+<th>Operation</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Slack</td>
+<td>&lt;=</td>
+<td>Add the variable.</td>
+<td>Represents unused resources and can provide an initial basic variable.</td>
+</tr>
+<tr>
+<td>Surplus</td>
+<td>&gt;=</td>
+<td>Subtract the variable.</td>
+<td>Represents the excess over a minimum requirement.</td>
+</tr>
+<tr>
+<td>Artificial</td>
+<td>Usually &gt;= or =</td>
+<td>Add the variable.</td>
+<td>Creates a temporary initial basic variable for Phase I.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="final-result">20. Final Result</h2>
+<p>
         The Two-Phase Simplex Method first solves an auxiliary
         optimization problem to obtain a feasible solution to the
         original constraints. It then restores the original objective
         function and continues optimization.
     </p>
-    <p>For the exercise:</p>
-    <pre><code>Original problem:
+<p>For the exercise:</p>
+<pre tabindex="0"><code>Original problem:
 
 Maximize Z = 3x1 + 2x2
 
 Subject to:
-x1 + x2 >= 4
-x1 + 2x2 <= 6
+x1 + x2 &gt;= 4
+x1 + 2x2 &lt;= 6
 
 Optimal solution:
 
@@ -936,10 +908,19 @@ x1 = 6
 x2 = 0
 
 Maximum Z = 18</code></pre>
-    <p>
+<p>
         Phase I successfully eliminated the artificial variable,
         obtaining a feasible solution. Phase II then optimized the
         original objective function and produced a maximum value of 18.
     </p>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Simplex.html" rel="prev"><small>← Previous</small><span>The Simplex Method</span></a><a class="next" href="Big_M.html" rel="next"><small>Next →</small><span>Big M Method</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction">1. Introduction</a></li><li><a href="#structure-of-the-two-phase-method">2. Structure of the Two-Phase Method</a></li><li><a href="#example-problem">3. Example Problem</a></li><li><a href="#convert-the-problem-into-standard-form">4. Convert the Problem into Standard Form</a></li><li><a href="#add-artificial-variables">5. Add Artificial Variables</a></li><li><a href="#why-do-we-introduce-artificial-variables">6. Why Do We Introduce Artificial Variables?</a></li><li><a href="#phase-i-construct-a-new-objective-function">7. Phase I: Construct a New Objective Function</a></li><li><a href="#initial-basic-feasible-solution-for-phase-i">8. Initial Basic Feasible Solution for Phase I</a></li><li><a href="#initial-phase-i-simplex-tableau">9. Initial Phase I Simplex Tableau</a></li><li><a href="#first-phase-i-iteration">10. First Phase I Iteration</a></li><li><a href="#phase-i-new-simplex-tableau">11. Phase I: New Simplex Tableau</a></li><li><a href="#return-to-the-original-problem-phase-ii">12. Return to the Original Problem: Phase II</a></li><li><a href="#initial-phase-ii-simplex-tableau">13. Initial Phase II Simplex Tableau</a></li><li><a href="#phase-ii-first-iteration">14. Phase II: First Iteration</a></li><li><a href="#final-phase-ii-tableau">15. Final Phase II Tableau</a></li><li><a href="#read-the-final-solution">16. Read the Final Solution</a></li><li><a href="#summary-of-the-two-phases">17. Summary of the Two Phases</a></li><li><a href="#important-conditions-in-the-two-phase-method">18. Important Conditions in the Two-Phase Method</a></li><li><a href="#difference-between-slack-surplus-and-artificial-variables">19. Difference Between Slack, Surplus, and Artificial Variables</a></li><li><a href="#final-result">20. Final Result</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

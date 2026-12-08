@@ -1,199 +1,166 @@
 <!DOCTYPE html>
 <html lang="en">
-    <link rel="stylesheet" href="../../style.css">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Retrieval-augmented generation and agent workflows.">
+    <title>RAG, LangGraph and n8n · Intelligent Agents · CS Notes</title>
     <link rel="icon" type="image/png" href="../../assets/icon.png">
-    <title>RAG, LangGraph and n8n</title>
-    <style>
-        .key-point {
-            font-weight: bold;
-        }
-        .definition {
-            background: #f0f0f0;
-            padding: 15px;
-            border-left: 4px solid #555;
-            margin: 15px 0;
-        }
-
-        .formula {
-            background: #f0f0f0;
-            padding: 15px;
-            margin: 15px 0;
-            text-align: center;
-            border-radius: 6px;
-            font-family: "Times New Roman", serif;
-            font-size: 1.15em;
-        }
-
-        code {
-            font-family: Consolas, monospace;
-        }
-
-        .important {
-            font-weight: bold;
-        }
-    </style>
-    <script>
-        MathJax = {
-            tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']]
-            }
-        };
-    </script>
-    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)'], ['$', '$']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
-    <header>
-        <h1>RAG, LangGraph and n8n</h1>
-    </header>
-    <main>
-        <section>
-        <p> <a href="../index.html"> ← Back to Intelligent Agents</a></p>
-        </section>
-
-    <h1> RAG</h1>
-    <h2>1.1 What is RAG?</h2>
-    <p>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Intelligent Agents</a></li><li aria-current="page">RAG, LangGraph and n8n</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Intelligent Agents · Unit 4: Large Language Models as Agents</p>
+    <h1>RAG, LangGraph and n8n</h1>
+    <p class="lede">Retrieval-augmented generation and agent workflows.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 4.5</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="dollar">
+<section>
+</section>
+<h2 id="what-is-rag">1.1 What is RAG?</h2>
+<p>
         Retrieval-Augmented Generation (RAG) is a technique that enables
         Large Language Models (LLMs) to retrieve and incorporate external
         information when generating responses.
     </p>
-    <p>
+<p>
         An LLM has limitations regarding the information available in its
         parameters. For example, it may not know about recent events,
         private documents, or information specific to an organization.
     </p>
-    <p>
+<p>
         One possible solution would be to include all the necessary information
         directly in the prompt. However, this is not feasible in many cases:
     </p>
-    <ul>
-        <li>Documents can be very large.</li>
-        <li>There may be more information than can fit in the model's context window.</li>
-        <li>Sending entire documents repeatedly increases computational costs.</li>
-        <li>Most documents contain information that is irrelevant to a particular question.</li>
-    </ul>
-    <p>
+<ul>
+<li>Documents can be very large.</li>
+<li>There may be more information than can fit in the model's context window.</li>
+<li>Sending entire documents repeatedly increases computational costs.</li>
+<li>Most documents contain information that is irrelevant to a particular question.</li>
+</ul>
+<p>
         RAG addresses this problem by retrieving only the information relevant
         to the user's question and providing it to the LLM as additional context.
     </p>
-
-    <h2>1.2 How does RAG work?</h2>
-    <p>
+<h2 id="how-does-rag-work">1.2 How does RAG work?</h2>
+<p>
         A typical RAG architecture consists of two main stages:
     </p>
-
-    <h3>A. Indexing (preparing the knowledge source)</h3>
-    <ol>
-        <li><strong>Document collection:</strong> Obtain information from PDFs, text files, databases, websites, or other sources.</li>
-        <li><strong>Document processing:</strong> Extract and clean the text.</li>
-        <li><strong>Chunking:</strong> Divide large documents into smaller pieces called chunks.</li>
-        <li><strong>Embedding generation:</strong> Convert each chunk into a numerical vector using an embedding model.</li>
-        <li><strong>Vector storage:</strong> Store the vectors and their associated text and metadata in a vector database.</li>
-    </ol>
-
-    <h3>B. Retrieval and generation</h3>
-    <ol>
-        <li><strong>User query:</strong> The user submits a question.</li>
-        <li><strong>Query embedding:</strong> The question is converted into a vector using an embedding model.</li>
-        <li><strong>Similarity search:</strong> The vector database searches for chunks that are semantically similar to the query.</li>
-        <li><strong>Ranking:</strong> Retrieved documents or chunks can be ranked according to their relevance.</li>
-        <li><strong>Context construction:</strong> The most relevant information is added to the prompt.</li>
-        <li><strong>Generation:</strong> The LLM uses the question and retrieved context to generate an answer.</li>
-    </ol>
-
-    <h2>1.3 Vector Databases</h2>
-    <p>
+<h3 id="a-indexing-preparing-the-knowledge-source">A. Indexing (preparing the knowledge source)</h3>
+<ol>
+<li><strong>Document collection:</strong> Obtain information from PDFs, text files, databases, websites, or other sources.</li>
+<li><strong>Document processing:</strong> Extract and clean the text.</li>
+<li><strong>Chunking:</strong> Divide large documents into smaller pieces called chunks.</li>
+<li><strong>Embedding generation:</strong> Convert each chunk into a numerical vector using an embedding model.</li>
+<li><strong>Vector storage:</strong> Store the vectors and their associated text and metadata in a vector database.</li>
+</ol>
+<h3 id="b-retrieval-and-generation">B. Retrieval and generation</h3>
+<ol>
+<li><strong>User query:</strong> The user submits a question.</li>
+<li><strong>Query embedding:</strong> The question is converted into a vector using an embedding model.</li>
+<li><strong>Similarity search:</strong> The vector database searches for chunks that are semantically similar to the query.</li>
+<li><strong>Ranking:</strong> Retrieved documents or chunks can be ranked according to their relevance.</li>
+<li><strong>Context construction:</strong> The most relevant information is added to the prompt.</li>
+<li><strong>Generation:</strong> The LLM uses the question and retrieved context to generate an answer.</li>
+</ol>
+<h2 id="vector-databases">1.3 Vector Databases</h2>
+<p>
         A vector database stores and retrieves numerical representations
         of information called embeddings.
     </p>
-    <p>
+<p>
         An embedding represents semantic characteristics of a piece of
         information. Texts with similar meanings tend to have vectors that
         are close to each other in the embedding space.
     </p>
-    <p>
+<p>
         This allows a system to retrieve relevant information even when the
         user's question does not contain exactly the same words as the source
         document.
     </p>
-
-    <h3>Why use a vector database?</h3>
-    <p>
+<h3 id="why-use-a-vector-database">Why use a vector database?</h3>
+<p>
         A system cannot always provide an entire collection of documents
         directly to an LLM. Instead, it can use a vector database to identify
         the most relevant information for a particular query.
     </p>
-    <p>
+<p>
         The vector database helps retrieve relevant chunks rather than
         requiring the model to process every document.
     </p>
-
-    <h3>Example</h3>
-    <p>
+<h3 id="example">Example</h3>
+<p>
         Suppose an organization has 100 PDF documents containing information
         about its policies.
     </p>
-    <p>
+<p>
         A user asks: "How many vacation days can an employee request?"
     </p>
-    <p>
+<p>
         Instead of sending all 100 documents to the LLM:
     </p>
-    <ol>
-        <li>The query is converted into an embedding.</li>
-        <li>The vector database searches the knowledge source.</li>
-        <li>The system retrieves chunks related to vacation policies.</li>
-        <li>The relevant chunks are ranked and selected.</li>
-        <li>The LLM receives the question and the selected information.</li>
-        <li>The LLM generates an answer based on the retrieved context.</li>
-    </ol>
-
-    <h2>1.4 Main RAG Components</h2>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Component</th>
-                <th>Function</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>User Query</td>
-                <td>The question or request submitted by the user.</td>
-            </tr>
-            <tr>
-                <td>Knowledge Source</td>
-                <td>The collection of documents or information used by the system.</td>
-            </tr>
-            <tr>
-                <td>Embedding Model</td>
-                <td>Converts text into numerical vectors.</td>
-            </tr>
-            <tr>
-                <td>Vector Database</td>
-                <td>Stores embeddings and supports similarity-based retrieval.</td>
-            </tr>
-            <tr>
-                <td>Retriever</td>
-                <td>Finds potentially relevant document chunks.</td>
-            </tr>
-            <tr>
-                <td>Ranking / Reranking</td>
-                <td>Orders retrieved information by relevance.</td>
-            </tr>
-            <tr>
-                <td>LLM</td>
-                <td>Generates the final response using the question and retrieved context.</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <h2>1.5 RAG Architecture</h2>
-    <pre><code>                 INDEXING PHASE
+<ol>
+<li>The query is converted into an embedding.</li>
+<li>The vector database searches the knowledge source.</li>
+<li>The system retrieves chunks related to vacation policies.</li>
+<li>The relevant chunks are ranked and selected.</li>
+<li>The LLM receives the question and the selected information.</li>
+<li>The LLM generates an answer based on the retrieved context.</li>
+</ol>
+<h2 id="main-rag-components">1.4 Main RAG Components</h2>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Component</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User Query</td>
+<td>The question or request submitted by the user.</td>
+</tr>
+<tr>
+<td>Knowledge Source</td>
+<td>The collection of documents or information used by the system.</td>
+</tr>
+<tr>
+<td>Embedding Model</td>
+<td>Converts text into numerical vectors.</td>
+</tr>
+<tr>
+<td>Vector Database</td>
+<td>Stores embeddings and supports similarity-based retrieval.</td>
+</tr>
+<tr>
+<td>Retriever</td>
+<td>Finds potentially relevant document chunks.</td>
+</tr>
+<tr>
+<td>Ranking / Reranking</td>
+<td>Orders retrieved information by relevance.</td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>Generates the final response using the question and retrieved context.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="rag-architecture">1.5 RAG Architecture</h2>
+<pre tabindex="0"><code>                 INDEXING PHASE
                        |
               Knowledge Sources
               (PDFs, Documents)
@@ -225,55 +192,49 @@
                       LLM
                        |
                 Generated Answer</code></pre>
-
-    <h2>1.6 Important Considerations</h2>
-    <ul>
-        <li>RAG does not modify or retrain the LLM's parameters.</li>
-        <li>New information can be incorporated by updating the knowledge source and its index.</li>
-        <li>Chunk size and overlap influence retrieval quality.</li>
-        <li>Embedding quality affects semantic search.</li>
-        <li>Retrieving irrelevant chunks can lead to incorrect or unsupported answers.</li>
-        <li>RAG can provide source references, but retrieval alone does not guarantee that the generated answer is correct.</li>
-    </ul>
-
-    <h1>2. LangGraph</h1>
-
-    <h2>2.1 What is LangGraph?</h2>
-    <p>
+<h2 id="important-considerations">1.6 Important Considerations</h2>
+<ul>
+<li>RAG does not modify or retrain the LLM's parameters.</li>
+<li>New information can be incorporated by updating the knowledge source and its index.</li>
+<li>Chunk size and overlap influence retrieval quality.</li>
+<li>Embedding quality affects semantic search.</li>
+<li>Retrieving irrelevant chunks can lead to incorrect or unsupported answers.</li>
+<li>RAG can provide source references, but retrieval alone does not guarantee that the generated answer is correct.</li>
+</ul>
+<h2 id="langgraph">2. LangGraph</h2>
+<h2 id="what-is-langgraph">2.1 What is LangGraph?</h2>
+<p>
         LangGraph is a framework designed to simplify the creation,
         visualization, and management of complex workflows in AI-powered
         applications.
     </p>
-    <p>
+<p>
         It uses graph-based structures to organize and execute workflows.
         These graphs consist of nodes and edges that define how information
         and control move through an application.
     </p>
-
-    <h2>2.2 Graph-Based Workflow</h2>
-    <p>
+<h2 id="graph-based-workflow">2.2 Graph-Based Workflow</h2>
+<p>
         LangGraph represents an application as a graph:
     </p>
-    <ul>
-        <li><strong>Nodes:</strong> Individual tasks or operations performed by the system.</li>
-        <li><strong>Edges:</strong> Connections that define the possible transitions between nodes.</li>
-        <li><strong>State:</strong> Shared information that is updated and passed throughout the workflow.</li>
-        <li><strong>Conditional edges:</strong> Connections that determine the next node based on a condition or decision.</li>
-    </ul>
-
-    <h2>2.3 How does LangGraph work?</h2>
-    <p>
+<ul>
+<li><strong>Nodes:</strong> Individual tasks or operations performed by the system.</li>
+<li><strong>Edges:</strong> Connections that define the possible transitions between nodes.</li>
+<li><strong>State:</strong> Shared information that is updated and passed throughout the workflow.</li>
+<li><strong>Conditional edges:</strong> Connections that determine the next node based on a condition or decision.</li>
+</ul>
+<h2 id="how-does-langgraph-work">2.3 How does LangGraph work?</h2>
+<p>
         A workflow begins with an initial state. Each node performs a task
         and can update that state. The graph then determines which node
         should execute next.
     </p>
-    <p>
+<p>
         Unlike a simple linear pipeline, LangGraph supports conditional
         execution, loops, and more complex control flows.
     </p>
-
-    <h3>Example: AI Question Answering System</h3>
-    <pre><code>             User Question
+<h3 id="example-ai-question-answering-system">Example: AI Question Answering System</h3>
+<pre tabindex="0"><code>             User Question
                    |
                    v
               Input Node
@@ -297,72 +258,66 @@
              |            |
              v            |
            Output &lt;------+</code></pre>
-
-    <h2>2.4 Why use LangGraph?</h2>
-    <ul>
-        <li>Organizes complex AI workflows into separate components.</li>
-        <li>Supports conditional execution and decision-making.</li>
-        <li>Allows loops and repeated processing.</li>
-        <li>Maintains shared state across different nodes.</li>
-        <li>Supports multi-agent architectures.</li>
-        <li>Provides mechanisms for persistence and human intervention.</li>
-    </ul>
-
-    <h2>2.5 LangGraph vs. RAG</h2>
-    <p>
+<h2 id="why-use-langgraph">2.4 Why use LangGraph?</h2>
+<ul>
+<li>Organizes complex AI workflows into separate components.</li>
+<li>Supports conditional execution and decision-making.</li>
+<li>Allows loops and repeated processing.</li>
+<li>Maintains shared state across different nodes.</li>
+<li>Supports multi-agent architectures.</li>
+<li>Provides mechanisms for persistence and human intervention.</li>
+</ul>
+<h2 id="langgraph-vs-rag">2.5 LangGraph vs. RAG</h2>
+<p>
         RAG and LangGraph solve different problems and can be used together.
     </p>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>RAG</th>
-                <th>LangGraph</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Retrieves external knowledge for an LLM.</td>
-                <td>Structures and controls workflow execution.</td>
-            </tr>
-            <tr>
-                <td>Uses retrieval systems and often vector databases.</td>
-                <td>Uses nodes, edges, and shared state.</td>
-            </tr>
-            <tr>
-                <td>Focuses on finding relevant information.</td>
-                <td>Focuses on coordinating tasks and decisions.</td>
-            </tr>
-            <tr>
-                <td>Can operate independently of LangGraph.</td>
-                <td>Can orchestrate RAG as one part of a larger workflow.</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <h1>3. n8n</h1>
-
-    <h2>3.1 What is n8n?</h2>
-    <p>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>RAG</th>
+<th>LangGraph</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Retrieves external knowledge for an LLM.</td>
+<td>Structures and controls workflow execution.</td>
+</tr>
+<tr>
+<td>Uses retrieval systems and often vector databases.</td>
+<td>Uses nodes, edges, and shared state.</td>
+</tr>
+<tr>
+<td>Focuses on finding relevant information.</td>
+<td>Focuses on coordinating tasks and decisions.</td>
+</tr>
+<tr>
+<td>Can operate independently of LangGraph.</td>
+<td>Can orchestrate RAG as one part of a larger workflow.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="n8n">3. n8n</h2>
+<h2 id="what-is-n8n">3.1 What is n8n?</h2>
+<p>
         n8n is a workflow automation platform that allows users to connect
         applications, services, APIs, and data sources through visual
         workflows.
     </p>
-    <p>
+<p>
         It can automate repetitive processes and integrate different
         systems without requiring every interaction to be implemented
         manually.
     </p>
-
-    <h2>3.2 Nodes and Connections</h2>
-    <ul>
-        <li><strong>Node:</strong> An individual task or operation in a workflow.</li>
-        <li><strong>Connection:</strong> Defines how data moves between nodes.</li>
-        <li><strong>Trigger:</strong> Starts a workflow based on an event, schedule, or incoming request.</li>
-        <li><strong>Action:</strong> Performs an operation, such as sending an email or calling an API.</li>
-    </ul>
-
-    <h3>Example: Automated Email Workflow</h3>
-    <pre><code>        New Form Submission
+<h2 id="nodes-and-connections">3.2 Nodes and Connections</h2>
+<ul>
+<li><strong>Node:</strong> An individual task or operation in a workflow.</li>
+<li><strong>Connection:</strong> Defines how data moves between nodes.</li>
+<li><strong>Trigger:</strong> Starts a workflow based on an event, schedule, or incoming request.</li>
+<li><strong>Action:</strong> Performs an operation, such as sending an email or calling an API.</li>
+</ul>
+<h3 id="example-automated-email-workflow">Example: Automated Email Workflow</h3>
+<pre tabindex="0"><code>        New Form Submission
                   |
                   v
              Read Data
@@ -375,64 +330,69 @@
                   |
                   v
              Save Record</code></pre>
-
-    <h2>3.3 n8n and AI Applications</h2>
-    <p>
+<h2 id="n8n-and-ai-applications">3.3 n8n and AI Applications</h2>
+<p>
         n8n can integrate AI models, APIs, databases, and external services
         into automated workflows.
     </p>
-    <p>
+<p>
         For example, an automation could receive a question, retrieve
         information from a knowledge source, send the context to an LLM,
         and deliver the generated answer through an application.
     </p>
-
-    <h1>4. Comparison: RAG, LangGraph, and n8n</h1>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Technology</th>
-                <th>Main Purpose</th>
-                <th>Core Concept</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>RAG</td>
-                <td>Provide external information to an LLM.</td>
-                <td>Retrieval and generation.</td>
-            </tr>
-            <tr>
-                <td>LangGraph</td>
-                <td>Manage complex AI workflows.</td>
-                <td>Graph-based orchestration.</td>
-            </tr>
-            <tr>
-                <td>n8n</td>
-                <td>Automate processes and integrate applications.</td>
-                <td>Visual workflow automation.</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <h2>5. How They Can Work Together</h2>
-    <p>
+<h2 id="comparison-rag-langgraph-and-n8n">4. Comparison: RAG, LangGraph, and n8n</h2>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Technology</th>
+<th>Main Purpose</th>
+<th>Core Concept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAG</td>
+<td>Provide external information to an LLM.</td>
+<td>Retrieval and generation.</td>
+</tr>
+<tr>
+<td>LangGraph</td>
+<td>Manage complex AI workflows.</td>
+<td>Graph-based orchestration.</td>
+</tr>
+<tr>
+<td>n8n</td>
+<td>Automate processes and integrate applications.</td>
+<td>Visual workflow automation.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-they-can-work-together">5. How They Can Work Together</h2>
+<p>
         These technologies are not direct alternatives. They can be combined
         in the same application.
     </p>
-    <ul>
-        <li><strong>RAG:</strong> Retrieves the information needed to answer a question.</li>
-        <li><strong>LangGraph:</strong> Coordinates the retrieval, validation, and generation steps.</li>
-        <li><strong>n8n:</strong> Connects the application to external services and automates surrounding processes.</li>
-    </ul>
-
-    <h2>6. Final Summary</h2>
-    <p>
+<ul>
+<li><strong>RAG:</strong> Retrieves the information needed to answer a question.</li>
+<li><strong>LangGraph:</strong> Coordinates the retrieval, validation, and generation steps.</li>
+<li><strong>n8n:</strong> Connects the application to external services and automates surrounding processes.</li>
+</ul>
+<h2 id="final-summary">6. Final Summary</h2>
+<p>
         RAG addresses the problem of providing an LLM with relevant external
         knowledge without including every document in the prompt.
         LangGraph provides a graph-based structure for managing complex
         AI workflows. n8n automates processes and connects different
         applications and services.
     </p>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Implicit_and_Explicit_Reasoning.html" rel="prev"><small>← Previous</small><span>Implicit and Explicit Reasoning in LLMs</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#what-is-rag">1.1 What is RAG?</a></li><li><a href="#how-does-rag-work">1.2 How does RAG work?</a><ol><li><a href="#a-indexing-preparing-the-knowledge-source">A. Indexing (preparing the knowledge source)</a></li><li><a href="#b-retrieval-and-generation">B. Retrieval and generation</a></li></ol></li><li><a href="#vector-databases">1.3 Vector Databases</a><ol><li><a href="#why-use-a-vector-database">Why use a vector database?</a></li><li><a href="#example">Example</a></li></ol></li><li><a href="#main-rag-components">1.4 Main RAG Components</a></li><li><a href="#rag-architecture">1.5 RAG Architecture</a></li><li><a href="#important-considerations">1.6 Important Considerations</a></li><li><a href="#langgraph">2. LangGraph</a></li><li><a href="#what-is-langgraph">2.1 What is LangGraph?</a></li><li><a href="#graph-based-workflow">2.2 Graph-Based Workflow</a></li><li><a href="#how-does-langgraph-work">2.3 How does LangGraph work?</a><ol><li><a href="#example-ai-question-answering-system">Example: AI Question Answering System</a></li></ol></li><li><a href="#why-use-langgraph">2.4 Why use LangGraph?</a></li><li><a href="#langgraph-vs-rag">2.5 LangGraph vs. RAG</a></li><li><a href="#n8n">3. n8n</a></li><li><a href="#what-is-n8n">3.1 What is n8n?</a></li><li><a href="#nodes-and-connections">3.2 Nodes and Connections</a><ol><li><a href="#example-automated-email-workflow">Example: Automated Email Workflow</a></li></ol></li><li><a href="#n8n-and-ai-applications">3.3 n8n and AI Applications</a></li><li><a href="#comparison-rag-langgraph-and-n8n">4. Comparison: RAG, LangGraph, and n8n</a></li><li><a href="#how-they-can-work-together">5. How They Can Work Together</a></li><li><a href="#final-summary">6. Final Summary</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

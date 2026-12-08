@@ -1,529 +1,512 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Linear Programming and Integer Programming</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modelling, standard form, the graphical method and integer variables.">
+    <title>Introduction to Linear Programming · Optimization Methods · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
-
 <body>
-<header>
-<h1>Linear Programming and Integer Programming</h1>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Optimization Methods</a></li><li aria-current="page">Introduction to Linear Programming</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Optimization Methods · Unit 2: Linear and Integer Programming</p>
+    <h1>Introduction to Linear Programming</h1>
+    <p class="lede">Modelling, standard form, the graphical method and integer variables.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.1</span></div>
 </header>
-<main><a href="..\index.html">← Back to Optimization Methods</a>
-
-
-    <h1>Linear Programming and Integer Programming</h1>
-
-    <h2>1. Introduction to Linear Programming</h2>
-    <p>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<h2 id="introduction-to-linear-programming">1. Introduction to Linear Programming</h2>
+<p>
         Linear Programming (LP) is a mathematical optimization technique
         used to find the best possible solution to a problem subject to
         a set of constraints.
     </p>
-    <p>
+<p>
         It is commonly used to maximize or minimize an objective function
         while satisfying limitations involving available resources,
         production capacity, budget, time, or other requirements.
     </p>
-    <p>
+<p>
         Linear Programming is particularly useful when an organization
         must allocate limited resources efficiently to achieve a specific
         objective.
     </p>
-
-    <h3>1.1 Main Components of a Linear Programming Problem</h3>
-    <ul>
-        <li>
-            <strong>Decision Variables:</strong>
+<h3 id="main-components-of-a-linear-programming-problem">1.1 Main Components of a Linear Programming Problem</h3>
+<ul>
+<li>
+<strong>Decision Variables:</strong>
             Variables representing the decisions that must be made.
             For example, the number of products to manufacture.
         </li>
-        <li>
-            <strong>Objective Function:</strong>
+<li>
+<strong>Objective Function:</strong>
             A mathematical expression representing the goal of the
             optimization problem, such as maximizing profit or minimizing cost.
         </li>
-        <li>
-            <strong>Constraints:</strong>
+<li>
+<strong>Constraints:</strong>
             Mathematical restrictions that define which solutions are feasible.
             They can represent resource limitations, capacity, demand, or
             operational requirements.
         </li>
-        <li>
-            <strong>Non-negativity Restrictions:</strong>
+<li>
+<strong>Non-negativity Restrictions:</strong>
             Conditions that prevent decision variables from taking negative
             values when negative quantities are not meaningful.
         </li>
-    </ul>
-
-    <h2>2. Mathematical Formulation</h2>
-    <p>
+</ul>
+<h2 id="mathematical-formulation">2. Mathematical Formulation</h2>
+<p>
         A general Linear Programming problem can be represented as:
     </p>
-
-    <h3>Objective Function</h3>
-    <pre><code>Maximize or Minimize:
+<h3 id="objective-function">Objective Function</h3>
+<pre tabindex="0"><code>Maximize or Minimize:
 
 Z = c1*x1 + c2*x2 + ... + cn*xn</code></pre>
-
-    <p>Subject to a set of constraints:</p>
-    <pre><code>a11*x1 + a12*x2 + ... + a1n*xn <= b1
-a21*x1 + a22*x2 + ... + a2n*xn <= b2
+<p>Subject to a set of constraints:</p>
+<pre tabindex="0"><code>a11*x1 + a12*x2 + ... + a1n*xn &lt;= b1
+a21*x1 + a22*x2 + ... + a2n*xn &lt;= b2
 ...
-am1*x1 + am2*x2 + ... + amn*xn <= bm</code></pre>
-
-    <p>And non-negativity restrictions:</p>
-    <pre><code>x1, x2, ..., xn >= 0</code></pre>
-
-    <p>Where:</p>
-    <ul>
-        <li><strong>xj:</strong> Decision variables.</li>
-        <li><strong>cj:</strong> Contribution of each variable to the objective function.</li>
-        <li><strong>aij:</strong> Coefficients representing resource consumption or other relationships.</li>
-        <li><strong>bi:</strong> Available resources or constraint limits.</li>
-        <li><strong>Z:</strong> Value of the objective function.</li>
-    </ul>
-
-    <h2>3. Real-World Applications of Linear Programming</h2>
-    <p>
+am1*x1 + am2*x2 + ... + amn*xn &lt;= bm</code></pre>
+<p>And non-negativity restrictions:</p>
+<pre tabindex="0"><code>x1, x2, ..., xn &gt;= 0</code></pre>
+<p>Where:</p>
+<ul>
+<li><strong>xj:</strong> Decision variables.</li>
+<li><strong>cj:</strong> Contribution of each variable to the objective function.</li>
+<li><strong>aij:</strong> Coefficients representing resource consumption or other relationships.</li>
+<li><strong>bi:</strong> Available resources or constraint limits.</li>
+<li><strong>Z:</strong> Value of the objective function.</li>
+</ul>
+<h2 id="real-world-applications-of-linear-programming">3. Real-World Applications of Linear Programming</h2>
+<p>
         Linear Programming is widely used in industry, business, logistics,
         engineering, and resource management. It provides a systematic
         mathematical approach to making decisions under constraints.
     </p>
-
-    <h3>3.1 Production Planning</h3>
-    <p>
+<h3 id="production-planning">3.1 Production Planning</h3>
+<p>
         Manufacturing companies must determine how many units of each
         product should be manufactured to maximize profit while respecting
         limitations such as labor hours, raw materials, and machine capacity.
     </p>
-    <p>Example:</p>
-    <ul>
-        <li>A factory produces tables and chairs.</li>
-        <li>Each product requires different quantities of wood and labor.</li>
-        <li>The factory has limited raw materials and working hours.</li>
-        <li>The objective is to maximize total profit.</li>
-    </ul>
-
-    <h3>3.2 Transportation and Logistics</h3>
-    <p>
+<p>Example:</p>
+<ul>
+<li>A factory produces tables and chairs.</li>
+<li>Each product requires different quantities of wood and labor.</li>
+<li>The factory has limited raw materials and working hours.</li>
+<li>The objective is to maximize total profit.</li>
+</ul>
+<h3 id="transportation-and-logistics">3.2 Transportation and Logistics</h3>
+<p>
         Transportation companies need to determine how to distribute
         products from warehouses to customers while minimizing transportation
         costs and satisfying demand.
     </p>
-
-    <h3>3.3 Supply Chain Management</h3>
-    <p>
+<h3 id="supply-chain-management">3.3 Supply Chain Management</h3>
+<p>
         Organizations use optimization to determine purchasing quantities,
         inventory levels, production plans, and distribution strategies.
     </p>
-
-    <h3>3.4 Financial Planning</h3>
-    <p>
+<h3 id="financial-planning">3.4 Financial Planning</h3>
+<p>
         Linear optimization can support portfolio allocation, budget
         distribution, and resource allocation under financial constraints.
         Real financial models may require additional techniques when
         relationships are nonlinear or decisions are discrete.
     </p>
-
-    <h3>3.5 Workforce and Resource Allocation</h3>
-    <p>
+<h3 id="workforce-and-resource-allocation">3.5 Workforce and Resource Allocation</h3>
+<p>
         Organizations can optimize the distribution of available working
         hours, personnel, equipment, or other resources to satisfy
         operational requirements.
     </p>
-
-    <h3>3.6 Energy Management</h3>
-    <p>
+<h3 id="energy-management">3.6 Energy Management</h3>
+<p>
         Energy providers can optimize the allocation of generation resources
         to satisfy electricity demand while minimizing operational costs
         and respecting production constraints.
     </p>
-
-    <h2>4. Classification of Linear Programming and Related Models</h2>
-    <p>
+<h2 id="classification-of-linear-programming-and-related-models">4. Classification of Linear Programming and Related Models</h2>
+<p>
         Optimization models can be classified according to the restrictions
         imposed on their decision variables.
     </p>
-    <p>
+<p>
         In particular, Linear Programming models can be extended by requiring
         some or all decision variables to take integer or binary values.
         These models are known as Integer Linear Programming and
         Mixed-Integer Linear Programming.
     </p>
-
-    <h3>4.1 Continuous Linear Programming (LP)</h3>
-    <p>
+<h3 id="continuous-linear-programming-lp">4.1 Continuous Linear Programming (LP)</h3>
+<p>
         In a standard continuous Linear Programming model, decision variables
         can take any real value within their feasible ranges.
     </p>
-    <p>
+<p>
         Therefore, variables can have fractional values, such as 2.5, 3.75,
         or 10.2, as long as all constraints are satisfied.
     </p>
-    <p>Example:</p>
-    <pre><code>Maximize:
+<p>Example:</p>
+<pre tabindex="0"><code>Maximize:
 Z = 5x1 + 4x2
 
 Subject to:
-2x1 + x2 <= 10
-x1 + 2x2 <= 8
+2x1 + x2 &lt;= 10
+x1 + 2x2 &lt;= 8
 
-x1, x2 >= 0</code></pre>
-    <p>
+x1, x2 &gt;= 0</code></pre>
+<p>
         A possible solution may contain fractional quantities, depending
         on the objective function and constraints.
     </p>
-    <p>
+<p>
         This is appropriate when the decision represents something divisible,
         such as kilograms of raw material, liters of liquid, or hours of work.
     </p>
-
-    <h3>4.2 Integer Linear Programming (ILP)</h3>
-    <p>
+<h3 id="integer-linear-programming-ilp">4.2 Integer Linear Programming (ILP)</h3>
+<p>
         Integer Linear Programming is a type of optimization model in which
         some or all decision variables must take integer values.
     </p>
-    <p>
+<p>
         Unlike continuous Linear Programming, integer variables cannot
         represent fractional quantities.
     </p>
-    <p>Example:</p>
-    <pre><code>Maximize:
+<p>Example:</p>
+<pre tabindex="0"><code>Maximize:
 Z = 5x1 + 4x2
 
 Subject to:
-2x1 + x2 <= 10
-x1 + 2x2 <= 8
+2x1 + x2 &lt;= 10
+x1 + 2x2 &lt;= 8
 
-x1, x2 >= 0
+x1, x2 &gt;= 0
 x1, x2 are integers</code></pre>
-    <p>
+<p>
         If x1 and x2 represent the number of products manufactured,
         fractional solutions would not be operationally meaningful.
     </p>
-    <p>
+<p>
         Integer Programming ensures that the resulting decisions correspond
         to whole quantities.
     </p>
-
-    <h3>4.3 Binary Integer Programming (BIP)</h3>
-    <p>
+<h3 id="binary-integer-programming-bip">4.3 Binary Integer Programming (BIP)</h3>
+<p>
         Binary Integer Programming is a special case of Integer Programming
         in which decision variables can only take two possible values:
         0 or 1.
     </p>
-    <pre><code>xi ∈ {0, 1}</code></pre>
-    <p>
+<pre tabindex="0"><code>xi ∈ {0, 1}</code></pre>
+<p>
         Binary variables are useful for representing yes-or-no decisions,
         selection, assignment, and activation.
     </p>
-    <p>Interpretation:</p>
-    <ul>
-        <li><strong>0:</strong> The decision is not selected or activated.</li>
-        <li><strong>1:</strong> The decision is selected or activated.</li>
-    </ul>
-
-    <p>Example: Selecting projects.</p>
-    <pre><code>Maximize:
+<p>Interpretation:</p>
+<ul>
+<li><strong>0:</strong> The decision is not selected or activated.</li>
+<li><strong>1:</strong> The decision is selected or activated.</li>
+</ul>
+<p>Example: Selecting projects.</p>
+<pre tabindex="0"><code>Maximize:
 Z = 10x1 + 15x2 + 8x3
 
 Subject to:
-5x1 + 7x2 + 4x3 <= 12
+5x1 + 7x2 + 4x3 &lt;= 12
 
 x1, x2, x3 ∈ {0, 1}</code></pre>
-    <p>
+<p>
         Each variable indicates whether a project is selected. The objective
         maximizes the total value of selected projects without exceeding
         the available budget.
     </p>
-
-    <h3>4.4 Mixed-Integer Linear Programming (MILP)</h3>
-    <p>
+<h3 id="mixed-integer-linear-programming-milp">4.4 Mixed-Integer Linear Programming (MILP)</h3>
+<p>
         Mixed-Integer Linear Programming is an optimization model that
         combines continuous and integer decision variables.
     </p>
-    <p>
+<p>
         Some variables can take fractional values, while others must
         be integers. Binary variables can also be included.
     </p>
-    <p>Example:</p>
-    <pre><code>Maximize:
+<p>Example:</p>
+<pre tabindex="0"><code>Maximize:
 Z = 20x1 + 10x2 + 50y
 
 Subject to:
-2x1 + 3x2 + 5y <= 100
-x1 + x2 <= 30
+2x1 + 3x2 + 5y &lt;= 100
+x1 + x2 &lt;= 30
 
-x1, x2 >= 0
+x1, x2 &gt;= 0
 x1, x2 are continuous
 y ∈ {0, 1}</code></pre>
-    <p>
+<p>
         In this example:
     </p>
-    <ul>
-        <li>x1 and x2 represent divisible quantities or continuous resources.</li>
-        <li>y represents a binary decision, such as whether a facility is activated.</li>
-    </ul>
-
-    <h2>5. Comparison of Optimization Models</h2>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Model</th>
-                <th>Variable Restrictions</th>
-                <th>Example</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>LP</td>
-                <td>Continuous real values.</td>
-                <td>3.5 tons of material.</td>
-            </tr>
-            <tr>
-                <td>ILP</td>
-                <td>All decision variables are integers.</td>
-                <td>12 manufactured products.</td>
-            </tr>
-            <tr>
-                <td>BIP</td>
-                <td>All decision variables are binary.</td>
-                <td>Choose or reject a project.</td>
-            </tr>
-            <tr>
-                <td>MILP</td>
-                <td>Combination of continuous and integer variables.</td>
-                <td>Production quantity and facility activation.</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <h2>6. Why Is Integer Programming Important?</h2>
-    <p>
+<ul>
+<li>x1 and x2 represent divisible quantities or continuous resources.</li>
+<li>y represents a binary decision, such as whether a facility is activated.</li>
+</ul>
+<h2 id="comparison-of-optimization-models">5. Comparison of Optimization Models</h2>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Model</th>
+<th>Variable Restrictions</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LP</td>
+<td>Continuous real values.</td>
+<td>3.5 tons of material.</td>
+</tr>
+<tr>
+<td>ILP</td>
+<td>All decision variables are integers.</td>
+<td>12 manufactured products.</td>
+</tr>
+<tr>
+<td>BIP</td>
+<td>All decision variables are binary.</td>
+<td>Choose or reject a project.</td>
+</tr>
+<tr>
+<td>MILP</td>
+<td>Combination of continuous and integer variables.</td>
+<td>Production quantity and facility activation.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="why-is-integer-programming-important">6. Why Is Integer Programming Important?</h2>
+<p>
         Integer Programming is particularly important because many real-world
         decisions cannot be represented by fractional quantities.
         Organizations frequently make discrete decisions involving complete
         objects, selections, assignments, or operational choices.
     </p>
-
-    <h3>6.1 Real Decisions Are Often Discrete</h3>
-    <p>
+<h3 id="real-decisions-are-often-discrete">6.1 Real Decisions Are Often Discrete</h3>
+<p>
         Consider a company that needs to determine how many trucks to use
         to transport products.
     </p>
-    <p>
+<p>
         A continuous optimization model might produce a solution requiring
         4.7 trucks. However, a company cannot operate 0.7 of a truck as an
         independent vehicle.
     </p>
-    <p>
+<p>
         Integer Programming forces the number of trucks to be a whole number,
         making the solution operationally meaningful.
     </p>
-
-    <h3>6.2 Resource Allocation</h3>
-    <p>
+<h3 id="resource-allocation">6.2 Resource Allocation</h3>
+<p>
         Integer Programming is useful when resources must be assigned as
         indivisible units.
     </p>
-    <p>Examples include:</p>
-    <ul>
-        <li>Assigning workers to shifts.</li>
-        <li>Allocating machines to production tasks.</li>
-        <li>Selecting projects under a limited budget.</li>
-        <li>Determining the number of vehicles required.</li>
-        <li>Scheduling classes and assigning rooms.</li>
-    </ul>
-
-    <h3>6.3 Yes-or-No Decisions</h3>
-    <p>
+<p>Examples include:</p>
+<ul>
+<li>Assigning workers to shifts.</li>
+<li>Allocating machines to production tasks.</li>
+<li>Selecting projects under a limited budget.</li>
+<li>Determining the number of vehicles required.</li>
+<li>Scheduling classes and assigning rooms.</li>
+</ul>
+<h3 id="yes-or-no-decisions">6.3 Yes-or-No Decisions</h3>
+<p>
         Binary variables allow mathematical models to represent decisions
         that cannot be expressed using ordinary continuous quantities.
     </p>
-    <p>
+<p>
         For example, a company may need to decide whether to open a new
         warehouse, purchase a machine, or invest in a project.
     </p>
-    <p>
+<p>
         Each decision can be represented by a binary variable:
     </p>
-    <pre><code>xi = 1 if the project is selected
+<pre tabindex="0"><code>xi = 1 if the project is selected
 xi = 0 otherwise</code></pre>
-
-    <h3>6.4 More Realistic Optimization Models</h3>
-    <p>
+<h3 id="more-realistic-optimization-models">6.4 More Realistic Optimization Models</h3>
+<p>
         Integer Programming can represent operational restrictions that
         continuous models cannot express naturally.
     </p>
-    <p>
+<p>
         For example, opening a facility may involve a fixed cost, regardless
         of how much production takes place there.
     </p>
-    <p>
+<p>
         A binary variable can represent whether the facility is open, while
         a continuous variable represents its production quantity.
     </p>
-
-    <h2>7. Practical Example: Facility Location</h2>
-    <p>
+<h2 id="practical-example-facility-location">7. Practical Example: Facility Location</h2>
+<p>
         Consider a company that wants to determine which warehouses should
         be opened to serve its customers.
     </p>
-    <p>
+<p>
         Opening a warehouse involves a fixed cost. Once opened, the warehouse
         can distribute different quantities of products to customers.
     </p>
-
-    <h3>Decision Variables</h3>
-    <ul>
-        <li>yi = 1 if warehouse i is opened; otherwise 0.</li>
-        <li>xij = Quantity shipped from warehouse i to customer j.</li>
-    </ul>
-
-    <h3>Objective</h3>
-    <p>
+<h3 id="decision-variables">Decision Variables</h3>
+<ul>
+<li>yi = 1 if warehouse i is opened; otherwise 0.</li>
+<li>xij = Quantity shipped from warehouse i to customer j.</li>
+</ul>
+<h3 id="objective">Objective</h3>
+<p>
         Minimize the total fixed opening costs and transportation costs:
     </p>
-    <pre><code>Minimize:
+<pre tabindex="0"><code>Minimize:
 
 Z = Σi Fi * yi + Σi Σj Cij * xij</code></pre>
-
-    <p>Where:</p>
-    <ul>
-        <li>Fi represents the fixed cost of opening warehouse i.</li>
-        <li>Cij represents the transportation cost from warehouse i to customer j.</li>
-        <li>yi represents the warehouse activation decision.</li>
-        <li>xij represents the quantity transported.</li>
-    </ul>
-
-    <h3>Constraints</h3>
-    <p>Customer demand must be satisfied:</p>
-    <pre><code>Σi xij >= Dj</code></pre>
-    <p>Warehouse capacity must not be exceeded:</p>
-    <pre><code>Σj xij <= Ki * yi</code></pre>
-    <p>Variable restrictions:</p>
-    <pre><code>xij >= 0
+<p>Where:</p>
+<ul>
+<li>Fi represents the fixed cost of opening warehouse i.</li>
+<li>Cij represents the transportation cost from warehouse i to customer j.</li>
+<li>yi represents the warehouse activation decision.</li>
+<li>xij represents the quantity transported.</li>
+</ul>
+<h3 id="constraints">Constraints</h3>
+<p>Customer demand must be satisfied:</p>
+<pre tabindex="0"><code>Σi xij &gt;= Dj</code></pre>
+<p>Warehouse capacity must not be exceeded:</p>
+<pre tabindex="0"><code>Σj xij &lt;= Ki * yi</code></pre>
+<p>Variable restrictions:</p>
+<pre tabindex="0"><code>xij &gt;= 0
 yi ∈ {0, 1}</code></pre>
-
-    <p>
+<p>
         The capacity constraint ensures that a warehouse cannot distribute
         products unless it is opened. If yi = 0, the maximum quantity shipped
         from that warehouse is zero.
     </p>
-    <p>
+<p>
         This is a Mixed-Integer Linear Programming model because it combines
         continuous shipping quantities with binary warehouse-opening decisions.
     </p>
-
-    <h2>8. Computational Complexity and Challenges</h2>
-    <p>
+<h2 id="computational-complexity-and-challenges">8. Computational Complexity and Challenges</h2>
+<p>
         Although Linear Programming can be solved efficiently using methods
         such as the Simplex algorithm or interior-point methods, Integer
         Programming is generally more computationally challenging.
     </p>
-    <p>
+<p>
         Integer restrictions create a discrete feasible solution space.
         Finding the optimal integer solution may require examining many
         possible combinations.
     </p>
-    <p>
+<p>
         Common methods for solving Integer Programming problems include:
     </p>
-    <ul>
-        <li><strong>Branch and Bound:</strong> Divides the problem into smaller subproblems and uses bounds to eliminate regions that cannot improve the current solution.</li>
-        <li><strong>Branch and Cut:</strong> Combines branching with additional valid inequalities (cuts) to improve the search.</li>
-        <li><strong>Cutting Planes:</strong> Adds constraints that eliminate fractional solutions without removing valid integer solutions.</li>
-        <li><strong>Heuristics:</strong> Finds good feasible solutions without necessarily proving optimality.</li>
-    </ul>
-
-    <h2>9. Relationship Between LP and Integer Programming</h2>
-    <p>
+<ul>
+<li><strong>Branch and Bound:</strong> Divides the problem into smaller subproblems and uses bounds to eliminate regions that cannot improve the current solution.</li>
+<li><strong>Branch and Cut:</strong> Combines branching with additional valid inequalities (cuts) to improve the search.</li>
+<li><strong>Cutting Planes:</strong> Adds constraints that eliminate fractional solutions without removing valid integer solutions.</li>
+<li><strong>Heuristics:</strong> Finds good feasible solutions without necessarily proving optimality.</li>
+</ul>
+<h2 id="relationship-between-lp-and-integer-programming">9. Relationship Between LP and Integer Programming</h2>
+<p>
         Integer Programming can be viewed as a more restricted version of
         Linear Programming.
     </p>
-    <p>
+<p>
         If the integer restrictions are removed from an Integer Programming
         model, the resulting continuous problem is called its LP relaxation.
     </p>
-    <p>
+<p>
         For a maximization problem, the optimal value of the LP relaxation
         provides an upper bound on the optimal integer solution, assuming
         the same objective and constraints.
     </p>
-    <p>
+<p>
         The LP relaxation can therefore help optimization algorithms
         evaluate and eliminate parts of the search space.
     </p>
-
-    <h2>10. Summary</h2>
-    <p>
+<h2 id="summary">10. Summary</h2>
+<p>
         Linear Programming is a fundamental mathematical optimization
         technique used to allocate limited resources and make decisions
         under constraints.
     </p>
-    <p>
+<p>
         Its extensions, including Integer, Binary, and Mixed-Integer
         Programming, allow optimization models to represent discrete
         decisions and more realistic operational requirements.
     </p>
-    <p>
+<p>
         Integer Programming is particularly important because real-world
         decisions frequently involve indivisible objects, selections,
         assignments, and yes-or-no choices. It connects mathematical
         optimization with practical decision-making in industry, logistics,
         engineering, and business.
     </p>
-
-    <h2>11. Key Concepts</h2>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Concept</th>
-                <th>Definition</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Linear Programming</td>
-                <td>Optimizes a linear objective function subject to linear constraints.</td>
-            </tr>
-            <tr>
-                <td>Decision Variables</td>
-                <td>Represent the decisions to be optimized.</td>
-            </tr>
-            <tr>
-                <td>Objective Function</td>
-                <td>Defines the quantity to maximize or minimize.</td>
-            </tr>
-            <tr>
-                <td>Constraints</td>
-                <td>Represent the restrictions of the problem.</td>
-            </tr>
-            <tr>
-                <td>Integer Programming</td>
-                <td>Requires some or all decision variables to be integers.</td>
-            </tr>
-            <tr>
-                <td>Binary Programming</td>
-                <td>Restricts decision variables to 0 or 1.</td>
-            </tr>
-            <tr>
-                <td>Mixed-Integer Programming</td>
-                <td>Combines continuous and integer decision variables.</td>
-            </tr>
-            <tr>
-                <td>LP Relaxation</td>
-                <td>Removes integer restrictions to obtain a continuous optimization problem.</td>
-            </tr>
-            <tr>
-                <td>Branch and Bound</td>
-                <td>Searches for optimal integer solutions by dividing the problem and pruning subproblems.</td>
-            </tr>
-        </tbody>
-    </table>
+<h2 id="key-concepts">11. Key Concepts</h2>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Concept</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear Programming</td>
+<td>Optimizes a linear objective function subject to linear constraints.</td>
+</tr>
+<tr>
+<td>Decision Variables</td>
+<td>Represent the decisions to be optimized.</td>
+</tr>
+<tr>
+<td>Objective Function</td>
+<td>Defines the quantity to maximize or minimize.</td>
+</tr>
+<tr>
+<td>Constraints</td>
+<td>Represent the restrictions of the problem.</td>
+</tr>
+<tr>
+<td>Integer Programming</td>
+<td>Requires some or all decision variables to be integers.</td>
+</tr>
+<tr>
+<td>Binary Programming</td>
+<td>Restricts decision variables to 0 or 1.</td>
+</tr>
+<tr>
+<td>Mixed-Integer Programming</td>
+<td>Combines continuous and integer decision variables.</td>
+</tr>
+<tr>
+<td>LP Relaxation</td>
+<td>Removes integer restrictions to obtain a continuous optimization problem.</td>
+</tr>
+<tr>
+<td>Branch and Bound</td>
+<td>Searches for optimal integer solutions by dividing the problem and pruning subproblems.</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="../Unit_01/Class7.html" rel="prev"><small>← Previous</small><span>Exam Study Guide</span></a><a class="next" href="Simplex.html" rel="next"><small>Next →</small><span>The Simplex Method</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction-to-linear-programming">1. Introduction to Linear Programming</a><ol><li><a href="#main-components-of-a-linear-programming-problem">1.1 Main Components of a Linear Programming Problem</a></li></ol></li><li><a href="#mathematical-formulation">2. Mathematical Formulation</a><ol><li><a href="#objective-function">Objective Function</a></li></ol></li><li><a href="#real-world-applications-of-linear-programming">3. Real-World Applications of Linear Programming</a><ol><li><a href="#production-planning">3.1 Production Planning</a></li><li><a href="#transportation-and-logistics">3.2 Transportation and Logistics</a></li><li><a href="#supply-chain-management">3.3 Supply Chain Management</a></li><li><a href="#financial-planning">3.4 Financial Planning</a></li><li><a href="#workforce-and-resource-allocation">3.5 Workforce and Resource Allocation</a></li><li><a href="#energy-management">3.6 Energy Management</a></li></ol></li><li><a href="#classification-of-linear-programming-and-related-models">4. Classification of Linear Programming and Related Models</a><ol><li><a href="#continuous-linear-programming-lp">4.1 Continuous Linear Programming (LP)</a></li><li><a href="#integer-linear-programming-ilp">4.2 Integer Linear Programming (ILP)</a></li><li><a href="#binary-integer-programming-bip">4.3 Binary Integer Programming (BIP)</a></li><li><a href="#mixed-integer-linear-programming-milp">4.4 Mixed-Integer Linear Programming (MILP)</a></li></ol></li><li><a href="#comparison-of-optimization-models">5. Comparison of Optimization Models</a></li><li><a href="#why-is-integer-programming-important">6. Why Is Integer Programming Important?</a><ol><li><a href="#real-decisions-are-often-discrete">6.1 Real Decisions Are Often Discrete</a></li><li><a href="#resource-allocation">6.2 Resource Allocation</a></li><li><a href="#yes-or-no-decisions">6.3 Yes-or-No Decisions</a></li><li><a href="#more-realistic-optimization-models">6.4 More Realistic Optimization Models</a></li></ol></li><li><a href="#practical-example-facility-location">7. Practical Example: Facility Location</a><ol><li><a href="#decision-variables">Decision Variables</a></li><li><a href="#objective">Objective</a></li><li><a href="#constraints">Constraints</a></li></ol></li><li><a href="#computational-complexity-and-challenges">8. Computational Complexity and Challenges</a></li><li><a href="#relationship-between-lp-and-integer-programming">9. Relationship Between LP and Integer Programming</a></li><li><a href="#summary">10. Summary</a></li><li><a href="#key-concepts">11. Key Concepts</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

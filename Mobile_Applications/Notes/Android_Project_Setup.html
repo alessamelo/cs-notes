@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gradle, version catalogs, the manifest, app components and lifecycles.">
+    <title>Android Studio and Project Structure · Mobile Application Development · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Mobile Application Development</a></li><li aria-current="page">Android Studio and Project Structure</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Mobile Application Development · Unit 2: Android Projects and User Interfaces</p>
+    <h1>Android Studio and Project Structure</h1>
+    <p class="lede">Gradle, version catalogs, the manifest, app components and lifecycles.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 2.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>This note sets up Android Studio, walks through the files of a new project, explains Gradle and
+dependency management, the manifest, how to run on emulators and devices, and the four Android component
+types with their life cycles.</p>
+<h2 id="installation">1. Installing and configuring Android Studio</h2>
+<ul>
+<li>Download Android Studio from <a href="https://developer.android.com/studio">developer.android.com/studio</a>;
+it bundles a JDK, the Android SDK manager and the emulator.</li>
+<li>Recommended hardware: 16 GB RAM, an SSD, and CPU virtualisation enabled in the BIOS/UEFI (needed for a
+fast emulator).</li>
+<li>On first launch, the setup wizard installs the latest SDK platform, build tools and an emulator image.</li>
+<li>Create a project with <em>New Project → Empty Activity</em> (a Compose template), choose a package name
+such as <code>ec.edu.yachaytech.notes</code> and a minimum SDK (API 26 covers the vast majority of active
+devices).</li>
+</ul>
+<h2 id="project-structure">2. Project structure</h2>
+<pre tabindex="0"><code>MyApp/
+├── settings.gradle.kts          # which modules belong to the build, repositories
+├── build.gradle.kts             # project-level plugin declarations
+├── gradle/libs.versions.toml    # version catalog: all dependency versions in one place
+├── gradle.properties
+└── app/
+    ├── build.gradle.kts         # module configuration and dependencies
+    └── src/
+        ├── main/
+        │   ├── AndroidManifest.xml
+        │   ├── java/ec/edu/.../MainActivity.kt   # Kotlin sources (the folder is still called java)
+        │   └── res/             # resources: drawable/, mipmap/ (icons), values/ (strings, colors, themes)
+        ├── test/                # local unit tests (JVM)
+        └── androidTest/         # instrumented tests (run on a device)</code></pre>
+<p>Resources are referenced from code through the generated <code>R</code> class
+(<code>stringResource(R.string.app_name)</code>). Putting text in <code>res/values/strings.xml</code> instead of
+code makes translation possible (<code>values-es/strings.xml</code> for Spanish).</p>
+<h2 id="gradle">3. Gradle, dependencies and version catalogs</h2>
+<p>Gradle compiles the code, merges resources and manifests, resolves dependencies, and packages and signs
+the app. The module build file:</p>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">// app/build.gradle.kts
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+}
+
+android {
+    namespace = "ec.edu.yachaytech.notes"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "ec.edu.yachaytech.notes"   // unique ID on Google Play
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1                             // integer, must increase with every release
+        versionName = "1.0"                         // shown to users
+    }
+    buildFeatures { compose = true }
+}
+
+dependencies {
+    implementation(platform(libs.androidx.compose.bom))   // BOM aligns Compose library versions
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    testImplementation(libs.junit)
+}</code></pre>
+<pre data-lang="toml" tabindex="0"><code class="language-toml"># gradle/libs.versions.toml
+[versions]
+lifecycle = "2.8.7"
+
+[libraries]
+androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }</code></pre>
+<p>Version numbers in these snippets are examples; Android Studio suggests the current ones. After editing
+Gradle files, click <em>Sync Now</em>.</p>
+<h2 id="manifest">4. AndroidManifest.xml</h2>
+<pre data-lang="xml" tabindex="0"><code class="language-xml">&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+
+    &lt;application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.Notes"&gt;
+        &lt;activity
+            android:name=".MainActivity"
+            android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</code></pre>
+<p>The manifest declares the app's components, the permissions it requests, and which component starts from
+the launcher. <code>android:exported</code> states whether other apps may start a component and is mandatory
+when it has an intent filter.</p>
+<h2 id="emulator">5. Emulator and physical devices</h2>
+<ul>
+<li><strong>Emulator</strong>: create virtual devices in the Device Manager with different screen sizes and API
+levels; test at least the minimum and the latest supported versions, a small phone and a tablet or
+foldable.</li>
+<li><strong>Physical device</strong>: enable <em>Developer options</em> (tap <em>Build number</em> seven times),
+turn on USB debugging or wireless debugging, and select the device in Android Studio.</li>
+<li><code>adb</code> (Android Debug Bridge) lists devices (<code>adb devices</code>), installs APKs and opens a
+shell. <strong>Logcat</strong> shows device logs; filter by package or tag.</li>
+</ul>
+<h2 id="app-components">6. Android components</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Component</th><th>Purpose</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><strong>Activity</strong></td><td>An entry point with a user interface. Modern apps often use a single activity hosting Compose screens</td><td><code>MainActivity</code></td></tr>
+<tr><td><strong>Service</strong></td><td>Work without a UI; foreground services show a notification while running</td><td>Music playback</td></tr>
+<tr><td><strong>Broadcast receiver</strong></td><td>Reacts to system-wide or app events</td><td>Battery low, boot completed</td></tr>
+<tr><td><strong>Content provider</strong></td><td>Shares structured data with other apps through a URI interface</td><td>Contacts, MediaStore</td></tr>
+</tbody></table></div>
+<p>Components are started with <strong>intents</strong>: explicit intents name the target class; implicit
+intents describe an action (<code>ACTION_SEND</code>, <code>ACTION_VIEW</code>) and let the system choose an
+app.</p>
+<h2 id="lifecycle">7. Activity and application life cycle</h2>
+<div class="flow">
+<div class="entity"><strong>onCreate</strong><small>set content</small></div><span class="arrow">→</span>
+<div class="entity"><strong>onStart</strong><small>visible</small></div><span class="arrow">→</span>
+<div class="entity"><strong>onResume</strong><small>in foreground</small></div><span class="arrow">⇄</span>
+<div class="entity"><strong>onPause</strong><small>partly hidden</small></div><span class="arrow">→</span>
+<div class="entity"><strong>onStop</strong><small>not visible</small></div><span class="arrow">→</span>
+<div class="entity"><strong>onDestroy</strong><small>finished or recreated</small></div>
+</div>
+<ul>
+<li><strong>Configuration changes</strong> (rotation, language, dark mode, resizing) destroy and recreate the
+activity by default. State kept only in the activity is lost; that is why UI state lives in a
+<a href="Architecture_and_Room.html#viewmodel">ViewModel</a>, which survives configuration changes, and
+small values in <code>rememberSaveable</code>.</li>
+<li>When the app is in the background, the system may kill its <strong>process</strong> to reclaim memory.
+<code>SavedStateHandle</code> and persistent storage restore what the user expects when they return.</li>
+<li>Lifecycle-aware components (<code>LifecycleObserver</code>, <code>collectAsStateWithLifecycle</code>) start and
+stop work automatically, avoiding leaks and wasted battery.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Android Developers. <a href="https://developer.android.com/studio/intro">Meet Android Studio</a>; <a href="https://developer.android.com/build">Configure your build</a>; <a href="https://developer.android.com/build/migrate-to-catalogs">version catalogs</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/guide/topics/manifest/manifest-intro">App manifest overview</a>; <a href="https://developer.android.com/guide/components/fundamentals">Application fundamentals</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/guide/components/activities/activity-lifecycle">The activity lifecycle</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Kotlin.html" rel="prev"><small>← Previous</small><span>The Kotlin Language</span></a><a class="next" href="Jetpack_Compose.html" rel="next"><small>Next →</small><span>Jetpack Compose</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#installation">1. Installing and configuring Android Studio</a></li><li><a href="#project-structure">2. Project structure</a></li><li><a href="#gradle">3. Gradle, dependencies and version catalogs</a></li><li><a href="#manifest">4. AndroidManifest.xml</a></li><li><a href="#emulator">5. Emulator and physical devices</a></li><li><a href="#app-components">6. Android components</a></li><li><a href="#lifecycle">7. Activity and application life cycle</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

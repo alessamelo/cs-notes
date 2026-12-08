@@ -1,534 +1,384 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Database Systems — Introduction to Relational Concept</title>
-<style>
-    .subtitle { color: #666; margin-bottom: 25px; }
-    .definition {
-        background: #f0f0f0;
-        border-left: 4px solid #555;
-        padding: 14px;
-        margin: 15px 0;
-    }
-    .important {
-        background: #fff4d6;
-        border-left: 4px solid #c28b00;
-        padding: 14px;
-        margin: 15px 0;
-    }
-    .diagram {
-        border: 1px solid #cbd3df;
-        border-radius: 8px;
-        padding: 16px;
-        margin: 20px 0;
-        overflow-x: auto;
-    }
-    .diagram-title {
-        text-align: center;
-        font-weight: bold;
-        margin-bottom: 14px;
-    }
-    .table-example {
-        display: inline-block;
-        vertical-align: top;
-        margin: 8px;
-        min-width: 220px;
-    }
-    .table-example h4 {
-        text-align: center;
-        margin: 0;
-        padding: 9px;
-        background: #e7edf5;
-        border: 1px solid #aab6c5;
-    }
-    .table-example table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 0;
-    }
-    .table-example th, .table-example td {
-        border: 1px solid #aab6c5;
-        padding: 8px;
-        text-align: left;
-    }
-    .table-example th { background: #edf2f8; }
-    .table-center { text-align: center; }
-    .key { font-weight: bold; }
-    .relationship {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin: 15px 0;
-    }
-    .entity {
-        border: 1px solid #7891b2;
-        border-radius: 7px;
-        padding: 12px 18px;
-        background: #edf3fa;
-        text-align: center;
-        min-width: 130px;
-    }
-    .entity small {
-        display: block;
-        color: #555;
-    }
-    .relationship-arrow {
-        font-size: 1.3rem;
-        font-weight: bold;
-    }
-    .relation-types {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-    }
-    .relation-card {
-        border: 1px solid #cbd3df;
-        border-radius: 7px;
-        padding: 12px;
-        text-align: center;
-    }
-    .relation-card h4 { margin-top: 0; }
-    .relation-card p { font-size: .95rem; }
-    .invalid-row { background: #ffe5e5; }
-    .valid-row { background: #e8f3e9; }
-    @media (max-width: 700px) {
-        .relation-types { grid-template-columns: 1fr; }
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Relations, tuples, attributes, keys and integrity.">
+    <title>The Relational Model · Databases · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
-
 <body>
-<header>
-    <h1>Introduction to Relational Concept</h1>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Databases</a></li><li aria-current="page">The Relational Model</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Databases · Unit 1: Database Design</p>
+    <h1>The Relational Model</h1>
+    <p class="lede">Relations, tuples, attributes, keys and integrity.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.3</span></div>
 </header>
-
-<main>
-<a href="../index.html">← Back to course notes</a>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <p class="subtitle">Database Systems · Relational Model Foundations</p>
-
 <section id="overview">
 <h2>1. Introduction to the Relational Model</h2>
-
 <p>The relational model was introduced in <strong>1970</strong> by <strong>Edgar F. Codd</strong>, a researcher at IBM. He published a paper titled <em>A Relational Model of Data for Large Shared Data Banks</em>.</p>
-
 <p>At that time, the dominant database systems were not relational. Codd proposed using the mathematical concept of a relation to address limitations in existing database models. This idea eventually revolutionized database technology and became the foundation of a major database industry.</p>
-
-<h3>Historical development</h3>
+<h3 id="historical-development">Historical development</h3>
 <ul>
-    <li><strong>1970:</strong> Edgar F. Codd introduces the relational model.</li>
-    <li><strong>1971:</strong> Codd writes about ALPHA, a SQL-like query language.</li>
-    <li><strong>1971:</strong> He introduces the first three normal forms.</li>
-    <li><strong>1972:</strong> He further develops relational algebra and relational calculus, the mathematical foundations of the relational model.</li>
+<li><strong>1970:</strong> Edgar F. Codd introduces the relational model.</li>
+<li><strong>1971:</strong> Codd writes about ALPHA, a SQL-like query language.</li>
+<li><strong>1971:</strong> He introduces the first three normal forms.</li>
+<li><strong>1972:</strong> He further develops relational algebra and relational calculus, the mathematical foundations of the relational model.</li>
 </ul>
-
 <div class="definition">
-    <strong>Central idea:</strong> The relational model organizes data through relations. In modern database terminology, these relations are commonly represented as tables.
+<strong>Central idea:</strong> The relational model organizes data through relations. In modern database terminology, these relations are commonly represented as tables.
 </div>
 </section>
-
 <section id="mathematical-relation">
 <h2>2. Mathematical Foundations: Relations</h2>
-
-<h3>2.1 Binary relations</h3>
+<h3 id="binary-relations">2.1 Binary relations</h3>
 <p>In mathematics, a <strong>binary relation</strong> is a general concept that defines a relationship between elements of two sets.</p>
-
 <p>A binary relation over sets X and Y is a set of ordered pairs:</p>
-
 <div class="definition">
-    <strong>R ⊆ X × Y</strong>
-    <p>Each ordered pair (x, y) contains an element x from set X and an element y from set Y.</p>
+<strong>R ⊆ X × Y</strong>
+<p>Each ordered pair (x, y) contains an element x from set X and an element y from set Y.</p>
 </div>
-
 <p>An element x is related to an element y if and only if the pair (x, y) belongs to the set of ordered pairs that defines the relation.</p>
-
-<h3>2.2 Relation as a set of tuples</h3>
+<h3 id="relation-as-a-set-of-tuples">2.2 Relation as a set of tuples</h3>
 <p>Codd defined a relation over n sets as a set of n-tuples. Each element in a tuple must belong to its corresponding domain.</p>
-
 <p>Consider the sets:</p>
 <ul>
-    <li>S₁: possible book identifiers.</li>
-    <li>S₂: possible book titles.</li>
-    <li>S₃: possible authors.</li>
+<li>S₁: possible book identifiers.</li>
+<li>S₂: possible book titles.</li>
+<li>S₃: possible authors.</li>
 </ul>
-
 <p>A tuple in a relation over these three sets has the form:</p>
-
 <div class="definition">
-    <strong>(BookID, Title, Author)</strong>
-    <p>The first value belongs to S₁, the second to S₂, and the third to S₃.</p>
+<strong>(BookID, Title, Author)</strong>
+<p>The first value belongs to S₁, the second to S₂, and the third to S₃.</p>
 </div>
-
-<h3>2.3 Domains and degree</h3>
+<h3 id="domains-and-degree">2.3 Domains and degree</h3>
 <ul>
-    <li><strong>Domain:</strong> A set of possible values for a particular position in a relation.</li>
-    <li><strong>Tuple:</strong> An ordered collection of values belonging to the corresponding domains.</li>
-    <li><strong>Degree:</strong> The number of domains (or attributes) in a relation.</li>
+<li><strong>Domain:</strong> A set of possible values for a particular position in a relation.</li>
+<li><strong>Tuple:</strong> An ordered collection of values belonging to the corresponding domains.</li>
+<li><strong>Degree:</strong> The number of domains (or attributes) in a relation.</li>
 </ul>
-
 <p>The degree determines the type of relation:</p>
-
-<table>
-    <thead>
-        <tr><th>Degree</th><th>Relation name</th><th>Structure</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>1</td><td>Unary</td><td>One attribute</td></tr>
-        <tr><td>2</td><td>Binary</td><td>Two attributes</td></tr>
-        <tr><td>3</td><td>Ternary</td><td>Three attributes</td></tr>
-        <tr><td>n</td><td>n-ary</td><td>n attributes</td></tr>
-    </tbody>
-</table>
-
+<div class="table-wrap"><table>
+<thead>
+<tr><th>Degree</th><th>Relation name</th><th>Structure</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>Unary</td><td>One attribute</td></tr>
+<tr><td>2</td><td>Binary</td><td>Two attributes</td></tr>
+<tr><td>3</td><td>Ternary</td><td>Three attributes</td></tr>
+<tr><td>n</td><td>n-ary</td><td>n attributes</td></tr>
+</tbody>
+</table></div>
 <div class="important">
-    <strong>Remember:</strong> The degree of a relation refers to its number of attributes, not its number of rows.
+<strong>Remember:</strong> The degree of a relation refers to its number of attributes, not its number of rows.
 </div>
-
-<h3>2.4 From mathematical relations to database tables</h3>
+<h3 id="from-mathematical-relations-to-database-tables">2.4 From mathematical relations to database tables</h3>
 <p>Today, a relation is commonly represented as a <strong>table</strong>, and a domain is represented through an attribute or column.</p>
-
 <p>Although the word "table" does not appear in Codd's original paper, his visual representations of relations, which he called arrays, resemble the tabular structures used in modern databases.</p>
 </section>
-
 <section id="tables">
 <h2>3. Tables in Relational Databases</h2>
-
 <p>A table is a data structure that organizes information into rows and columns. It is the common representation of a relation in a relational database.</p>
-
-<h3>3.1 Main elements of a table</h3>
+<h3 id="main-elements-of-a-table">3.1 Main elements of a table</h3>
 <ul>
-    <li><strong>Table:</strong> Organizes related information into a structured format.</li>
-    <li><strong>Row:</strong> Represents one record or instance.</li>
-    <li><strong>Column:</strong> Represents an attribute or field.</li>
-    <li><strong>Cell:</strong> Contains a value for a particular attribute of a particular record.</li>
+<li><strong>Table:</strong> Organizes related information into a structured format.</li>
+<li><strong>Row:</strong> Represents one record or instance.</li>
+<li><strong>Column:</strong> Represents an attribute or field.</li>
+<li><strong>Cell:</strong> Contains a value for a particular attribute of a particular record.</li>
 </ul>
-
 <div class="diagram">
-    <div class="diagram-title">Structure of a relational table</div>
-    <div class="table-center">
-        <div class="table-example">
-            <h4>Books</h4>
-            <table>
-                <tr>
-                    <th>BookID</th>
-                    <th>Title</th>
-                    <th>Author</th>
-                    <th>PublicationYear</th>
-                </tr>
-                <tr>
-                    <td>1</td>
-                    <td>To Kill a Mockingbird</td>
-                    <td>Harper Lee</td>
-                    <td>1960</td>
-                </tr>
-                <tr>
-                    <td>2</td>
-                    <td>1984</td>
-                    <td>George Orwell</td>
-                    <td>1949</td>
-                </tr>
-                <tr>
-                    <td>3</td>
-                    <td>The Great Gatsby</td>
-                    <td>F. Scott Fitzgerald</td>
-                    <td>1925</td>
-                </tr>
-            </table>
-        </div>
-    </div>
+<div class="diagram-title">Structure of a relational table</div>
+<div class="table-center">
+<div class="table-example">
+<h4>Books</h4>
+<table>
+<tbody><tr>
+<th>BookID</th>
+<th>Title</th>
+<th>Author</th>
+<th>PublicationYear</th>
+</tr><tr>
+<td>1</td>
+<td>To Kill a Mockingbird</td>
+<td>Harper Lee</td>
+<td>1960</td>
+</tr><tr>
+<td>2</td>
+<td>1984</td>
+<td>George Orwell</td>
+<td>1949</td>
+</tr><tr>
+<td>3</td>
+<td>The Great Gatsby</td>
+<td>F. Scott Fitzgerald</td>
+<td>1925</td>
+</tr></tbody>
+</table>
 </div>
-
-<h3>3.2 Understanding the example</h3>
+</div>
+</div>
+<h3 id="understanding-the-example">3.2 Understanding the example</h3>
 <p>Consider a library database containing a <strong>Books</strong> table with the following attributes:</p>
 <ul>
-    <li><strong>BookID:</strong> Identifies a book.</li>
-    <li><strong>Title:</strong> Stores the book's title.</li>
-    <li><strong>Author:</strong> Stores the author's name.</li>
-    <li><strong>PublicationYear:</strong> Stores the year of publication.</li>
+<li><strong>BookID:</strong> Identifies a book.</li>
+<li><strong>Title:</strong> Stores the book's title.</li>
+<li><strong>Author:</strong> Stores the author's name.</li>
+<li><strong>PublicationYear:</strong> Stores the year of publication.</li>
 </ul>
-
 <p>Each row represents one specific book. For example, the first row contains information about <em>To Kill a Mockingbird</em>.</p>
-
 <div class="definition">
-    <strong>Key distinction:</strong> Columns describe the properties of the stored information, while rows contain the actual records.
+<strong>Key distinction:</strong> Columns describe the properties of the stored information, while rows contain the actual records.
 </div>
 </section>
-
 <section id="relationships">
 <h2>4. Relationships Between Tables</h2>
-
 <p>In relational databases, a <strong>relationship</strong> defines a connection between tables based on common columns.</p>
-
 <p>Relationships represent how information in one table is associated with information in another table.</p>
-
-<h3>4.1 Three main relationship types</h3>
-
+<h3 id="three-main-relationship-types">4.1 Three main relationship types</h3>
 <div class="relation-types">
-    <div class="relation-card">
-        <h4>One-to-One (1:1)</h4>
-        <p>One record in a table is associated with at most one record in another table, and vice versa.</p>
-        <div class="relationship">
-            <span class="entity">A</span>
-            <span class="relationship-arrow">↔</span>
-            <span class="entity">B</span>
-        </div>
-    </div>
-    <div class="relation-card">
-        <h4>One-to-Many (1:N)</h4>
-        <p>One record in a table can be associated with multiple records in another table.</p>
-        <div class="relationship">
-            <span class="entity">A</span>
-            <span class="relationship-arrow">→</span>
-            <span class="entity">B<br><small>Multiple records</small></span>
-        </div>
-    </div>
-    <div class="relation-card">
-        <h4>Many-to-Many (N:M)</h4>
-        <p>Multiple records in one table can be associated with multiple records in another table.</p>
-        <div class="relationship">
-            <span class="entity">A<br><small>Many</small></span>
-            <span class="relationship-arrow">↔</span>
-            <span class="entity">B<br><small>Many</small></span>
-        </div>
-    </div>
+<div class="relation-card">
+<h4>One-to-One (1:1)</h4>
+<p>One record in a table is associated with at most one record in another table, and vice versa.</p>
+<div class="relationship">
+<span class="entity">A</span>
+<span class="relationship-arrow">↔</span>
+<span class="entity">B</span>
 </div>
-
-<h3>4.2 Example: Books and Borrowers</h3>
+</div>
+<div class="relation-card">
+<h4>One-to-Many (1:N)</h4>
+<p>One record in a table can be associated with multiple records in another table.</p>
+<div class="relationship">
+<span class="entity">A</span>
+<span class="relationship-arrow">→</span>
+<span class="entity">B<br/><small>Multiple records</small></span>
+</div>
+</div>
+<div class="relation-card">
+<h4>Many-to-Many (N:M)</h4>
+<p>Multiple records in one table can be associated with multiple records in another table.</p>
+<div class="relationship">
+<span class="entity">A<br/><small>Many</small></span>
+<span class="relationship-arrow">↔</span>
+<span class="entity">B<br/><small>Many</small></span>
+</div>
+</div>
+</div>
+<h3 id="example-books-and-borrowers">4.2 Example: Books and Borrowers</h3>
 <p>Consider the library database introduced earlier. We now add a <strong>Borrowers</strong> table.</p>
-
 <p>The relationship is established through the BookID column:</p>
 <ul>
-    <li>The Books table contains information about each book.</li>
-    <li>The Borrowers table contains information about borrowers.</li>
-    <li>The BookID column in Borrowers references the BookID column in Books.</li>
+<li>The Books table contains information about each book.</li>
+<li>The Borrowers table contains information about borrowers.</li>
+<li>The BookID column in Borrowers references the BookID column in Books.</li>
 </ul>
-
 <div class="diagram">
-    <div class="diagram-title">Books and Borrowers relationship</div>
-    <div class="relationship">
-        <div class="entity">
-            <strong>Books</strong>
-            <small>BookID (PK)</small>
-        </div>
-        <span class="relationship-arrow">1 ───── N</span>
-        <div class="entity">
-            <strong>Borrowers</strong>
-            <small>BookID (FK)</small>
-        </div>
-    </div>
-    <p>One book can be associated with multiple borrower records, while each borrower record in this example references one book.</p>
+<div class="diagram-title">Books and Borrowers relationship</div>
+<div class="relationship">
+<div class="entity">
+<strong>Books</strong>
+<small>BookID (PK)</small>
 </div>
-
-<h3>4.3 Books table</h3>
-<table>
-    <thead>
-        <tr><th>BookID (PK)</th><th>Title</th><th>Author</th><th>PublicationYear</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>1</td><td>To Kill a Mockingbird</td><td>Harper Lee</td><td>1960</td></tr>
-        <tr><td>2</td><td>1984</td><td>George Orwell</td><td>1949</td></tr>
-        <tr><td>3</td><td>The Great Gatsby</td><td>F. Scott Fitzgerald</td><td>1925</td></tr>
-    </tbody>
-</table>
-
-<h3>4.4 Borrowers table</h3>
-<table>
-    <thead>
-        <tr><th>BorrowerID</th><th>BorrowerName</th><th>BookID (FK)</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>1</td><td>Alice</td><td>1</td></tr>
-        <tr><td>2</td><td>Bob</td><td>2</td></tr>
-        <tr><td>3</td><td>Carol</td><td>1</td></tr>
-        <tr><td>4</td><td>David</td><td>3</td></tr>
-    </tbody>
-</table>
-
+<span class="relationship-arrow">1 ───── N</span>
+<div class="entity">
+<strong>Borrowers</strong>
+<small>BookID (FK)</small>
+</div>
+</div>
+<p>One book can be associated with multiple borrower records, while each borrower record in this example references one book.</p>
+</div>
+<h3 id="books-table">4.3 Books table</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>BookID (PK)</th><th>Title</th><th>Author</th><th>PublicationYear</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>To Kill a Mockingbird</td><td>Harper Lee</td><td>1960</td></tr>
+<tr><td>2</td><td>1984</td><td>George Orwell</td><td>1949</td></tr>
+<tr><td>3</td><td>The Great Gatsby</td><td>F. Scott Fitzgerald</td><td>1925</td></tr>
+</tbody>
+</table></div>
+<h3 id="borrowers-table">4.4 Borrowers table</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>BorrowerID</th><th>BorrowerName</th><th>BookID (FK)</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>Alice</td><td>1</td></tr>
+<tr><td>2</td><td>Bob</td><td>2</td></tr>
+<tr><td>3</td><td>Carol</td><td>1</td></tr>
+<tr><td>4</td><td>David</td><td>3</td></tr>
+</tbody>
+</table></div>
 <p>BookID 1 appears twice in the Borrowers table because two borrower records are associated with the same book.</p>
-
 <div class="important">
-    <strong>Important:</strong> The example demonstrates a one-to-many relationship: one book can be associated with multiple borrower records.
+<strong>Important:</strong> The example demonstrates a one-to-many relationship: one book can be associated with multiple borrower records.
 </div>
 </section>
-
 <section id="referential-integrity">
 <h2>5. Referential Integrity</h2>
-
 <p><strong>Referential integrity</strong> is a database concept that ensures the consistency and accuracy of data by enforcing relationships between tables.</p>
-
 <p>It guarantees that foreign-key values in one table correspond to valid primary-key values in the referenced table.</p>
-
-<h3>5.1 Why is referential integrity necessary?</h3>
+<h3 id="why-is-referential-integrity-necessary">5.1 Why is referential integrity necessary?</h3>
 <ul>
-    <li>It prevents references to records that do not exist.</li>
-    <li>It maintains consistency between related tables.</li>
-    <li>It prevents orphaned records: records in a child table without a matching parent record.</li>
+<li>It prevents references to records that do not exist.</li>
+<li>It maintains consistency between related tables.</li>
+<li>It prevents orphaned records: records in a child table without a matching parent record.</li>
 </ul>
-
-<h3>5.2 Valid reference example</h3>
+<h3 id="valid-reference-example">5.2 Valid reference example</h3>
 <p>In the library example, every BookID in the Borrowers table must correspond to an existing BookID in the Books table.</p>
-
-<table>
-    <thead>
-        <tr><th>Books.BookID</th><th>Book title</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>1</td><td>To Kill a Mockingbird</td></tr>
-        <tr><td>2</td><td>1984</td></tr>
-        <tr><td>3</td><td>The Great Gatsby</td></tr>
-    </tbody>
-</table>
-
+<div class="table-wrap"><table>
+<thead>
+<tr><th>Books.BookID</th><th>Book title</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>To Kill a Mockingbird</td></tr>
+<tr><td>2</td><td>1984</td></tr>
+<tr><td>3</td><td>The Great Gatsby</td></tr>
+</tbody>
+</table></div>
 <p>The following Borrowers records are valid because every referenced BookID exists:</p>
-
-<table>
-    <thead>
-        <tr><th>BorrowerID</th><th>BorrowerName</th><th>BookID (FK)</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>1</td><td>Alice</td><td>1</td></tr>
-        <tr><td>2</td><td>Bob</td><td>2</td></tr>
-        <tr><td>3</td><td>Carol</td><td>1</td></tr>
-        <tr><td>4</td><td>David</td><td>3</td></tr>
-    </tbody>
-</table>
-
-<h3>5.3 Referential integrity violation</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>BorrowerID</th><th>BorrowerName</th><th>BookID (FK)</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>Alice</td><td>1</td></tr>
+<tr><td>2</td><td>Bob</td><td>2</td></tr>
+<tr><td>3</td><td>Carol</td><td>1</td></tr>
+<tr><td>4</td><td>David</td><td>3</td></tr>
+</tbody>
+</table></div>
+<h3 id="referential-integrity-violation">5.3 Referential integrity violation</h3>
 <p>Suppose a new borrower record is inserted with BookID 4. However, the Books table contains only BookIDs 1, 2, and 3.</p>
-
 <p>The resulting table would be:</p>
-
-<table>
-    <thead>
-        <tr><th>BorrowerID</th><th>BorrowerName</th><th>BookID (FK)</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>1</td><td>Alice</td><td>1</td></tr>
-        <tr><td>2</td><td>Bob</td><td>2</td></tr>
-        <tr><td>3</td><td>Carol</td><td>1</td></tr>
-        <tr><td>4</td><td>David</td><td>3</td></tr>
-        <tr class="invalid-row"><td>5</td><td>Eva</td><td><strong>4</strong></td></tr>
-    </tbody>
-</table>
-
+<div class="table-wrap"><table>
+<thead>
+<tr><th>BorrowerID</th><th>BorrowerName</th><th>BookID (FK)</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>Alice</td><td>1</td></tr>
+<tr><td>2</td><td>Bob</td><td>2</td></tr>
+<tr><td>3</td><td>Carol</td><td>1</td></tr>
+<tr><td>4</td><td>David</td><td>3</td></tr>
+<tr class="invalid-row"><td>5</td><td>Eva</td><td><strong>4</strong></td></tr>
+</tbody>
+</table></div>
 <div class="important">
-    <strong>Violation:</strong> BookID 4 does not exist in the Books table. Therefore, the foreign key references a non-existent record, violating referential integrity.
+<strong>Violation:</strong> BookID 4 does not exist in the Books table. Therefore, the foreign key references a non-existent record, violating referential integrity.
 </div>
-
-<h3>5.4 Valid vs. invalid references</h3>
-<table>
-    <thead>
-        <tr><th>Foreign-key value</th><th>Exists in Books?</th><th>Result</th></tr>
-    </thead>
-    <tbody>
-        <tr class="valid-row"><td>1</td><td>Yes</td><td>Valid reference</td></tr>
-        <tr class="valid-row"><td>2</td><td>Yes</td><td>Valid reference</td></tr>
-        <tr class="valid-row"><td>3</td><td>Yes</td><td>Valid reference</td></tr>
-        <tr class="invalid-row"><td>4</td><td>No</td><td>Referential integrity violation</td></tr>
-    </tbody>
-</table>
+<h3 id="valid-vs-invalid-references">5.4 Valid vs. invalid references</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>Foreign-key value</th><th>Exists in Books?</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr class="valid-row"><td>1</td><td>Yes</td><td>Valid reference</td></tr>
+<tr class="valid-row"><td>2</td><td>Yes</td><td>Valid reference</td></tr>
+<tr class="valid-row"><td>3</td><td>Yes</td><td>Valid reference</td></tr>
+<tr class="invalid-row"><td>4</td><td>No</td><td>Referential integrity violation</td></tr>
+</tbody>
+</table></div>
 </section>
-
 <section id="summary">
 <h2>6. Summary of Core Concepts</h2>
-
-<table>
-    <thead>
-        <tr><th>Concept</th><th>Meaning</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>Relational model</td><td>A database model based on mathematical relations, introduced by Edgar F. Codd in 1970.</td></tr>
-        <tr><td>Relation</td><td>A set of tuples over specified domains.</td></tr>
-        <tr><td>Domain</td><td>A set of possible values for an attribute.</td></tr>
-        <tr><td>Tuple</td><td>An ordered collection of values belonging to corresponding domains.</td></tr>
-        <tr><td>Degree</td><td>The number of attributes in a relation.</td></tr>
-        <tr><td>Table</td><td>A structure that organizes data into rows and columns.</td></tr>
-        <tr><td>Row</td><td>A record representing one instance.</td></tr>
-        <tr><td>Column</td><td>An attribute or field describing stored information.</td></tr>
-        <tr><td>Relationship</td><td>A connection between tables based on common columns.</td></tr>
-        <tr><td>Referential integrity</td><td>A rule ensuring foreign keys reference valid records in another table.</td></tr>
-    </tbody>
-</table>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>Concept</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td>Relational model</td><td>A database model based on mathematical relations, introduced by Edgar F. Codd in 1970.</td></tr>
+<tr><td>Relation</td><td>A set of tuples over specified domains.</td></tr>
+<tr><td>Domain</td><td>A set of possible values for an attribute.</td></tr>
+<tr><td>Tuple</td><td>An ordered collection of values belonging to corresponding domains.</td></tr>
+<tr><td>Degree</td><td>The number of attributes in a relation.</td></tr>
+<tr><td>Table</td><td>A structure that organizes data into rows and columns.</td></tr>
+<tr><td>Row</td><td>A record representing one instance.</td></tr>
+<tr><td>Column</td><td>An attribute or field describing stored information.</td></tr>
+<tr><td>Relationship</td><td>A connection between tables based on common columns.</td></tr>
+<tr><td>Referential integrity</td><td>A rule ensuring foreign keys reference valid records in another table.</td></tr>
+</tbody>
+</table></div>
 </section>
-
 <section id="review">
 <h2>7. Review Questions</h2>
 <p>Try answering each question before expanding the answer.</p>
-
 <details>
-    <summary>1. Who introduced the relational model and when?</summary>
-    <p>Edgar F. Codd, an IBM researcher, introduced the relational model in 1970 through his paper <em>A Relational Model of Data for Large Shared Data Banks</em>.</p>
+<summary>1. Who introduced the relational model and when?</summary>
+<p>Edgar F. Codd, an IBM researcher, introduced the relational model in 1970 through his paper <em>A Relational Model of Data for Large Shared Data Banks</em>.</p>
 </details>
-
 <details>
-    <summary>2. What is a binary relation in mathematics?</summary>
-    <p>A binary relation over sets X and Y is a set of ordered pairs (x, y), where x belongs to X and y belongs to Y.</p>
+<summary>2. What is a binary relation in mathematics?</summary>
+<p>A binary relation over sets X and Y is a set of ordered pairs (x, y), where x belongs to X and y belongs to Y.</p>
 </details>
-
 <details>
-    <summary>3. What is a domain?</summary>
-    <p>A domain is a set of possible values for a particular position or attribute in a relation.</p>
+<summary>3. What is a domain?</summary>
+<p>A domain is a set of possible values for a particular position or attribute in a relation.</p>
 </details>
-
 <details>
-    <summary>4. What does the degree of a relation represent?</summary>
-    <p>The degree represents the number of domains or attributes in the relation. For example, a relation with three attributes has degree 3 and is called ternary.</p>
+<summary>4. What does the degree of a relation represent?</summary>
+<p>The degree represents the number of domains or attributes in the relation. For example, a relation with three attributes has degree 3 and is called ternary.</p>
 </details>
-
 <details>
-    <summary>5. What is the relationship between a mathematical relation and a database table?</summary>
-    <p>In modern database terminology, a relation is commonly represented as a table, and its domains are represented as attributes or columns.</p>
+<summary>5. What is the relationship between a mathematical relation and a database table?</summary>
+<p>In modern database terminology, a relation is commonly represented as a table, and its domains are represented as attributes or columns.</p>
 </details>
-
 <details>
-    <summary>6. What is the difference between a row and a column?</summary>
-    <p>A row represents one record or instance, while a column represents an attribute or field.</p>
+<summary>6. What is the difference between a row and a column?</summary>
+<p>A row represents one record or instance, while a column represents an attribute or field.</p>
 </details>
-
 <details>
-    <summary>7. What are the three main types of relationships?</summary>
-    <p>One-to-one (1:1), one-to-many (1:N), and many-to-many (N:M).</p>
+<summary>7. What are the three main types of relationships?</summary>
+<p>One-to-one (1:1), one-to-many (1:N), and many-to-many (N:M).</p>
 </details>
-
 <details>
-    <summary>8. Explain the Books and Borrowers example.</summary>
-    <p>The Borrowers table contains a BookID foreign key that references the BookID in Books. One book can be associated with multiple borrower records, making this a one-to-many relationship in the example.</p>
+<summary>8. Explain the Books and Borrowers example.</summary>
+<p>The Borrowers table contains a BookID foreign key that references the BookID in Books. One book can be associated with multiple borrower records, making this a one-to-many relationship in the example.</p>
 </details>
-
 <details>
-    <summary>9. What is referential integrity?</summary>
-    <p>It is a database concept that ensures consistency between related tables by requiring foreign-key values to correspond to valid referenced records.</p>
+<summary>9. What is referential integrity?</summary>
+<p>It is a database concept that ensures consistency between related tables by requiring foreign-key values to correspond to valid referenced records.</p>
 </details>
-
 <details>
-    <summary>10. Why is BookID 4 invalid in the example?</summary>
-    <p>Because BookID 4 does not exist in the Books table. A borrower record referencing it would violate referential integrity.</p>
+<summary>10. Why is BookID 4 invalid in the example?</summary>
+<p>Because BookID 4 does not exist in the Books table. A borrower record referencing it would violate referential integrity.</p>
 </details>
-
 <details>
-    <summary>11. What is an orphaned record?</summary>
-    <p>An orphaned record is a record in a child table that has no matching parent record in the referenced table.</p>
+<summary>11. What is an orphaned record?</summary>
+<p>An orphaned record is a record in a child table that has no matching parent record in the referenced table.</p>
 </details>
 </section>
-
 <section id="references">
 <h2>8. References</h2>
-
 <ul>
-    <li>Aaron Sampson. <em>Generic Database Fundamentals: Relation Algebra, SQL, and Concurrency Concepts.</em> Skillsoft Course.</li>
-    <li>Edgar F. Codd. 1970. <em>A Relational Model of Data for Large Shared Data Banks.</em> Communications of the ACM, June 1970. <a href="https://cs.uwaterloo.ca/~david/cs848s14/codd-relational.pdf" target="_blank" rel="noopener">Read the paper</a>.</li>
-    <li><em>Codd and the Relational Model.</em> Two-Bit History, 2017. <a href="https://twobithistory.org/2017/12/29/codd-relational-model.html" target="_blank" rel="noopener">Read the article</a>.</li>
+<li>Aaron Sampson. <em>Generic Database Fundamentals: Relation Algebra, SQL, and Concurrency Concepts.</em> Skillsoft Course.</li>
+<li>Edgar F. Codd. 1970. <em>A Relational Model of Data for Large Shared Data Banks.</em> Communications of the ACM, June 1970. <a href="https://cs.uwaterloo.ca/~david/cs848s14/codd-relational.pdf" rel="noopener" target="_blank">Read the paper</a>.</li>
+<li><em>Codd and the Relational Model.</em> Two-Bit History, 2017. <a href="https://twobithistory.org/2017/12/29/codd-relational-model.html" rel="noopener" target="_blank">Read the article</a>.</li>
 </ul>
-
 <p class="subtitle">These notes follow the content and examples presented in the course PDF, “Introduction to Relational Concept”.</p>
 </section>
-
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Class2.html" rel="prev"><small>← Previous</small><span>The Database Design Life Cycle</span></a><a class="next" href="Class4.html" rel="next"><small>Next →</small><span>Conceptual Design</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#overview">1. Introduction to the Relational Model</a><ol><li><a href="#historical-development">Historical development</a></li></ol></li><li><a href="#mathematical-relation">2. Mathematical Foundations: Relations</a><ol><li><a href="#binary-relations">2.1 Binary relations</a></li><li><a href="#relation-as-a-set-of-tuples">2.2 Relation as a set of tuples</a></li><li><a href="#domains-and-degree">2.3 Domains and degree</a></li><li><a href="#from-mathematical-relations-to-database-tables">2.4 From mathematical relations to database tables</a></li></ol></li><li><a href="#tables">3. Tables in Relational Databases</a><ol><li><a href="#main-elements-of-a-table">3.1 Main elements of a table</a></li><li><a href="#understanding-the-example">3.2 Understanding the example</a></li></ol></li><li><a href="#relationships">4. Relationships Between Tables</a><ol><li><a href="#three-main-relationship-types">4.1 Three main relationship types</a></li><li><a href="#example-books-and-borrowers">4.2 Example: Books and Borrowers</a></li><li><a href="#books-table">4.3 Books table</a></li><li><a href="#borrowers-table">4.4 Borrowers table</a></li></ol></li><li><a href="#referential-integrity">5. Referential Integrity</a><ol><li><a href="#why-is-referential-integrity-necessary">5.1 Why is referential integrity necessary?</a></li><li><a href="#valid-reference-example">5.2 Valid reference example</a></li><li><a href="#referential-integrity-violation">5.3 Referential integrity violation</a></li><li><a href="#valid-vs-invalid-references">5.4 Valid vs. invalid references</a></li></ol></li><li><a href="#summary">6. Summary of Core Concepts</a></li><li><a href="#review">7. Review Questions</a></li><li><a href="#references">8. References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

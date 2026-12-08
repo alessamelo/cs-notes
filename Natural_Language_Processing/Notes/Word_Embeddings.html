@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Distributional hypothesis, Word2Vec, GloVe, FastText and cosine similarity.">
+    <title>Word Embeddings and Vector Semantics · Natural Language Processing · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Natural Language Processing</a></li><li aria-current="page">Word Embeddings and Vector Semantics</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Natural Language Processing · Unit 4: Embeddings and Representation Learning</p>
+    <h1>Word Embeddings and Vector Semantics</h1>
+    <p class="lede">Distributional hypothesis, Word2Vec, GloVe, FastText and cosine similarity.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 4.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Word embeddings represent each word as a dense vector of a few hundred real numbers, learned so that
+words used in similar contexts get similar vectors. This note explains the distributional hypothesis behind
+them, the three classic methods (Word2Vec, GloVe and FastText), how similarity is measured and visualised,
+and why static embeddings were eventually replaced by contextual ones.</p>
+<h2 id="vector-semantics">1. Vector semantics and the distributional hypothesis</h2>
+<div class="definition" data-label="Distributional hypothesis">
+<p>Words that occur in similar contexts tend to have similar meanings (Harris, 1954). In Firth's phrase,
+"you shall know a word by the company it keeps".</p>
+</div>
+<p>If we have never seen <em>ongchoi</em> but read "ongchoi is delicious sautéed with garlic" and "ongchoi
+leaves with salty sauces", we infer that it is a leafy vegetable. Vector semantics turns this into
+geometry: represent each word by (a compression of) its contexts, so that semantic similarity becomes
+closeness in space.</p>
+<h2 id="sparse-vs-dense">2. From sparse counts to dense embeddings</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Sparse (one-hot, co-occurrence, TF-IDF)</th><th>Dense (embeddings)</th></tr></thead>
+<tbody>
+<tr><td>Dimensions</td><td>Vocabulary size (10⁴–10⁶)</td><td>50–1000</td></tr>
+<tr><td>Values</td><td>Mostly zeros, interpretable counts</td><td>Real numbers, not individually interpretable</td></tr>
+<tr><td>Similarity of synonyms</td><td>Zero for one-hot vectors</td><td>High</td></tr>
+<tr><td>Use as model input</td><td>Many parameters, poor generalisation</td><td>Compact, generalises across similar words</td></tr>
+</tbody></table></div>
+<p>Early dense vectors came from factorising a word–context co-occurrence matrix (latent semantic analysis,
+SVD). Prediction-based methods learn them directly.</p>
+<h2 id="word2vec">3. Word2Vec: CBOW and skip-gram</h2>
+<p>Mikolov et al. (2013) train a shallow network on a fake task whose by-product is the embedding matrix:</p>
+<ul>
+<li><strong>CBOW</strong> (continuous bag of words): predict the centre word from the average of its context
+words. Faster; good for frequent words.</li>
+<li><strong>Skip-gram</strong>: predict each context word from the centre word within a window of size \(k\).
+Better for rare words and small corpora.</li>
+</ul>
+<p>Skip-gram with <strong>negative sampling</strong> turns prediction into binary classification: for a real
+(centre, context) pair \((w, c)\), increase \(\sigma(\mathbf{v}_c \cdot \mathbf{v}_w)\); for \(k\) random "negative"
+words \(c_i\) drawn from a smoothed unigram distribution, decrease it:</p>
+<div class="formula">\[ \mathcal{L} = -\log \sigma(\mathbf{v}_c \cdot \mathbf{v}_w) - \sum_{i=1}^{k} \log \sigma(-\mathbf{v}_{c_i} \cdot \mathbf{v}_w) \]</div>
+<p>This avoids a softmax over the whole vocabulary. Levy and Goldberg (2014) showed that skip-gram with
+negative sampling implicitly factorises a shifted pointwise mutual information matrix, linking the
+prediction and count-based views.</p>
+<h3 id="analogies">Linear structure and analogies</h3>
+<p>Embeddings often encode relations as consistent vector offsets:
+\(\mathbf{v}_{king} - \mathbf{v}_{man} + \mathbf{v}_{woman} \approx \mathbf{v}_{queen}\). This works for some
+relations (capital–country, verb tense) and fails for many others; analogy benchmarks also exclude the input
+words from the answers, which flatters the results. Treat analogies as an illustration, not a proof of
+"understanding".</p>
+<h2 id="glove">4. GloVe</h2>
+<p>GloVe (Pennington, Socher and Manning, 2014) fits word vectors to global co-occurrence statistics. With
+\(X_{ij}\) the number of times word \(j\) occurs in the context of word \(i\), it minimises</p>
+<div class="formula">\[ J = \sum_{i,j} f(X_{ij})\,\big(\mathbf{w}_i^\top \tilde{\mathbf{w}}_j + b_i + \tilde{b}_j - \log X_{ij}\big)^2 \]</div>
+<p>where \(f\) down-weights rare co-occurrences and caps very frequent ones. Pre-trained GloVe vectors
+(Wikipedia, Common Crawl, Twitter) are widely distributed.</p>
+<h2 id="fasttext">5. FastText and subword embeddings</h2>
+<p>FastText (Bojanowski et al., 2017) represents a word as the sum of vectors for its character n-grams
+(3–6 characters, plus the whole word): <em>where</em> → &lt;wh, whe, her, ere, re&gt;. Benefits: it builds vectors
+for words never seen in training (misspellings, rare inflections) and works much better for morphologically
+rich languages such as Spanish, Finnish or Turkish.</p>
+<h2 id="similarity">6. Cosine similarity and vector distance</h2>
+<div class="formula">\[ \cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert} \in [-1, 1] \]</div>
+<p>Cosine measures the angle between vectors and ignores their length, which otherwise correlates with word
+frequency. For unit-normalised vectors, cosine similarity and Euclidean distance give the same ranking
+(\(\lVert a-b\rVert^2 = 2 - 2\cos\)).</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">import gensim.downloader as api        # pip install gensim
+
+vectors = api.load("glove-wiki-gigaword-100")      # ~130 MB download, 400k words
+print(vectors.most_similar("python", topn=5))
+print(vectors.similarity("car", "automobile"), vectors.similarity("car", "banana"))
+print(vectors.most_similar(positive=["king", "woman"], negative=["man"], topn=1))
+
+# training your own on tokenised sentences
+from gensim.models import Word2Vec
+sentences = [["the", "agent", "learns", "a", "policy"], ["the", "policy", "maximises", "reward"]]
+model = Word2Vec(sentences, vector_size=50, window=3, min_count=1, sg=1, negative=5, epochs=50)
+print(model.wv["policy"].shape)        # (50,)</code></pre>
+<h2 id="visualization">7. Visualising embeddings</h2>
+<p>To inspect embeddings, project them to two dimensions. <strong>PCA</strong> preserves global variance and is
+deterministic; <strong>t-SNE</strong> and <strong>UMAP</strong> preserve local neighbourhoods and show clusters
+clearly, but distances between clusters and cluster sizes in their plots are not meaningful, and results
+depend on hyperparameters (perplexity, number of neighbours). The TensorFlow Embedding Projector lets you
+explore embeddings interactively.</p>
+<h2 id="limitations">8. Limitations of static embeddings</h2>
+<ul>
+<li><strong>One vector per word</strong>: <em>bank</em> (river) and <em>bank</em> (money) share one vector, a blend of
+both senses. Contextual models such as BERT produce a different vector for each occurrence; see
+<a href="Class4.html">homonyms in LLMs</a> and <a href="Transformers.html">Transformers</a>.</li>
+<li><strong>Bias</strong>: embeddings absorb stereotypes present in the training text (Bolukbasi et al. showed
+gender analogies such as man : programmer :: woman : homemaker). Debiasing methods reduce but do not
+eliminate the effect, so bias must be measured in downstream applications.</li>
+<li><strong>Antonyms</strong> appear in similar contexts and therefore get similar vectors (<em>hot</em> /
+<em>cold</em>).</li>
+<li><strong>Out-of-vocabulary words</strong> (except with FastText) and domain shift: general-purpose vectors may
+miss technical or regional senses.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Jurafsky, D. &amp; Martin, J. H. <a href="https://web.stanford.edu/~jurafsky/slp3/">Speech and Language Processing</a>, 3rd ed. draft, ch. 6 (Vector Semantics and Embeddings).</li>
+<li>Mikolov, T. et al. Efficient estimation of word representations in vector space, 2013, <a href="https://arxiv.org/abs/1301.3781">arXiv:1301.3781</a>; Distributed representations of words and phrases and their compositionality. <em>NeurIPS</em>, 2013.</li>
+<li>Pennington, J., Socher, R. &amp; Manning, C. D. GloVe: global vectors for word representation. <em>EMNLP</em>, 2014.</li>
+<li>Bojanowski, P. et al. Enriching word vectors with subword information. <em>TACL</em> 5, 2017.</li>
+<li>Levy, O. &amp; Goldberg, Y. Neural word embedding as implicit matrix factorization. <em>NeurIPS</em>, 2014.</li>
+<li>Bolukbasi, T. et al. Man is to computer programmer as woman is to homemaker? Debiasing word embeddings. <em>NeurIPS</em>, 2016.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Statistical_NLP.html" rel="prev"><small>← Previous</small><span>Statistical NLP and Classical Classifiers</span></a><a class="next" href="Class3.html" rel="next"><small>Next →</small><span>Generative AI and Variational Autoencoders</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#vector-semantics">1. Vector semantics and the distributional hypothesis</a></li><li><a href="#sparse-vs-dense">2. From sparse counts to dense embeddings</a></li><li><a href="#word2vec">3. Word2Vec: CBOW and skip-gram</a><ol><li><a href="#analogies">Linear structure and analogies</a></li></ol></li><li><a href="#glove">4. GloVe</a></li><li><a href="#fasttext">5. FastText and subword embeddings</a></li><li><a href="#similarity">6. Cosine similarity and vector distance</a></li><li><a href="#visualization">7. Visualising embeddings</a></li><li><a href="#limitations">8. Limitations of static embeddings</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

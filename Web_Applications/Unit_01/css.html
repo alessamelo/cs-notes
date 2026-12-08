@@ -1,99 +1,101 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="..\..\style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Unit 1 - CSS</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Selectors, the cascade, the box model, Flexbox, Grid and responsive design.">
+    <title>CSS · Web Applications · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
-
 <body>
-<header>
-<h1>Unit 1: CSS</h1>
-<p>CSS fundamentals </p>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Web Applications</a></li><li aria-current="page">CSS</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Web Applications · Unit 1: Front-End Foundations</p>
+    <h1>CSS</h1>
+    <p class="lede">Selectors, the cascade, the box model, Flexbox, Grid and responsive design.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 1.3</span></div>
 </header>
-<main><a href="..\index.html">← Back to Web Applications</a>
-
-<h1>CSS</h1>
-    <h2>1. What is CSS?</h2>
-    <p>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<h2 id="what-is-css">1. What is CSS?</h2>
+<p>
         CSS stands for Cascading Style Sheets. It is a stylesheet language
         used to describe the presentation and visual appearance of HTML
         documents.
     </p>
-    <p>
+<p>
         HTML defines the structure and content of a web page, while CSS
         controls how that content is displayed.
     </p>
-    <ul>
-        <li><strong>HTML:</strong> Defines the structure and meaning of content.</li>
-        <li><strong>CSS:</strong> Defines the appearance, layout, colors, fonts, and spacing.</li>
-        <li><strong>JavaScript:</strong> Adds behavior and interactivity.</li>
-    </ul>
-
-    <h3>Example</h3>
-    <pre><code>&lt;h1&gt;Welcome to my website&lt;/h1&gt;
+<ul>
+<li><strong>HTML:</strong> Defines the structure and meaning of content.</li>
+<li><strong>CSS:</strong> Defines the appearance, layout, colors, fonts, and spacing.</li>
+<li><strong>JavaScript:</strong> Adds behavior and interactivity.</li>
+</ul>
+<h3 id="example">Example</h3>
+<pre tabindex="0"><code>&lt;h1&gt;Welcome to my website&lt;/h1&gt;
 &lt;p&gt;This is a paragraph.&lt;/p&gt;</code></pre>
-    <p>
+<p>
         HTML creates the heading and paragraph. CSS can change their colors,
         font sizes, alignment, spacing, and other visual properties.
     </p>
-
-    <h2>2. CSS Syntax</h2>
-    <p>
+<h2 id="css-syntax">2. CSS Syntax</h2>
+<p>
         A CSS rule consists of a selector and a declaration block.
     </p>
-    <pre><code>selector {
+<pre tabindex="0"><code>selector {
     property1: value1;
     property2: value2;
 }</code></pre>
-
-    <ul>
-        <li><strong>Selector:</strong> Identifies the HTML elements to which the rule applies.</li>
-        <li><strong>Property:</strong> Specifies which visual characteristic should be modified.</li>
-        <li><strong>Value:</strong> Defines the value assigned to that property.</li>
-        <li><strong>Declaration:</strong> A property and its corresponding value.</li>
-    </ul>
-
-    <h3>Example</h3>
-    <pre><code>p {
+<ul>
+<li><strong>Selector:</strong> Identifies the HTML elements to which the rule applies.</li>
+<li><strong>Property:</strong> Specifies which visual characteristic should be modified.</li>
+<li><strong>Value:</strong> Defines the value assigned to that property.</li>
+<li><strong>Declaration:</strong> A property and its corresponding value.</li>
+</ul>
+<h3 id="example-2">Example</h3>
+<pre tabindex="0"><code>p {
     color: red;
     font-size: 18px;
 }</code></pre>
-    <p>
+<p>
         This rule selects all paragraph elements and displays their text in
         red with a font size of 18 pixels.
     </p>
-
-    <h2>3. Ways to Include CSS in HTML</h2>
-    <p>
+<h2 id="ways-to-include-css-in-html">3. Ways to Include CSS in HTML</h2>
+<p>
         There are three common ways to apply CSS to an HTML document:
     </p>
-
-    <h3>3.1 Inline CSS</h3>
-    <p>
+<h3 id="inline-css">3.1 Inline CSS</h3>
+<p>
         Inline CSS is written directly inside an HTML element using the
         style attribute.
     </p>
-    <pre><code>&lt;p style="color: red; font-size: 18px;"&gt;
+<pre tabindex="0"><code>&lt;p style="color: red; font-size: 18px;"&gt;
     This is a red paragraph.
 &lt;/p&gt;</code></pre>
-    <p><strong>Characteristics:</strong></p>
-    <ul>
-        <li>Applies styles directly to a specific element.</li>
-        <li>Useful for quick modifications or isolated styles.</li>
-        <li>Can become difficult to maintain in large projects.</li>
-        <li>Has higher priority than normal stylesheet rules for the same property, unless other cascade rules such as !important apply.</li>
-    </ul>
-
-    <h3>3.2 Internal CSS</h3>
-    <p>
+<p><strong>Characteristics:</strong></p>
+<ul>
+<li>Applies styles directly to a specific element.</li>
+<li>Useful for quick modifications or isolated styles.</li>
+<li>Can become difficult to maintain in large projects.</li>
+<li>Has higher priority than normal stylesheet rules for the same property, unless other cascade rules such as !important apply.</li>
+</ul>
+<h3 id="internal-css">3.2 Internal CSS</h3>
+<p>
         Internal CSS is written inside a style element in the head section
         of an HTML document.
     </p>
-    <pre><code>&lt;!DOCTYPE html&gt;
+<pre tabindex="0"><code>&lt;!DOCTYPE html&gt;
 &lt;html&gt;
 &lt;head&gt;
     &lt;style&gt;
@@ -107,24 +109,23 @@
     &lt;p&gt;This paragraph is blue.&lt;/p&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
-    <p><strong>Characteristics:</strong></p>
-    <ul>
-        <li>Styles are defined within the HTML document.</li>
-        <li>Can apply styles to multiple elements on the same page.</li>
-        <li>Useful for standalone pages or small projects.</li>
-    </ul>
-
-    <h3>3.3 External CSS</h3>
-    <p>
+<p><strong>Characteristics:</strong></p>
+<ul>
+<li>Styles are defined within the HTML document.</li>
+<li>Can apply styles to multiple elements on the same page.</li>
+<li>Useful for standalone pages or small projects.</li>
+</ul>
+<h3 id="external-css">3.3 External CSS</h3>
+<p>
         External CSS is written in a separate file with the .css extension.
         The HTML document connects to it using the link element.
     </p>
-    <p>HTML file:</p>
-    <pre><code>&lt;head&gt;
+<p>HTML file:</p>
+<pre tabindex="0"><code>&lt;head&gt;
     &lt;link rel="stylesheet" href="styles.css"&gt;
 &lt;/head&gt;</code></pre>
-    <p>styles.css:</p>
-    <pre><code>p {
+<p>styles.css:</p>
+<pre tabindex="0"><code>p {
     color: green;
     font-size: 18px;
 }
@@ -132,63 +133,60 @@
 h1 {
     color: darkblue;
 }</code></pre>
-    <p><strong>Characteristics:</strong></p>
-    <ul>
-        <li>Separates presentation from HTML structure.</li>
-        <li>Allows multiple HTML pages to share the same stylesheet.</li>
-        <li>Improves maintainability and code organization.</li>
-        <li>Is generally recommended for larger projects.</li>
-    </ul>
-
-    <h2>4. CSS Selectors</h2>
-    <p>
+<p><strong>Characteristics:</strong></p>
+<ul>
+<li>Separates presentation from HTML structure.</li>
+<li>Allows multiple HTML pages to share the same stylesheet.</li>
+<li>Improves maintainability and code organization.</li>
+<li>Is generally recommended for larger projects.</li>
+</ul>
+<h2 id="css-selectors">4. CSS Selectors</h2>
+<p>
         A selector identifies which HTML elements will receive a particular
         set of CSS declarations.
     </p>
-
-    <h3>4.1 Element Selector</h3>
-    <p>
+<h3 id="element-selector">4.1 Element Selector</h3>
+<p>
         Selects all HTML elements of a specified type.
     </p>
-    <pre><code>p {
+<pre tabindex="0"><code>p {
     color: red;
 }
 
 h1 {
     font-size: 32px;
 }</code></pre>
-    <p>
+<p>
         The first rule applies to every paragraph, and the second applies
         to every h1 heading.
     </p>
-
-    <h3>4.2 Class Selector</h3>
-    <p>
+<h3 id="class-selector">4.2 Class Selector</h3>
+<p>
         A class selector applies styles to elements that have a specific
         class attribute. It starts with a period (.) followed by the class name.
     </p>
-    <pre><code>.highlight {
+<pre tabindex="0"><code>.highlight {
     color: red;
     font-weight: bold;
 }</code></pre>
-    <p>HTML:</p>
-    <pre><code>&lt;p class="highlight"&gt;Important text.&lt;/p&gt;
+<p>HTML:</p>
+<pre tabindex="0"><code>&lt;p class="highlight"&gt;Important text.&lt;/p&gt;
 &lt;h2 class="highlight"&gt;Important heading.&lt;/h2&gt;</code></pre>
-    <p>
+<p>
         Both elements receive the same styles because they share the
         highlight class.
     </p>
-    <p>
+<p>
         An HTML element can have more than one class. Class names are
         separated by spaces.
     </p>
-    <pre><code>&lt;p class="highlight important large"&gt;
+<pre tabindex="0"><code>&lt;p class="highlight important large"&gt;
     This element has three classes.
 &lt;/p&gt;</code></pre>
-    <p>
+<p>
         The CSS can define each class independently:
     </p>
-    <pre><code>.highlight {
+<pre tabindex="0"><code>.highlight {
     color: red;
 }
 
@@ -199,102 +197,92 @@ h1 {
 .large {
     font-size: 24px;
 }</code></pre>
-
-    <h3>4.3 ID Selector</h3>
-    <p>
+<h3 id="id-selector">4.3 ID Selector</h3>
+<p>
         An ID selector targets an element with a specific id attribute.
         It starts with the # symbol.
     </p>
-    <pre><code>#main-title {
+<pre tabindex="0"><code>#main-title {
     color: darkblue;
     text-align: center;
 }</code></pre>
-    <p>HTML:</p>
-    <pre><code>&lt;h1 id="main-title"&gt;My Website&lt;/h1&gt;</code></pre>
-    <p>
+<p>HTML:</p>
+<pre tabindex="0"><code>&lt;h1 id="main-title"&gt;My Website&lt;/h1&gt;</code></pre>
+<p>
         An ID should uniquely identify an element within an HTML document.
         Unlike classes, IDs are not intended to be reused for multiple
         elements.
     </p>
-
-    <h3>4.4 Universal Selector</h3>
-    <p>
+<h3 id="universal-selector">4.4 Universal Selector</h3>
+<p>
         The universal selector (*) selects all elements.
     </p>
-    <pre><code>* {
+<pre tabindex="0"><code>* {
     margin: 0;
     padding: 0;
 }</code></pre>
-
-    <h3>4.5 Grouping Selector</h3>
-    <p>
+<h3 id="grouping-selector">4.5 Grouping Selector</h3>
+<p>
         A grouping selector applies the same declarations to multiple
         selectors. They are separated by commas.
     </p>
-    <pre><code>h1, h2, p {
+<pre tabindex="0"><code>h1, h2, p {
     font-family: Arial, sans-serif;
 }</code></pre>
-
-    <h3>4.6 Descendant Selector</h3>
-    <p>
+<h3 id="descendant-selector">4.6 Descendant Selector</h3>
+<p>
         Selects elements that are descendants of another element, at any
         nesting depth.
     </p>
-    <pre><code>div p {
+<pre tabindex="0"><code>div p {
     color: blue;
 }</code></pre>
-    <p>
+<p>
         This selects every paragraph located inside a div, including
         paragraphs nested inside other elements within that div.
     </p>
-
-    <h3>4.7 Child Selector</h3>
-    <p>
-        The child selector (>) selects only direct children of an element.
+<h3 id="child-selector">4.7 Child Selector</h3>
+<p>
+        The child selector (&gt;) selects only direct children of an element.
     </p>
-    <pre><code>div &gt; p {
+<pre tabindex="0"><code>div &gt; p {
     color: green;
 }</code></pre>
-
-    <h3>4.8 Adjacent Sibling Selector</h3>
-    <p>
+<h3 id="adjacent-sibling-selector">4.8 Adjacent Sibling Selector</h3>
+<p>
         The adjacent sibling selector (+) selects the immediately following
         sibling element.
     </p>
-    <pre><code>h2 + p {
+<pre tabindex="0"><code>h2 + p {
     color: gray;
 }</code></pre>
-
-    <h3>4.9 General Sibling Selector</h3>
-    <p>
+<h3 id="general-sibling-selector">4.9 General Sibling Selector</h3>
+<p>
         The general sibling selector (~) selects all matching siblings
         that appear after the specified element.
     </p>
-    <pre><code>h2 ~ p {
+<pre tabindex="0"><code>h2 ~ p {
     color: purple;
 }</code></pre>
-
-    <h3>4.10 Attribute Selector</h3>
-    <p>
+<h3 id="attribute-selector">4.10 Attribute Selector</h3>
+<p>
         Attribute selectors target elements based on their attributes or
         attribute values.
     </p>
-    <pre><code>input[type="text"] {
+<pre tabindex="0"><code>input[type="text"] {
     border: 1px solid gray;
 }
 
 a[target="_blank"] {
     color: red;
 }</code></pre>
-
-    <h2>5. Pseudo-Classes and Pseudo-Elements</h2>
-
-    <h3>5.1 Pseudo-Classes</h3>
-    <p>
+<h2 id="pseudo-classes-and-pseudo-elements">5. Pseudo-Classes and Pseudo-Elements</h2>
+<h3 id="pseudo-classes">5.1 Pseudo-Classes</h3>
+<p>
         A pseudo-class selects an element based on its state or position
         in the document.
     </p>
-    <pre><code>a:hover {
+<pre tabindex="0"><code>a:hover {
     color: red;
 }
 
@@ -309,24 +297,23 @@ li:first-child {
 li:last-child {
     color: green;
 }</code></pre>
-    <p>Common pseudo-classes include:</p>
-    <ul>
-        <li>:hover – When the pointer is over an element.</li>
-        <li>:focus – When an element receives focus.</li>
-        <li>:active – While an element is being activated.</li>
-        <li>:visited – A link that has been visited.</li>
-        <li>:first-child – An element that is the first child of its parent.</li>
-        <li>:last-child – An element that is the last child of its parent.</li>
-        <li>:nth-child(n) – Selects an element based on its position among siblings.</li>
-        <li>:checked – A selected checkbox or radio input.</li>
-    </ul>
-
-    <h3>5.2 Pseudo-Elements</h3>
-    <p>
+<p>Common pseudo-classes include:</p>
+<ul>
+<li>:hover – When the pointer is over an element.</li>
+<li>:focus – When an element receives focus.</li>
+<li>:active – While an element is being activated.</li>
+<li>:visited – A link that has been visited.</li>
+<li>:first-child – An element that is the first child of its parent.</li>
+<li>:last-child – An element that is the last child of its parent.</li>
+<li>:nth-child(n) – Selects an element based on its position among siblings.</li>
+<li>:checked – A selected checkbox or radio input.</li>
+</ul>
+<h3 id="pseudo-elements">5.2 Pseudo-Elements</h3>
+<p>
         Pseudo-elements target a specific part of an element or create
         generated content.
     </p>
-    <pre><code>p::first-letter {
+<pre tabindex="0"><code>p::first-letter {
     font-size: 30px;
     font-weight: bold;
 }
@@ -344,84 +331,79 @@ p::first-line {
     content: "Note: ";
     font-weight: bold;
 }</code></pre>
-    <p>Common pseudo-elements include:</p>
-    <ul>
-        <li>::before – Inserts generated content before an element's content.</li>
-        <li>::after – Inserts generated content after an element's content.</li>
-        <li>::first-letter – Selects the first letter of a text block.</li>
-        <li>::first-line – Selects the first formatted line of a text block.</li>
-        <li>::selection – Styles text selected by the user.</li>
-    </ul>
-
-    <h2>6. The div and span Elements</h2>
-
-    <h3>6.1 div</h3>
-    <p>
+<p>Common pseudo-elements include:</p>
+<ul>
+<li>::before – Inserts generated content before an element's content.</li>
+<li>::after – Inserts generated content after an element's content.</li>
+<li>::first-letter – Selects the first letter of a text block.</li>
+<li>::first-line – Selects the first formatted line of a text block.</li>
+<li>::selection – Styles text selected by the user.</li>
+</ul>
+<h2 id="the-div-and-span-elements">6. The div and span Elements</h2>
+<h3 id="div">6.1 div</h3>
+<p>
         The div element is a generic block-level container. It groups
         content into a logical section and is frequently used for layout
         and styling.
     </p>
-    <p>
+<p>
         A div normally starts on a new line and occupies the available
         width of its containing block.
     </p>
-    <pre><code>&lt;div class="container"&gt;
+<pre tabindex="0"><code>&lt;div class="container"&gt;
     &lt;h2&gt;Section title&lt;/h2&gt;
     &lt;p&gt;This paragraph belongs to the section.&lt;/p&gt;
 &lt;/div&gt;</code></pre>
-
-    <h3>6.2 span</h3>
-    <p>
+<h3 id="span">6.2 span</h3>
+<p>
         The span element is a generic inline container. It is used to group
         or style a small portion of text without normally creating a
         line break.
     </p>
-    <pre><code>&lt;p&gt;
+<pre tabindex="0"><code>&lt;p&gt;
     This is a paragraph with
     &lt;span class="highlight"&gt;important text&lt;/span&gt;
     inside it.
 &lt;/p&gt;</code></pre>
-
-    <h3>Difference between div and span</h3>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Feature</th>
-                <th>div</th>
-                <th>span</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Default display</td>
-                <td>block</td>
-                <td>inline</td>
-            </tr>
-            <tr>
-                <td>Line break</td>
-                <td>Normally starts on a new line.</td>
-                <td>Does not normally start a new line.</td>
-            </tr>
-            <tr>
-                <td>Typical use</td>
-                <td>Grouping larger sections.</td>
-                <td>Styling portions of text.</td>
-            </tr>
-        </tbody>
-    </table>
-    <p>
+<h3 id="difference-between-div-and-span">Difference between div and span</h3>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Feature</th>
+<th>div</th>
+<th>span</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default display</td>
+<td>block</td>
+<td>inline</td>
+</tr>
+<tr>
+<td>Line break</td>
+<td>Normally starts on a new line.</td>
+<td>Does not normally start a new line.</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>Grouping larger sections.</td>
+<td>Styling portions of text.</td>
+</tr>
+</tbody>
+</table></div>
+<p>
         Both elements are generic containers. They do not have inherent
         semantic meaning. When a semantic HTML element such as section,
         article, nav, or header is appropriate, it should generally be
         preferred.
     </p>
-
-    <h3>Example: Highlighting text</h3>
-    <p>
+<h3 id="example-highlighting-text">Example: Highlighting text</h3>
+<p>
         Similar to using a command such as \textcolor{red}{Never} in LaTeX,
         CSS can highlight a particular word or phrase inside a paragraph.
     </p>
-    <pre><code>&lt;style&gt;
+<pre tabindex="0"><code>&lt;style&gt;
     .red-text {
         color: red;
         font-weight: bold;
@@ -432,32 +414,30 @@ p::first-line {
     You should &lt;span class="red-text"&gt;Never&lt;/span&gt;
     share your password.
 &lt;/p&gt;</code></pre>
-
-    <h2>7. The CSS Cascade and Specificity</h2>
-    <p>
+<h2 id="the-css-cascade-and-specificity">7. The CSS Cascade and Specificity</h2>
+<p>
         The word Cascading refers to how CSS determines which declarations
         apply when multiple rules target the same element and property.
     </p>
-    <p>
+<p>
         The browser considers several factors, including origin, importance,
         cascade layers, specificity, and source order.
     </p>
-
-    <h3>7.1 Specificity</h3>
-    <p>
+<h3 id="specificity">7.1 Specificity</h3>
+<p>
         Specificity is the priority assigned to a selector when competing
         declarations apply to the same element.
     </p>
-    <p>A simplified specificity order is:</p>
-    <ol>
-        <li>Inline styles.</li>
-        <li>ID selectors.</li>
-        <li>Class, attribute, and pseudo-class selectors.</li>
-        <li>Element and pseudo-element selectors.</li>
-        <li>Universal selector (no specificity).</li>
-    </ol>
-    <p>Example:</p>
-    <pre><code>p {
+<p>A simplified specificity order is:</p>
+<ol>
+<li>Inline styles.</li>
+<li>ID selectors.</li>
+<li>Class, attribute, and pseudo-class selectors.</li>
+<li>Element and pseudo-element selectors.</li>
+<li>Universal selector (no specificity).</li>
+</ol>
+<p>Example:</p>
+<pre tabindex="0"><code>p {
     color: blue;
 }
 
@@ -468,48 +448,45 @@ p::first-line {
 #special {
     color: red;
 }</code></pre>
-    <p>HTML:</p>
-    <pre><code>&lt;p id="special" class="text"&gt;Hello World&lt;/p&gt;</code></pre>
-    <p>
+<p>HTML:</p>
+<pre tabindex="0"><code>&lt;p id="special" class="text"&gt;Hello World&lt;/p&gt;</code></pre>
+<p>
         The text is red because the ID selector has greater specificity
         than the class and element selectors.
     </p>
-
-    <h3>7.2 Source Order</h3>
-    <p>
+<h3 id="source-order">7.2 Source Order</h3>
+<p>
         When declarations have the same origin, importance, layer, and
         specificity, the declaration appearing later in the cascade wins.
     </p>
-    <pre><code>p {
+<pre tabindex="0"><code>p {
     color: blue;
 }
 
 p {
     color: red;
 }</code></pre>
-    <p>
+<p>
         The paragraph will be red because the second declaration appears later.
     </p>
-
-    <h3>7.3 !important</h3>
-    <p>
+<h3 id="important">7.3 !important</h3>
+<p>
         The !important annotation gives a declaration special priority
         within the cascade.
     </p>
-    <pre><code>p {
+<pre tabindex="0"><code>p {
     color: red !important;
 }</code></pre>
-    <p>
+<p>
         It should be used sparingly because it makes styles harder to
         override and maintain. It does not simply override every possible
         cascade rule.
     </p>
-
-    <h2>8. CSS Colors</h2>
-    <p>
+<h2 id="css-colors">8. CSS Colors</h2>
+<p>
         CSS supports several ways to specify colors.
     </p>
-    <pre><code>p {
+<pre tabindex="0"><code>p {
     color: red;
 }
 
@@ -524,21 +501,20 @@ div {
 span {
     color: rgba(255, 0, 0, 0.5);
 }</code></pre>
-    <p>Common color formats:</p>
-    <ul>
-        <li><strong>Named colors:</strong> red, blue, green, black.</li>
-        <li><strong>HEX:</strong> #ff0000.</li>
-        <li><strong>RGB:</strong> rgb(255, 0, 0).</li>
-        <li><strong>RGBA:</strong> rgba(255, 0, 0, 0.5).</li>
-        <li><strong>HSL:</strong> hsl(0, 100%, 50%).</li>
-        <li><strong>HSLA:</strong> hsla(0, 100%, 50%, 0.5).</li>
-    </ul>
-
-    <h2>9. Text and Font Properties</h2>
-    <p>
+<p>Common color formats:</p>
+<ul>
+<li><strong>Named colors:</strong> red, blue, green, black.</li>
+<li><strong>HEX:</strong> #ff0000.</li>
+<li><strong>RGB:</strong> rgb(255, 0, 0).</li>
+<li><strong>RGBA:</strong> rgba(255, 0, 0, 0.5).</li>
+<li><strong>HSL:</strong> hsl(0, 100%, 50%).</li>
+<li><strong>HSLA:</strong> hsla(0, 100%, 50%, 0.5).</li>
+</ul>
+<h2 id="text-and-font-properties">9. Text and Font Properties</h2>
+<p>
         CSS provides properties to control typography and text appearance.
     </p>
-    <pre><code>p {
+<pre tabindex="0"><code>p {
     color: #333333;
     font-family: Arial, sans-serif;
     font-size: 18px;
@@ -550,181 +526,169 @@ span {
     line-height: 1.5;
     letter-spacing: 1px;
 }</code></pre>
-    <p>Common properties:</p>
-    <ul>
-        <li>color – Text color.</li>
-        <li>font-family – Font family.</li>
-        <li>font-size – Text size.</li>
-        <li>font-weight – Thickness of characters.</li>
-        <li>font-style – Normal, italic, or oblique text.</li>
-        <li>text-align – Horizontal text alignment.</li>
-        <li>text-decoration – Underline, overline, or line-through.</li>
-        <li>text-transform – Uppercase, lowercase, or capitalize.</li>
-        <li>line-height – Distance between lines of text.</li>
-        <li>letter-spacing – Spacing between characters.</li>
-    </ul>
-
-    <h2>10. The CSS Box Model</h2>
-    <p>
+<p>Common properties:</p>
+<ul>
+<li>color – Text color.</li>
+<li>font-family – Font family.</li>
+<li>font-size – Text size.</li>
+<li>font-weight – Thickness of characters.</li>
+<li>font-style – Normal, italic, or oblique text.</li>
+<li>text-align – Horizontal text alignment.</li>
+<li>text-decoration – Underline, overline, or line-through.</li>
+<li>text-transform – Uppercase, lowercase, or capitalize.</li>
+<li>line-height – Distance between lines of text.</li>
+<li>letter-spacing – Spacing between characters.</li>
+</ul>
+<h2 id="the-css-box-model">10. The CSS Box Model</h2>
+<p>
         Every element rendered by CSS is represented by a rectangular box.
         The box model describes the space occupied by that element.
     </p>
-    <p>It consists of four main parts:</p>
-    <ol>
-        <li><strong>Content:</strong> The actual text, image, or other content.</li>
-        <li><strong>Padding:</strong> Space between the content and the border.</li>
-        <li><strong>Border:</strong> The boundary surrounding the padding and content.</li>
-        <li><strong>Margin:</strong> Space outside the border, separating the element from other elements.</li>
-    </ol>
-    <pre><code>div {
+<p>It consists of four main parts:</p>
+<ol>
+<li><strong>Content:</strong> The actual text, image, or other content.</li>
+<li><strong>Padding:</strong> Space between the content and the border.</li>
+<li><strong>Border:</strong> The boundary surrounding the padding and content.</li>
+<li><strong>Margin:</strong> Space outside the border, separating the element from other elements.</li>
+</ol>
+<pre tabindex="0"><code>div {
     width: 300px;
     padding: 20px;
     border: 5px solid black;
     margin: 15px;
 }</code></pre>
-    <p>
+<p>
         With the default content-box sizing, the total horizontal space
         occupied by this element is:
     </p>
-    <pre><code>Total width = content width + left/right padding
+<pre tabindex="0"><code>Total width = content width + left/right padding
               + left/right border + left/right margin
 
             = 300 + 40 + 10 + 30
             = 380px</code></pre>
-
-    <h3>box-sizing</h3>
-    <p>
+<h3 id="box-sizing">box-sizing</h3>
+<p>
         The box-sizing property determines how the declared width and height
         are calculated.
     </p>
-    <pre><code>* {
+<pre tabindex="0"><code>* {
     box-sizing: border-box;
 }</code></pre>
-    <p>
+<p>
         With border-box, the declared width includes the content, padding,
         and border, but not the margin. This is commonly used to make
         layouts easier to calculate.
     </p>
-
-    <h2>11. Margin, Padding, and Border</h2>
-    <h3>Margin</h3>
-    <p>
+<h2 id="margin-padding-and-border">11. Margin, Padding, and Border</h2>
+<h3 id="margin">Margin</h3>
+<p>
         Margin creates external space around an element.
     </p>
-    <pre><code>div {
+<pre tabindex="0"><code>div {
     margin: 20px;
     margin-top: 10px;
     margin-bottom: 15px;
 }</code></pre>
-
-    <h3>Padding</h3>
-    <p>
+<h3 id="padding">Padding</h3>
+<p>
         Padding creates internal space between the content and its border.
     </p>
-    <pre><code>div {
+<pre tabindex="0"><code>div {
     padding: 20px;
     padding-left: 10px;
 }</code></pre>
-
-    <h3>Border</h3>
-    <p>
+<h3 id="border">Border</h3>
+<p>
         Border defines the visible boundary around an element.
     </p>
-    <pre><code>div {
+<pre tabindex="0"><code>div {
     border: 2px solid black;
     border-radius: 10px;
 }</code></pre>
-    <p>
+<p>
         The border shorthand combines width, style, and color.
         Common styles include solid, dashed, dotted, and double.
     </p>
-
-    <h2>12. CSS Units</h2>
-    <p>
+<h2 id="css-units">12. CSS Units</h2>
+<p>
         CSS uses different units to define sizes, spacing, and dimensions.
     </p>
-    <h3>Absolute units</h3>
-    <ul>
-        <li>px – CSS pixels.</li>
-        <li>cm – Centimeters.</li>
-        <li>mm – Millimeters.</li>
-        <li>in – Inches.</li>
-        <li>pt – Points.</li>
-    </ul>
-    <h3>Relative units</h3>
-    <ul>
-        <li>% – Relative to a relevant parent or containing dimension.</li>
-        <li>em – Relative to the font size of the relevant element or inherited context.</li>
-        <li>rem – Relative to the root element's font size.</li>
-        <li>vw – 1% of the viewport width.</li>
-        <li>vh – 1% of the viewport height.</li>
-        <li>vmin – 1% of the smaller viewport dimension.</li>
-        <li>vmax – 1% of the larger viewport dimension.</li>
-    </ul>
-    <pre><code>div {
+<h3 id="absolute-units">Absolute units</h3>
+<ul>
+<li>px – CSS pixels.</li>
+<li>cm – Centimeters.</li>
+<li>mm – Millimeters.</li>
+<li>in – Inches.</li>
+<li>pt – Points.</li>
+</ul>
+<h3 id="relative-units">Relative units</h3>
+<ul>
+<li>% – Relative to a relevant parent or containing dimension.</li>
+<li>em – Relative to the font size of the relevant element or inherited context.</li>
+<li>rem – Relative to the root element's font size.</li>
+<li>vw – 1% of the viewport width.</li>
+<li>vh – 1% of the viewport height.</li>
+<li>vmin – 1% of the smaller viewport dimension.</li>
+<li>vmax – 1% of the larger viewport dimension.</li>
+</ul>
+<pre tabindex="0"><code>div {
     width: 80%;
     padding: 2rem;
     font-size: 1.2em;
     min-height: 50vh;
 }</code></pre>
-
-    <h2>13. Display Property</h2>
-    <p>
+<h2 id="display-property">13. Display Property</h2>
+<p>
         The display property controls how an element participates in layout.
     </p>
-
-    <h3>13.1 block</h3>
-    <p>
+<h3 id="block">13.1 block</h3>
+<p>
         A block element normally starts on a new line and takes up the
         available width of its containing block.
     </p>
-    <pre><code>div {
+<pre tabindex="0"><code>div {
     display: block;
 }</code></pre>
-
-    <h3>13.2 inline</h3>
-    <p>
+<h3 id="inline">13.2 inline</h3>
+<p>
         An inline element participates in the text flow and does not
         normally start a new line. Width and height generally do not
         apply as they do to block elements.
     </p>
-    <pre><code>span {
+<pre tabindex="0"><code>span {
     display: inline;
 }</code></pre>
-
-    <h3>13.3 inline-block</h3>
-    <p>
+<h3 id="inline-block">13.3 inline-block</h3>
+<p>
         An inline-block element flows alongside inline content but supports
         explicit width and height.
     </p>
-    <pre><code>span {
+<pre tabindex="0"><code>span {
     display: inline-block;
     width: 150px;
     height: 50px;
 }</code></pre>
-
-    <h3>13.4 none</h3>
-    <p>
+<h3 id="none">13.4 none</h3>
+<p>
         The display: none declaration removes an element from the layout.
         It does not occupy space.
     </p>
-    <pre><code>.hidden {
+<pre tabindex="0"><code>.hidden {
     display: none;
 }</code></pre>
-
-    <h2>14. Positioning</h2>
-    <p>
+<h2 id="positioning">14. Positioning</h2>
+<p>
         The position property determines how an element is positioned
         within a document.
     </p>
-    <ul>
-        <li><strong>static:</strong> Default positioning in normal document flow.</li>
-        <li><strong>relative:</strong> Remains in normal flow but can be visually offset from its original position.</li>
-        <li><strong>absolute:</strong> Removed from normal flow and positioned relative to its nearest qualifying positioned ancestor.</li>
-        <li><strong>fixed:</strong> Removed from normal flow and positioned relative to the viewport.</li>
-        <li><strong>sticky:</strong> Behaves like relative positioning until a scrolling threshold is reached, then sticks within its containing area.</li>
-    </ul>
-    <pre><code>.container {
+<ul>
+<li><strong>static:</strong> Default positioning in normal document flow.</li>
+<li><strong>relative:</strong> Remains in normal flow but can be visually offset from its original position.</li>
+<li><strong>absolute:</strong> Removed from normal flow and positioned relative to its nearest qualifying positioned ancestor.</li>
+<li><strong>fixed:</strong> Removed from normal flow and positioned relative to the viewport.</li>
+<li><strong>sticky:</strong> Behaves like relative positioning until a scrolling threshold is reached, then sticks within its containing area.</li>
+</ul>
+<pre tabindex="0"><code>.container {
     position: relative;
 }
 
@@ -733,63 +697,60 @@ span {
     top: 10px;
     right: 10px;
 }</code></pre>
-    <p>
+<p>
         Common offset properties are top, right, bottom, and left.
         The z-index property can control stacking order when elements
         overlap, subject to stacking contexts.
     </p>
-
-    <h2>15. Flexbox</h2>
-    <p>
+<h2 id="flexbox">15. Flexbox</h2>
+<p>
         Flexbox is a one-dimensional layout system. It is designed to
         arrange elements in a row or column and distribute available space.
     </p>
-    <pre><code>.container {
+<pre tabindex="0"><code>.container {
     display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
     gap: 20px;
 }</code></pre>
-    <p>Important properties:</p>
-    <ul>
-        <li>display: flex – Activates Flexbox.</li>
-        <li>flex-direction – Defines the main axis: row or column.</li>
-        <li>justify-content – Aligns items along the main axis.</li>
-        <li>align-items – Aligns items along the cross axis.</li>
-        <li>flex-wrap – Allows items to wrap onto additional lines.</li>
-        <li>gap – Defines spacing between items.</li>
-        <li>flex-grow – Controls how an item can grow.</li>
-        <li>flex-shrink – Controls how an item can shrink.</li>
-        <li>flex-basis – Defines the initial main size of an item.</li>
-    </ul>
-
-    <h2>16. CSS Grid</h2>
-    <p>
+<p>Important properties:</p>
+<ul>
+<li>display: flex – Activates Flexbox.</li>
+<li>flex-direction – Defines the main axis: row or column.</li>
+<li>justify-content – Aligns items along the main axis.</li>
+<li>align-items – Aligns items along the cross axis.</li>
+<li>flex-wrap – Allows items to wrap onto additional lines.</li>
+<li>gap – Defines spacing between items.</li>
+<li>flex-grow – Controls how an item can grow.</li>
+<li>flex-shrink – Controls how an item can shrink.</li>
+<li>flex-basis – Defines the initial main size of an item.</li>
+</ul>
+<h2 id="css-grid">16. CSS Grid</h2>
+<p>
         CSS Grid is a two-dimensional layout system. It allows developers
         to organize content into rows and columns.
     </p>
-    <pre><code>.container {
+<pre tabindex="0"><code>.container {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     grid-template-rows: auto;
     gap: 20px;
 }</code></pre>
-    <p>Important properties:</p>
-    <ul>
-        <li>grid-template-columns – Defines the grid columns.</li>
-        <li>grid-template-rows – Defines the grid rows.</li>
-        <li>gap – Defines spacing between rows and columns.</li>
-        <li>grid-column – Controls the columns an item occupies.</li>
-        <li>grid-row – Controls the rows an item occupies.</li>
-        <li>fr – Represents a fraction of the available grid space.</li>
-    </ul>
-
-    <h2>17. Background Properties</h2>
-    <p>
+<p>Important properties:</p>
+<ul>
+<li>grid-template-columns – Defines the grid columns.</li>
+<li>grid-template-rows – Defines the grid rows.</li>
+<li>gap – Defines spacing between rows and columns.</li>
+<li>grid-column – Controls the columns an item occupies.</li>
+<li>grid-row – Controls the rows an item occupies.</li>
+<li>fr – Represents a fraction of the available grid space.</li>
+</ul>
+<h2 id="background-properties">17. Background Properties</h2>
+<p>
         CSS allows developers to define backgrounds using colors and images.
     </p>
-    <pre><code>body {
+<pre tabindex="0"><code>body {
     background-color: #f0f0f0;
 }
 
@@ -799,22 +760,21 @@ span {
     background-position: center;
     background-size: cover;
 }</code></pre>
-    <p>Common properties:</p>
-    <ul>
-        <li>background-color – Background color.</li>
-        <li>background-image – Background image.</li>
-        <li>background-repeat – Controls image repetition.</li>
-        <li>background-position – Defines image position.</li>
-        <li>background-size – Defines image dimensions or scaling behavior.</li>
-    </ul>
-
-    <h2>18. Transitions and Transformations</h2>
-    <h3>Transitions</h3>
-    <p>
+<p>Common properties:</p>
+<ul>
+<li>background-color – Background color.</li>
+<li>background-image – Background image.</li>
+<li>background-repeat – Controls image repetition.</li>
+<li>background-position – Defines image position.</li>
+<li>background-size – Defines image dimensions or scaling behavior.</li>
+</ul>
+<h2 id="transitions-and-transformations">18. Transitions and Transformations</h2>
+<h3 id="transitions">Transitions</h3>
+<p>
         Transitions allow CSS property changes to occur gradually over
         a specified duration.
     </p>
-    <pre><code>button {
+<pre tabindex="0"><code>button {
     background-color: blue;
     transition: background-color 0.3s ease;
 }
@@ -822,36 +782,34 @@ span {
 button:hover {
     background-color: red;
 }</code></pre>
-
-    <h3>Transforms</h3>
-    <p>
+<h3 id="transforms">Transforms</h3>
+<p>
         Transformations modify an element's visual position, rotation,
         scale, or shape without changing its normal document-flow position.
     </p>
-    <pre><code>.box {
+<pre tabindex="0"><code>.box {
     transform: translateX(20px);
 }
 
 .box:hover {
     transform: scale(1.1) rotate(5deg);
 }</code></pre>
-    <p>Common transformation functions:</p>
-    <ul>
-        <li>translate() – Moves an element.</li>
-        <li>scale() – Changes its visual size.</li>
-        <li>rotate() – Rotates it.</li>
-        <li>skew() – Skews it.</li>
-    </ul>
-
-    <h2>19. Responsive Design and Media Queries</h2>
-    <p>
+<p>Common transformation functions:</p>
+<ul>
+<li>translate() – Moves an element.</li>
+<li>scale() – Changes its visual size.</li>
+<li>rotate() – Rotates it.</li>
+<li>skew() – Skews it.</li>
+</ul>
+<h2 id="responsive-design-and-media-queries">19. Responsive Design and Media Queries</h2>
+<p>
         Responsive web design allows a website to adapt to different screen
         sizes and devices, including desktop computers, tablets, and phones.
     </p>
-    <p>
+<p>
         Media queries apply CSS rules only when specified conditions are met.
     </p>
-    <pre><code>/* Default styles */
+<pre tabindex="0"><code>/* Default styles */
 .container {
     width: 80%;
     margin: auto;
@@ -870,23 +828,22 @@ button:hover {
         font-size: 24px;
     }
 }</code></pre>
-    <p>Responsive design commonly uses:</p>
-    <ul>
-        <li>Flexible layouts.</li>
-        <li>Relative units such as percentages and rem.</li>
-        <li>Media queries.</li>
-        <li>Responsive images.</li>
-        <li>Flexbox and Grid.</li>
-        <li>A viewport meta element in the HTML head.</li>
-    </ul>
-
-    <h2>20. CSS Variables (Custom Properties)</h2>
-    <p>
+<p>Responsive design commonly uses:</p>
+<ul>
+<li>Flexible layouts.</li>
+<li>Relative units such as percentages and rem.</li>
+<li>Media queries.</li>
+<li>Responsive images.</li>
+<li>Flexbox and Grid.</li>
+<li>A viewport meta element in the HTML head.</li>
+</ul>
+<h2 id="css-variables-custom-properties">20. CSS Variables (Custom Properties)</h2>
+<p>
         CSS variables allow developers to define reusable values.
         Custom properties are usually declared inside :root so they
         can be accessed throughout the document.
     </p>
-    <pre><code>:root {
+<pre tabindex="0"><code>:root {
     --main-color: #2563eb;
     --text-color: #333333;
     --spacing: 16px;
@@ -900,55 +857,61 @@ p {
     color: var(--text-color);
     margin-bottom: var(--spacing);
 }</code></pre>
-
-    <h2>21. CSS Comments</h2>
-    <p>
+<h2 id="css-comments">21. CSS Comments</h2>
+<p>
         Comments are used to explain or organize CSS code. They are
         ignored by the browser when applying styles.
     </p>
-    <pre><code>/* This is a CSS comment */
+<pre tabindex="0"><code>/* This is a CSS comment */
 
 p {
     color: blue; /* Paragraph text color */
 }</code></pre>
-
-    <h2>22. Best Practices</h2>
-    <ul>
-        <li>Prefer external stylesheets for maintainable projects.</li>
-        <li>Use meaningful class names.</li>
-        <li>Avoid excessive use of IDs for styling.</li>
-        <li>Reuse styles instead of repeating declarations.</li>
-        <li>Keep HTML structure separate from presentation.</li>
-        <li>Use semantic HTML elements when appropriate.</li>
-        <li>Use responsive units and test multiple screen sizes.</li>
-        <li>Avoid unnecessary use of !important.</li>
-        <li>Organize CSS into logical sections.</li>
-        <li>Check browser compatibility when using newer CSS features.</li>
-    </ul>
-
-    <h2>23. Final Summary</h2>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Concept</th>
-                <th>Purpose</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr><td>CSS</td><td>Controls the presentation of HTML documents.</td></tr>
-            <tr><td>Selector</td><td>Identifies the elements to style.</td></tr>
-            <tr><td>Declaration</td><td>Defines a property and its value.</td></tr>
-            <tr><td>Class</td><td>Applies reusable styles to multiple elements.</td></tr>
-            <tr><td>ID</td><td>Targets an element with a specific identifier.</td></tr>
-            <tr><td>div</td><td>Generic block-level container.</td></tr>
-            <tr><td>span</td><td>Generic inline container.</td></tr>
-            <tr><td>Cascade</td><td>Determines which CSS declarations take effect.</td></tr>
-            <tr><td>Specificity</td><td>Helps resolve competing CSS selectors.</td></tr>
-            <tr><td>Box Model</td><td>Defines content, padding, border, and margin.</td></tr>
-            <tr><td>Flexbox</td><td>One-dimensional layout system.</td></tr>
-            <tr><td>Grid</td><td>Two-dimensional layout system.</td></tr>
-            <tr><td>Media Queries</td><td>Apply styles according to device or viewport conditions.</td></tr>
-        </tbody>
-    </table>
+<h2 id="best-practices">22. Best Practices</h2>
+<ul>
+<li>Prefer external stylesheets for maintainable projects.</li>
+<li>Use meaningful class names.</li>
+<li>Avoid excessive use of IDs for styling.</li>
+<li>Reuse styles instead of repeating declarations.</li>
+<li>Keep HTML structure separate from presentation.</li>
+<li>Use semantic HTML elements when appropriate.</li>
+<li>Use responsive units and test multiple screen sizes.</li>
+<li>Avoid unnecessary use of !important.</li>
+<li>Organize CSS into logical sections.</li>
+<li>Check browser compatibility when using newer CSS features.</li>
+</ul>
+<h2 id="final-summary">23. Final Summary</h2>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Concept</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>CSS</td><td>Controls the presentation of HTML documents.</td></tr>
+<tr><td>Selector</td><td>Identifies the elements to style.</td></tr>
+<tr><td>Declaration</td><td>Defines a property and its value.</td></tr>
+<tr><td>Class</td><td>Applies reusable styles to multiple elements.</td></tr>
+<tr><td>ID</td><td>Targets an element with a specific identifier.</td></tr>
+<tr><td>div</td><td>Generic block-level container.</td></tr>
+<tr><td>span</td><td>Generic inline container.</td></tr>
+<tr><td>Cascade</td><td>Determines which CSS declarations take effect.</td></tr>
+<tr><td>Specificity</td><td>Helps resolve competing CSS selectors.</td></tr>
+<tr><td>Box Model</td><td>Defines content, padding, border, and margin.</td></tr>
+<tr><td>Flexbox</td><td>One-dimensional layout system.</td></tr>
+<tr><td>Grid</td><td>Two-dimensional layout system.</td></tr>
+<tr><td>Media Queries</td><td>Apply styles according to device or viewport conditions.</td></tr>
+</tbody>
+</table></div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="html.html" rel="prev"><small>← Previous</small><span>HTML</span></a><a class="next" href="javascript.html" rel="next"><small>Next →</small><span>JavaScript</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#what-is-css">1. What is CSS?</a></li><li><a href="#css-syntax">2. CSS Syntax</a></li><li><a href="#ways-to-include-css-in-html">3. Ways to Include CSS in HTML</a></li><li><a href="#css-selectors">4. CSS Selectors</a></li><li><a href="#pseudo-classes-and-pseudo-elements">5. Pseudo-Classes and Pseudo-Elements</a></li><li><a href="#the-div-and-span-elements">6. The div and span Elements</a></li><li><a href="#the-css-cascade-and-specificity">7. The CSS Cascade and Specificity</a></li><li><a href="#css-colors">8. CSS Colors</a></li><li><a href="#text-and-font-properties">9. Text and Font Properties</a></li><li><a href="#the-css-box-model">10. The CSS Box Model</a></li><li><a href="#margin-padding-and-border">11. Margin, Padding, and Border</a></li><li><a href="#css-units">12. CSS Units</a></li><li><a href="#display-property">13. Display Property</a></li><li><a href="#positioning">14. Positioning</a></li><li><a href="#flexbox">15. Flexbox</a></li><li><a href="#css-grid">16. CSS Grid</a></li><li><a href="#background-properties">17. Background Properties</a></li><li><a href="#transitions-and-transformations">18. Transitions and Transformations</a></li><li><a href="#responsive-design-and-media-queries">19. Responsive Design and Media Queries</a></li><li><a href="#css-variables-custom-properties">20. CSS Variables (Custom Properties)</a></li><li><a href="#css-comments">21. CSS Comments</a></li><li><a href="#best-practices">22. Best Practices</a></li><li><a href="#final-summary">23. Final Summary</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

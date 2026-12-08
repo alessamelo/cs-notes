@@ -1,138 +1,128 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="..\..\style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Unit 3 - CI/CD</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pipelines, automated testing and deployment strategies.">
+    <title>Continuous Integration and Delivery · Web Applications · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
-<header>
-<h1>Continuous Integration, Delivery and Deployment</h1>
-<p>DevOps and Software Release Automation</p>
-
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Web Applications</a></li><li aria-current="page">Continuous Integration and Delivery</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Web Applications · Unit 3: Deployment and Operations</p>
+    <h1>Continuous Integration and Delivery</h1>
+    <p class="lede">Pipelines, automated testing and deployment strategies.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 3.2</span></div>
 </header>
-<main><a href="..\index.html">← Back to Web Applications</a>
-
-
-    <br>
-
-    <h2>1. Introduction to DevOps</h2>
-
-    <p>
-        <strong>DevOps</strong> is a software development approach that
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<br/>
+<h2 id="introduction-to-devops">1. Introduction to DevOps</h2>
+<p>
+<strong>DevOps</strong> is a software development approach that
         combines development (Dev) and operations (Ops) practices.
         Its objective is to improve collaboration between the teams
         responsible for developing, testing, releasing, and maintaining
         software applications.
     </p>
-
-    <p>
+<p>
         DevOps emphasizes automation, continuous feedback, collaboration,
         and reliable software delivery. Instead of treating development
         and operations as completely separate stages, it connects them
         through an integrated workflow.
     </p>
-
-    <h3>1.1 Why is DevOps important?</h3>
-
-    <p>
+<h3 id="why-is-devops-important">1.1 Why is DevOps important?</h3>
+<p>
         Traditional software development processes can involve separate
         teams and manual activities for building, testing, configuring,
         and deploying applications. These activities can introduce delays,
         inconsistencies, and integration problems.
     </p>
-
-    <p>
+<p>
         DevOps attempts to reduce these problems by automating repetitive
         tasks and establishing a continuous process between development
         and production.
     </p>
-
-    <hr>
-
-    <h2>2. Why Change the Release Process?</h2>
-
-    <p>
+<hr/>
+<h2 id="why-change-the-release-process">2. Why Change the Release Process?</h2>
+<p>
         Traditional manual releases can become difficult to manage
         as applications grow and multiple developers contribute to
         the same project.
     </p>
-
-    <h3>2.1 Problems with Manual Releases</h3>
-
-    <ul>
-        <li>
-            <strong>Multiple manual builds:</strong>
+<h3 id="problems-with-manual-releases">2.1 Problems with Manual Releases</h3>
+<ul>
+<li>
+<strong>Multiple manual builds:</strong>
             Developers or operators must manually compile or package
             the application for different releases.
         </li>
-        <li>
-            <strong>Manual testing:</strong>
+<li>
+<strong>Manual testing:</strong>
             Tests may need to be executed manually, increasing the
             possibility of human error or incomplete validation.
         </li>
-        <li>
-            <strong>Configuration inconsistencies:</strong>
+<li>
+<strong>Configuration inconsistencies:</strong>
             Different environments may use different configurations,
             dependencies, or settings.
         </li>
-        <li>
-            <strong>File transfers:</strong>
+<li>
+<strong>File transfers:</strong>
             Deployment packages may need to be manually transferred
             between development, testing, and production environments.
         </li>
-        <li>
-            <strong>Integration conflicts:</strong>
+<li>
+<strong>Integration conflicts:</strong>
             When developers work independently for long periods,
             their changes can become difficult to integrate.
         </li>
-    </ul>
-
-    <h3>2.2 Integration Conflicts</h3>
-
-    <p>
+</ul>
+<h3 id="integration-conflicts">2.2 Integration Conflicts</h3>
+<p>
         When developers work in isolation, their code changes may
         accumulate without being integrated into the main codebase.
         This increases the possibility of merge conflicts and
         incompatible changes.
     </p>
-
-    <p>
+<p>
         For example, two developers may independently modify the
         same function or introduce incompatible dependencies.
         When their branches are finally merged, additional work
         may be necessary to resolve the conflicts.
     </p>
-
-    <p>
+<p>
         Frequent integration helps identify these problems earlier,
         when the changes are smaller and easier to understand.
     </p>
-
-    <h3>2.3 From Source Code to Users</h3>
-
-    <p>
+<h3 id="from-source-code-to-users">2.3 From Source Code to Users</h3>
+<p>
         The software release process transforms source code into
         a version that can be delivered and operated by users.
     </p>
-
-    <p>
+<p>
         A typical software lifecycle includes:
     </p>
-
-    <ol>
-        <li><strong>Code:</strong> Developers write and modify source code.</li>
-        <li><strong>Build:</strong> The application is compiled or prepared.</li>
-        <li><strong>Test:</strong> Automated or manual tests verify its behavior.</li>
-        <li><strong>Package:</strong> The application and its required components are packaged.</li>
-        <li><strong>Release:</strong> A validated version is made available for deployment.</li>
-        <li><strong>Deploy:</strong> The application is installed or activated in an environment.</li>
-        <li><strong>Operate:</strong> The application runs and provides services to users.</li>
-    </ol>
-
-    <pre>
+<ol>
+<li><strong>Code:</strong> Developers write and modify source code.</li>
+<li><strong>Build:</strong> The application is compiled or prepared.</li>
+<li><strong>Test:</strong> Automated or manual tests verify its behavior.</li>
+<li><strong>Package:</strong> The application and its required components are packaged.</li>
+<li><strong>Release:</strong> A validated version is made available for deployment.</li>
+<li><strong>Deploy:</strong> The application is installed or activated in an environment.</li>
+<li><strong>Operate:</strong> The application runs and provides services to users.</li>
+</ol>
+<pre tabindex="0">
 Source Code
      |
      v
@@ -156,292 +146,242 @@ Source Code
      v
    Monitoring
     </pre>
-
-    <hr>
-
-    <h2>3. What is CI/CD?</h2>
-
-    <p>
-        <strong>CI/CD</strong> refers to practices that automate and
+<hr/>
+<h2 id="what-is-cicd">3. What is CI/CD?</h2>
+<p>
+<strong>CI/CD</strong> refers to practices that automate and
         connect software integration, validation, delivery, and
         deployment.
     </p>
-
-    <p>
+<p>
         Automation connects development, testing, release preparation,
         and operations into a continuous workflow.
     </p>
-
-    <p>
+<p>
         The main objective is to make software changes easier to
         integrate, validate, and deliver reliably.
     </p>
-
-    <h3>3.1 Continuous Integration (CI)</h3>
-
-    <p>
-        <strong>Continuous Integration</strong> is the practice of
+<h3 id="continuous-integration-ci">3.1 Continuous Integration (CI)</h3>
+<p>
+<strong>Continuous Integration</strong> is the practice of
         frequently integrating code changes from different developers
         into a shared repository.
     </p>
-
-    <p>
+<p>
         Each integration can trigger an automated pipeline that
         builds the application and executes tests to detect errors
         as early as possible.
     </p>
-
-    <h4>How does CI work?</h4>
-
-    <ol>
-        <li>A developer modifies the source code.</li>
-        <li>The developer commits and pushes the changes to the repository.</li>
-        <li>The CI system detects the new changes.</li>
-        <li>The application is built or its dependencies are installed.</li>
-        <li>Automated tests are executed.</li>
-        <li>The system reports whether the changes passed or failed.</li>
-    </ol>
-
-    <p>
+<h4>How does CI work?</h4>
+<ol>
+<li>A developer modifies the source code.</li>
+<li>The developer commits and pushes the changes to the repository.</li>
+<li>The CI system detects the new changes.</li>
+<li>The application is built or its dependencies are installed.</li>
+<li>Automated tests are executed.</li>
+<li>The system reports whether the changes passed or failed.</li>
+</ol>
+<p>
         If a build or test fails, developers receive feedback so
         they can correct the problem before additional changes
         accumulate.
     </p>
-
-    <h4>Main benefits</h4>
-
-    <ul>
-        <li>Detect integration problems earlier.</li>
-        <li>Reduce the complexity of combining changes.</li>
-        <li>Automate repetitive testing tasks.</li>
-        <li>Improve code quality and development feedback.</li>
-        <li>Reduce the risk of introducing undetected errors.</li>
-    </ul>
-
-    <h3>3.2 Continuous Delivery (CD)</h3>
-
-    <p>
-        <strong>Continuous Delivery</strong> extends Continuous
+<h4>Main benefits</h4>
+<ul>
+<li>Detect integration problems earlier.</li>
+<li>Reduce the complexity of combining changes.</li>
+<li>Automate repetitive testing tasks.</li>
+<li>Improve code quality and development feedback.</li>
+<li>Reduce the risk of introducing undetected errors.</li>
+</ul>
+<h3 id="continuous-delivery-cd">3.2 Continuous Delivery (CD)</h3>
+<p>
+<strong>Continuous Delivery</strong> extends Continuous
         Integration by ensuring that the application remains in
         a reliable and deployable state.
     </p>
-
-    <p>
+<p>
         After changes pass the required build and testing stages,
         the application is packaged and prepared for release.
     </p>
-
-    <p>
+<p>
         The important characteristic of Continuous Delivery is that
         the software can be deployed when needed, although the final
         production release may still require manual approval.
     </p>
-
-    <h4>How does Continuous Delivery work?</h4>
-
-    <ol>
-        <li>Developers integrate their changes.</li>
-        <li>The CI pipeline builds and tests the application.</li>
-        <li>The application is packaged into a deployable artifact.</li>
-        <li>The artifact is stored in a repository or artifact registry.</li>
-        <li>The release is prepared for deployment.</li>
-        <li>A person or authorized process can approve production deployment.</li>
-    </ol>
-
-    <h4>Main benefits</h4>
-
-    <ul>
-        <li>Maintain the application in a deployable state.</li>
-        <li>Reduce the effort required to prepare releases.</li>
-        <li>Make releases more predictable.</li>
-        <li>Separate release preparation from the final production decision.</li>
-    </ul>
-
-    <h3>3.3 Continuous Deployment</h3>
-
-    <p>
-        <strong>Continuous Deployment</strong> extends Continuous
+<h4>How does Continuous Delivery work?</h4>
+<ol>
+<li>Developers integrate their changes.</li>
+<li>The CI pipeline builds and tests the application.</li>
+<li>The application is packaged into a deployable artifact.</li>
+<li>The artifact is stored in a repository or artifact registry.</li>
+<li>The release is prepared for deployment.</li>
+<li>A person or authorized process can approve production deployment.</li>
+</ol>
+<h4>Main benefits</h4>
+<ul>
+<li>Maintain the application in a deployable state.</li>
+<li>Reduce the effort required to prepare releases.</li>
+<li>Make releases more predictable.</li>
+<li>Separate release preparation from the final production decision.</li>
+</ul>
+<h3 id="continuous-deployment">3.3 Continuous Deployment</h3>
+<p>
+<strong>Continuous Deployment</strong> extends Continuous
         Delivery by automatically deploying every change that passes
         the required pipeline stages to production.
     </p>
-
-    <p>
+<p>
         In this approach, a successful build and validation process
         can trigger production deployment without requiring a manual
         approval for each release.
     </p>
-
-    <h4>How does Continuous Deployment work?</h4>
-
-    <ol>
-        <li>A developer pushes a code change.</li>
-        <li>The CI pipeline builds the application.</li>
-        <li>Automated tests and validation checks are executed.</li>
-        <li>The application is packaged.</li>
-        <li>The deployment process is triggered automatically.</li>
-        <li>The new version becomes available in production.</li>
-        <li>Monitoring checks the application's behavior after deployment.</li>
-    </ol>
-
-    <h4>Main benefits</h4>
-
-    <ul>
-        <li>Deliver changes to users more frequently.</li>
-        <li>Reduce manual release activities.</li>
-        <li>Shorten the time between development and production.</li>
-        <li>Enable faster feedback from real application usage.</li>
-    </ul>
-
-    <h3>3.4 Difference Between CI, Continuous Delivery and Continuous Deployment</h3>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Practice</th>
-                <th>Main Objective</th>
-                <th>Production Deployment</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Continuous Integration</td>
-                <td>Frequently integrate and validate code changes.</td>
-                <td>Not necessarily included.</td>
-            </tr>
-            <tr>
-                <td>Continuous Delivery</td>
-                <td>Keep the application ready for release.</td>
-                <td>May require manual approval.</td>
-            </tr>
-            <tr>
-                <td>Continuous Deployment</td>
-                <td>Automatically release validated changes.</td>
-                <td>Automatic.</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <p>
-        <strong>Key distinction:</strong>
+<h4>How does Continuous Deployment work?</h4>
+<ol>
+<li>A developer pushes a code change.</li>
+<li>The CI pipeline builds the application.</li>
+<li>Automated tests and validation checks are executed.</li>
+<li>The application is packaged.</li>
+<li>The deployment process is triggered automatically.</li>
+<li>The new version becomes available in production.</li>
+<li>Monitoring checks the application's behavior after deployment.</li>
+</ol>
+<h4>Main benefits</h4>
+<ul>
+<li>Deliver changes to users more frequently.</li>
+<li>Reduce manual release activities.</li>
+<li>Shorten the time between development and production.</li>
+<li>Enable faster feedback from real application usage.</li>
+</ul>
+<h3 id="difference-between-ci-continuous-delivery-and-continuous-dep">3.4 Difference Between CI, Continuous Delivery and Continuous Deployment</h3>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Practice</th>
+<th>Main Objective</th>
+<th>Production Deployment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Continuous Integration</td>
+<td>Frequently integrate and validate code changes.</td>
+<td>Not necessarily included.</td>
+</tr>
+<tr>
+<td>Continuous Delivery</td>
+<td>Keep the application ready for release.</td>
+<td>May require manual approval.</td>
+</tr>
+<tr>
+<td>Continuous Deployment</td>
+<td>Automatically release validated changes.</td>
+<td>Automatic.</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+<strong>Key distinction:</strong>
         Continuous Integration focuses on integrating and testing
         code, Continuous Delivery ensures that the application is
         ready to deploy, and Continuous Deployment automatically
         sends validated changes to production.
     </p>
-
-    <hr>
-
-    <h2>4. The CI/CD Pipeline</h2>
-
-    <h3>4.1 What is a Pipeline?</h3>
-
-    <p>
+<hr/>
+<h2 id="the-cicd-pipeline">4. The CI/CD Pipeline</h2>
+<h3 id="what-is-a-pipeline">4.1 What is a Pipeline?</h3>
+<p>
         A <strong>CI/CD pipeline</strong> is an automated sequence
         of stages that processes code changes from the repository
         through validation and deployment.
     </p>
-
-    <p>
+<p>
         Each stage performs a specific task and determines whether
         the application can proceed to the next stage.
     </p>
-
-    <h3>4.2 Typical Pipeline Stages</h3>
-
-    <ol>
-        <li>
-            <strong>Source:</strong>
+<h3 id="typical-pipeline-stages">4.2 Typical Pipeline Stages</h3>
+<ol>
+<li>
+<strong>Source:</strong>
             The pipeline starts when a developer pushes code or
             creates a pull request.
         </li>
-        <li>
-            <strong>Build:</strong>
+<li>
+<strong>Build:</strong>
             The application is compiled, dependencies are installed,
             or the executable package is prepared.
         </li>
-        <li>
-            <strong>Test:</strong>
+<li>
+<strong>Test:</strong>
             Automated tests verify that the application behaves
             according to its requirements.
         </li>
-        <li>
-            <strong>Package:</strong>
+<li>
+<strong>Package:</strong>
             The validated application is packaged into a deployable
             artifact, such as a container image or application bundle.
         </li>
-        <li>
-            <strong>Release:</strong>
+<li>
+<strong>Release:</strong>
             The validated artifact is made available for deployment.
         </li>
-        <li>
-            <strong>Deploy:</strong>
+<li>
+<strong>Deploy:</strong>
             The application is installed or activated in the target
             environment.
         </li>
-        <li>
-            <strong>Operate and Monitor:</strong>
+<li>
+<strong>Operate and Monitor:</strong>
             The application is monitored after release to identify
             errors, performance problems, and unexpected behavior.
         </li>
-    </ol>
-
-    <h3>4.3 Failure Handling in the Pipeline</h3>
-
-    <p>
+</ol>
+<h3 id="failure-handling-in-the-pipeline">4.3 Failure Handling in the Pipeline</h3>
+<p>
         A pipeline must prevent an invalid or unverified application
         from progressing to later stages.
     </p>
-
-    <p>
+<p>
         If a build, test, or security check fails, the pipeline should
         stop the promotion of that version to the next stage.
     </p>
-
-    <p>
+<p>
         The failure should provide actionable feedback, such as:
     </p>
-
-    <ul>
-        <li>The stage that failed.</li>
-        <li>The test or operation that produced the error.</li>
-        <li>The relevant error message or log.</li>
-        <li>Information that helps developers identify the cause.</li>
-    </ul>
-
-    <p>
+<ul>
+<li>The stage that failed.</li>
+<li>The test or operation that produced the error.</li>
+<li>The relevant error message or log.</li>
+<li>Information that helps developers identify the cause.</li>
+</ul>
+<p>
         For example, if an automated test fails, the application
         should not be promoted to production until the issue is
         investigated and corrected.
     </p>
-
-    <h3>4.4 Monitoring and Feedback Loop</h3>
-
-    <p>
+<h3 id="monitoring-and-feedback-loop">4.4 Monitoring and Feedback Loop</h3>
+<p>
         The pipeline does not end when the application is deployed.
         Monitoring is necessary to verify that the new version
         behaves correctly in its production environment.
     </p>
-
-    <p>
+<p>
         Monitoring can collect information such as:
     </p>
-
-    <ul>
-        <li>Application availability.</li>
-        <li>Response time and latency.</li>
-        <li>Error rates.</li>
-        <li>CPU and memory usage.</li>
-        <li>Application logs.</li>
-        <li>Service health.</li>
-    </ul>
-
-    <p>
+<ul>
+<li>Application availability.</li>
+<li>Response time and latency.</li>
+<li>Error rates.</li>
+<li>CPU and memory usage.</li>
+<li>Application logs.</li>
+<li>Service health.</li>
+</ul>
+<p>
         If monitoring detects problems, the development team can
         investigate them and use the findings to improve future
         releases.
     </p>
-
-    <pre>
+<pre tabindex="0">
 Code Changes
      |
      v
@@ -465,40 +405,31 @@ Feedback to Development
      v
 Future Improvements
     </pre>
-
-    <hr>
-
-    <h2>5. Deployment Strategies</h2>
-
-    <p>
+<hr/>
+<h2 id="deployment-strategies">5. Deployment Strategies</h2>
+<p>
         A deployment strategy defines how a new application version
         replaces or operates alongside the previous version.
     </p>
-
-    <p>
+<p>
         Different strategies offer different trade-offs in terms
         of downtime, complexity, resource requirements, and deployment
         risk.
     </p>
-
-    <h3>5.1 Recreate Deployment</h3>
-
-    <p>
-        <strong>Recreate</strong> is a deployment strategy in which
+<h3 id="recreate-deployment">5.1 Recreate Deployment</h3>
+<p>
+<strong>Recreate</strong> is a deployment strategy in which
         the old application version is stopped before the new version
         is started.
     </p>
-
-    <h4>How does it work?</h4>
-
-    <ol>
-        <li>The existing application version is stopped.</li>
-        <li>The old instances are removed or deactivated.</li>
-        <li>The new application version is deployed.</li>
-        <li>The new version starts serving requests.</li>
-    </ol>
-
-    <pre>
+<h4>How does it work?</h4>
+<ol>
+<li>The existing application version is stopped.</li>
+<li>The old instances are removed or deactivated.</li>
+<li>The new application version is deployed.</li>
+<li>The new version starts serving requests.</li>
+</ol>
+<pre tabindex="0">
 Old Version Running
         |
         v
@@ -510,49 +441,39 @@ Deploy New Version
         v
 New Version Running
     </pre>
-
-    <h4>Advantages</h4>
-
-    <ul>
-        <li>Simple to understand and implement.</li>
-        <li>Does not require old and new versions to operate simultaneously.</li>
-        <li>Can require fewer infrastructure resources during deployment.</li>
-    </ul>
-
-    <h4>Disadvantages</h4>
-
-    <ul>
-        <li>Can introduce application downtime.</li>
-        <li>Users may temporarily lose access to the service.</li>
-        <li>Deployment failure can leave the application unavailable
+<h4>Advantages</h4>
+<ul>
+<li>Simple to understand and implement.</li>
+<li>Does not require old and new versions to operate simultaneously.</li>
+<li>Can require fewer infrastructure resources during deployment.</li>
+</ul>
+<h4>Disadvantages</h4>
+<ul>
+<li>Can introduce application downtime.</li>
+<li>Users may temporarily lose access to the service.</li>
+<li>Deployment failure can leave the application unavailable
             until recovery is completed.</li>
-    </ul>
-
-    <p>
-        <strong>Trade-off:</strong>
+</ul>
+<p>
+<strong>Trade-off:</strong>
         Recreate is simple, but it can cause service interruption
         while the old version is replaced.
     </p>
-
-    <h3>5.2 Rolling Deployment</h3>
-
-    <p>
-        <strong>Rolling Deployment</strong> replaces application
+<h3 id="rolling-deployment">5.2 Rolling Deployment</h3>
+<p>
+<strong>Rolling Deployment</strong> replaces application
         instances gradually instead of stopping all old instances
         at once.
     </p>
-
-    <h4>How does it work?</h4>
-
-    <ol>
-        <li>The application initially runs using the old version.</li>
-        <li>A small group of instances is updated to the new version.</li>
-        <li>The updated instances are checked for availability.</li>
-        <li>Additional old instances are replaced progressively.</li>
-        <li>The deployment finishes when all instances run the new version.</li>
-    </ol>
-
-    <pre>
+<h4>How does it work?</h4>
+<ol>
+<li>The application initially runs using the old version.</li>
+<li>A small group of instances is updated to the new version.</li>
+<li>The updated instances are checked for availability.</li>
+<li>Additional old instances are replaced progressively.</li>
+<li>The deployment finishes when all instances run the new version.</li>
+</ol>
+<pre tabindex="0">
 Initial State:
 Old  Old  Old  Old
 
@@ -568,59 +489,48 @@ New  New  New  Old
 Final State:
 New  New  New  New
     </pre>
-
-    <h4>Advantages</h4>
-
-    <ul>
-        <li>Usually reduces downtime.</li>
-        <li>Does not require replacing every instance simultaneously.</li>
-        <li>Can maintain service availability during deployment.</li>
-    </ul>
-
-    <h4>Disadvantages</h4>
-
-    <ul>
-        <li>Old and new versions coexist temporarily.</li>
-        <li>Both versions must be compatible with shared resources.</li>
-        <li>Deployment and rollback management can be more complex.</li>
-    </ul>
-
-    <p>
-        <strong>Trade-off:</strong>
+<h4>Advantages</h4>
+<ul>
+<li>Usually reduces downtime.</li>
+<li>Does not require replacing every instance simultaneously.</li>
+<li>Can maintain service availability during deployment.</li>
+</ul>
+<h4>Disadvantages</h4>
+<ul>
+<li>Old and new versions coexist temporarily.</li>
+<li>Both versions must be compatible with shared resources.</li>
+<li>Deployment and rollback management can be more complex.</li>
+</ul>
+<p>
+<strong>Trade-off:</strong>
         Rolling deployments reduce downtime, but require careful
         management of mixed application versions.
     </p>
-
-    <h3>5.3 Blue-Green Deployment</h3>
-
-    <p>
-        <strong>Blue-Green Deployment</strong> uses two separate
+<h3 id="blue-green-deployment">5.3 Blue-Green Deployment</h3>
+<p>
+<strong>Blue-Green Deployment</strong> uses two separate
         environments to reduce the risk of switching to a new
         application version.
     </p>
-
-    <ul>
-        <li>
-            <strong>Blue:</strong> the environment currently serving
+<ul>
+<li>
+<strong>Blue:</strong> the environment currently serving
             production traffic.
         </li>
-        <li>
-            <strong>Green:</strong> the environment containing the
+<li>
+<strong>Green:</strong> the environment containing the
             new application version.
         </li>
-    </ul>
-
-    <h4>How does it work?</h4>
-
-    <ol>
-        <li>The Blue environment runs the current production version.</li>
-        <li>The new version is deployed to the Green environment.</li>
-        <li>The Green environment is tested before receiving production traffic.</li>
-        <li>Traffic is switched from Blue to Green.</li>
-        <li>Blue can be retained temporarily as a rollback environment.</li>
-    </ol>
-
-    <pre>
+</ul>
+<h4>How does it work?</h4>
+<ol>
+<li>The Blue environment runs the current production version.</li>
+<li>The new version is deployed to the Green environment.</li>
+<li>The Green environment is tested before receiving production traffic.</li>
+<li>Traffic is switched from Blue to Green.</li>
+<li>Blue can be retained temporarily as a rollback environment.</li>
+</ol>
+<pre tabindex="0">
              Production Traffic
                     |
                     v
@@ -633,63 +543,52 @@ New  New  New  New
          Old Version    New Version
 
          Before Switch:
-         Traffic ---> Blue
+         Traffic ---&gt; Blue
 
          After Switch:
-         Traffic ---> Green
+         Traffic ---&gt; Green
     </pre>
-
-    <h4>Advantages</h4>
-
-    <ul>
-        <li>Allows testing the new version before switching traffic.</li>
-        <li>Can provide fast rollback by switching traffic back.</li>
-        <li>Reduces deployment-related service interruption.</li>
-    </ul>
-
-    <h4>Disadvantages</h4>
-
-    <ul>
-        <li>Requires resources for two environments.</li>
-        <li>Environment configuration must remain consistent.</li>
-        <li>Database changes may complicate rollback.</li>
-        <li>A traffic switch does not guarantee that every application
+<h4>Advantages</h4>
+<ul>
+<li>Allows testing the new version before switching traffic.</li>
+<li>Can provide fast rollback by switching traffic back.</li>
+<li>Reduces deployment-related service interruption.</li>
+</ul>
+<h4>Disadvantages</h4>
+<ul>
+<li>Requires resources for two environments.</li>
+<li>Environment configuration must remain consistent.</li>
+<li>Database changes may complicate rollback.</li>
+<li>A traffic switch does not guarantee that every application
             behavior is correct.</li>
-    </ul>
-
-    <p>
-        <strong>Trade-off:</strong>
+</ul>
+<p>
+<strong>Trade-off:</strong>
         Blue-Green provides a controlled environment switch and
         rollback option, but requires additional infrastructure.
     </p>
-
-    <h3>5.4 Canary Deployment</h3>
-
-    <p>
-        <strong>Canary Deployment</strong> introduces a new version
+<h3 id="canary-deployment">5.4 Canary Deployment</h3>
+<p>
+<strong>Canary Deployment</strong> introduces a new version
         to a small fraction of production traffic before exposing
         it to all users.
     </p>
-
-    <p>
+<p>
         The objective is to evaluate the new version under real
         production conditions while limiting the potential impact
         of a failure.
     </p>
-
-    <h4>How does it work?</h4>
-
-    <ol>
-        <li>The old version continues serving most users.</li>
-        <li>The new version receives a small percentage of traffic.</li>
-        <li>Monitoring collects performance and reliability metrics.</li>
-        <li>The team evaluates whether the new version behaves correctly.</li>
-        <li>If the results are acceptable, traffic is increased gradually.</li>
-        <li>If serious problems appear, traffic can be redirected
+<h4>How does it work?</h4>
+<ol>
+<li>The old version continues serving most users.</li>
+<li>The new version receives a small percentage of traffic.</li>
+<li>Monitoring collects performance and reliability metrics.</li>
+<li>The team evaluates whether the new version behaves correctly.</li>
+<li>If the results are acceptable, traffic is increased gradually.</li>
+<li>If serious problems appear, traffic can be redirected
             away from the new version.</li>
-    </ol>
-
-    <pre>
+</ol>
+<pre tabindex="0">
 Initial Deployment:
 Old Version: 100%
 New Version:   0%
@@ -710,181 +609,148 @@ Final Deployment:
 Old Version: 0%
 New Version: 100%
     </pre>
-
-    <h4>Advantages</h4>
-
-    <ul>
-        <li>Limits the initial exposure of a new version.</li>
-        <li>Provides real production feedback.</li>
-        <li>Allows gradual traffic expansion.</li>
-        <li>Can reduce the impact of deployment failures.</li>
-    </ul>
-
-    <h4>Disadvantages</h4>
-
-    <ul>
-        <li>Requires traffic management capabilities.</li>
-        <li>Requires reliable monitoring and evaluation metrics.</li>
-        <li>May require more complex configuration.</li>
-        <li>Problems affecting only certain users may be difficult
+<h4>Advantages</h4>
+<ul>
+<li>Limits the initial exposure of a new version.</li>
+<li>Provides real production feedback.</li>
+<li>Allows gradual traffic expansion.</li>
+<li>Can reduce the impact of deployment failures.</li>
+</ul>
+<h4>Disadvantages</h4>
+<ul>
+<li>Requires traffic management capabilities.</li>
+<li>Requires reliable monitoring and evaluation metrics.</li>
+<li>May require more complex configuration.</li>
+<li>Problems affecting only certain users may be difficult
             to detect with limited traffic.</li>
-    </ul>
-
-    <p>
-        <strong>Trade-off:</strong>
+</ul>
+<p>
+<strong>Trade-off:</strong>
         Canary deployments reduce the initial blast radius, but
         require strong monitoring and clear criteria for increasing
         or stopping traffic.
     </p>
-
-    <h3>5.5 Comparison of Deployment Strategies</h3>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Strategy</th>
-                <th>Deployment Method</th>
-                <th>Downtime</th>
-                <th>Main Trade-off</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Recreate</td>
-                <td>Stop old version and start new version.</td>
-                <td>Possible downtime.</td>
-                <td>Simple, but interrupts service.</td>
-            </tr>
-            <tr>
-                <td>Rolling</td>
-                <td>Replace instances gradually.</td>
-                <td>Usually low.</td>
-                <td>Old and new versions coexist.</td>
-            </tr>
-            <tr>
-                <td>Blue-Green</td>
-                <td>Switch traffic between two environments.</td>
-                <td>Usually minimal.</td>
-                <td>Requires additional infrastructure.</td>
-            </tr>
-            <tr>
-                <td>Canary</td>
-                <td>Expose a small fraction of traffic first.</td>
-                <td>Usually minimal.</td>
-                <td>Requires monitoring and traffic control.</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <hr>
-
-    <h2>6. Application and Database Compatibility</h2>
-
-    <h3>6.1 Why Compatibility Matters</h3>
-
-    <p>
+<h3 id="comparison-of-deployment-strategies">5.5 Comparison of Deployment Strategies</h3>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Deployment Method</th>
+<th>Downtime</th>
+<th>Main Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recreate</td>
+<td>Stop old version and start new version.</td>
+<td>Possible downtime.</td>
+<td>Simple, but interrupts service.</td>
+</tr>
+<tr>
+<td>Rolling</td>
+<td>Replace instances gradually.</td>
+<td>Usually low.</td>
+<td>Old and new versions coexist.</td>
+</tr>
+<tr>
+<td>Blue-Green</td>
+<td>Switch traffic between two environments.</td>
+<td>Usually minimal.</td>
+<td>Requires additional infrastructure.</td>
+</tr>
+<tr>
+<td>Canary</td>
+<td>Expose a small fraction of traffic first.</td>
+<td>Usually minimal.</td>
+<td>Requires monitoring and traffic control.</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="application-and-database-compatibility">6. Application and Database Compatibility</h2>
+<h3 id="why-compatibility-matters">6.1 Why Compatibility Matters</h3>
+<p>
         During deployments such as Rolling or Canary, different
         application versions may operate simultaneously.
     </p>
-
-    <p>
+<p>
         For example, some instances may still run version 1 while
         other instances have already been updated to version 2.
     </p>
-
-    <p>
+<p>
         This can create problems when the new version changes the
         structure or behavior of the database while the old version
         continues accessing it.
     </p>
-
-    <h3>6.2 Backward Compatibility</h3>
-
-    <p>
-        <strong>Backward compatibility</strong> means that a newer
+<h3 id="backward-compatibility">6.2 Backward Compatibility</h3>
+<p>
+<strong>Backward compatibility</strong> means that a newer
         component can continue supporting interactions or data
         structures expected by older components.
     </p>
-
-    <p>
+<p>
         In deployment processes, it is preferable to design application
         and database changes so that old and new versions can coexist
         safely during the transition.
     </p>
-
-    <p>For example:</p>
-
-    <ul>
-        <li>Do not immediately remove database columns still used by the old application.</li>
-        <li>Introduce new fields without breaking existing queries.</li>
-        <li>Maintain compatibility between application versions during migration.</li>
-        <li>Remove obsolete structures only after all dependent versions
+<p>For example:</p>
+<ul>
+<li>Do not immediately remove database columns still used by the old application.</li>
+<li>Introduce new fields without breaking existing queries.</li>
+<li>Maintain compatibility between application versions during migration.</li>
+<li>Remove obsolete structures only after all dependent versions
             have been updated.</li>
-    </ul>
-
-    <h3>6.3 Incremental Schema Changes</h3>
-
-    <p>
+</ul>
+<h3 id="incremental-schema-changes">6.3 Incremental Schema Changes</h3>
+<p>
         Database schema changes should be introduced incrementally
         instead of making incompatible modifications in a single
         deployment.
     </p>
-
-    <p>
+<p>
         For example, when renaming a database field, it is safer
         to introduce the new field first, migrate its data, update
         application code, and only later remove the old field.
     </p>
-
-    <h3>6.4 Expand-Migrate-Contract</h3>
-
-    <p>
-        <strong>Expand-Migrate-Contract</strong> is a database migration
+<h3 id="expand-migrate-contract">6.4 Expand-Migrate-Contract</h3>
+<p>
+<strong>Expand-Migrate-Contract</strong> is a database migration
         strategy designed to maintain compatibility while application
         versions are being updated.
     </p>
-
-    <h4>Phase 1: Expand</h4>
-
-    <p>
+<h4>Phase 1: Expand</h4>
+<p>
         Introduce the new database structure without removing the
         existing structure.
     </p>
-
-    <ul>
-        <li>Add new columns or tables.</li>
-        <li>Keep existing columns available.</li>
-        <li>Ensure both old and new application versions can operate.</li>
-    </ul>
-
-    <h4>Phase 2: Migrate</h4>
-
-    <p>
+<ul>
+<li>Add new columns or tables.</li>
+<li>Keep existing columns available.</li>
+<li>Ensure both old and new application versions can operate.</li>
+</ul>
+<h4>Phase 2: Migrate</h4>
+<p>
         Gradually migrate the application and existing data to
         the new structure.
     </p>
-
-    <ul>
-        <li>Deploy application code that supports the new structure.</li>
-        <li>Copy or transform existing data when necessary.</li>
-        <li>Verify that the migrated data is correct.</li>
-        <li>Stop relying on the old structure once it is no longer needed.</li>
-    </ul>
-
-    <h4>Phase 3: Contract</h4>
-
-    <p>
+<ul>
+<li>Deploy application code that supports the new structure.</li>
+<li>Copy or transform existing data when necessary.</li>
+<li>Verify that the migrated data is correct.</li>
+<li>Stop relying on the old structure once it is no longer needed.</li>
+</ul>
+<h4>Phase 3: Contract</h4>
+<p>
         Remove the obsolete database structures after confirming
         that no active application version depends on them.
     </p>
-
-    <ul>
-        <li>Remove deprecated columns or tables.</li>
-        <li>Clean up obsolete application logic.</li>
-        <li>Verify the final database structure.</li>
-    </ul>
-
-    <pre>
+<ul>
+<li>Remove deprecated columns or tables.</li>
+<li>Clean up obsolete application logic.</li>
+<li>Verify the final database structure.</li>
+</ul>
+<pre tabindex="0">
 EXPAND
   |
   v
@@ -902,202 +768,157 @@ CONTRACT
   v
 Remove obsolete schema
     </pre>
-
-    <p>
+<p>
         This strategy reduces the risk of breaking an application
         while different versions are operating at the same time.
     </p>
-
-    <h3>6.5 Database Backups</h3>
-
-    <p>
+<h3 id="database-backups">6.5 Database Backups</h3>
+<p>
         Critical data should be backed up before performing risky
         deployments or database migrations.
     </p>
-
-    <p>
+<p>
         A backup provides a recovery mechanism if a migration fails,
         data becomes corrupted, or an unexpected problem occurs.
     </p>
-
-    <p>Important considerations include:</p>
-
-    <ul>
-        <li>Back up critical data before destructive changes.</li>
-        <li>Verify that backups can actually be restored.</li>
-        <li>Store backups securely.</li>
-        <li>Define recovery procedures.</li>
-        <li>Consider the required recovery time and acceptable data loss.</li>
-    </ul>
-
-    <p>
+<p>Important considerations include:</p>
+<ul>
+<li>Back up critical data before destructive changes.</li>
+<li>Verify that backups can actually be restored.</li>
+<li>Store backups securely.</li>
+<li>Define recovery procedures.</li>
+<li>Consider the required recovery time and acceptable data loss.</li>
+</ul>
+<p>
         A backup alone does not guarantee successful recovery.
         Restoration procedures should be tested regularly.
     </p>
-
-    <hr>
-
-    <h2>7. Security Throughout the CI/CD Pipeline</h2>
-
-    <p>
+<hr/>
+<h2 id="security-throughout-the-cicd-pipeline">7. Security Throughout the CI/CD Pipeline</h2>
+<p>
         Security must be considered throughout development, testing,
         release preparation, deployment, and operation.
     </p>
-
-    <p>
+<p>
         A CI/CD pipeline can introduce security risks if credentials,
         permissions, dependencies, or deployment operations are
         not managed properly.
     </p>
-
-    <h3>7.1 Principle of Least Privilege</h3>
-
-    <p>
+<h3 id="principle-of-least-privilege">7.1 Principle of Least Privilege</h3>
+<p>
         CI systems should receive only the permissions necessary
         to perform their assigned tasks.
     </p>
-
-    <p>
+<p>
         The <strong>principle of least privilege</strong> means
         that users, applications, and automated processes should
         not receive unnecessary access rights.
     </p>
-
-    <p>For example:</p>
-
-    <ul>
-        <li>A testing workflow should not automatically have full production access.</li>
-        <li>A deployment workflow should only access the environments
+<p>For example:</p>
+<ul>
+<li>A testing workflow should not automatically have full production access.</li>
+<li>A deployment workflow should only access the environments
             it is authorized to modify.</li>
-        <li>Repository tokens should have limited permissions and scope.</li>
-    </ul>
-
-    <h3>7.2 Credential and Secret Management</h3>
-
-    <p>
+<li>Repository tokens should have limited permissions and scope.</li>
+</ul>
+<h3 id="credential-and-secret-management">7.2 Credential and Secret Management</h3>
+<p>
         Credentials such as API keys, passwords, access tokens,
         and database connection strings must be protected.
     </p>
-
-    <p>
-        <strong>Never commit secrets directly into source code
+<p>
+<strong>Never commit secrets directly into source code
         or public repositories.</strong>
-    </p>
-
-    <p>
+</p>
+<p>
         Instead, use environment variables or dedicated secret
         management systems to provide credentials securely
         to authorized workflows.
     </p>
-
-    <p>Examples include:</p>
-
-    <ul>
-        <li>GitHub Actions Secrets.</li>
-        <li>Cloud secret management services.</li>
-        <li>Dedicated secrets managers.</li>
-    </ul>
-
-    <h3>7.3 Dependency Scanning</h3>
-
-    <p>
+<p>Examples include:</p>
+<ul>
+<li>GitHub Actions Secrets.</li>
+<li>Cloud secret management services.</li>
+<li>Dedicated secrets managers.</li>
+</ul>
+<h3 id="dependency-scanning">7.3 Dependency Scanning</h3>
+<p>
         Applications frequently depend on external libraries and
         packages. These dependencies can contain known security
         vulnerabilities.
     </p>
-
-    <p>
+<p>
         Dependency scanning identifies packages with known
         vulnerabilities and helps developers decide whether
         updates or other corrective actions are required.
     </p>
-
-    <h3>7.4 Audit Logs</h3>
-
-    <p>
+<h3 id="audit-logs">7.4 Audit Logs</h3>
+<p>
         Audit logs record important actions performed by users
         and automated processes.
     </p>
-
-    <p>
+<p>
         They help identify who performed an operation, when it
         occurred, and what changes were made.
     </p>
-
-    <p>Examples include:</p>
-
-    <ul>
-        <li>Code changes and repository activity.</li>
-        <li>Workflow executions.</li>
-        <li>Deployment events.</li>
-        <li>Permission modifications.</li>
-        <li>Access to sensitive resources.</li>
-    </ul>
-
-    <h3>7.5 Security Checklist</h3>
-
-    <ul>
-        <li>Restrict CI permissions using least privilege.</li>
-        <li>Store credentials in secret managers.</li>
-        <li>Never commit secrets into the repository.</li>
-        <li>Scan dependencies for known vulnerabilities.</li>
-        <li>Protect deployment credentials.</li>
-        <li>Keep audit logs of important operations.</li>
-        <li>Validate application artifacts before deployment.</li>
-    </ul>
-
-    <hr>
-
-    <h2>8. Next Class: Continuous Integration with GitHub</h2>
-
-    <p>
+<p>Examples include:</p>
+<ul>
+<li>Code changes and repository activity.</li>
+<li>Workflow executions.</li>
+<li>Deployment events.</li>
+<li>Permission modifications.</li>
+<li>Access to sensitive resources.</li>
+</ul>
+<h3 id="security-checklist">7.5 Security Checklist</h3>
+<ul>
+<li>Restrict CI permissions using least privilege.</li>
+<li>Store credentials in secret managers.</li>
+<li>Never commit secrets into the repository.</li>
+<li>Scan dependencies for known vulnerabilities.</li>
+<li>Protect deployment credentials.</li>
+<li>Keep audit logs of important operations.</li>
+<li>Validate application artifacts before deployment.</li>
+</ul>
+<hr/>
+<h2 id="next-class-continuous-integration-with-github">8. Next Class: Continuous Integration with GitHub</h2>
+<p>
         The next class will introduce a practical exercise focused
         on implementing Continuous Integration using a GitHub account.
     </p>
-
-    <h3>8.1 Exercise Objective</h3>
-
-    <p>
+<h3 id="exercise-objective">8.1 Exercise Objective</h3>
+<p>
         The objective is to configure an automated workflow that
         executes when code changes are pushed to a GitHub repository.
     </p>
-
-    <p>
+<p>
         This exercise will demonstrate how developers can automate
         build and testing operations without executing every step
         manually.
     </p>
-
-    <h3>8.2 Expected Workflow</h3>
-
-    <ol>
-        <li>Create or use an existing GitHub repository.</li>
-        <li>Prepare the application source code.</li>
-        <li>Define a GitHub Actions workflow.</li>
-        <li>Configure the workflow to trigger on code pushes or pull requests.</li>
-        <li>Install the required dependencies.</li>
-        <li>Execute automated tests.</li>
-        <li>Inspect the workflow execution results.</li>
-        <li>Correct any errors reported by the pipeline.</li>
-    </ol>
-
-    <h3>8.3 GitHub Actions</h3>
-
-    <p>
-        <strong>GitHub Actions</strong> is a GitHub automation
+<h3 id="expected-workflow">8.2 Expected Workflow</h3>
+<ol>
+<li>Create or use an existing GitHub repository.</li>
+<li>Prepare the application source code.</li>
+<li>Define a GitHub Actions workflow.</li>
+<li>Configure the workflow to trigger on code pushes or pull requests.</li>
+<li>Install the required dependencies.</li>
+<li>Execute automated tests.</li>
+<li>Inspect the workflow execution results.</li>
+<li>Correct any errors reported by the pipeline.</li>
+</ol>
+<h3 id="github-actions">8.3 GitHub Actions</h3>
+<p>
+<strong>GitHub Actions</strong> is a GitHub automation
         platform that allows developers to define workflows
         for building, testing, and deploying applications.
     </p>
-
-    <p>
+<p>
         Workflows are commonly defined using YAML files stored
         inside the repository's <code>.github/workflows/</code>
         directory.
     </p>
-
-    <p>Example structure:</p>
-
-    <pre>
+<p>Example structure:</p>
+<pre tabindex="0">
 repository/
 |
 +-- .github/
@@ -1111,10 +932,8 @@ repository/
 +-- requirements.txt
 +-- README.md
     </pre>
-
-    <h3>8.4 Example of a Basic CI Workflow</h3>
-
-    <pre>
+<h3 id="example-of-a-basic-ci-workflow">8.4 Example of a Basic CI Workflow</h3>
+<pre tabindex="0">
 name: Continuous Integration
 
 on:
@@ -1145,137 +964,128 @@ jobs:
         run: |
           python -m pytest
     </pre>
-
-    <p>
+<p>
         This example defines a workflow that executes when code
         is pushed to the main branch or when a pull request
         targeting main is created.
     </p>
-
-    <p>
+<p>
         The workflow checks out the repository, configures Python,
         installs dependencies, and executes the project's automated
         tests.
     </p>
-
-    <p>
+<p>
         If a required stage fails, GitHub Actions reports the
         workflow as unsuccessful, allowing developers to inspect
         the logs and correct the issue.
     </p>
-
-    <hr>
-
-    <h2>9. Final Summary</h2>
-
-    <ul>
-        <li>
-            <strong>DevOps:</strong>
+<hr/>
+<h2 id="final-summary">9. Final Summary</h2>
+<ul>
+<li>
+<strong>DevOps:</strong>
             Connects development and operations through collaboration,
             automation, and continuous feedback.
         </li>
-        <li>
-            <strong>Continuous Integration:</strong>
+<li>
+<strong>Continuous Integration:</strong>
             Frequently integrates code changes and automatically
             builds and tests the application.
         </li>
-        <li>
-            <strong>Continuous Delivery:</strong>
+<li>
+<strong>Continuous Delivery:</strong>
             Keeps the application in a reliable state and ready
             for release.
         </li>
-        <li>
-            <strong>Continuous Deployment:</strong>
+<li>
+<strong>Continuous Deployment:</strong>
             Automatically deploys validated changes to production.
         </li>
-        <li>
-            <strong>CI/CD Pipeline:</strong>
+<li>
+<strong>CI/CD Pipeline:</strong>
             Automates the process from source code through build,
             testing, packaging, release, and deployment.
         </li>
-        <li>
-            <strong>Recreate:</strong>
+<li>
+<strong>Recreate:</strong>
             Stops the old version before starting the new one.
         </li>
-        <li>
-            <strong>Rolling:</strong>
+<li>
+<strong>Rolling:</strong>
             Replaces application instances gradually.
         </li>
-        <li>
-            <strong>Blue-Green:</strong>
+<li>
+<strong>Blue-Green:</strong>
             Switches production traffic between two environments.
         </li>
-        <li>
-            <strong>Canary:</strong>
+<li>
+<strong>Canary:</strong>
             Exposes a small percentage of traffic to the new version
             before increasing deployment.
         </li>
-        <li>
-            <strong>Database Compatibility:</strong>
+<li>
+<strong>Database Compatibility:</strong>
             Ensures old and new application versions can coexist
             during deployment.
         </li>
-        <li>
-            <strong>Expand-Migrate-Contract:</strong>
+<li>
+<strong>Expand-Migrate-Contract:</strong>
             Introduces, migrates, and eventually removes database
             structures incrementally.
         </li>
-        <li>
-            <strong>Pipeline Security:</strong>
+<li>
+<strong>Pipeline Security:</strong>
             Protects credentials, limits permissions, scans dependencies,
             and maintains audit logs.
         </li>
-        <li>
-            <strong>Monitoring:</strong>
+<li>
+<strong>Monitoring:</strong>
             Evaluates the application after deployment and provides
             feedback for future improvements.
         </li>
-    </ul>
-
-    <h2>10. Key Conceptual Questions</h2>
-
-    <h3>Why is Continuous Integration important?</h3>
-
-    <p>
+</ul>
+<h2 id="key-conceptual-questions">10. Key Conceptual Questions</h2>
+<h3 id="why-is-continuous-integration-important">Why is Continuous Integration important?</h3>
+<p>
         It allows developers to integrate changes frequently,
         detect conflicts earlier, and automatically validate
         modifications before they accumulate.
     </p>
-
-    <h3>What is the difference between Continuous Delivery and Continuous Deployment?</h3>
-
-    <p>
+<h3 id="what-is-the-difference-between-continuous-delivery-and-conti">What is the difference between Continuous Delivery and Continuous Deployment?</h3>
+<p>
         Continuous Delivery prepares validated software for release,
         potentially requiring manual approval. Continuous Deployment
         automatically releases every change that passes the pipeline.
     </p>
-
-    <h3>Why should a failed test stop deployment?</h3>
-
-    <p>
+<h3 id="why-should-a-failed-test-stop-deployment">Why should a failed test stop deployment?</h3>
+<p>
         Because promoting an application with failed validation
         can introduce defects into later environments or production.
         Stopping the pipeline prevents an unverified version from
         being released.
     </p>
-
-    <h3>Why are backward-compatible database changes important?</h3>
-
-    <p>
+<h3 id="why-are-backward-compatible-database-changes-important">Why are backward-compatible database changes important?</h3>
+<p>
         Because old and new application versions can operate
         simultaneously during rolling or canary deployments.
         Compatible schema changes help prevent one version from
         breaking the other.
     </p>
-
-    <h3>Why is monitoring necessary after deployment?</h3>
-
-    <p>
+<h3 id="why-is-monitoring-necessary-after-deployment">Why is monitoring necessary after deployment?</h3>
+<p>
         Because successful builds and tests do not guarantee
         correct behavior in production. Monitoring identifies
         real operational problems and provides feedback for
         future development.
     </p>
-
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Docker.html" rel="prev"><small>← Previous</small><span>Docker</span></a><a class="next" href="Scalability.html" rel="next"><small>Next →</small><span>Scalability</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction-to-devops">1. Introduction to DevOps</a></li><li><a href="#why-change-the-release-process">2. Why Change the Release Process?</a></li><li><a href="#what-is-cicd">3. What is CI/CD?</a></li><li><a href="#the-cicd-pipeline">4. The CI/CD Pipeline</a></li><li><a href="#deployment-strategies">5. Deployment Strategies</a></li><li><a href="#application-and-database-compatibility">6. Application and Database Compatibility</a></li><li><a href="#security-throughout-the-cicd-pipeline">7. Security Throughout the CI/CD Pipeline</a></li><li><a href="#next-class-continuous-integration-with-github">8. Next Class: Continuous Integration with GitHub</a></li><li><a href="#final-summary">9. Final Summary</a></li><li><a href="#key-conceptual-questions">10. Key Conceptual Questions</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Storage, the Storage Access Framework, permissions, camera, location, sensors and WorkManager.">
+    <title>Files, Sensors and Background Work · Mobile Application Development · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Mobile Application Development</a></li><li aria-current="page">Files, Sensors and Background Work</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Mobile Application Development · Unit 4: Device Features, Quality and Release</p>
+    <h1>Files, Sensors and Background Work</h1>
+    <p class="lede">Storage, the Storage Access Framework, permissions, camera, location, sensors and WorkManager.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 4.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>This note covers the device-level features of Android apps: storage and documents (including PDFs and
+images), runtime permissions, sharing with intents, sensors, the camera, location, background work and
+notifications, and Bluetooth.</p>
+<h2 id="file-system">1. The Android file system and app storage</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Location</th><th>API</th><th>Visible to other apps</th><th>Removed on uninstall</th></tr></thead>
+<tbody>
+<tr><td>Internal app storage</td><td><code>context.filesDir</code>, <code>cacheDir</code></td><td>No</td><td>Yes</td></tr>
+<tr><td>App-specific external storage</td><td><code>getExternalFilesDir()</code></td><td>Not on Android 11+</td><td>Yes</td></tr>
+<tr><td>Shared media (photos, video, audio)</td><td>MediaStore</td><td>Yes</td><td>No</td></tr>
+<tr><td>Documents and other files chosen by the user</td><td>Storage Access Framework</td><td>Yes</td><td>No</td></tr>
+</tbody></table></div>
+<p>Since Android 10, <strong>scoped storage</strong> restricts apps to their own directories plus the files the
+user explicitly grants, so broad storage permissions are rarely appropriate.</p>
+<h2 id="saf">2. Storage Access Framework and document selection</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">val pickPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? -&gt;
+    uri?.let {
+        context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        viewModel.open(it)                  // keep access after restart
+    }
+}
+Button(onClick = { pickPdf.launch(arrayOf("application/pdf")) }) { Text("Open PDF") }
+
+val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -&gt; /* ... */ }
+pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))</code></pre>
+<p>The system picker returns a <code>content://</code> URI; read it with
+<code>contentResolver.openInputStream(uri)</code>. The photo picker needs no permission at all.</p>
+<h2 id="pdf">3. Reading and processing PDF documents</h2>
+<ul>
+<li><strong>Rendering</strong>: the platform <code>PdfRenderer</code> renders each page to a <code>Bitmap</code> from a
+<code>ParcelFileDescriptor</code>; show pages in a <code>LazyColumn</code> and render lazily to save memory.</li>
+<li><strong>Text extraction and metadata</strong>: the platform renderer only draws pages; use a library such as
+PdfBox-Android (or the newer platform APIs on recent Android versions) to read text, the page count, title
+and author, or to merge and split documents.</li>
+<li>Do this work on <code>Dispatchers.IO</code>, and close renderers and file descriptors (Kotlin's
+<code>use { }</code>).</li>
+</ul>
+<h2 id="images">4. Loading, processing and compressing images</h2>
+<p>Full-resolution photos can exceed 40 MB as bitmaps. Use an image-loading library (Coil:
+<code>AsyncImage(model = uri, contentDescription = ...)</code>) that downsamples to the displayed size, caches in
+memory and on disk, and cancels requests for items scrolled off screen. Before upload, scale and compress:
+<code>bitmap.compress(Bitmap.CompressFormat.JPEG, 80, stream)</code> or WebP.</p>
+<h2 id="permissions">5. Runtime permissions</h2>
+<p>Dangerous permissions (camera, location, microphone, contacts, notifications on Android 13+) must be
+declared in the manifest <em>and</em> requested at run time, in context, when the user starts the feature that
+needs them.</p>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -&gt;
+    if (granted) openCamera() else showRationale = true    // explain, offer settings, degrade gracefully
+}
+Button(onClick = { cameraPermission.launch(Manifest.permission.CAMERA) }) { Text("Scan document") }</code></pre>
+<p>Ask for the minimum: approximate instead of precise location, the photo picker instead of storage access.
+The user can revoke permissions at any time, so check them every time.</p>
+<h2 id="sharing">6. Sharing documents with intents</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", pdfFile)
+val send = Intent(Intent.ACTION_SEND).apply {
+    type = "application/pdf"
+    putExtra(Intent.EXTRA_STREAM, uri)
+    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+}
+context.startActivity(Intent.createChooser(send, "Share report"))</code></pre>
+<p>A <code>FileProvider</code> exposes a private file through a temporary, permission-checked
+<code>content://</code> URI; exposing <code>file://</code> paths is forbidden since Android 7.</p>
+<h2 id="sensors">7. Sensors</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">val sm = context.getSystemService(SensorManager::class.java)
+val accel = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+val listener = object : SensorEventListener {
+    override fun onSensorChanged(e: SensorEvent) { val (x, y, z) = e.values; /* m/s², includes gravity */ }
+    override fun onAccuracyChanged(s: Sensor?, accuracy: Int) {}
+}
+sm.registerListener(listener, accel, SensorManager.SENSOR_DELAY_UI)
+// unregister in onPause / DisposableEffect's onDispose to save battery</code></pre>
+<p>Common sensors: accelerometer (linear acceleration), gyroscope (rotation rate), magnetometer, proximity,
+light, and fused virtual sensors such as rotation vector and step counter.</p>
+<h2 id="camera">8. Camera</h2>
+<p>For a simple photo, launch the system camera with <code>ActivityResultContracts.TakePicture()</code> and a
+<code>FileProvider</code> URI. For an in-app viewfinder, analysis (barcode scanning with ML Kit) or video, use
+<strong>CameraX</strong>, which handles device differences and binds the camera to the lifecycle.</p>
+<h2 id="location">9. Location and maps</h2>
+<p>The fused location provider (Google Play services) combines GPS, Wi-Fi and cell data:
+<code>fusedClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)</code>. Request
+<code>ACCESS_COARSE_LOCATION</code> unless precise location is essential; background location requires a separate
+permission and strong justification. Maps Compose displays Google Maps with markers in Compose.</p>
+<h2 id="workmanager">10. Background work with WorkManager</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result = try {
+        repository.syncPendingNotes(); Result.success()
+    } catch (e: IOException) { Result.retry() }             // exponential back-off
+}
+
+val request = PeriodicWorkRequestBuilder&lt;SyncWorker&gt;(6, TimeUnit.HOURS)
+    .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED, requiresBatteryNotLow = true))
+    .build()
+WorkManager.getInstance(context)
+    .enqueueUniquePeriodicWork("sync", ExistingPeriodicWorkPolicy.KEEP, request)</code></pre>
+<p>WorkManager guarantees that deferrable work runs eventually, even after the app closes or the device
+restarts, while respecting Doze and battery optimisations. Work the user is actively watching belongs in a
+coroutine; long, user-visible work (navigation, music) in a foreground service.</p>
+<h2 id="notifications">11. Local notifications and channels</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">val channel = NotificationChannel("reminders", "Reminders", NotificationManager.IMPORTANCE_DEFAULT)
+context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+
+val notification = NotificationCompat.Builder(context, "reminders")
+    .setSmallIcon(R.drawable.ic_note)
+    .setContentTitle("Study reminder")
+    .setContentText("Review the Room notes")
+    .setContentIntent(pendingIntentToOpenNote)
+    .setAutoCancel(true)
+    .build()
+NotificationManagerCompat.from(context).notify(42, notification)   // needs POST_NOTIFICATIONS on 13+</code></pre>
+<p>Channels (Android 8+) let users control each category of notification separately.</p>
+<h2 id="bluetooth">12. Bluetooth</h2>
+<p>Bluetooth Low Energy apps scan for devices advertising a service, connect with GATT, discover services and
+characteristics, then read, write or subscribe to notifications. Android 12+ requires the
+<code>BLUETOOTH_SCAN</code> and <code>BLUETOOTH_CONNECT</code> runtime permissions. Companion device pairing
+simplifies association with a known device.</p>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Android Developers. <a href="https://developer.android.com/training/data-storage">Data and file storage overview</a>; <a href="https://developer.android.com/training/data-storage/shared/documents-files">Access documents and other files from shared storage</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/guide/topics/permissions/overview">Permissions on Android</a>; <a href="https://developer.android.com/training/sharing/send">Send simple data to other apps</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview">Sensors overview</a>; <a href="https://developer.android.com/media/camera/camerax">CameraX</a>; <a href="https://developer.android.com/develop/sensors-and-location/location">Location</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/develop/background-work/background-tasks/persistent">WorkManager</a>; <a href="https://developer.android.com/develop/ui/views/notifications">Notifications</a>; <a href="https://developer.android.com/develop/connectivity/bluetooth/ble/ble-overview">Bluetooth Low Energy</a>.</li>
+<li><a href="https://coil-kt.github.io/coil/">Coil</a> image loading library.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Networking_and_Firebase.html" rel="prev"><small>← Previous</small><span>Networking and Firebase</span></a><a class="next" href="Quality_and_Release.html" rel="next"><small>Next →</small><span>Security, Testing and Release</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#file-system">1. The Android file system and app storage</a></li><li><a href="#saf">2. Storage Access Framework and document selection</a></li><li><a href="#pdf">3. Reading and processing PDF documents</a></li><li><a href="#images">4. Loading, processing and compressing images</a></li><li><a href="#permissions">5. Runtime permissions</a></li><li><a href="#sharing">6. Sharing documents with intents</a></li><li><a href="#sensors">7. Sensors</a></li><li><a href="#camera">8. Camera</a></li><li><a href="#location">9. Location and maps</a></li><li><a href="#workmanager">10. Background work with WorkManager</a></li><li><a href="#notifications">11. Local notifications and channels</a></li><li><a href="#bluetooth">12. Bluetooth</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

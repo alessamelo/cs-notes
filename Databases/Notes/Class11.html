@@ -1,134 +1,130 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Database Systems — SQLite UPDATE, DELETE, ALTER and DROP</title><link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<style>
-/* Styles only for elements that are not covered by the shared course stylesheet. */
-.subtitle,.sub { color:#666; margin-bottom:25px; }
-.definition,.note { background:#f0f0f0; border-left:4px solid #555; padding:14px; margin:15px 0; }
-.important,.warning { background:#fff4d6; border-left:4px solid #c28b00; padding:14px; margin:15px 0; }
-.success { background:#e8f3e9; border-left:4px solid #4b8b55; padding:14px; margin:15px 0; }
-.diagram { border:1px solid #cbd3df; border-radius:8px; padding:16px; margin:20px 0; overflow-x:auto; }
-.diagram-title { text-align:center; font-weight:bold; margin-bottom:15px; }
-.entity { border:1px solid #7891b2; border-radius:6px; background:#edf3fa; padding:12px; text-align:center; min-width:110px; }
-.entity strong,.entity small { display:block; }
-.entity small { color:#555; }
-.flow,.entity-flow { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin:14px 0; }
-.arrow { font-size:1.25rem; font-weight:bold; color:#345b88; }
-.example-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-.example-card { border:1px solid #cbd3df; border-radius:7px; padding:12px; }
-.example-card h4 { margin-top:0; }
-.attribute-list { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:12px 0; }
-.attribute { background:#e5eff3; border:1px solid #7296a5; border-radius:18px; padding:8px 13px; text-align:center; }
-@media(max-width:700px) { .example-grid { grid-template-columns:1fr; } }
-</style></head><body>
-<header>
-    <h1>Database Systems — SQLite UPDATE, DELETE, ALTER and DROP</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modifying data and schemas safely.">
+    <title>SQLite: UPDATE, DELETE, ALTER and DROP · Databases · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Databases</a></li><li aria-current="page">SQLite: UPDATE, DELETE, ALTER and DROP</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Databases · Unit 2: SQL with SQLite</p>
+    <h1>SQLite: UPDATE, DELETE, ALTER and DROP</h1>
+    <p class="lede">Modifying data and schemas safely.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 2.3</span></div>
 </header>
-
-<main>
-<a href="../index.html">← Back to course notes</a>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <p class="subtitle">Database Systems · SQLite · SQL Fundamentals</p>
-<h2>1. Modifying Existing Records with UPDATE</h2>
+<h2 id="modifying-existing-records-with-update">1. Modifying Existing Records with UPDATE</h2>
 <p><code>UPDATE</code> changes values in existing rows. It does not create new records.</p>
-<pre>UPDATE table_name
+<pre tabindex="0">UPDATE table_name
 SET column_name = new_value
 WHERE condition;</pre>
-<h3>Update one column in one row</h3>
-<pre>UPDATE Student
+<h3 id="update-one-column-in-one-row">Update one column in one row</h3>
+<pre tabindex="0">UPDATE Student
 SET age = 22
 WHERE student_id = 1;</pre>
-<h3>Update multiple columns</h3>
-<pre>UPDATE Student
+<h3 id="update-multiple-columns">Update multiple columns</h3>
+<pre tabindex="0">UPDATE Student
 SET age = 23,
     major = 'Computer Science'
 WHERE student_id = 2;</pre>
-<h3>Update multiple rows</h3>
-<pre>UPDATE Student
+<h3 id="update-multiple-rows">Update multiple rows</h3>
+<pre tabindex="0">UPDATE Student
 SET active = 0
-WHERE age < 18;</pre>
-<h3>Update without WHERE</h3>
-<pre>UPDATE Student
+WHERE age &lt; 18;</pre>
+<h3 id="update-without-where">Update without WHERE</h3>
+<pre tabindex="0">UPDATE Student
 SET active = 0;</pre>
 <div class="warning"><strong>Warning:</strong> Without WHERE, UPDATE changes every row in the table. Verify the condition before executing.</div>
-<h3>Update with an expression</h3>
-<pre>UPDATE Product
+<h3 id="update-with-an-expression">Update with an expression</h3>
+<pre tabindex="0">UPDATE Product
 SET price = price * 1.10
 WHERE category = 'Books';</pre>
 <p>Increases the price of matching products by 10%.</p>
-<h3>UPDATE with a subquery</h3>
-<pre>UPDATE Student
+<h3 id="update-with-a-subquery">UPDATE with a subquery</h3>
+<pre tabindex="0">UPDATE Student
 SET major = 'Advanced'
-WHERE age > (SELECT AVG(age) FROM Student);</pre>
-<h3>UPDATE with RETURNING</h3>
+WHERE age &gt; (SELECT AVG(age) FROM Student);</pre>
+<h3 id="update-with-returning">UPDATE with RETURNING</h3>
 <p>SQLite supports RETURNING from version 3.35.0. It returns values from rows affected by the statement.</p>
-<pre>UPDATE Student
+<pre tabindex="0">UPDATE Student
 SET age = age + 1
 WHERE student_id = 1
 RETURNING student_id, name, age;</pre>
-
-<h2>2. Removing Records with DELETE</h2>
-<h3>DELETE syntax</h3>
-<pre>DELETE FROM table_name
+<h2 id="removing-records-with-delete">2. Removing Records with DELETE</h2>
+<h3 id="delete-syntax">DELETE syntax</h3>
+<pre tabindex="0">DELETE FROM table_name
 WHERE condition;</pre>
-<h3>Delete one row</h3>
-<pre>DELETE FROM Student
+<h3 id="delete-one-row">Delete one row</h3>
+<pre tabindex="0">DELETE FROM Student
 WHERE student_id = 3;</pre>
-<h3>Delete multiple rows</h3>
-<pre>DELETE FROM Student
-WHERE age < 18;</pre>
-<h3>DELETE without WHERE</h3>
-<pre>DELETE FROM Student;</pre>
+<h3 id="delete-multiple-rows">Delete multiple rows</h3>
+<pre tabindex="0">DELETE FROM Student
+WHERE age &lt; 18;</pre>
+<h3 id="delete-without-where">DELETE without WHERE</h3>
+<pre tabindex="0">DELETE FROM Student;</pre>
 <p>Removes all rows but keeps the table and its columns.</p>
 <div class="warning"><strong>Warning:</strong> DELETE without WHERE removes every record. Consider a backup or transaction before destructive operations.</div>
-<h3>DELETE with RETURNING</h3>
-<pre>DELETE FROM Student
+<h3 id="delete-with-returning">DELETE with RETURNING</h3>
+<pre tabindex="0">DELETE FROM Student
 WHERE student_id = 3
 RETURNING *;</pre>
 <p>Returns deleted row values. RETURNING is available in SQLite 3.35.0 and later.</p>
-<table><tr><th>Statement</th><th>Effect</th></tr><tr><td><code>DELETE FROM Student;</code></td><td>Removes rows; table structure remains.</td></tr><tr><td><code>DROP TABLE Student;</code></td><td>Removes the table and its structure.</td></tr></table>
-
-<h2>3. Modifying Table Structures with ALTER TABLE</h2>
+<div class="table-wrap"><table><tbody><tr><th>Statement</th><th>Effect</th></tr><tr><td><code>DELETE FROM Student;</code></td><td>Removes rows; table structure remains.</td></tr><tr><td><code>DROP TABLE Student;</code></td><td>Removes the table and its structure.</td></tr></tbody></table></div>
+<h2 id="modifying-table-structures-with-alter-table">3. Modifying Table Structures with ALTER TABLE</h2>
 <p><code>ALTER TABLE</code> changes the schema of an existing table.</p>
-<h3>Add a column</h3>
-<pre>ALTER TABLE Student
+<h3 id="add-a-column">Add a column</h3>
+<pre tabindex="0">ALTER TABLE Student
 ADD COLUMN phone TEXT;</pre>
 <p>Existing rows receive NULL unless a permitted DEFAULT value is specified.</p>
-<h3>Add a column with a default</h3>
-<pre>ALTER TABLE Student
+<h3 id="add-a-column-with-a-default">Add a column with a default</h3>
+<pre tabindex="0">ALTER TABLE Student
 ADD COLUMN active INTEGER NOT NULL DEFAULT 1;</pre>
 <p>SQLite restricts which defaults and constraints can be used when adding columns.</p>
-<h3>Rename a table</h3>
-<pre>ALTER TABLE Student
+<h3 id="rename-a-table">Rename a table</h3>
+<pre tabindex="0">ALTER TABLE Student
 RENAME TO UniversityStudent;</pre>
-<h3>Rename a column</h3>
-<pre>ALTER TABLE Student
+<h3 id="rename-a-column">Rename a column</h3>
+<pre tabindex="0">ALTER TABLE Student
 RENAME COLUMN name TO student_name;</pre>
-<h3>Drop a column</h3>
-<pre>ALTER TABLE Student
+<h3 id="drop-a-column">Drop a column</h3>
+<pre tabindex="0">ALTER TABLE Student
 DROP COLUMN phone;</pre>
 <p>DROP COLUMN is supported starting with SQLite 3.35.0. It may fail if the column is referenced by constraints, indexes, triggers, generated columns or other schema objects that prevent removal.</p>
-<h3>Inspect the updated schema</h3>
-<pre>PRAGMA table_info(Student);
+<h3 id="inspect-the-updated-schema">Inspect the updated schema</h3>
+<pre tabindex="0">PRAGMA table_info(Student);
 .schema Student</pre>
-
-<h2>4. Deleting Database Objects with DROP</h2>
-<h3>DROP TABLE</h3>
-<pre>DROP TABLE Student;</pre>
+<h2 id="deleting-database-objects-with-drop">4. Deleting Database Objects with DROP</h2>
+<h3 id="drop-table">DROP TABLE</h3>
+<pre tabindex="0">DROP TABLE Student;</pre>
 <p>Removes the table definition and its data.</p>
-<h3>DROP TABLE IF EXISTS</h3>
-<pre>DROP TABLE IF EXISTS Student;</pre>
+<h3 id="drop-table-if-exists">DROP TABLE IF EXISTS</h3>
+<pre tabindex="0">DROP TABLE IF EXISTS Student;</pre>
 <p>Prevents an error if the table does not exist.</p>
-<h3>DROP INDEX</h3>
-<pre>DROP INDEX IF EXISTS idx_student_name;</pre>
+<h3 id="drop-index">DROP INDEX</h3>
+<pre tabindex="0">DROP INDEX IF EXISTS idx_student_name;</pre>
 <p>Removes an index without deleting table records.</p>
-<h3>DROP VIEW</h3>
-<pre>DROP VIEW IF EXISTS AdultStudents;</pre>
+<h3 id="drop-view">DROP VIEW</h3>
+<pre tabindex="0">DROP VIEW IF EXISTS AdultStudents;</pre>
 <p>Removes a view definition. A view is a stored query, not a separate copy of the underlying records.</p>
-<table><tr><th>Command</th><th>Effect</th></tr><tr><td>DELETE</td><td>Removes rows from a table.</td></tr><tr><td>DROP TABLE</td><td>Removes the table and its data.</td></tr><tr><td>ALTER TABLE</td><td>Changes table structure.</td></tr><tr><td>DROP INDEX</td><td>Removes an index; table rows remain.</td></tr><tr><td>DROP VIEW</td><td>Removes a view definition; source table data remains.</td></tr></table>
-
-<h2>5. Transactions for Safe Modifications</h2>
+<div class="table-wrap"><table><tbody><tr><th>Command</th><th>Effect</th></tr><tr><td>DELETE</td><td>Removes rows from a table.</td></tr><tr><td>DROP TABLE</td><td>Removes the table and its data.</td></tr><tr><td>ALTER TABLE</td><td>Changes table structure.</td></tr><tr><td>DROP INDEX</td><td>Removes an index; table rows remain.</td></tr><tr><td>DROP VIEW</td><td>Removes a view definition; source table data remains.</td></tr></tbody></table></div>
+<h2 id="transactions-for-safe-modifications">5. Transactions for Safe Modifications</h2>
 <p>Transactions group operations into one logical unit. They are useful when multiple changes must succeed together.</p>
-<h3>BEGIN, COMMIT and ROLLBACK</h3>
-<pre>BEGIN TRANSACTION;
+<h3 id="begin-commit-and-rollback">BEGIN, COMMIT and ROLLBACK</h3>
+<pre tabindex="0">BEGIN TRANSACTION;
 
 UPDATE Account
 SET balance = balance - 100
@@ -140,19 +136,18 @@ WHERE account_id = 2;
 
 COMMIT;</pre>
 <p>If a problem occurs before COMMIT, execute ROLLBACK to cancel uncommitted changes.</p>
-<pre>BEGIN TRANSACTION;
+<pre tabindex="0">BEGIN TRANSACTION;
 
 DELETE FROM Student
-WHERE age < 18;
+WHERE age &lt; 18;
 
 -- If the result is incorrect:
 ROLLBACK;
 
 -- If correct, use COMMIT instead.</pre>
 <div class="diagram"><strong>Transaction workflow</strong><div class="flow"><div class="entity"><strong>BEGIN</strong><small>Start transaction</small></div><span class="arrow">→</span><div class="entity"><strong>UPDATE / DELETE</strong><small>Make changes</small></div><span class="arrow">→</span><div class="entity"><strong>Check result</strong><small>Validate</small></div></div><div class="flow"><div class="entity"><strong>COMMIT</strong><small>Keep changes</small></div><span>or</span><div class="entity"><strong>ROLLBACK</strong><small>Cancel changes</small></div></div></div>
-
-<h2>6. Practical Modification Example</h2>
-<pre>-- Add a phone column
+<h2 id="practical-modification-example">6. Practical Modification Example</h2>
+<pre tabindex="0">-- Add a phone column
 ALTER TABLE Student
 ADD COLUMN phone TEXT;
 
@@ -168,13 +163,12 @@ WHERE student_id = 2;
 
 -- Remove students younger than 18
 DELETE FROM Student
-WHERE age < 18;
+WHERE age &lt; 18;
 
 -- Inspect data and structure
 SELECT * FROM Student;
 PRAGMA table_info(Student);</pre>
-
-<h2>7. Review Questions</h2>
+<h2 id="review-questions">7. Review Questions</h2>
 <details><summary>1. What does UPDATE do?</summary><p>Changes values in existing rows.</p></details>
 <details><summary>2. What happens if UPDATE has no WHERE clause?</summary><p>Every row is updated.</p></details>
 <details><summary>3. What does DELETE remove?</summary><p>Rows that satisfy WHERE, or all rows if WHERE is omitted.</p></details>
@@ -185,10 +179,9 @@ PRAGMA table_info(Student);</pre>
 <details><summary>8. What does DROP TABLE do?</summary><p>Removes the table definition and its data.</p></details>
 <details><summary>9. DROP TABLE versus DELETE?</summary><p>DROP TABLE removes structure and data; DELETE removes rows but preserves structure.</p></details>
 <details><summary>10. What does ROLLBACK do?</summary><p>Cancels changes in the current uncommitted transaction.</p></details>
-
-<h2>8. Practical Exercises</h2>
+<h2 id="practical-exercises">8. Practical Exercises</h2>
 <ol><li>Change the age of student ID 1 to 22.</li><li>Update student ID 2's major to Data Science.</li><li>Increase every product price by 5%.</li><li>Delete student ID 5.</li><li>Delete all students younger than 18.</li><li>Add a phone column to Student.</li><li>Add an active column with default 1.</li><li>Rename phone to phone_number.</li><li>Drop phone_number.</li><li>Drop a table only if it exists.</li><li>Use a transaction to update two records and roll back.</li></ol>
-<details><summary>Show example solutions</summary><pre>-- 1
+<details><summary>Show example solutions</summary><pre tabindex="0">-- 1
 UPDATE Student SET age = 22 WHERE student_id = 1;
 -- 2
 UPDATE Student SET major = 'Data Science' WHERE student_id = 2;
@@ -197,7 +190,7 @@ UPDATE Product SET price = price * 1.05;
 -- 4
 DELETE FROM Student WHERE student_id = 5;
 -- 5
-DELETE FROM Student WHERE age < 18;
+DELETE FROM Student WHERE age &lt; 18;
 -- 6
 ALTER TABLE Student ADD COLUMN phone TEXT;
 -- 7
@@ -213,6 +206,16 @@ BEGIN TRANSACTION;
 UPDATE Student SET age = age + 1 WHERE student_id = 1;
 UPDATE Student SET age = age + 1 WHERE student_id = 2;
 ROLLBACK;</pre></details>
-<h2>9. References</h2>
+<h2 id="references">9. References</h2>
 <ul><li><a href="https://www.sqlite.org/lang_update.html">SQLite UPDATE</a></li><li><a href="https://www.sqlite.org/lang_delete.html">SQLite DELETE</a></li><li><a href="https://www.sqlite.org/lang_altertable.html">SQLite ALTER TABLE</a></li><li><a href="https://www.sqlite.org/lang_droptable.html">SQLite DROP TABLE</a></li><li><a href="https://www.sqlite.org/lang_transaction.html">SQLite Transactions</a></li></ul>
-<footer>Database Systems · SQLite Notes</footer></main></body></html>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Class10.html" rel="prev"><small>← Previous</small><span>SQLite: SELECT, Queries and JOINs</span></a><a class="next" href="Class12.html" rel="next"><small>Next →</small><span>Python, FastAPI, Pydantic and ORM</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#modifying-existing-records-with-update">1. Modifying Existing Records with UPDATE</a></li><li><a href="#removing-records-with-delete">2. Removing Records with DELETE</a></li><li><a href="#modifying-table-structures-with-alter-table">3. Modifying Table Structures with ALTER TABLE</a></li><li><a href="#deleting-database-objects-with-drop">4. Deleting Database Objects with DROP</a></li><li><a href="#transactions-for-safe-modifications">5. Transactions for Safe Modifications</a></li><li><a href="#practical-modification-example">6. Practical Modification Example</a></li><li><a href="#review-questions">7. Review Questions</a></li><li><a href="#practical-exercises">8. Practical Exercises</a></li><li><a href="#references">9. References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

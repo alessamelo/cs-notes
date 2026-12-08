@@ -1,176 +1,143 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Software Engineering — Docker and Deployment</title>
-<style>
-    /* Additional styles for custom components only. Common HTML tags use the shared stylesheet. */
-    .subtitle { color:#666; margin-bottom:25px; }
-    .definition { background:#f0f0f0; border-left:4px solid #555; padding:14px; margin:15px 0; }
-    .important { background:#fff4d6; border-left:4px solid #c28b00; padding:14px; margin:15px 0; }
-    .success { background:#e8f3e9; border-left:4px solid #4b8b55; padding:14px; margin:15px 0; }
-    .diagram { border:1px solid #cbd3df; border-radius:8px; padding:16px; margin:20px 0; overflow-x:auto; }
-    .diagram-title { text-align:center; font-weight:bold; margin-bottom:15px; }
-    .entity { border:1px solid #7891b2; border-radius:6px; background:#edf3fa; padding:12px; text-align:center; min-width:125px; }
-    .entity strong,.entity small { display:block; }
-    .entity small { color:#555; }
-    .entity-flow { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin:14px 0; }
-    .arrow { font-size:1.25rem; font-weight:bold; color:#345b88; }
-    .example-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-    .example-card { border:1px solid #cbd3df; border-radius:7px; padding:12px; }
-    .example-card h4 { margin-top:0; }
-    .attribute-list { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:12px 0; }
-    .attribute { background:#e5eff3; border:1px solid #7296a5; border-radius:18px; padding:8px 13px; text-align:center; }
-    @media(max-width:700px) { .example-grid { grid-template-columns:1fr; } }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Containerising the API and its database.">
+    <title>Docker and Deployment · Databases · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
-<header>
-    <h1>Software Engineering — Docker and Deployment</h1>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Databases</a></li><li aria-current="page">Docker and Deployment</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Databases · Unit 3: Databases in Applications</p>
+    <h1>Docker and Deployment</h1>
+    <p class="lede">Containerising the API and its database.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 3.2</span></div>
 </header>
-
-<main>
-<a href="../index.html">← Back to course notes</a>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <p class="subtitle">Software Engineering · Containers · Application Deployment · DevOps Fundamentals</p>
-
-<h2>1. What is Docker?</h2>
+<h2 id="what-is-docker">1. What is Docker?</h2>
 <p><strong>Docker</strong> is a platform for building, distributing and running applications inside containers. A container packages an application together with the dependencies and configuration it needs to run.</p>
 <div class="definition">
-    <strong>Container:</strong> an isolated process environment that shares the host operating system's kernel. It includes the application and its required user-space dependencies, but it is not a complete virtual machine.
+<strong>Container:</strong> an isolated process environment that shares the host operating system's kernel. It includes the application and its required user-space dependencies, but it is not a complete virtual machine.
 </div>
 <p>For example, a Python API may require a specific Python version and libraries such as FastAPI, Pydantic and SQLAlchemy. Docker lets you describe this environment so it can be recreated consistently on another machine.</p>
-
-<h2>2. Why is Docker important for deployment?</h2>
+<h2 id="why-is-docker-important-for-deployment">2. Why is Docker important for deployment?</h2>
 <p>Software that works on a developer's computer may fail on a server because the environments differ. Common causes include different language versions, missing packages, configuration differences and operating-system dependencies.</p>
 <div class="diagram">
-    <div class="diagram-title">Without and with containerization</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Developer machine</strong><small>Python 3.12</small><small>Dependencies A</small></div>
-        <span class="arrow">≠</span>
-        <div class="entity"><strong>Production server</strong><small>Python 3.10</small><small>Dependencies B</small></div>
-    </div>
-    <p><strong>Potential result:</strong> application works locally but fails after deployment.</p>
-    <div class="entity-flow">
-        <div class="entity"><strong>Docker image</strong><small>Application</small><small>Runtime + dependencies</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Development</strong><small>Container runtime</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Production</strong><small>Container runtime</small></div>
-    </div>
-    <p><strong>Goal:</strong> run the same packaged application environment in different locations.</p>
+<div class="diagram-title">Without and with containerization</div>
+<div class="entity-flow">
+<div class="entity"><strong>Developer machine</strong><small>Python 3.12</small><small>Dependencies A</small></div>
+<span class="arrow">≠</span>
+<div class="entity"><strong>Production server</strong><small>Python 3.10</small><small>Dependencies B</small></div>
 </div>
-<h3>Main benefits</h3>
-<table>
-    <tr><th>Benefit</th><th>Explanation</th></tr>
-    <tr><td>Consistency</td><td>Reduces differences between development, testing and production environments.</td></tr>
-    <tr><td>Portability</td><td>An image can run on compatible Docker environments across different machines and cloud providers.</td></tr>
-    <tr><td>Isolation</td><td>Applications run in separate containers with isolated processes, filesystems and network configuration.</td></tr>
-    <tr><td>Reproducibility</td><td>A Dockerfile records how the application environment is built.</td></tr>
-    <tr><td>Scalability</td><td>Multiple container instances can be started when an application needs more capacity.</td></tr>
-    <tr><td>Deployment automation</td><td>Images can be built, tested, stored in registries and deployed through CI/CD pipelines.</td></tr>
-</table>
+<p><strong>Potential result:</strong> application works locally but fails after deployment.</p>
+<div class="entity-flow">
+<div class="entity"><strong>Docker image</strong><small>Application</small><small>Runtime + dependencies</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Development</strong><small>Container runtime</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Production</strong><small>Container runtime</small></div>
+</div>
+<p><strong>Goal:</strong> run the same packaged application environment in different locations.</p>
+</div>
+<h3 id="main-benefits">Main benefits</h3>
+<div class="table-wrap"><table>
+<tbody><tr><th>Benefit</th><th>Explanation</th></tr><tr><td>Consistency</td><td>Reduces differences between development, testing and production environments.</td></tr><tr><td>Portability</td><td>An image can run on compatible Docker environments across different machines and cloud providers.</td></tr><tr><td>Isolation</td><td>Applications run in separate containers with isolated processes, filesystems and network configuration.</td></tr><tr><td>Reproducibility</td><td>A Dockerfile records how the application environment is built.</td></tr><tr><td>Scalability</td><td>Multiple container instances can be started when an application needs more capacity.</td></tr><tr><td>Deployment automation</td><td>Images can be built, tested, stored in registries and deployed through CI/CD pipelines.</td></tr></tbody>
+</table></div>
 <div class="important">
-    <strong>Docker does not automatically make an application scalable, secure or highly available.</strong> It provides packaging and runtime isolation. Scaling, orchestration, monitoring, secrets management and high availability require additional design and tools.
+<strong>Docker does not automatically make an application scalable, secure or highly available.</strong> It provides packaging and runtime isolation. Scaling, orchestration, monitoring, secrets management and high availability require additional design and tools.
 </div>
-
-<h2>3. Containers, images and virtual machines</h2>
-<h3>Image versus container</h3>
+<h2 id="containers-images-and-virtual-machines">3. Containers, images and virtual machines</h2>
+<h3 id="image-versus-container">Image versus container</h3>
 <div class="example-grid">
-    <div class="example-card">
-        <h4>Docker image</h4>
-        <p>A read-only template used to create containers. It contains application files, dependencies, metadata and startup configuration.</p>
-        <span class="attribute">Build once</span>
-        <span class="attribute">Reusable</span>
-    </div>
-    <div class="example-card">
-        <h4>Docker container</h4>
-        <p>A running (or stopped) instance created from an image. It has its own writable layer and runtime configuration.</p>
-        <span class="attribute">Run an image</span>
-        <span class="attribute">Runtime instance</span>
-    </div>
+<div class="example-card">
+<h4>Docker image</h4>
+<p>A read-only template used to create containers. It contains application files, dependencies, metadata and startup configuration.</p>
+<span class="attribute">Build once</span>
+<span class="attribute">Reusable</span>
+</div>
+<div class="example-card">
+<h4>Docker container</h4>
+<p>A running (or stopped) instance created from an image. It has its own writable layer and runtime configuration.</p>
+<span class="attribute">Run an image</span>
+<span class="attribute">Runtime instance</span>
+</div>
 </div>
 <div class="diagram">
-    <div class="diagram-title">One image can create multiple containers</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Image</strong><small>my-api:1.0</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Container 1</strong><small>API instance</small></div>
-    </div>
-    <div class="entity-flow">
-        <span class="arrow">↘</span>
-        <div class="entity"><strong>Container 2</strong><small>API instance</small></div>
-        <span class="arrow">↙</span>
-    </div>
+<div class="diagram-title">One image can create multiple containers</div>
+<div class="entity-flow">
+<div class="entity"><strong>Image</strong><small>my-api:1.0</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Container 1</strong><small>API instance</small></div>
 </div>
-<h3>Container versus virtual machine</h3>
-<table>
-    <tr><th>Aspect</th><th>Container</th><th>Virtual machine</th></tr>
-    <tr><td>Operating system</td><td>Shares the host kernel</td><td>Runs a guest operating system</td></tr>
-    <tr><td>Typical size</td><td>Often smaller</td><td>Often larger</td></tr>
-    <tr><td>Startup</td><td>Usually fast</td><td>Usually slower</td></tr>
-    <tr><td>Isolation model</td><td>Process and namespace isolation</td><td>Hardware virtualization boundary</td></tr>
-    <tr><td>Typical use</td><td>Application packaging and services</td><td>Full OS environments and stronger VM-level separation</td></tr>
-</table>
+<div class="entity-flow">
+<span class="arrow">↘</span>
+<div class="entity"><strong>Container 2</strong><small>API instance</small></div>
+<span class="arrow">↙</span>
+</div>
+</div>
+<h3 id="container-versus-virtual-machine">Container versus virtual machine</h3>
+<div class="table-wrap"><table>
+<tbody><tr><th>Aspect</th><th>Container</th><th>Virtual machine</th></tr><tr><td>Operating system</td><td>Shares the host kernel</td><td>Runs a guest operating system</td></tr><tr><td>Typical size</td><td>Often smaller</td><td>Often larger</td></tr><tr><td>Startup</td><td>Usually fast</td><td>Usually slower</td></tr><tr><td>Isolation model</td><td>Process and namespace isolation</td><td>Hardware virtualization boundary</td></tr><tr><td>Typical use</td><td>Application packaging and services</td><td>Full OS environments and stronger VM-level separation</td></tr></tbody>
+</table></div>
 <p>Containers and virtual machines are complementary technologies. Containers are not simply lightweight virtual machines.</p>
-
-<h2>4. Docker architecture and terminology</h2>
+<h2 id="docker-architecture-and-terminology">4. Docker architecture and terminology</h2>
 <div class="diagram">
-    <div class="diagram-title">Basic Docker workflow</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Dockerfile</strong><small>Build instructions</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Docker image</strong><small>Packaged application</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Container</strong><small>Running instance</small></div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Image registry</strong><small>Store and distribute images</small></div>
-        <span class="arrow">↔</span>
-        <div class="entity"><strong>Docker Engine</strong><small>Build and run containers</small></div>
-    </div>
+<div class="diagram-title">Basic Docker workflow</div>
+<div class="entity-flow">
+<div class="entity"><strong>Dockerfile</strong><small>Build instructions</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Docker image</strong><small>Packaged application</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Container</strong><small>Running instance</small></div>
 </div>
-<table>
-    <tr><th>Term</th><th>Definition</th></tr>
-    <tr><td>Dockerfile</td><td>Text file containing instructions to build an image.</td></tr>
-    <tr><td>Image</td><td>Packaged template from which containers are created.</td></tr>
-    <tr><td>Container</td><td>Runtime instance of an image.</td></tr>
-    <tr><td>Docker Engine</td><td>Technology that builds and runs containers.</td></tr>
-    <tr><td>Registry</td><td>Service that stores and distributes images, such as Docker Hub.</td></tr>
-    <tr><td>Volume</td><td>Persistent storage managed by Docker or mounted from the host.</td></tr>
-    <tr><td>Port mapping</td><td>Connects a host port to a port inside a container.</td></tr>
-    <tr><td>Docker Compose</td><td>Tool for defining and running multi-container applications.</td></tr>
-</table>
-
-<h2>5. Install and verify Docker</h2>
+<div class="entity-flow">
+<div class="entity"><strong>Image registry</strong><small>Store and distribute images</small></div>
+<span class="arrow">↔</span>
+<div class="entity"><strong>Docker Engine</strong><small>Build and run containers</small></div>
+</div>
+</div>
+<div class="table-wrap"><table>
+<tbody><tr><th>Term</th><th>Definition</th></tr><tr><td>Dockerfile</td><td>Text file containing instructions to build an image.</td></tr><tr><td>Image</td><td>Packaged template from which containers are created.</td></tr><tr><td>Container</td><td>Runtime instance of an image.</td></tr><tr><td>Docker Engine</td><td>Technology that builds and runs containers.</td></tr><tr><td>Registry</td><td>Service that stores and distributes images, such as Docker Hub.</td></tr><tr><td>Volume</td><td>Persistent storage managed by Docker or mounted from the host.</td></tr><tr><td>Port mapping</td><td>Connects a host port to a port inside a container.</td></tr><tr><td>Docker Compose</td><td>Tool for defining and running multi-container applications.</td></tr></tbody>
+</table></div>
+<h2 id="install-and-verify-docker">5. Install and verify Docker</h2>
 <p>On Windows and macOS, Docker Desktop is a common way to install Docker. On Linux, Docker Engine can be installed using the official instructions for the distribution.</p>
 <ul>
-    <li>Windows: <a href="https://docs.docker.com/desktop/setup/install/windows-install/">Install Docker Desktop on Windows</a>.</li>
-    <li>macOS: <a href="https://docs.docker.com/desktop/setup/install/mac-install/">Install Docker Desktop on Mac</a>.</li>
-    <li>Linux: <a href="https://docs.docker.com/engine/install/">Install Docker Engine</a>.</li>
+<li>Windows: <a href="https://docs.docker.com/desktop/setup/install/windows-install/">Install Docker Desktop on Windows</a>.</li>
+<li>macOS: <a href="https://docs.docker.com/desktop/setup/install/mac-install/">Install Docker Desktop on Mac</a>.</li>
+<li>Linux: <a href="https://docs.docker.com/engine/install/">Install Docker Engine</a>.</li>
 </ul>
 <p>After installation, open a terminal and verify the installation:</p>
-<pre>docker --version
+<pre tabindex="0">docker --version
 docker compose version
 docker info</pre>
 <p>Run a test container:</p>
-<pre>docker run hello-world</pre>
+<pre tabindex="0">docker run hello-world</pre>
 <p>Docker downloads the image if it is not available locally, creates a container and runs the test program.</p>
-
-<h2>6. Containerize a Python FastAPI application</h2>
+<h2 id="containerize-a-python-fastapi-application">6. Containerize a Python FastAPI application</h2>
 <p>We will package a small FastAPI application. The same approach can be adapted to applications using Pydantic and SQLAlchemy.</p>
-<h3>6.1 Create the project</h3>
-<pre>fastapi-docker/
+<h3 id="create-the-project">6.1 Create the project</h3>
+<pre tabindex="0">fastapi-docker/
 │
 ├── app/
 │   └── main.py
 ├── requirements.txt
 ├── Dockerfile
 └── .dockerignore</pre>
-<h3>6.2 Create the API — app/main.py</h3>
-<pre>from fastapi import FastAPI
+<h3 id="create-the-api-appmainpy">6.2 Create the API — app/main.py</h3>
+<pre tabindex="0">from fastapi import FastAPI
 from pydantic import BaseModel
 
 app = FastAPI(title="Dockerized API")
@@ -193,12 +160,12 @@ def create_item(item: Item):
         "message": "Item received",
         "item": item.model_dump()
     }</pre>
-<h3>6.3 Define dependencies — requirements.txt</h3>
-<pre>fastapi
+<h3 id="define-dependencies-requirementstxt">6.3 Define dependencies — requirements.txt</h3>
+<pre tabindex="0">fastapi
 uvicorn[standard]</pre>
 <p>For reproducible deployments, pin and test dependency versions rather than relying indefinitely on unbounded package versions.</p>
-<h3>6.4 Write the Dockerfile</h3>
-<pre># Start from an official Python image
+<h3 id="write-the-dockerfile">6.4 Write the Dockerfile</h3>
+<pre tabindex="0"># Start from an official Python image
 FROM python:3.12-slim
 
 # Set the working directory inside the image
@@ -220,10 +187,10 @@ EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]</pre>
 <p><code>FROM</code> selects the base image. <code>WORKDIR</code> sets the working directory. <code>COPY</code> adds files. <code>RUN</code> executes commands while building the image. <code>EXPOSE</code> documents the listening port. <code>CMD</code> defines the default process when the container starts.</p>
 <div class="important">
-    <strong>Why use 0.0.0.0?</strong> Inside a container, a server bound only to <code>127.0.0.1</code> listens on the container's loopback interface. Binding to <code>0.0.0.0</code> allows it to accept connections through the container network interface, including connections forwarded from the host.
+<strong>Why use 0.0.0.0?</strong> Inside a container, a server bound only to <code>127.0.0.1</code> listens on the container's loopback interface. Binding to <code>0.0.0.0</code> allows it to accept connections through the container network interface, including connections forwarded from the host.
 </div>
-<h3>6.5 Create .dockerignore</h3>
-<pre>.venv/
+<h3 id="create-dockerignore">6.5 Create .dockerignore</h3>
+<pre tabindex="0">.venv/
 venv/
 __pycache__/
 *.pyc
@@ -234,106 +201,89 @@ __pycache__/
 .mypy_cache/
 .DS_Store</pre>
 <p><code>.dockerignore</code> prevents unnecessary or sensitive local files from being sent to the Docker build context. Do not copy secrets into an image.</p>
-
-<h2>7. Build, run and test the container</h2>
-<h3>Build the image</h3>
+<h2 id="build-run-and-test-the-container">7. Build, run and test the container</h2>
+<h3 id="build-the-image">Build the image</h3>
 <p>Run this command from the directory containing the Dockerfile:</p>
-<pre>docker build -t fastapi-student-api:1.0 .</pre>
+<pre tabindex="0">docker build -t fastapi-student-api:1.0 .</pre>
 <p>The <code>-t</code> option assigns a name and tag. The final dot means the current directory is the build context.</p>
-<h3>Run the container</h3>
-<pre>docker run -d \
+<h3 id="run-the-container">Run the container</h3>
+<pre tabindex="0">docker run -d \
   --name student-api \
   -p 8000:8000 \
   fastapi-student-api:1.0</pre>
 <p>On Windows PowerShell, the same command can be written on one line:</p>
-<pre>docker run -d --name student-api -p 8000:8000 fastapi-student-api:1.0</pre>
-<h3>Understand port mapping</h3>
+<pre tabindex="0">docker run -d --name student-api -p 8000:8000 fastapi-student-api:1.0</pre>
+<h3 id="understand-port-mapping">Understand port mapping</h3>
 <div class="diagram">
-    <div class="diagram-title">Host port mapped to container port</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Host machine</strong><small>localhost:8000</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Container</strong><small>port 8000</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Uvicorn</strong><small>0.0.0.0:8000</small></div>
-    </div>
+<div class="diagram-title">Host port mapped to container port</div>
+<div class="entity-flow">
+<div class="entity"><strong>Host machine</strong><small>localhost:8000</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Container</strong><small>port 8000</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Uvicorn</strong><small>0.0.0.0:8000</small></div>
+</div>
 </div>
 <p>The syntax is <code>-p HOST_PORT:CONTAINER_PORT</code>. For example:</p>
-<pre>docker run -p 8080:8000 fastapi-student-api:1.0</pre>
+<pre tabindex="0">docker run -p 8080:8000 fastapi-student-api:1.0</pre>
 <p>In this case, users access the API at <code>http://localhost:8080</code>, while Uvicorn still listens on port <code>8000</code> inside the container.</p>
 <div class="important">
-    <strong>EXPOSE does not publish a port.</strong> It documents the container port. The <code>-p</code> option creates the host-to-container port mapping. The application must also listen on the container port you map.
+<strong>EXPOSE does not publish a port.</strong> It documents the container port. The <code>-p</code> option creates the host-to-container port mapping. The application must also listen on the container port you map.
 </div>
-<h3>Test the API</h3>
+<h3 id="test-the-api">Test the API</h3>
 <ul>
-    <li>API root: <code>http://localhost:8000/</code></li>
-    <li>Health endpoint: <code>http://localhost:8000/health</code></li>
-    <li>Interactive documentation: <code>http://localhost:8000/docs</code></li>
+<li>API root: <code>http://localhost:8000/</code></li>
+<li>Health endpoint: <code>http://localhost:8000/health</code></li>
+<li>Interactive documentation: <code>http://localhost:8000/docs</code></li>
 </ul>
 <p>Inspect the container:</p>
-<pre>docker ps
+<pre tabindex="0">docker ps
 docker logs student-api
 docker inspect student-api</pre>
-<h3>Stop and remove the container</h3>
-<pre>docker stop student-api
+<h3 id="stop-and-remove-the-container">Stop and remove the container</h3>
+<pre tabindex="0">docker stop student-api
 docker rm student-api</pre>
 <p>Remove the image if it is no longer needed:</p>
-<pre>docker image rm fastapi-student-api:1.0</pre>
-
-<h2>8. Docker commands reference</h2>
-<table>
-    <tr><th>Command</th><th>Purpose</th></tr>
-    <tr><td><code>docker images</code></td><td>List local images.</td></tr>
-    <tr><td><code>docker ps</code></td><td>List running containers.</td></tr>
-    <tr><td><code>docker ps -a</code></td><td>List all containers, including stopped ones.</td></tr>
-    <tr><td><code>docker build -t name .</code></td><td>Build an image.</td></tr>
-    <tr><td><code>docker run image</code></td><td>Create and start a container.</td></tr>
-    <tr><td><code>docker start name</code></td><td>Start an existing stopped container.</td></tr>
-    <tr><td><code>docker stop name</code></td><td>Stop a running container.</td></tr>
-    <tr><td><code>docker rm name</code></td><td>Remove a container.</td></tr>
-    <tr><td><code>docker rmi image</code></td><td>Remove an image.</td></tr>
-    <tr><td><code>docker logs name</code></td><td>View container logs.</td></tr>
-    <tr><td><code>docker exec -it name sh</code></td><td>Open a shell in a running container, if the image includes one.</td></tr>
-    <tr><td><code>docker pull image</code></td><td>Download an image from a registry.</td></tr>
-    <tr><td><code>docker push image</code></td><td>Upload an image to a registry.</td></tr>
-</table>
-
-<h2>9. Persisting data with volumes</h2>
+<pre tabindex="0">docker image rm fastapi-student-api:1.0</pre>
+<h2 id="docker-commands-reference">8. Docker commands reference</h2>
+<div class="table-wrap"><table>
+<tbody><tr><th>Command</th><th>Purpose</th></tr><tr><td><code>docker images</code></td><td>List local images.</td></tr><tr><td><code>docker ps</code></td><td>List running containers.</td></tr><tr><td><code>docker ps -a</code></td><td>List all containers, including stopped ones.</td></tr><tr><td><code>docker build -t name .</code></td><td>Build an image.</td></tr><tr><td><code>docker run image</code></td><td>Create and start a container.</td></tr><tr><td><code>docker start name</code></td><td>Start an existing stopped container.</td></tr><tr><td><code>docker stop name</code></td><td>Stop a running container.</td></tr><tr><td><code>docker rm name</code></td><td>Remove a container.</td></tr><tr><td><code>docker rmi image</code></td><td>Remove an image.</td></tr><tr><td><code>docker logs name</code></td><td>View container logs.</td></tr><tr><td><code>docker exec -it name sh</code></td><td>Open a shell in a running container, if the image includes one.</td></tr><tr><td><code>docker pull image</code></td><td>Download an image from a registry.</td></tr><tr><td><code>docker push image</code></td><td>Upload an image to a registry.</td></tr></tbody>
+</table></div>
+<h2 id="persisting-data-with-volumes">9. Persisting data with volumes</h2>
 <p>A container's writable layer is not a reliable place for data that must survive container replacement. A volume stores data independently of a container's lifecycle.</p>
 <div class="diagram">
-    <div class="diagram-title">Persistent volume concept</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Container</strong><small>Application process</small></div>
-        <span class="arrow">↔</span>
-        <div class="entity"><strong>Docker volume</strong><small>Persistent data</small></div>
-    </div>
+<div class="diagram-title">Persistent volume concept</div>
+<div class="entity-flow">
+<div class="entity"><strong>Container</strong><small>Application process</small></div>
+<span class="arrow">↔</span>
+<div class="entity"><strong>Docker volume</strong><small>Persistent data</small></div>
+</div>
 </div>
 <p>Create a named volume and mount it into a container:</p>
-<pre>docker volume create app-data
+<pre tabindex="0">docker volume create app-data
 
 docker run -d \
   --name example \
   -v app-data:/var/lib/app \
   nginx</pre>
 <p>Useful volume commands:</p>
-<pre>docker volume ls
+<pre tabindex="0">docker volume ls
 docker volume inspect app-data
 docker volume rm app-data</pre>
 <div class="important">
-    <strong>Database example:</strong> if a container runs SQLite and stores its database at <code>/app/data/app.db</code>, mount a volume at <code>/app/data</code> to persist the database file across container replacement. For PostgreSQL, use a persistent volume for the database data directory.
+<strong>Database example:</strong> if a container runs SQLite and stores its database at <code>/app/data/app.db</code>, mount a volume at <code>/app/data</code> to persist the database file across container replacement. For PostgreSQL, use a persistent volume for the database data directory.
 </div>
-
-<h2>10. Multi-container applications with Docker Compose</h2>
+<h2 id="multi-container-applications-with-docker-compose">10. Multi-container applications with Docker Compose</h2>
 <p>Real applications often contain multiple services. For example, a FastAPI backend may communicate with a PostgreSQL database. Docker Compose defines these services, networks and volumes in a YAML file.</p>
-<h3>Example project</h3>
-<pre>application/
+<h3 id="example-project">Example project</h3>
+<pre tabindex="0">application/
 ├── app/
 │   └── main.py
 ├── requirements.txt
 ├── Dockerfile
 └── compose.yaml</pre>
-<h3>compose.yaml</h3>
-<pre>services:
+<h3 id="composeyaml">compose.yaml</h3>
+<pre tabindex="0">services:
   api:
     build: .
     ports:
@@ -356,10 +306,10 @@ volumes:
   postgres_data:</pre>
 <p>Within the Compose network, the API connects to the database using the service name <code>db</code> and the database's internal port <code>5432</code>. The API container does not use <code>localhost</code> to reach the separate database container.</p>
 <div class="important">
-    <strong>Production warning:</strong> the password above is only a demonstration value. Do not commit real credentials to source control. Use environment-specific secrets or a secret manager, and configure database readiness/health checks. <code>depends_on</code> alone does not guarantee that the database is ready to accept connections.
+<strong>Production warning:</strong> the password above is only a demonstration value. Do not commit real credentials to source control. Use environment-specific secrets or a secret manager, and configure database readiness/health checks. <code>depends_on</code> alone does not guarantee that the database is ready to accept connections.
 </div>
-<h3>Compose commands</h3>
-<pre># Build and start services
+<h3 id="compose-commands">Compose commands</h3>
+<pre tabindex="0"># Build and start services
 docker compose up --build
 
 # Start in background
@@ -376,36 +326,35 @@ docker compose down
 
 # Also remove named volumes (destructive)
 docker compose down -v</pre>
-
-<h2>11. From local development to deployment</h2>
+<h2 id="from-local-development-to-deployment">11. From local development to deployment</h2>
 <p>Docker is one part of a deployment workflow. A typical pipeline includes building, testing, publishing and running an image.</p>
 <div class="diagram">
-    <div class="diagram-title">Simplified deployment pipeline</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>1. Code</strong><small>Git repository</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>2. Build</strong><small>Docker image</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>3. Test</strong><small>Automated checks</small></div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity"><strong>4. Push</strong><small>Image registry</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>5. Deploy</strong><small>Server / cloud</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>6. Monitor</strong><small>Logs and metrics</small></div>
-    </div>
+<div class="diagram-title">Simplified deployment pipeline</div>
+<div class="entity-flow">
+<div class="entity"><strong>1. Code</strong><small>Git repository</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>2. Build</strong><small>Docker image</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>3. Test</strong><small>Automated checks</small></div>
+</div>
+<div class="entity-flow">
+<div class="entity"><strong>4. Push</strong><small>Image registry</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>5. Deploy</strong><small>Server / cloud</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>6. Monitor</strong><small>Logs and metrics</small></div>
+</div>
 </div>
 <ol>
-    <li>Develop and commit application code.</li>
-    <li>Build a Docker image using the Dockerfile.</li>
-    <li>Run tests and security checks.</li>
-    <li>Tag and push the image to a registry.</li>
-    <li>Configure the server or platform to pull and run the image.</li>
-    <li>Monitor logs, resource usage, errors and application health.</li>
+<li>Develop and commit application code.</li>
+<li>Build a Docker image using the Dockerfile.</li>
+<li>Run tests and security checks.</li>
+<li>Tag and push the image to a registry.</li>
+<li>Configure the server or platform to pull and run the image.</li>
+<li>Monitor logs, resource usage, errors and application health.</li>
 </ol>
-<h3>Tag and push an image</h3>
-<pre># Tag the local image for a registry
+<h3 id="tag-and-push-an-image">Tag and push an image</h3>
+<pre tabindex="0"># Tag the local image for a registry
 docker tag fastapi-student-api:1.0 \
   your-user/fastapi-student-api:1.0
 
@@ -415,28 +364,18 @@ docker login
 # Push the image
 docker push your-user/fastapi-student-api:1.0</pre>
 <p>On the deployment machine, the image can be pulled and run:</p>
-<pre>docker pull your-user/fastapi-student-api:1.0
+<pre tabindex="0">docker pull your-user/fastapi-student-api:1.0
 
 docker run -d \
   --name student-api \
   -p 8000:8000 \
   your-user/fastapi-student-api:1.0</pre>
 <p>Replace the example registry path with the actual image name and registry you use.</p>
-
-<h2>12. Practical deployment considerations</h2>
-<table>
-    <tr><th>Concern</th><th>Recommended practice</th></tr>
-    <tr><td>Configuration</td><td>Pass environment-specific settings through environment variables or configuration systems.</td></tr>
-    <tr><td>Secrets</td><td>Do not bake passwords, API keys or tokens into images or commit them to Git.</td></tr>
-    <tr><td>Data persistence</td><td>Use volumes or managed database services for data that must survive container replacement.</td></tr>
-    <tr><td>Image size</td><td>Use suitable slim base images, avoid unnecessary packages and use multi-stage builds where useful.</td></tr>
-    <tr><td>Security</td><td>Use trusted, updated base images; scan images; avoid running as root when possible.</td></tr>
-    <tr><td>Reliability</td><td>Configure health checks, restart policies, logging and monitoring.</td></tr>
-    <tr><td>Versioning</td><td>Use explicit image tags and controlled releases; avoid relying on <code>latest</code> for reproducible deployments.</td></tr>
-    <tr><td>Networking</td><td>Expose only required ports and use internal service networks where possible.</td></tr>
-</table>
-
-<h2>13. Common errors and troubleshooting</h2>
+<h2 id="practical-deployment-considerations">12. Practical deployment considerations</h2>
+<div class="table-wrap"><table>
+<tbody><tr><th>Concern</th><th>Recommended practice</th></tr><tr><td>Configuration</td><td>Pass environment-specific settings through environment variables or configuration systems.</td></tr><tr><td>Secrets</td><td>Do not bake passwords, API keys or tokens into images or commit them to Git.</td></tr><tr><td>Data persistence</td><td>Use volumes or managed database services for data that must survive container replacement.</td></tr><tr><td>Image size</td><td>Use suitable slim base images, avoid unnecessary packages and use multi-stage builds where useful.</td></tr><tr><td>Security</td><td>Use trusted, updated base images; scan images; avoid running as root when possible.</td></tr><tr><td>Reliability</td><td>Configure health checks, restart policies, logging and monitoring.</td></tr><tr><td>Versioning</td><td>Use explicit image tags and controlled releases; avoid relying on <code>latest</code> for reproducible deployments.</td></tr><tr><td>Networking</td><td>Expose only required ports and use internal service networks where possible.</td></tr></tbody>
+</table></div>
+<h2 id="common-errors-and-troubleshooting">13. Common errors and troubleshooting</h2>
 <details><summary>1. The API works locally but not from outside the container.</summary><p>Check that Uvicorn binds to <code>0.0.0.0</code>, that the container port is correct, and that the host port is published with <code>-p</code>.</p></details>
 <details><summary>2. The browser reports that the connection was refused.</summary><p>Check <code>docker ps</code>, inspect logs with <code>docker logs container_name</code>, and verify the port mapping and application startup command.</p></details>
 <details><summary>3. Port is already allocated.</summary><p>Another process or container is using the host port. Stop the conflicting process or choose another host port, for example <code>-p 8080:8000</code>.</p></details>
@@ -444,8 +383,7 @@ docker run -d \
 <details><summary>5. Data disappears after replacing a container.</summary><p>Store persistent data in a named volume or an appropriate external storage service.</p></details>
 <details><summary>6. The API cannot connect to the database container.</summary><p>In Compose, use the database service name as the hostname, verify the internal port and credentials, and wait for database readiness.</p></details>
 <details><summary>7. Docker says the container name is already in use.</summary><p>List containers with <code>docker ps -a</code>. Remove or rename the old container, or use a different name.</p></details>
-
-<h2>14. Review questions</h2>
+<h2 id="review-questions">14. Review questions</h2>
 <details><summary>1. What problem does Docker solve?</summary><p>It packages an application and its environment so it can run more consistently across compatible environments.</p></details>
 <details><summary>2. What is the difference between an image and a container?</summary><p>An image is a template; a container is a runtime instance created from that image.</p></details>
 <details><summary>3. What is a Dockerfile?</summary><p>A text file that describes the steps and configuration used to build an image.</p></details>
@@ -458,31 +396,36 @@ docker run -d \
 <details><summary>10. Does Docker replace cloud hosting?</summary><p>No. Docker packages and runs containers. A server, cloud platform or container service is still needed to host the application.</p></details>
 <details><summary>11. Does Docker automatically secure an application?</summary><p>No. Security depends on image selection, patching, permissions, secrets management, network configuration and application practices.</p></details>
 <details><summary>12. What happens when a container is removed?</summary><p>Its writable layer is removed. Data stored in a separate volume can remain available.</p></details>
-
-<h2>15. Practical exercises</h2>
+<h2 id="practical-exercises">15. Practical exercises</h2>
 <ol>
-    <li>Install Docker and run <code>hello-world</code>.</li>
-    <li>Create the FastAPI application from Section 6 and run it locally without Docker.</li>
-    <li>Write a Dockerfile and build an image named <code>fastapi-practice:1.0</code>.</li>
-    <li>Run the container with host port <code>8080</code> mapped to container port <code>8000</code>.</li>
-    <li>Verify the API at <code>http://localhost:8080/docs</code>.</li>
-    <li>Inspect the container logs and explain what happens when the API starts.</li>
-    <li>Stop and remove the container, then run it again from the same image.</li>
-    <li>Create a Compose project containing the API and a PostgreSQL service.</li>
-    <li>Explain why the API uses the Compose service name rather than <code>localhost</code> to connect to PostgreSQL.</li>
-    <li>Identify which configuration values must be treated as secrets before deploying the project.</li>
+<li>Install Docker and run <code>hello-world</code>.</li>
+<li>Create the FastAPI application from Section 6 and run it locally without Docker.</li>
+<li>Write a Dockerfile and build an image named <code>fastapi-practice:1.0</code>.</li>
+<li>Run the container with host port <code>8080</code> mapped to container port <code>8000</code>.</li>
+<li>Verify the API at <code>http://localhost:8080/docs</code>.</li>
+<li>Inspect the container logs and explain what happens when the API starts.</li>
+<li>Stop and remove the container, then run it again from the same image.</li>
+<li>Create a Compose project containing the API and a PostgreSQL service.</li>
+<li>Explain why the API uses the Compose service name rather than <code>localhost</code> to connect to PostgreSQL.</li>
+<li>Identify which configuration values must be treated as secrets before deploying the project.</li>
 </ol>
-
-<h2>16. References</h2>
+<h2 id="references">16. References</h2>
 <ul>
-    <li><a href="https://docs.docker.com/get-started/">Docker Get Started</a></li>
-    <li><a href="https://docs.docker.com/build/concepts/dockerfile/">Dockerfile reference and concepts</a></li>
-    <li><a href="https://docs.docker.com/engine/containers/run/">Run containers</a></li>
-    <li><a href="https://docs.docker.com/engine/storage/volumes/">Docker volumes</a></li>
-    <li><a href="https://docs.docker.com/compose/">Docker Compose documentation</a></li>
-    <li><a href="https://fastapi.tiangolo.com/deployment/docker/">FastAPI: Docker deployment</a></li>
+<li><a href="https://docs.docker.com/get-started/">Docker Get Started</a></li>
+<li><a href="https://docs.docker.com/build/concepts/dockerfile/">Dockerfile reference and concepts</a></li>
+<li><a href="https://docs.docker.com/engine/containers/run/">Run containers</a></li>
+<li><a href="https://docs.docker.com/engine/storage/volumes/">Docker volumes</a></li>
+<li><a href="https://docs.docker.com/compose/">Docker Compose documentation</a></li>
+<li><a href="https://fastapi.tiangolo.com/deployment/docker/">FastAPI: Docker deployment</a></li>
 </ul>
-<footer>Software Engineering · Docker and Deployment Notes</footer>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Class12.html" rel="prev"><small>← Previous</small><span>Python, FastAPI, Pydantic and ORM</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#what-is-docker">1. What is Docker?</a></li><li><a href="#why-is-docker-important-for-deployment">2. Why is Docker important for deployment?</a></li><li><a href="#containers-images-and-virtual-machines">3. Containers, images and virtual machines</a></li><li><a href="#docker-architecture-and-terminology">4. Docker architecture and terminology</a></li><li><a href="#install-and-verify-docker">5. Install and verify Docker</a></li><li><a href="#containerize-a-python-fastapi-application">6. Containerize a Python FastAPI application</a></li><li><a href="#build-run-and-test-the-container">7. Build, run and test the container</a></li><li><a href="#docker-commands-reference">8. Docker commands reference</a></li><li><a href="#persisting-data-with-volumes">9. Persisting data with volumes</a></li><li><a href="#multi-container-applications-with-docker-compose">10. Multi-container applications with Docker Compose</a></li><li><a href="#from-local-development-to-deployment">11. From local development to deployment</a></li><li><a href="#practical-deployment-considerations">12. Practical deployment considerations</a></li><li><a href="#common-errors-and-troubleshooting">13. Common errors and troubleshooting</a></li><li><a href="#review-questions">14. Review questions</a></li><li><a href="#practical-exercises">15. Practical exercises</a></li><li><a href="#references">16. References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

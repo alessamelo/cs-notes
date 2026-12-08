@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Secure storage, testing Compose, profiling, build variants, signing and Google Play.">
+    <title>Security, Testing and Release · Mobile Application Development · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Mobile Application Development</a></li><li aria-current="page">Security, Testing and Release</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Mobile Application Development · Unit 4: Device Features, Quality and Release</p>
+    <h1>Security, Testing and Release</h1>
+    <p class="lede">Secure storage, testing Compose, profiling, build variants, signing and Google Play.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 4.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>An app is finished only when it is secure, tested, fast enough on modest devices, and published. This
+note covers Android security fundamentals, protecting sessions and secrets, testing (including Compose UI
+tests), debugging and profiling, and the release process: build variants, signing, app bundles, Google Play
+and CI/CD.</p>
+<h2 id="security-fundamentals">1. Android security fundamentals</h2>
+<ul>
+<li><strong>Sandboxing</strong>: each app runs as its own Linux user; other apps cannot read its private
+files.</li>
+<li><strong>Permissions</strong> guard sensitive APIs; request the minimum
+(<a href="Device_Features.html#permissions">runtime permissions</a>).</li>
+<li><strong>Exported components</strong> are entry points for other apps; export only what must be public and
+validate every incoming intent.</li>
+<li>Assume the APK will be decompiled: anything shipped in it, including strings and logic, can be read and
+modified.</li>
+</ul>
+<h2 id="authentication">2. Secure authentication and session management</h2>
+<ul>
+<li>Delegate authentication to a proven provider (Firebase Auth, OAuth 2.0 / OpenID Connect with PKCE via
+the browser); never implement your own password storage.</li>
+<li>Use short-lived access tokens with refresh tokens, sent over HTTPS only; invalidate them on logout.</li>
+<li>Offer biometric unlock with <code>BiometricPrompt</code> for sensitive actions, and passkeys through the
+Credential Manager API.</li>
+</ul>
+<h2 id="encrypted-storage">3. Sensitive data and encrypted storage</h2>
+<p>Store as little sensitive data as possible. Keys should live in the <strong>Android Keystore</strong>, which
+keeps key material in secure hardware when available, so even the app cannot export it. Encrypt sensitive
+files or database fields with keys from the Keystore (Tink, or SQLCipher for Room). Exclude secrets from
+backups (<code>dataExtractionRules</code>) and never log tokens or personal data.</p>
+<h2 id="api-keys">4. API keys, secrets and configuration</h2>
+<div class="warning" data-label="Secrets in an app are not secret">
+<p>Any key compiled into an APK can be extracted. Keep keys out of version control (put them in
+<code>local.properties</code> and read them with the secrets Gradle plugin), restrict client keys in the provider
+console (by package name and signing certificate), and keep truly secret keys (payment provider, LLM API
+keys) on a server that the app calls with the user's authentication.</p>
+</div>
+<h2 id="validation">5. Input validation and data integrity</h2>
+<p>Validate input in the UI for user feedback <em>and</em> on the server for security. Use parameterised queries
+(Room does this), escape data inserted into HTML or WebViews, treat deep-link parameters as untrusted, and
+use Play Integrity API checks when the server must trust that requests come from a genuine app.</p>
+<h2 id="testing">6. Testing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Level</th><th>Runs on</th><th>Tests</th><th>Tools</th></tr></thead>
+<tbody>
+<tr><td>Local unit tests</td><td>JVM (fast)</td><td>ViewModels, repositories with fakes, pure logic</td><td>JUnit, kotlinx-coroutines-test, Turbine</td></tr>
+<tr><td>Instrumented tests</td><td>Device or emulator</td><td>Room DAOs, migrations, Android APIs</td><td>AndroidX Test, Room testing</td></tr>
+<tr><td>UI tests</td><td>Device or emulator (or Robolectric)</td><td>Screens and user flows</td><td>Compose testing, Espresso</td></tr>
+</tbody></table></div>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">class NotesViewModelTest {
+    @get:Rule val mainDispatcher = MainDispatcherRule()       // replaces Dispatchers.Main in tests
+
+    @Test fun togglingANoteMarksItDone() = runTest {
+        val repo = FakeNotesRepository(listOf(Note(id = 1, title = "Read")))
+        val vm = NotesViewModel(repo)
+        vm.onToggleDone(repo.notes.value.first())
+        advanceUntilIdle()
+        assertTrue(repo.notes.value.first().done)
+    }
+}</code></pre>
+<h3 id="compose-testing">Testing Compose interfaces</h3>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">class LoginScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun invalidEmailDisablesButton() {
+        compose.setContent { LoginForm(onSubmit = { _, _ -&gt; }) }
+        compose.onNodeWithText("Email").performTextInput("not-an-email")
+        compose.onNodeWithText("Enter a valid email").assertIsDisplayed()
+        compose.onNodeWithText("Sign in").assertIsNotEnabled()
+    }
+}</code></pre>
+<p>Compose tests find nodes through the <strong>semantics tree</strong> (the same tree accessibility services
+use), so good content descriptions also make tests easier to write.</p>
+<h2 id="debugging">7. Debugging, Logcat and profiling</h2>
+<ul>
+<li><strong>Debugger</strong>: breakpoints, conditional breakpoints, evaluate expressions, coroutine view.</li>
+<li><strong>Logcat</strong>: filter with <code>package:mine level:error</code>; read crash stack traces from the
+bottom "Caused by".</li>
+<li><strong>Layout Inspector</strong>: view the Compose tree and recomposition counts.</li>
+<li><strong>Profilers</strong>: CPU (method traces), memory (heap dumps, leaks; LeakCanary detects leaks
+automatically in debug builds), network and energy.</li>
+<li><strong>Baseline profiles</strong> and <strong>Macrobenchmark</strong> measure and improve start-up time and
+scrolling jank.</li>
+</ul>
+<h2 id="performance">8. Memory, battery and performance</h2>
+<ul>
+<li>Keep work off the main thread; a frame has about 16 ms at 60 Hz.</li>
+<li>Avoid unnecessary recomposition: stable parameters, <code>key</code>s in lazy lists, <code>remember</code> for
+expensive calculations.</li>
+<li>Release listeners and sensors when not visible; batch network requests; let WorkManager schedule
+background work with constraints.</li>
+<li>Test on a low-end device, not only on a recent flagship or a desktop emulator.</li>
+</ul>
+<h2 id="build-variants">9. Build variants and configuration</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">android {
+    buildTypes {
+        debug { applicationIdSuffix = ".debug" }               // install next to the release build
+        release {
+            isMinifyEnabled = true                             // R8: shrink, optimise, obfuscate
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+    flavorDimensions += "env"
+    productFlavors {
+        create("staging") { dimension = "env"; buildConfigField("String", "API_URL", "\"https://staging.example.com/\"") }
+        create("prod")    { dimension = "env"; buildConfigField("String", "API_URL", "\"https://api.example.com/\"") }
+    }
+}</code></pre>
+<p>Build types × product flavours give variants such as <code>stagingDebug</code> and <code>prodRelease</code>.</p>
+<h2 id="signing">10. Signing, APK and App Bundle</h2>
+<ul>
+<li>Every APK must be signed. Debug builds use an automatic debug key; release builds use your
+<strong>upload key</strong>, kept in a keystore that must be backed up and never committed.</li>
+<li>With <strong>Play App Signing</strong>, Google holds the app signing key and you sign uploads with the upload
+key (which can be reset if lost).</li>
+<li>An <strong>APK</strong> is an installable package. An <strong>Android App Bundle</strong> (AAB) is a publishing
+format from which Google Play generates optimised APKs per device (only the needed languages, screen
+densities and CPU architectures). AAB is mandatory for new apps on Google Play.</li>
+</ul>
+<h2 id="publishing">11. Publishing on Google Play</h2>
+<ol>
+<li>Create a Play Console developer account (one-time fee) and the app entry.</li>
+<li>Complete the store listing (description, screenshots, icon), the content rating questionnaire, the data
+safety form and a privacy policy URL.</li>
+<li>Meet the current target API level requirement.</li>
+<li>Upload the AAB to a testing track (internal, closed, open); new personal developer accounts must run a
+closed test with a minimum number of testers before production access.</li>
+<li>Release to production with a staged rollout (5 %, 20 %, …), monitoring Android vitals (crash and ANR
+rates).</li>
+</ol>
+<h2 id="ci-cd">12. Continuous integration and modularisation</h2>
+<p>A CI pipeline (GitHub Actions) builds every pull request, runs lint and unit tests, and can run
+instrumented tests on emulators or Firebase Test Lab; a release workflow builds and signs the AAB (with
+secrets stored in the CI system) and uploads it to a Play testing track (for example with Gradle Play
+Publisher or fastlane). As projects grow, splitting them into Gradle modules (<code>:core:data</code>,
+<code>:feature:notes</code>) speeds up builds and enforces architectural boundaries.</p>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Android Developers. <a href="https://developer.android.com/privacy-and-security/security-tips">Security tips</a> and <a href="https://developer.android.com/privacy-and-security/keystore">Android Keystore system</a>.</li>
+<li>OWASP. <a href="https://mas.owasp.org/">Mobile Application Security (MASVS and MASTG)</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/training/testing">Test apps on Android</a> and <a href="https://developer.android.com/develop/ui/compose/testing">Testing your Compose layout</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/studio/publish/app-signing">Sign your app</a>; <a href="https://developer.android.com/guide/app-bundle">About Android App Bundles</a>; <a href="https://developer.android.com/build/build-variants">Configure build variants</a>.</li>
+<li>Google Play Console Help: <a href="https://support.google.com/googleplay/android-developer/answer/9859152">Prepare and roll out a release</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Device_Features.html" rel="prev"><small>← Previous</small><span>Files, Sensors and Background Work</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#security-fundamentals">1. Android security fundamentals</a></li><li><a href="#authentication">2. Secure authentication and session management</a></li><li><a href="#encrypted-storage">3. Sensitive data and encrypted storage</a></li><li><a href="#api-keys">4. API keys, secrets and configuration</a></li><li><a href="#validation">5. Input validation and data integrity</a></li><li><a href="#testing">6. Testing</a><ol><li><a href="#compose-testing">Testing Compose interfaces</a></li></ol></li><li><a href="#debugging">7. Debugging, Logcat and profiling</a></li><li><a href="#performance">8. Memory, battery and performance</a></li><li><a href="#build-variants">9. Build variants and configuration</a></li><li><a href="#signing">10. Signing, APK and App Bundle</a></li><li><a href="#publishing">11. Publishing on Google Play</a></li><li><a href="#ci-cd">12. Continuous integration and modularisation</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

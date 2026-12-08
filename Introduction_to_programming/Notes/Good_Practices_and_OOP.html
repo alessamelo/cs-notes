@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Style, testing and debugging, classes and objects, and a chess board model.">
+    <title>Good Practices and Object-Oriented Programming · Introduction to Programming · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Introduction to Programming</a></li><li aria-current="page">Good Practices and Object-Oriented Programming</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Introduction to Programming · Unit 2: Programming in Python</p>
+    <h1>Good Practices and Object-Oriented Programming</h1>
+    <p class="lede">Style, testing and debugging, classes and objects, and a chess board model.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 2.3</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>Code is read far more often than it is written. This note collects the practices that keep programs
+readable and correct, then introduces object-oriented programming (OOP) in Python and applies both ideas
+to a small chess model.</p>
+<h2 id="good-practices">1. Good programming practices</h2>
+<h3 id="style">Readable code</h3>
+<ul>
+<li><strong>Follow PEP 8</strong>: four-space indentation, lines under about 79–99 characters,
+<code>snake_case</code> names. A formatter (Black, Ruff) applies it automatically.</li>
+<li><strong>Choose descriptive names</strong>: <code>average_grade</code> instead of <code>ag</code>;
+avoid single letters except loop counters and maths.</li>
+<li><strong>Keep functions small</strong> and doing one thing; if you need "and" to describe a function,
+split it.</li>
+<li><strong>Avoid magic numbers</strong>: <code>PASSING_GRADE = 7</code> instead of a bare <code>7</code>.</li>
+<li><strong>Comment why, not what</strong>: the code already says what it does; a comment should explain
+a decision or a non-obvious constraint. Document every public function with a docstring.</li>
+<li><strong>Don't repeat yourself (DRY)</strong>: duplicated logic drifts apart when one copy is fixed.</li>
+</ul>
+<h3 id="testing">Testing and debugging</h3>
+<p>A test is code that checks other code. Even small scripts benefit from a few <code>assert</code>
+statements; larger projects use <code>pytest</code>, which discovers functions named
+<code>test_*</code>:</p>
+<pre data-lang="python" tabindex="0"><code class="language-python"># test_grades.py — run with:  pytest
+from grades import average
+
+def test_average_of_equal_values():
+    assert average([5, 5, 5]) == 5
+
+def test_average_empty_list_raises():
+    import pytest
+    with pytest.raises(ValueError):
+        average([])</code></pre>
+<p>When a test fails, <strong>debug systematically</strong>: reproduce the failure with the smallest input,
+read the full traceback from the bottom up, form a hypothesis, and check it with a breakpoint or a
+<code>print</code> of the relevant variables. Change one thing at a time.</p>
+<h3 id="errors">Handling errors</h3>
+<pre data-lang="python" tabindex="0"><code class="language-python">def read_age(text: str) -&gt; int:
+    try:
+        age = int(text)
+    except ValueError:                       # catch the specific error you expect
+        raise ValueError(f"not a number: {text!r}") from None
+    if not 0 &lt;= age &lt;= 130:
+        raise ValueError("age out of range")
+    return age</code></pre>
+<p>Catch specific exceptions only where you can do something useful; a bare <code>except:</code> hides
+bugs. Version-control every project with Git and commit small, working steps.</p>
+<h2 id="oop">2. Object-oriented programming in Python</h2>
+<div class="definition" data-label="Definition">
+<p>A <strong>class</strong> is a blueprint that bundles data (<strong>attributes</strong>) with the operations
+on that data (<strong>methods</strong>). An <strong>object</strong> (instance) is one concrete value built from
+a class. OOP organises programs around such objects and their interactions.</p>
+</div>
+<pre data-lang="python" tabindex="0"><code class="language-python">class BankAccount:
+    def __init__(self, owner: str, balance: float = 0.0):
+        self.owner = owner            # instance attributes
+        self._balance = balance       # leading underscore: "internal, don't touch"
+
+    def deposit(self, amount: float) -&gt; None:
+        if amount &lt;= 0:
+            raise ValueError("amount must be positive")
+        self._balance += amount
+
+    @property
+    def balance(self) -&gt; float:      # read-only access from outside
+        return self._balance
+
+    def __str__(self) -&gt; str:
+        return f"{self.owner}: ${self._balance:.2f}"
+
+acc = BankAccount("Ana")
+acc.deposit(50)
+print(acc, acc.balance)   # Ana: $50.00 50.0</code></pre>
+<ul>
+<li><code>__init__</code> is the constructor; <code>self</code> is the object the method is called on.</li>
+<li><strong>Encapsulation</strong>: the object protects its own invariants (a balance never changes except
+through <code>deposit</code>).</li>
+<li><strong>Inheritance</strong>: <code>class Savings(BankAccount)</code> reuses and extends a class.</li>
+<li><strong>Polymorphism</strong>: different classes implement the same method name, and calling code does
+not need to know which one it has.</li>
+</ul>
+<h2 id="chess">3. Example: modelling chess</h2>
+<p>Chess is a classic exercise because it has clear objects (board, pieces) and rules that differ by
+piece, which is exactly what inheritance and polymorphism express. The board is an 8×8 grid indexed by
+(row, column).</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">class Piece:
+    def __init__(self, color: str):
+        self.color = color                     # "white" or "black"
+
+    def moves(self, board, r, c):
+        raise NotImplementedError
+
+    def _slide(self, board, r, c, directions):
+        """Squares reachable by sliding until blocked (rook, bishop, queen)."""
+        result = []
+        for dr, dc in directions:
+            nr, nc = r + dr, c + dc
+            while 0 &lt;= nr &lt; 8 and 0 &lt;= nc &lt; 8:
+                target = board[nr][nc]
+                if target is None:
+                    result.append((nr, nc))
+                else:
+                    if target.color != self.color:
+                        result.append((nr, nc))   # capture
+                    break
+                nr, nc = nr + dr, nc + dc
+        return result
+
+class Rook(Piece):
+    symbol = "R"
+    def moves(self, board, r, c):
+        return self._slide(board, r, c, [(1, 0), (-1, 0), (0, 1), (0, -1)])
+
+class Knight(Piece):
+    symbol = "N"
+    def moves(self, board, r, c):
+        jumps = [(2, 1), (1, 2), (-1, 2), (-2, 1), (-2, -1), (-1, -2), (1, -2), (2, -1)]
+        return [(r + dr, c + dc) for dr, dc in jumps
+                if 0 &lt;= r + dr &lt; 8 and 0 &lt;= c + dc &lt; 8
+                and (board[r + dr][c + dc] is None or board[r + dr][c + dc].color != self.color)]
+
+board = [[None] * 8 for _ in range(8)]
+board[0][0] = Rook("white")
+board[0][1] = Knight("white")
+print(len(board[0][0].moves(board, 0, 0)))   # 7: up the file; the knight blocks the rank
+print(board[0][1].moves(board, 0, 1))        # [(2, 2), (1, 3), (2, 0)]</code></pre>
+<p>The calling code asks any piece for <code>moves(...)</code> without checking its type: that is
+polymorphism. A complete engine would add the remaining pieces, check detection, castling, en passant and
+promotion; and a chess-playing program would search the resulting game tree with minimax and alpha–beta
+pruning, an early AI technique.</p>
+<div class="warning" data-label="Common mistake">
+<p><code>[[None] * 8] * 8</code> creates eight references to the <em>same</em> row, so placing a piece puts it
+in every row. Build the grid with a comprehension, as above.</p>
+</div>
+<h2 id="exercises">4. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<p>Add a <code>Bishop</code> class using <code>_slide</code>, and a <code>Queen</code> that combines rook and
+bishop directions. How many moves does a queen have from d4 on an empty board?</p>
+<details><summary>Solution</summary>
+<p>Bishop directions are <code>(1,1), (1,-1), (-1,1), (-1,-1)</code>; the queen uses all eight. From d4
+(row 3, column 3) on an empty board the queen has 27 moves.</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li><a href="https://peps.python.org/pep-0008/">PEP 8 — Style Guide for Python Code</a>.</li>
+<li>Python Tutorial: <a href="https://docs.python.org/3/tutorial/classes.html">Classes</a> and <a href="https://docs.python.org/3/tutorial/errors.html">Errors and Exceptions</a>.</li>
+<li><a href="https://docs.pytest.org/">pytest documentation</a>.</li>
+<li>Martin, R. C. <em>Clean Code</em>. Prentice Hall, 2008.</li>
+<li>FIDE Laws of Chess: <a href="https://handbook.fide.com/chapter/E012023">handbook.fide.com</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Control_Flow_and_Functions.html" rel="prev"><small>← Previous</small><span>Control Flow and Functions</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#good-practices">1. Good programming practices</a><ol><li><a href="#style">Readable code</a></li><li><a href="#testing">Testing and debugging</a></li><li><a href="#errors">Handling errors</a></li></ol></li><li><a href="#oop">2. Object-oriented programming in Python</a></li><li><a href="#chess">3. Example: modelling chess</a></li><li><a href="#exercises">4. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

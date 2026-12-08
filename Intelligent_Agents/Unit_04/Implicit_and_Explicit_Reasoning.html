@@ -1,93 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
-    <link rel="stylesheet" href="../../style.css">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Chain-of-thought and other reasoning strategies.">
+    <title>Implicit and Explicit Reasoning in LLMs · Intelligent Agents · CS Notes</title>
     <link rel="icon" type="image/png" href="../../assets/icon.png">
-    <title>Implicit and Explicit Reasoning in LLMs</title>
-    <style>
-        .key-point {
-            font-weight: bold;
-        }
-        .definition {
-            background: #f0f0f0;
-            padding: 15px;
-            border-left: 4px solid #555;
-            margin: 15px 0;
-        }
-
-        .formula {
-            background: #f0f0f0;
-            padding: 15px;
-            margin: 15px 0;
-            text-align: center;
-            border-radius: 6px;
-            font-family: "Times New Roman", serif;
-            font-size: 1.15em;
-        }
-
-        code {
-            font-family: Consolas, monospace;
-        }
-
-        .important {
-            font-weight: bold;
-        }
-    </style>
-    <script>
-        MathJax = {
-            tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']]
-            }
-        };
-    </script>
-    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)'], ['$', '$']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
-    <header>
-        <h1>Implicit and Explicit Reasoning in LLMs</h1>
-    </header>
-    <main>
-        <section>
-        <p> <a href="../index.html"> ← Back to Intelligent Agents</a></p>
-        </section>
-
-
-    <h2>1. Introduction: Implicit and Explicit Reasoning</h2>
-
-    <p>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Intelligent Agents</a></li><li aria-current="page">Implicit and Explicit Reasoning in LLMs</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Intelligent Agents · Unit 4: Large Language Models as Agents</p>
+    <h1>Implicit and Explicit Reasoning in LLMs</h1>
+    <p class="lede">Chain-of-thought and other reasoning strategies.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 4.4</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="dollar">
+<section>
+</section>
+<h2 id="introduction-implicit-and-explicit-reasoning">1. Introduction: Implicit and Explicit Reasoning</h2>
+<p>
         Large Language Models (LLMs) can solve problems using different
         prompting strategies. Some prompts request only the final answer,
         while others encourage the model to generate intermediate steps
         before producing a conclusion.
     </p>
-
-    <p>
+<p>
         This lecture explores the difference between implicit and explicit
         reasoning and evaluates how prompting strategies and generation
         parameters affect the accuracy, length, and execution time of
         model responses.
     </p>
-
-    <h3>1.1 Implicit Reasoning</h3>
-
-    <p>
+<h3 id="implicit-reasoning">1.1 Implicit Reasoning</h3>
+<p>
         Implicit reasoning refers to a prompting approach in which the model
         is asked to provide a direct answer without explicitly displaying
         intermediate reasoning steps.
     </p>
-
-    <p>
+<p>
         The model still performs computations and processes information
         internally through its neural network. However, the generated
         response contains only the requested result.
     </p>
-
-    <p>Example:</p>
-
-    <pre><code>User:
+<p>Example:</p>
+<pre tabindex="0"><code>User:
 A bakery makes 24 muffins in each batch.
 On Monday it bakes 7 batches and sells 150 muffins.
 How many muffins are left?
@@ -97,28 +65,22 @@ Respond with only the final number.
 
 Assistant:
 18</code></pre>
-
-    <p>
+<p>
         The model generates a short response. The user receives the result
         without seeing the calculations used to obtain it.
     </p>
-
-    <h3>1.2 Explicit Reasoning</h3>
-
-    <p>
+<h3 id="explicit-reasoning">1.2 Explicit Reasoning</h3>
+<p>
         Explicit reasoning refers to prompting strategies that ask the model
         to produce intermediate steps, calculations, or an explanation
         before giving the final answer.
     </p>
-
-    <p>
+<p>
         The purpose is to encourage the model to decompose a complex problem
         into smaller steps that can be processed sequentially.
     </p>
-
-    <p>Example:</p>
-
-    <pre><code>User:
+<p>Example:</p>
+<pre tabindex="0"><code>User:
 A bakery makes 24 muffins in each batch.
 On Monday it bakes 7 batches and sells 150 muffins.
 How many muffins are left?
@@ -136,177 +98,154 @@ The remaining muffins are:
 168 - 150 = 18.
 
 Answer: 18</code></pre>
-
-    <p>
+<p>
         Unlike the direct approach, the model explicitly displays the
         intermediate calculations.
     </p>
-
-    <h3>1.3 Main Differences</h3>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Aspect</th>
-                <th>Implicit Reasoning</th>
-                <th>Explicit Reasoning</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Output</td>
-                <td>Direct final answer.</td>
-                <td>Intermediate steps and final answer.</td>
-            </tr>
-            <tr>
-                <td>Prompt</td>
-                <td>Requests only the result.</td>
-                <td>Encourages step-by-step problem solving.</td>
-            </tr>
-            <tr>
-                <td>Token consumption</td>
-                <td>Usually lower.</td>
-                <td>Usually higher.</td>
-            </tr>
-            <tr>
-                <td>Execution time</td>
-                <td>Generally shorter.</td>
-                <td>Can be longer because more tokens are generated.</td>
-            </tr>
-            <tr>
-                <td>Interpretability</td>
-                <td>Does not show intermediate calculations.</td>
-                <td>Provides a visible explanation of the solution.</td>
-            </tr>
-            <tr>
-                <td>Accuracy</td>
-                <td>May be lower for problems requiring multiple steps.</td>
-                <td>Can improve when the task benefits from decomposition.</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <p>
+<h3 id="main-differences">1.3 Main Differences</h3>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Implicit Reasoning</th>
+<th>Explicit Reasoning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output</td>
+<td>Direct final answer.</td>
+<td>Intermediate steps and final answer.</td>
+</tr>
+<tr>
+<td>Prompt</td>
+<td>Requests only the result.</td>
+<td>Encourages step-by-step problem solving.</td>
+</tr>
+<tr>
+<td>Token consumption</td>
+<td>Usually lower.</td>
+<td>Usually higher.</td>
+</tr>
+<tr>
+<td>Execution time</td>
+<td>Generally shorter.</td>
+<td>Can be longer because more tokens are generated.</td>
+</tr>
+<tr>
+<td>Interpretability</td>
+<td>Does not show intermediate calculations.</td>
+<td>Provides a visible explanation of the solution.</td>
+</tr>
+<tr>
+<td>Accuracy</td>
+<td>May be lower for problems requiring multiple steps.</td>
+<td>Can improve when the task benefits from decomposition.</td>
+</tr>
+</tbody>
+</table></div>
+<p>
         Explicit reasoning does not guarantee correctness. A model can
         generate a convincing explanation containing incorrect calculations.
         Therefore, the final answer must still be evaluated against the
         correct result.
     </p>
-
-    <h2>2. Experimental Environment: Qwen Model</h2>
-
-    <p>
+<h2 id="experimental-environment-qwen-model">2. Experimental Environment: Qwen Model</h2>
+<p>
         For this practice, a Qwen model obtained from Hugging Face is used.
         The model is loaded into a Python environment and evaluated through
         a generation helper function.
     </p>
-
-    <p>
+<p>
         Hugging Face provides access to pretrained models, tokenizers,
         and generation utilities through libraries such as Transformers.
     </p>
-
-    <p>
+<p>
         The experiment uses the model to generate answers to mathematical
         word problems under different prompting and sampling configurations.
     </p>
-
-    <h2>3. Generation Helper Function</h2>
-
-    <p>
+<h2 id="generation-helper-function">3. Generation Helper Function</h2>
+<p>
         The generation helper receives a batch of conversations, sends
         them to the model, and returns generated outputs.
     </p>
-
-    <p>
+<p>
         For each conversation, the function can generate multiple outputs
         depending on the value of <code>n</code>.
     </p>
-
-    <h3>3.1 Generation Parameters</h3>
-
-    <p>The function receives several parameters:</p>
-
-    <ul>
-        <li>
-            <strong>conversations:</strong> A list of conversations containing
+<h3 id="generation-parameters">3.1 Generation Parameters</h3>
+<p>The function receives several parameters:</p>
+<ul>
+<li>
+<strong>conversations:</strong> A list of conversations containing
             messages and their corresponding roles.
         </li>
-        <li>
-            <strong>max_new_tokens:</strong> The maximum number of new tokens
+<li>
+<strong>max_new_tokens:</strong> The maximum number of new tokens
             the model is allowed to generate for each output.
         </li>
-        <li>
-            <strong>temperature:</strong> Controls the randomness of token
+<li>
+<strong>temperature:</strong> Controls the randomness of token
             selection during sampling.
         </li>
-        <li>
-            <strong>top_p:</strong> Controls nucleus sampling by restricting
+<li>
+<strong>top_p:</strong> Controls nucleus sampling by restricting
             token selection to a probability mass threshold.
         </li>
-        <li>
-            <strong>top_k:</strong> Restricts token selection to the
+<li>
+<strong>top_k:</strong> Restricts token selection to the
             highest-probability K candidates.
         </li>
-        <li>
-            <strong>n:</strong> Number of generated outputs per conversation.
+<li>
+<strong>n:</strong> Number of generated outputs per conversation.
         </li>
-        <li>
-            <strong>seed:</strong> Controls random number generation to improve
+<li>
+<strong>seed:</strong> Controls random number generation to improve
             reproducibility.
         </li>
-        <li>
-            <strong>batch_size:</strong> Number of conversations processed
+<li>
+<strong>batch_size:</strong> Number of conversations processed
             together in each generation batch.
         </li>
-        <li>
-            <strong>mdl:</strong> Model instance used for generation.
+<li>
+<strong>mdl:</strong> Model instance used for generation.
         </li>
-        <li>
-            <strong>tok:</strong> Tokenizer associated with the model.
+<li>
+<strong>tok:</strong> Tokenizer associated with the model.
         </li>
-        <li>
-            <strong>chat_kwargs:</strong> Additional arguments passed to the
+<li>
+<strong>chat_kwargs:</strong> Additional arguments passed to the
             chat template.
         </li>
-    </ul>
-
-    <h3>3.2 Chat Messages and Roles</h3>
-
-    <p>
+</ul>
+<h3 id="chat-messages-and-roles">3.2 Chat Messages and Roles</h3>
+<p>
         Conversations are represented as lists of messages. Each message
         contains a role and its content.
     </p>
-
-    <p>Common roles include:</p>
-
-    <ul>
-        <li><strong>system:</strong> Defines general instructions and behavior
+<p>Common roles include:</p>
+<ul>
+<li><strong>system:</strong> Defines general instructions and behavior
             for the assistant.</li>
-        <li><strong>user:</strong> Contains the user's question or request.</li>
-        <li><strong>assistant:</strong> Contains the model's responses.</li>
-        <li><strong>tool:</strong> Represents output returned by an external
+<li><strong>user:</strong> Contains the user's question or request.</li>
+<li><strong>assistant:</strong> Contains the model's responses.</li>
+<li><strong>tool:</strong> Represents output returned by an external
             tool in supported conversational formats.</li>
-    </ul>
-
-    <p>Example:</p>
-
-    <pre><code>messages = [
+</ul>
+<p>Example:</p>
+<pre tabindex="0"><code>messages = [
     {
         "role": "user",
         "content": "What is chain-of-thought prompting?"
     }
 ]</code></pre>
-
-    <p>
+<p>
         The model's tokenizer converts this structured conversation into
         the text representation expected by the model.
     </p>
-
-    <h3>3.3 The chat_text Function</h3>
-
-    <pre><code>def chat_text(messages, tok=None, chat_kwargs=None):
-    # Conversation -> raw prompt string, ending where the assistant starts to write.
+<h3 id="the-chat-text-function">3.3 The chat_text Function</h3>
+<pre tabindex="0"><code>def chat_text(messages, tok=None, chat_kwargs=None):
+    # Conversation -&gt; raw prompt string, ending where the assistant starts to write.
     tok = tok or tokenizer
     return tok.apply_chat_template(
         messages,
@@ -314,41 +253,36 @@ Answer: 18</code></pre>
         add_generation_prompt=True,
         **(chat_kwargs or {})
     )</code></pre>
-
-    <p>Explanation:</p>
-
-    <ul>
-        <li>
-            <code>messages</code> contains the structured conversation.
+<p>Explanation:</p>
+<ul>
+<li>
+<code>messages</code> contains the structured conversation.
         </li>
-        <li>
-            <code>tok</code> is the tokenizer. If no tokenizer is provided,
+<li>
+<code>tok</code> is the tokenizer. If no tokenizer is provided,
             the default tokenizer is used.
         </li>
-        <li>
-            <code>apply_chat_template()</code> converts the messages into
+<li>
+<code>apply_chat_template()</code> converts the messages into
             the model's expected conversational format.
         </li>
-        <li>
-            <code>tokenize=False</code> returns a formatted text string
+<li>
+<code>tokenize=False</code> returns a formatted text string
             instead of token IDs.
         </li>
-        <li>
-            <code>add_generation_prompt=True</code> adds the appropriate
+<li>
+<code>add_generation_prompt=True</code> adds the appropriate
             prompt ending so the model can begin generating an assistant
             response.
         </li>
-    </ul>
-
-    <p>
+</ul>
+<p>
         Different models can use different chat templates. Using the correct
         template is important because it preserves the expected role and
         message structure.
     </p>
-
-    <h3>3.4 The generate Function</h3>
-
-    <pre><code>@torch.no_grad()
+<h3 id="the-generate-function">3.4 The generate Function</h3>
+<pre tabindex="0"><code>@torch.no_grad()
 def generate(
     conversations,
     max_new_tokens=256,
@@ -370,7 +304,7 @@ def generate(
         for c in conversations
     ]
 
-    if temperature > 0:
+    if temperature &gt; 0:
         sampling = dict(
             do_sample=True,
             temperature=temperature,
@@ -420,70 +354,52 @@ def generate(
             results.append(group)
 
     return results</code></pre>
-
-    <h3>3.5 Understanding the Implementation</h3>
-
-    <p><strong>Step 1: Disable gradient calculation.</strong></p>
-
-    <p>
+<h3 id="understanding-the-implementation">3.5 Understanding the Implementation</h3>
+<p><strong>Step 1: Disable gradient calculation.</strong></p>
+<p>
         The decorator <code>@torch.no_grad()</code> disables gradient
         calculation during inference. Since the model is not being trained,
         gradients are unnecessary. This reduces memory consumption and
         computational overhead.
     </p>
-
-    <p><strong>Step 2: Prepare the prompts.</strong></p>
-
-    <p>
+<p><strong>Step 2: Prepare the prompts.</strong></p>
+<p>
         Each conversation is transformed into the model's expected chat
         format using <code>chat_text()</code>.
     </p>
-
-    <p><strong>Step 3: Configure sampling.</strong></p>
-
-    <p>
+<p><strong>Step 3: Configure sampling.</strong></p>
+<p>
         If temperature is greater than zero, sampling is enabled and the
         temperature, top-p, and top-k parameters are applied.
     </p>
-
-    <p>
+<p>
         If temperature is zero, the function uses
         <code>do_sample=False</code>, which selects tokens using greedy
         decoding.
     </p>
-
-    <p><strong>Step 4: Process batches.</strong></p>
-
-    <p>
+<p><strong>Step 4: Process batches.</strong></p>
+<p>
         The prompts are divided into batches. This allows multiple
         conversations to be processed together rather than individually.
     </p>
-
-    <p><strong>Step 5: Generate outputs.</strong></p>
-
-    <p>
+<p><strong>Step 5: Generate outputs.</strong></p>
+<p>
         The model generates up to <code>max_new_tokens</code> new tokens
         for each conversation. The parameter <code>num_return_sequences=n</code>
         controls how many outputs are generated per input.
     </p>
-
-    <p><strong>Step 6: Extract generated tokens.</strong></p>
-
-    <p>
+<p><strong>Step 6: Extract generated tokens.</strong></p>
+<p>
         The code removes the input portion of the sequence and keeps the
         newly generated tokens.
     </p>
-
-    <p><strong>Step 7: Decode and organize results.</strong></p>
-
-    <p>
+<p><strong>Step 7: Decode and organize results.</strong></p>
+<p>
         Token IDs are converted into readable text. The function stores
         the text, token IDs, and number of generated tokens for each result.
     </p>
-
-    <h3>3.6 Testing the Generation Function</h3>
-
-    <pre><code>print(
+<h3 id="testing-the-generation-function">3.6 Testing the Generation Function</h3>
+<pre tabindex="0"><code>print(
     generate(
         [[{
             "role": "user",
@@ -492,41 +408,32 @@ def generate(
         max_new_tokens=60
     )[0][0]["text"]
 )</code></pre>
-
-    <p>
+<p>
         The function is tested with a simple question to verify that it
         can process a conversation and generate a response.
     </p>
-
-    <p>The observed output was:</p>
-
-    <pre><code>Chain-of-thought prompting is a technique in AI that involves
+<p>The observed output was:</p>
+<pre tabindex="0"><code>Chain-of-thought prompting is a technique in AI that involves
 generating multiple possible solutions to a problem and then
 selecting the most appropriate one based on a set of criteria.</code></pre>
-
-    <p>
+<p>
         The test demonstrates that the generation function works and
         returns a text response. It does not, by itself, establish that
         the model's explanation is a technically accurate definition
         of chain-of-thought prompting.
     </p>
-
-    <h2>4. Mathematical Problem Set</h2>
-
-    <p>
+<h2 id="mathematical-problem-set">4. Mathematical Problem Set</h2>
+<p>
         For the laboratory, a set of 12 mathematical word problems is
         defined. Each problem contains an identifier, a question, and
         its expected numerical answer.
     </p>
-
-    <p>
+<p>
         The problems cover arithmetic, percentages, ratios, speed,
         algebra, geometry, and logical reasoning.
     </p>
-
-    <h3>4.1 The PROBLEMS Dataset</h3>
-
-    <pre><code>PROBLEMS = [
+<h3 id="the-problems-dataset">4.1 The PROBLEMS Dataset</h3>
+<pre tabindex="0"><code>PROBLEMS = [
     {
         "id": "P01",
         "answer": 18,
@@ -589,180 +496,131 @@ selecting the most appropriate one based on a set of criteria.</code></pre>
         "question": "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How many cents does the ball cost?"
     }
 ]</code></pre>
-
-    <h3>4.2 Example: Problem P05</h3>
-
-    <p>
+<h3 id="example-problem-p05">4.2 Example: Problem P05</h3>
+<p>
         A farmer has chickens and cows. Together they have 20 heads
         and 56 legs. We need to determine the number of cows.
     </p>
-
-    <p>Define:</p>
-    <ul>
-        <li><code>x</code>: Number of chickens.</li>
-        <li><code>y</code>: Number of cows.</li>
-    </ul>
-
-    <p>Every animal has one head, so:</p>
-
-    <pre><code>x + y = 20</code></pre>
-
-    <p>
+<p>Define:</p>
+<ul>
+<li><code>x</code>: Number of chickens.</li>
+<li><code>y</code>: Number of cows.</li>
+</ul>
+<p>Every animal has one head, so:</p>
+<pre tabindex="0"><code>x + y = 20</code></pre>
+<p>
         Chickens have two legs and cows have four legs, so:
     </p>
-
-    <pre><code>2x + 4y = 56</code></pre>
-
-    <p>Multiply the first equation by -2:</p>
-
-    <pre><code>-2x - 2y = -40</code></pre>
-
-    <p>Add the equations:</p>
-
-    <pre><code>2y = 16
+<pre tabindex="0"><code>2x + 4y = 56</code></pre>
+<p>Multiply the first equation by -2:</p>
+<pre tabindex="0"><code>-2x - 2y = -40</code></pre>
+<p>Add the equations:</p>
+<pre tabindex="0"><code>2y = 16
 
 y = 8</code></pre>
-
-    <p>Therefore:</p>
-
-    <pre><code>x = 20 - 8
+<p>Therefore:</p>
+<pre tabindex="0"><code>x = 20 - 8
 x = 12</code></pre>
-
-    <p>
+<p>
         The farmer has 8 cows and 12 chickens.
     </p>
-
-    <h3>4.3 Example: Problem P12</h3>
-
-    <p>
+<h3 id="example-problem-p12">4.3 Example: Problem P12</h3>
+<p>
         A bat and a ball cost $1.10 in total. The bat costs $1.00 more
         than the ball. We need to determine the price of the ball in cents.
     </p>
-
-    <p>Define:</p>
-    <ul>
-        <li><code>x</code>: Price of the bat in cents.</li>
-        <li><code>y</code>: Price of the ball in cents.</li>
-    </ul>
-
-    <p>Total price:</p>
-
-    <pre><code>x + y = 110</code></pre>
-
-    <p>Price difference:</p>
-
-    <pre><code>x = y + 100</code></pre>
-
-    <p>Substitute:</p>
-
-    <pre><code>y + 100 + y = 110
+<p>Define:</p>
+<ul>
+<li><code>x</code>: Price of the bat in cents.</li>
+<li><code>y</code>: Price of the ball in cents.</li>
+</ul>
+<p>Total price:</p>
+<pre tabindex="0"><code>x + y = 110</code></pre>
+<p>Price difference:</p>
+<pre tabindex="0"><code>x = y + 100</code></pre>
+<p>Substitute:</p>
+<pre tabindex="0"><code>y + 100 + y = 110
 
 2y = 10
 
 y = 5</code></pre>
-
-    <p>
+<p>
         The ball costs 5 cents and the bat costs 105 cents.
     </p>
-
-    <p>
+<p>
         This problem is useful because it tests whether the model correctly
         interprets the relationship between the total price and the price
         difference.
     </p>
-
-    <h2>5. Direct and Chain-of-Thought Prompts</h2>
-
-    <p>
+<h2 id="direct-and-chain-of-thought-prompts">5. Direct and Chain-of-Thought Prompts</h2>
+<p>
         After defining the problem set, different prompt builders are
         implemented to compare the model's behavior.
     </p>
-
-    <h3>5.1 Output Format</h3>
-
-    <pre><code>FORMAT = "\nEnd your response with 'Answer: &lt;number&gt;'."</code></pre>
-
-    <p>
+<h3 id="output-format">5.1 Output Format</h3>
+<pre tabindex="0"><code>FORMAT = "\nEnd your response with 'Answer: &lt;number&gt;'."</code></pre>
+<p>
         This instruction establishes a common final-answer format. It makes
         it easier to extract and evaluate the numerical answer.
     </p>
-
-    <h3>5.2 Direct Prompt</h3>
-
-    <pre><code>def build_direct(q):
+<h3 id="direct-prompt">5.2 Direct Prompt</h3>
+<pre tabindex="0"><code>def build_direct(q):
     return [{
         "role": "user",
         "content": q +
-        "\nRespond with only the final number, in the format 'Answer: <number>'. Do not explain."
+        "\nRespond with only the final number, in the format 'Answer: &lt;number&gt;'. Do not explain."
     }]</code></pre>
-
-    <p>
+<p>
         The direct prompt asks the model to return only the final numerical
         result, without explaining its calculations.
     </p>
-
-    <p>
+<p>
         It represents the implicit-answer strategy in this experiment.
     </p>
-
-    <h3>5.3 Zero-Shot Chain-of-Thought</h3>
-
-    <pre><code>def build_zero_shot_cot(q):
+<h3 id="zero-shot-chain-of-thought">5.3 Zero-Shot Chain-of-Thought</h3>
+<pre tabindex="0"><code>def build_zero_shot_cot(q):
     return [{
         "role": "user",
         "content": q + "\nLet's think step by step." + FORMAT
     }]</code></pre>
-
-    <p>
+<p>
         Zero-shot Chain-of-Thought (Zero-Shot CoT) encourages the model
         to generate intermediate reasoning steps without providing
         worked examples.
     </p>
-
-    <p>
+<p>
         The instruction "Let's think step by step" encourages decomposition
         of the problem into smaller operations.
     </p>
-
-    <p>
+<p>
         It is called zero-shot because the prompt does not include
         demonstrations of how similar problems should be solved.
     </p>
-
-    <h2>6. Evaluating Candidate Answer Probabilities</h2>
-
-    <p>
+<h2 id="evaluating-candidate-answer-probabilities">6. Evaluating Candidate Answer Probabilities</h2>
+<p>
         The experiment also investigates the probability assigned by
         the model to different candidate answers.
     </p>
-
-    <h3>6.1 Log Probability</h3>
-
-    <p>
+<h3 id="log-probability">6.1 Log Probability</h3>
+<p>
         A language model predicts the next token using a probability
         distribution over its vocabulary.
     </p>
-
-    <p>
+<p>
         The probability of a sequence of tokens can be calculated from
         the conditional probabilities of its individual tokens.
     </p>
-
-    <p>
+<p>
         The logarithm of the sequence probability is the sum of the
         log probabilities of the individual tokens.
     </p>
-
-    <p>Mathematically:</p>
-
-    <pre><code>log P(answer | context)
+<p>Mathematically:</p>
+<pre tabindex="0"><code>log P(answer | context)
 =
 sum over answer tokens:
 log P(token_i | context, previous tokens)</code></pre>
-
-    <h3>6.2 The answer_logprob Function</h3>
-
-    <pre><code>@torch.no_grad()
+<h3 id="the-answer-logprob-function">6.2 The answer_logprob Function</h3>
+<pre tabindex="0"><code>@torch.no_grad()
 def answer_logprob(context, answer, mdl=None, tok=None):
     # log P(answer tokens | context)
     mdl, tok = mdl or model, tok or tokenizer
@@ -794,55 +652,47 @@ def answer_logprob(context, answer, mdl=None, tok=None):
     ][-ans.shape[1]:]
 
     return token_logp.sum().item()</code></pre>
-
-    <h3>6.3 How the Function Works</h3>
-
-    <ol>
-        <li>
+<h3 id="how-the-function-works">6.3 How the Function Works</h3>
+<ol>
+<li>
             The context and candidate answer are independently tokenized.
         </li>
-        <li>
+<li>
             Their token IDs are concatenated to create a complete sequence.
         </li>
-        <li>
+<li>
             The model calculates logits for the sequence.
         </li>
-        <li>
-            <code>log_softmax()</code> converts logits into log probabilities.
+<li>
+<code>log_softmax()</code> converts logits into log probabilities.
         </li>
-        <li>
+<li>
             The probability corresponding to each candidate answer token
             is selected.
         </li>
-        <li>
+<li>
             The selected log probabilities are summed.
         </li>
-    </ol>
-
-    <p>
+</ol>
+<p>
         The resulting value represents the log probability of the candidate
         token sequence conditioned on the supplied context.
     </p>
-
-    <p>
+<p>
         Exponentiating the result converts the log probability into a
         sequence probability:
     </p>
-
-    <pre><code>sequence_probability = math.exp(
+<pre tabindex="0"><code>sequence_probability = math.exp(
     answer_logprob(context, answer)
 )</code></pre>
-
-    <p>
+<p>
         An important distinction is that these values are not necessarily
         normalized probabilities over the set of candidate answers.
         They are probabilities of individual token sequences under the
         model. Different candidates can have different token lengths.
     </p>
-
-    <h3>6.4 Testing Problem P12</h3>
-
-    <pre><code>bat = next(
+<h3 id="testing-problem-p12">6.4 Testing Problem P12</h3>
+<pre tabindex="0"><code>bat = next(
     p for p in PROBLEMS
     if p["id"] == "P12"
 )
@@ -866,10 +716,8 @@ print(
     f"EXPLICIT: {cot_out['n_tokens']} tokens\n"
     f"{cot_out['text']}\n"
 )</code></pre>
-
-    <p>The candidate answers are:</p>
-
-    <pre><code>ctx = chat_text(
+<p>The candidate answers are:</p>
+<pre tabindex="0"><code>ctx = chat_text(
     build_direct(bat["question"])
 ) + "Answer: "
 
@@ -878,117 +726,101 @@ for cand in ["10", "5", "0.05", "0.10"]:
         cand,
         math.exp(answer_logprob(ctx, cand))
     )</code></pre>
-
-    <p>
+<p>
         In the reported experiment, the direct answer was incorrect:
         the model answered 10 cents.
     </p>
-
-    <p>
+<p>
         With explicit step-by-step prompting, the model arrived at the
         correct answer of 5 cents.
     </p>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Strategy</th>
-                <th>Prediction</th>
-                <th>Generated Tokens</th>
-                <th>Correct?</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Implicit / Direct</td>
-                <td>10 cents</td>
-                <td>6</td>
-                <td>No</td>
-            </tr>
-            <tr>
-                <td>Explicit / Zero-Shot CoT</td>
-                <td>5 cents</td>
-                <td>222</td>
-                <td>Yes</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <p>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Prediction</th>
+<th>Generated Tokens</th>
+<th>Correct?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Implicit / Direct</td>
+<td>10 cents</td>
+<td>6</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Explicit / Zero-Shot CoT</td>
+<td>5 cents</td>
+<td>222</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>
         This example illustrates the main trade-off investigated in the
         laboratory: explicit reasoning can improve the solution of a
         multi-step problem, but it requires substantially more generated
         tokens.
     </p>
-
-    <h2>7. Part A: From Implicit to Explicit Reasoning Through Prompts</h2>
-
-    <p>
+<h2 id="part-a-from-implicit-to-explicit-reasoning-through-prompts">7. Part A: From Implicit to Explicit Reasoning Through Prompts</h2>
+<p>
         The first experiment compares different prompting styles to
         determine how the structure of the prompt affects model accuracy,
         token consumption, and execution time.
     </p>
-
-    <h3>7.1 Prompting Styles</h3>
-
-    <ol>
-        <li>
-            <strong>Direct:</strong> The model returns only the final answer.
+<h3 id="prompting-styles">7.1 Prompting Styles</h3>
+<ol>
+<li>
+<strong>Direct:</strong> The model returns only the final answer.
         </li>
-        <li>
-            <strong>Answer First:</strong> The model produces the final
+<li>
+<strong>Answer First:</strong> The model produces the final
             answer on the first line and provides an explanation afterward.
         </li>
-        <li>
-            <strong>Zero-Shot CoT:</strong> The model is instructed to
+<li>
+<strong>Zero-Shot CoT:</strong> The model is instructed to
             solve the problem step by step without receiving examples.
         </li>
-        <li>
-            <strong>Few-Shot CoT:</strong> The prompt includes worked
+<li>
+<strong>Few-Shot CoT:</strong> The prompt includes worked
             examples demonstrating how to solve similar problems.
         </li>
-        <li>
-            <strong>Plan and Solve:</strong> The model is instructed to
+<li>
+<strong>Plan and Solve:</strong> The model is instructed to
             identify relevant quantities, create a plan, execute the
             calculations, and verify the result.
         </li>
-    </ol>
-
-    <h3>7.2 Answer First</h3>
-
-    <p>
+</ol>
+<h3 id="answer-first">7.2 Answer First</h3>
+<p>
         Answer First is an approach in which the model must provide the
         final answer at the beginning of its response and explain its
         reasoning afterward.
     </p>
-
-    <pre><code>def build_answer_first(q):
+<pre tabindex="0"><code>def build_answer_first(q):
     return [{
         "role": "user",
         "content": q +
         "\nWrite the final answer on the first line in the format "
-        "'Answer: <number>', and only after that explain your reasoning."
+        "'Answer: &lt;number&gt;', and only after that explain your reasoning."
     }]</code></pre>
-
-    <p>
+<p>
         This format prioritizes the result while preserving an explanation
         in the remaining response.
     </p>
-
-    <h3>7.3 Few-Shot Chain-of-Thought</h3>
-
-    <p>
+<h3 id="few-shot-chain-of-thought">7.3 Few-Shot Chain-of-Thought</h3>
+<p>
         Few-Shot CoT provides the model with examples of questions and
         their corresponding step-by-step solutions.
     </p>
-
-    <p>
+<p>
         The examples demonstrate the expected reasoning structure and
         answer format. The model can use these demonstrations as patterns
         when solving a new problem.
     </p>
-
-    <pre><code>FEW_SHOT = [
+<pre tabindex="0"><code>FEW_SHOT = [
     (
         "Tom has 5 apples. He buys 3 bags with 4 apples each and then eats 2 apples. How many apples does he have now?",
         "The 3 bags contain 3 x 4 = 12 apples.\n"
@@ -1011,10 +843,8 @@ for cand in ["10", "5", "0.05", "0.10"]:
         "Answer: 55"
     )
 ]</code></pre>
-
-    <h3>7.4 Building the Few-Shot Conversation</h3>
-
-    <pre><code>def build_few_shot_cot(q):
+<h3 id="building-the-few-shot-conversation">7.4 Building the Few-Shot Conversation</h3>
+<pre tabindex="0"><code>def build_few_shot_cot(q):
     msgs = []
 
     for example_q, example_a in FEW_SHOT:
@@ -1035,38 +865,32 @@ for cand in ["10", "5", "0.05", "0.10"]:
             "content": q + FORMAT
         }
     ]</code></pre>
-
-    <p>Explanation:</p>
-
-    <ol>
-        <li>
+<p>Explanation:</p>
+<ol>
+<li>
             An empty message list is initialized.
         </li>
-        <li>
+<li>
             Each example question is added as a user message.
         </li>
-        <li>
+<li>
             The corresponding worked solution is added as an assistant message.
         </li>
-        <li>
+<li>
             After all examples are included, the actual problem is appended
             as the final user message.
         </li>
-    </ol>
-
-    <p>
+</ol>
+<p>
         The model receives a conversation containing demonstrations before
         being asked to solve the new problem.
     </p>
-
-    <h3>7.5 Plan and Solve</h3>
-
-    <p>
+<h3 id="plan-and-solve">7.5 Plan and Solve</h3>
+<p>
         Plan and Solve is a structured prompting approach that asks the
         model to organize the solution into explicit stages.
     </p>
-
-    <pre><code>def build_plan_and_solve(q):
+<pre tabindex="0"><code>def build_plan_and_solve(q):
     return [{
         "role": "user",
         "content": q +
@@ -1075,24 +899,19 @@ for cand in ["10", "5", "0.05", "0.10"]:
         "step by step, showing every calculation. Finally, check that the "
         "result answers the question." + FORMAT
     }]</code></pre>
-
-    <p>The model is instructed to:</p>
-
-    <ol>
-        <li>Identify the relevant quantities.</li>
-        <li>Develop a short plan.</li>
-        <li>Execute the plan step by step.</li>
-        <li>Check whether the result answers the original question.</li>
-    </ol>
-
-    <p>
+<p>The model is instructed to:</p>
+<ol>
+<li>Identify the relevant quantities.</li>
+<li>Develop a short plan.</li>
+<li>Execute the plan step by step.</li>
+<li>Check whether the result answers the original question.</li>
+</ol>
+<p>
         This structure attempts to separate problem understanding,
         planning, execution, and verification.
     </p>
-
-    <h3>7.6 Dictionary of Prompting Styles</h3>
-
-    <pre><code>STYLES = {
+<h3 id="dictionary-of-prompting-styles">7.6 Dictionary of Prompting Styles</h3>
+<pre tabindex="0"><code>STYLES = {
     "direct": {
         "build": build_direct,
         "max_new_tokens": 16,
@@ -1119,20 +938,16 @@ for cand in ["10", "5", "0.05", "0.10"]:
         "extract": "last"
     }
 }</code></pre>
-
-    <p>
+<p>
         The dictionary associates each prompting style with its prompt
         builder, generation token limit, and answer extraction strategy.
     </p>
-
-    <p>
+<p>
         This makes it possible to evaluate different approaches using
         a common execution function.
     </p>
-
-    <h3>7.7 Running an Experiment</h3>
-
-    <pre><code>def run_style(
+<h3 id="running-an-experiment">7.7 Running an Experiment</h3>
+<pre tabindex="0"><code>def run_style(
     style,
     problems=None,
     max_new_tokens=None,
@@ -1176,478 +991,412 @@ for cand in ["10", "5", "0.05", "0.10"]:
     df.attrs["seconds"] = seconds
 
     return df</code></pre>
-
-    <h3>7.8 Understanding run_style()</h3>
-
-    <ul>
-        <li>
+<h3 id="understanding-run-style">7.8 Understanding run_style()</h3>
+<ul>
+<li>
             The selected style is retrieved from the
             <code>STYLES</code> dictionary.
         </li>
-        <li>
+<li>
             The corresponding prompt builder creates a conversation
             for each problem.
         </li>
-        <li>
+<li>
             The generation function processes the conversations.
         </li>
-        <li>
+<li>
             The generated answers are extracted using the configured
             extraction strategy.
         </li>
-        <li>
+<li>
             Predictions are compared against the expected answers.
         </li>
-        <li>
+<li>
             The number of generated tokens and completion status are stored.
         </li>
-        <li>
+<li>
             Execution time is measured and associated with the resulting
             DataFrame.
         </li>
-    </ul>
-
-    <h3>7.9 Experimental Results: Prompting Styles</h3>
-
-    <p>
+</ul>
+<h3 id="experimental-results-prompting-styles">7.9 Experimental Results: Prompting Styles</h3>
+<p>
         The following table contains the results reported in the lecture.
     </p>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Style</th>
-                <th>Accuracy</th>
-                <th>Mean Tokens</th>
-                <th>Seconds</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Direct</td>
-                <td>0.08</td>
-                <td>6.08</td>
-                <td>1.23</td>
-            </tr>
-            <tr>
-                <td>Answer First</td>
-                <td>0.67</td>
-                <td>236.58</td>
-                <td>45.34</td>
-            </tr>
-            <tr>
-                <td>Zero-Shot CoT</td>
-                <td>0.83</td>
-                <td>207.50</td>
-                <td>17.08</td>
-            </tr>
-            <tr>
-                <td>Few-Shot CoT</td>
-                <td>1.00</td>
-                <td>133.17</td>
-                <td>13.76</td>
-            </tr>
-            <tr>
-                <td>Plan and Solve</td>
-                <td>1.00</td>
-                <td>352.58</td>
-                <td>30.79</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <h3>7.10 Interpretation of Results</h3>
-
-    <p>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Style</th>
+<th>Accuracy</th>
+<th>Mean Tokens</th>
+<th>Seconds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct</td>
+<td>0.08</td>
+<td>6.08</td>
+<td>1.23</td>
+</tr>
+<tr>
+<td>Answer First</td>
+<td>0.67</td>
+<td>236.58</td>
+<td>45.34</td>
+</tr>
+<tr>
+<td>Zero-Shot CoT</td>
+<td>0.83</td>
+<td>207.50</td>
+<td>17.08</td>
+</tr>
+<tr>
+<td>Few-Shot CoT</td>
+<td>1.00</td>
+<td>133.17</td>
+<td>13.76</td>
+</tr>
+<tr>
+<td>Plan and Solve</td>
+<td>1.00</td>
+<td>352.58</td>
+<td>30.79</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="interpretation-of-results">7.10 Interpretation of Results</h3>
+<p>
         The direct prompting strategy produced the lowest accuracy,
         with 0.08, while also generating the fewest tokens and taking
         the least execution time.
     </p>
-
-    <p>
+<p>
         The explicit reasoning strategies achieved higher accuracy
         in the reported experiment.
     </p>
-
-    <p>
+<p>
         Few-Shot CoT achieved an accuracy of 1.00 with a mean of
         133.17 tokens and 13.76 seconds.
     </p>
-
-    <p>
+<p>
         Plan and Solve also achieved an accuracy of 1.00, but generated
         substantially more tokens and required more execution time.
     </p>
-
-    <p>
+<p>
         These results suggest that providing worked examples can improve
         performance while using fewer tokens than a highly structured
         Plan and Solve prompt in this particular experiment.
     </p>
-
-    <p>
+<p>
         However, these results are specific to the tested model, dataset,
         prompts, and generation configuration. Since the dataset contains
         only 12 problems, the results should not be interpreted as proof
         that Few-Shot CoT will always be superior.
     </p>
-
-    <h3>7.11 Comparing Implicit and Explicit Predictions</h3>
-
-    <p>
+<h3 id="comparing-implicit-and-explicit-predictions">7.11 Comparing Implicit and Explicit Predictions</h3>
+<p>
         The lecture also reports a comparison between direct predictions
         and explicit reasoning predictions.
     </p>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Gold</th>
-                <th>Implicit Prediction</th>
-                <th>P(Gold) Before</th>
-                <th>Explicit Prediction</th>
-                <th>P(Gold) After Reasoning</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr><td>P01</td><td>18</td><td>12</td><td>0.063</td><td>18</td><td>1.000</td></tr>
-            <tr><td>P02</td><td>33</td><td>27</td><td>0.120</td><td>33</td><td>1.000</td></tr>
-            <tr><td>P03</td><td>290</td><td>200</td><td>0.007</td><td>290</td><td>1.000</td></tr>
-            <tr><td>P04</td><td>25</td><td>28</td><td>0.193</td><td>25</td><td>1.000</td></tr>
-            <tr><td>P05</td><td>8</td><td>14</td><td>0.051</td><td>4</td><td>0.000</td></tr>
-            <tr><td>P06</td><td>18</td><td>13</td><td>0.007</td><td>18</td><td>1.000</td></tr>
-            <tr><td>P07</td><td>750</td><td>750</td><td>0.158</td><td>750</td><td>1.000</td></tr>
-            <tr><td>P08</td><td>16</td><td>10</td><td>0.014</td><td>16</td><td>1.000</td></tr>
-            <tr><td>P09</td><td>150</td><td>75</td><td>0.001</td><td>150</td><td>1.000</td></tr>
-            <tr><td>P10</td><td>32</td><td>30</td><td>0.000</td><td>32</td><td>1.000</td></tr>
-            <tr><td>P11</td><td>10</td><td>4</td><td>0.023</td><td>30</td><td>0.000</td></tr>
-            <tr><td>P12</td><td>5</td><td>10</td><td>0.174</td><td>5</td><td>1.000</td></tr>
-        </tbody>
-    </table>
-
-    <p>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>ID</th>
+<th>Gold</th>
+<th>Implicit Prediction</th>
+<th>P(Gold) Before</th>
+<th>Explicit Prediction</th>
+<th>P(Gold) After Reasoning</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>P01</td><td>18</td><td>12</td><td>0.063</td><td>18</td><td>1.000</td></tr>
+<tr><td>P02</td><td>33</td><td>27</td><td>0.120</td><td>33</td><td>1.000</td></tr>
+<tr><td>P03</td><td>290</td><td>200</td><td>0.007</td><td>290</td><td>1.000</td></tr>
+<tr><td>P04</td><td>25</td><td>28</td><td>0.193</td><td>25</td><td>1.000</td></tr>
+<tr><td>P05</td><td>8</td><td>14</td><td>0.051</td><td>4</td><td>0.000</td></tr>
+<tr><td>P06</td><td>18</td><td>13</td><td>0.007</td><td>18</td><td>1.000</td></tr>
+<tr><td>P07</td><td>750</td><td>750</td><td>0.158</td><td>750</td><td>1.000</td></tr>
+<tr><td>P08</td><td>16</td><td>10</td><td>0.014</td><td>16</td><td>1.000</td></tr>
+<tr><td>P09</td><td>150</td><td>75</td><td>0.001</td><td>150</td><td>1.000</td></tr>
+<tr><td>P10</td><td>32</td><td>30</td><td>0.000</td><td>32</td><td>1.000</td></tr>
+<tr><td>P11</td><td>10</td><td>4</td><td>0.023</td><td>30</td><td>0.000</td></tr>
+<tr><td>P12</td><td>5</td><td>10</td><td>0.174</td><td>5</td><td>1.000</td></tr>
+</tbody>
+</table></div>
+<p>
         The table shows that explicit reasoning corrected many direct
         predictions. However, P05 and P11 remained incorrect even after
         explicit reasoning.
     </p>
-
-    <p>
+<p>
         This is important because generating intermediate calculations
         does not guarantee that the calculations themselves are correct.
     </p>
-
-    <h2>8. Part B: From Implicit to Explicit Reasoning Through Prompts and LLM Parameters</h2>
-
-    <p>
+<h2 id="part-b-from-implicit-to-explicit-reasoning-through-prompts-a">8. Part B: From Implicit to Explicit Reasoning Through Prompts and LLM Parameters</h2>
+<p>
         The second part of the laboratory investigates whether explicit
         reasoning can be improved by modifying generation parameters,
         rather than only changing the prompt.
     </p>
-
-    <p>Four experiments are defined:</p>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Experiment</th>
-                <th>Parameter</th>
-                <th>Research Question</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>B1</td>
-                <td>max_new_tokens</td>
-                <td>What happens if the model is not allowed enough tokens to finish its reasoning?</td>
-            </tr>
-            <tr>
-                <td>B2</td>
-                <td>Temperature and top_p</td>
-                <td>Is explicit reasoning more or less robust to randomness than a direct answer?</td>
-            </tr>
-            <tr>
-                <td>B3</td>
-                <td>Multiple sampled paths and temperature</td>
-                <td>Can randomness be used to improve accuracy through voting?</td>
-            </tr>
-            <tr>
-                <td>B4</td>
-                <td>enable_thinking and recommended sampling</td>
-                <td>How do modern reasoning models expose the implicit/explicit switch?</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <h2>9. Experiment B1: Maximum New Tokens</h2>
-
-    <p>
+<p>Four experiments are defined:</p>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Experiment</th>
+<th>Parameter</th>
+<th>Research Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td>max_new_tokens</td>
+<td>What happens if the model is not allowed enough tokens to finish its reasoning?</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>Temperature and top_p</td>
+<td>Is explicit reasoning more or less robust to randomness than a direct answer?</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>Multiple sampled paths and temperature</td>
+<td>Can randomness be used to improve accuracy through voting?</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>enable_thinking and recommended sampling</td>
+<td>How do modern reasoning models expose the implicit/explicit switch?</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="experiment-b1-maximum-new-tokens">9. Experiment B1: Maximum New Tokens</h2>
+<p>
         The parameter <code>max_new_tokens</code> controls the maximum
         number of new tokens that the model can generate for one response.
     </p>
-
-    <p>
+<p>
         It can be understood as a generation budget. If the budget is
         too small, the model may not have enough space to complete
         its reasoning and produce the final answer.
     </p>
-
-    <h3>9.1 Why Does the Token Budget Matter?</h3>
-
-    <p>
+<h3 id="why-does-the-token-budget-matter">9.1 Why Does the Token Budget Matter?</h3>
+<p>
         Consider a mathematical problem requiring several calculations.
         A direct answer may require only a few tokens, while an explicit
         solution may need many more.
     </p>
-
-    <p>
+<p>
         If the token limit is reached before the model finishes, its
         response may be incomplete or may not contain the expected
         final-answer format.
     </p>
-
-    <p>
+<p>
         This can reduce measured accuracy because the answer extraction
         function may not find a valid final answer.
     </p>
-
-    <h3>9.2 Experimental Results</h3>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Token Budget</th>
-                <th>Few-Shot CoT</th>
-                <th>Plan and Solve</th>
-                <th>Zero-Shot CoT</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr><td>16</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>
-            <tr><td>32</td><td>0.00</td><td>0.08</td><td>0.08</td></tr>
-            <tr><td>64</td><td>0.17</td><td>0.00</td><td>0.08</td></tr>
-            <tr><td>128</td><td>0.67</td><td>0.00</td><td>0.17</td></tr>
-            <tr><td>192</td><td>0.83</td><td>0.17</td><td>0.58</td></tr>
-            <tr><td>256</td><td>0.92</td><td>0.25</td><td>0.67</td></tr>
-            <tr><td>384</td><td>1.00</td><td>0.50</td><td>0.75</td></tr>
-            <tr><td>512</td><td>1.00</td><td>1.00</td><td>0.83</td></tr>
-        </tbody>
-    </table>
-
-    <h3>9.3 Interpretation</h3>
-
-    <p>
+<h3 id="experimental-results">9.2 Experimental Results</h3>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Token Budget</th>
+<th>Few-Shot CoT</th>
+<th>Plan and Solve</th>
+<th>Zero-Shot CoT</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>16</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>
+<tr><td>32</td><td>0.00</td><td>0.08</td><td>0.08</td></tr>
+<tr><td>64</td><td>0.17</td><td>0.00</td><td>0.08</td></tr>
+<tr><td>128</td><td>0.67</td><td>0.00</td><td>0.17</td></tr>
+<tr><td>192</td><td>0.83</td><td>0.17</td><td>0.58</td></tr>
+<tr><td>256</td><td>0.92</td><td>0.25</td><td>0.67</td></tr>
+<tr><td>384</td><td>1.00</td><td>0.50</td><td>0.75</td></tr>
+<tr><td>512</td><td>1.00</td><td>1.00</td><td>0.83</td></tr>
+</tbody>
+</table></div>
+<h3 id="interpretation">9.3 Interpretation</h3>
+<p>
         With a budget of only 16 tokens, all three explicit reasoning
         approaches achieved zero accuracy in the reported experiment.
     </p>
-
-    <p>
+<p>
         As the token budget increased, accuracy generally improved.
         Few-Shot CoT reached 1.00 at 384 tokens, while Plan and Solve
         required 512 tokens to reach the same reported accuracy.
     </p>
-
-    <p>
+<p>
         Zero-Shot CoT achieved 0.83 at 512 tokens.
     </p>
-
-    <p>
+<p>
         These results indicate that token limits can strongly affect
         explicit reasoning performance. A reasoning prompt requires
         enough generation space to complete its intermediate steps
         and final answer.
     </p>
-
-    <p>
+<p>
         A larger token budget does not automatically improve reasoning
         quality. It only allows the model to generate more tokens.
         The content of those tokens must still be correct.
     </p>
-
-    <h2>10. Experiment B2: Temperature and Top-p</h2>
-
-    <p>
+<h2 id="experiment-b2-temperature-and-top-p">10. Experiment B2: Temperature and Top-p</h2>
+<p>
         The second experiment investigates the effect of sampling
         parameters on direct answers and explicit reasoning.
     </p>
-
-    <h3>10.1 Temperature</h3>
-
-    <p>
+<h3 id="temperature">10.1 Temperature</h3>
+<p>
         Temperature controls the randomness of token selection during
         generation.
     </p>
-
-    <p>
+<p>
         A temperature of zero in the experiment disables sampling and
         uses greedy decoding.
     </p>
-
-    <p>
+<p>
         When sampling is enabled, temperature modifies the probability
         distribution used to select the next token.
     </p>
-
-    <ul>
-        <li>
-            <strong>Low temperature:</strong> Makes the distribution
+<ul>
+<li>
+<strong>Low temperature:</strong> Makes the distribution
             more concentrated around high-probability tokens.
         </li>
-        <li>
-            <strong>Higher temperature:</strong> Makes the distribution
+<li>
+<strong>Higher temperature:</strong> Makes the distribution
             flatter and increases the possibility of selecting less
             probable tokens.
         </li>
-    </ul>
-
-    <p>
+</ul>
+<p>
         Higher temperature can introduce more variation, but it does
         not necessarily improve correctness.
     </p>
-
-    <h3>10.2 Top-p Sampling</h3>
-
-    <p>
+<h3 id="top-p-sampling">10.2 Top-p Sampling</h3>
+<p>
         Top-p, also known as nucleus sampling, restricts the selection
         of the next token to a group of tokens whose cumulative
         probability reaches a specified threshold.
     </p>
-
-    <p>
+<p>
         For example, with <code>top_p = 0.9</code>, the model considers
         the smallest set of candidate tokens whose cumulative
         probability reaches approximately 90%.
     </p>
-
-    <p>
+<p>
         The remaining lower-probability candidates are excluded from
         the sampling distribution.
     </p>
-
-    <h3>10.3 Experimental Results: Direct Prompting</h3>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Temperature</th>
-                <th>Top-p</th>
-                <th>Accuracy</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr><td>0.0</td><td>1.0</td><td>0.08</td></tr>
-            <tr><td>0.3</td><td>1.0</td><td>0.08</td></tr>
-            <tr><td>0.7</td><td>1.0</td><td>0.14</td></tr>
-            <tr><td>1.0</td><td>1.0</td><td>0.08</td></tr>
-            <tr><td>1.3</td><td>1.0</td><td>0.06</td></tr>
-            <tr><td>1.6</td><td>1.0</td><td>0.06</td></tr>
-            <tr><td>1.3</td><td>0.9</td><td>0.06</td></tr>
-            <tr><td>1.6</td><td>0.9</td><td>0.08</td></tr>
-        </tbody>
-    </table>
-
-    <h3>10.4 Experimental Results: Zero-Shot CoT</h3>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Temperature</th>
-                <th>Top-p</th>
-                <th>Accuracy</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr><td>0.0</td><td>1.0</td><td>0.83</td></tr>
-            <tr><td>0.3</td><td>1.0</td><td>0.94</td></tr>
-            <tr><td>0.7</td><td>1.0</td><td>0.97</td></tr>
-            <tr><td>1.0</td><td>1.0</td><td>0.89</td></tr>
-            <tr><td>1.3</td><td>1.0</td><td>0.58</td></tr>
-            <tr><td>1.6</td><td>1.0</td><td>0.00</td></tr>
-            <tr><td>1.3</td><td>0.9</td><td>0.83</td></tr>
-            <tr><td>1.6</td><td>0.9</td><td>0.36</td></tr>
-        </tbody>
-    </table>
-
-    <h3>10.5 Comparison Between Direct and Zero-Shot CoT</h3>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Temperature</th>
-                <th>Top-p</th>
-                <th>Direct Accuracy</th>
-                <th>Zero-Shot CoT Accuracy</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr><td>0.0</td><td>1.0</td><td>0.08</td><td>0.83</td></tr>
-            <tr><td>0.3</td><td>1.0</td><td>0.08</td><td>0.94</td></tr>
-            <tr><td>0.7</td><td>1.0</td><td>0.14</td><td>0.97</td></tr>
-            <tr><td>1.0</td><td>1.0</td><td>0.08</td><td>0.89</td></tr>
-            <tr><td>1.3</td><td>0.9</td><td>0.06</td><td>0.83</td></tr>
-            <tr><td>1.3</td><td>1.0</td><td>0.06</td><td>0.58</td></tr>
-            <tr><td>1.6</td><td>0.9</td><td>0.08</td><td>0.36</td></tr>
-            <tr><td>1.6</td><td>1.0</td><td>0.06</td><td>0.00</td></tr>
-        </tbody>
-    </table>
-
-    <h3>10.6 Interpretation</h3>
-
-    <p>
+<h3 id="experimental-results-direct-prompting">10.3 Experimental Results: Direct Prompting</h3>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Temperature</th>
+<th>Top-p</th>
+<th>Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>0.0</td><td>1.0</td><td>0.08</td></tr>
+<tr><td>0.3</td><td>1.0</td><td>0.08</td></tr>
+<tr><td>0.7</td><td>1.0</td><td>0.14</td></tr>
+<tr><td>1.0</td><td>1.0</td><td>0.08</td></tr>
+<tr><td>1.3</td><td>1.0</td><td>0.06</td></tr>
+<tr><td>1.6</td><td>1.0</td><td>0.06</td></tr>
+<tr><td>1.3</td><td>0.9</td><td>0.06</td></tr>
+<tr><td>1.6</td><td>0.9</td><td>0.08</td></tr>
+</tbody>
+</table></div>
+<h3 id="experimental-results-zero-shot-cot">10.4 Experimental Results: Zero-Shot CoT</h3>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Temperature</th>
+<th>Top-p</th>
+<th>Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>0.0</td><td>1.0</td><td>0.83</td></tr>
+<tr><td>0.3</td><td>1.0</td><td>0.94</td></tr>
+<tr><td>0.7</td><td>1.0</td><td>0.97</td></tr>
+<tr><td>1.0</td><td>1.0</td><td>0.89</td></tr>
+<tr><td>1.3</td><td>1.0</td><td>0.58</td></tr>
+<tr><td>1.6</td><td>1.0</td><td>0.00</td></tr>
+<tr><td>1.3</td><td>0.9</td><td>0.83</td></tr>
+<tr><td>1.6</td><td>0.9</td><td>0.36</td></tr>
+</tbody>
+</table></div>
+<h3 id="comparison-between-direct-and-zero-shot-cot">10.5 Comparison Between Direct and Zero-Shot CoT</h3>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Temperature</th>
+<th>Top-p</th>
+<th>Direct Accuracy</th>
+<th>Zero-Shot CoT Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>0.0</td><td>1.0</td><td>0.08</td><td>0.83</td></tr>
+<tr><td>0.3</td><td>1.0</td><td>0.08</td><td>0.94</td></tr>
+<tr><td>0.7</td><td>1.0</td><td>0.14</td><td>0.97</td></tr>
+<tr><td>1.0</td><td>1.0</td><td>0.08</td><td>0.89</td></tr>
+<tr><td>1.3</td><td>0.9</td><td>0.06</td><td>0.83</td></tr>
+<tr><td>1.3</td><td>1.0</td><td>0.06</td><td>0.58</td></tr>
+<tr><td>1.6</td><td>0.9</td><td>0.08</td><td>0.36</td></tr>
+<tr><td>1.6</td><td>1.0</td><td>0.06</td><td>0.00</td></tr>
+</tbody>
+</table></div>
+<h3 id="interpretation-2">10.6 Interpretation</h3>
+<p>
         Direct prompting produced low accuracy across the tested
         temperature values.
     </p>
-
-    <p>
+<p>
         Zero-Shot CoT performed considerably better in the reported
         experiment. Its highest accuracy was 0.97 at temperature
         0.7 and top-p 1.0.
     </p>
-
-    <p>
+<p>
         Increasing temperature beyond this point reduced accuracy.
         At temperature 1.6 and top-p 1.0, the reported accuracy
         dropped to zero.
     </p>
-
-    <p>
+<p>
         These results suggest that some randomness can help the model
         explore alternative token sequences, but excessive randomness
         can make its generated reasoning less reliable.
     </p>
-
-    <p>
+<p>
         The effect of temperature depends on the prompting strategy.
         In this experiment, explicit reasoning was substantially more
         accurate than direct prompting across the tested configurations.
     </p>
-
-    <h2>11. Experiment B3: Self-Consistency</h2>
-
-    <p>
+<h2 id="experiment-b3-self-consistency">11. Experiment B3: Self-Consistency</h2>
+<p>
         Self-consistency is a prompting and decoding strategy that
         generates multiple reasoning paths for the same problem and
         selects the most frequent final answer.
     </p>
-
-    <p>
+<p>
         The idea is that a model can produce different valid reasoning
         paths for the same question. If several independent paths
         arrive at the same answer, that answer may be more reliable
         than a single sampled response.
     </p>
-
-    <h3>11.1 Basic Workflow</h3>
-
-    <ol>
-        <li>Provide a problem to the model.</li>
-        <li>Generate multiple responses using sampling.</li>
-        <li>Extract the final answer from each response.</li>
-        <li>Count how frequently each answer appears.</li>
-        <li>Select the answer with the highest frequency.</li>
-    </ol>
-
-    <pre><code>Question
+<h3 id="basic-workflow">11.1 Basic Workflow</h3>
+<ol>
+<li>Provide a problem to the model.</li>
+<li>Generate multiple responses using sampling.</li>
+<li>Extract the final answer from each response.</li>
+<li>Count how frequently each answer appears.</li>
+<li>Select the answer with the highest frequency.</li>
+</ol>
+<pre tabindex="0"><code>Question
    |
    v
 Generate multiple reasoning paths
@@ -1667,275 +1416,245 @@ Answer A   Answer A   Answer B
               |
               v
           Answer A</code></pre>
-
-    <h3>11.2 Example</h3>
-
-    <p>
+<h3 id="example">11.2 Example</h3>
+<p>
         Suppose a model generates five responses to the same problem:
     </p>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Generated Path</th>
-                <th>Final Answer</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr><td>Path 1</td><td>18</td></tr>
-            <tr><td>Path 2</td><td>18</td></tr>
-            <tr><td>Path 3</td><td>20</td></tr>
-            <tr><td>Path 4</td><td>18</td></tr>
-            <tr><td>Path 5</td><td>20</td></tr>
-        </tbody>
-    </table>
-
-    <p>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Generated Path</th>
+<th>Final Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Path 1</td><td>18</td></tr>
+<tr><td>Path 2</td><td>18</td></tr>
+<tr><td>Path 3</td><td>20</td></tr>
+<tr><td>Path 4</td><td>18</td></tr>
+<tr><td>Path 5</td><td>20</td></tr>
+</tbody>
+</table></div>
+<p>
         Answer 18 appears three times, while answer 20 appears twice.
         Majority voting selects 18.
     </p>
-
-    <h3>11.3 Advantages and Limitations</h3>
-
-    <p>Advantages:</p>
-    <ul>
-        <li>Uses multiple sampled outputs instead of relying on one response.</li>
-        <li>Can reduce the effect of individual reasoning errors.</li>
-        <li>Can improve accuracy on tasks where different paths converge
+<h3 id="advantages-and-limitations">11.3 Advantages and Limitations</h3>
+<p>Advantages:</p>
+<ul>
+<li>Uses multiple sampled outputs instead of relying on one response.</li>
+<li>Can reduce the effect of individual reasoning errors.</li>
+<li>Can improve accuracy on tasks where different paths converge
             toward the correct answer.</li>
-    </ul>
-
-    <p>Limitations:</p>
-    <ul>
-        <li>Requires multiple model generations.</li>
-        <li>Increases token consumption and execution time.</li>
-        <li>Different paths can share the same underlying mistake.</li>
-        <li>Majority voting does not guarantee a correct answer.</li>
-        <li>Answer extraction must normalize equivalent outputs correctly.</li>
-    </ul>
-
-    <p>
+</ul>
+<p>Limitations:</p>
+<ul>
+<li>Requires multiple model generations.</li>
+<li>Increases token consumption and execution time.</li>
+<li>Different paths can share the same underlying mistake.</li>
+<li>Majority voting does not guarantee a correct answer.</li>
+<li>Answer extraction must normalize equivalent outputs correctly.</li>
+</ul>
+<p>
         The lecture identifies B3 as an experiment to investigate whether
         randomness can be converted into accuracy through voting.
         Numerical results for B3 are not included in the supplied notes.
     </p>
-
-    <h2>12. Experiment B4: Thinking Models</h2>
-
-    <p>
+<h2 id="experiment-b4-thinking-models">12. Experiment B4: Thinking Models</h2>
+<p>
         The fourth experiment is optional. It investigates how modern
         reasoning models expose explicit reasoning behavior through
         model-specific settings.
     </p>
-
-    <p>
+<p>
         The supplied notes identify <code>enable_thinking</code> and
         recommended sampling parameters as the main elements to investigate.
     </p>
-
-    <p>
+<p>
         Some model families provide specific configuration options that
         influence whether the model uses a reasoning-oriented generation
         mode.
     </p>
-
-    <p>
+<p>
         These options are model-specific. The exact behavior, supported
         arguments, and recommended sampling configuration depend on
         the model implementation and its chat template.
     </p>
-
-    <p>
+<p>
         The purpose of B4 is to compare this approach with the prompting
         strategies evaluated in the previous experiments.
     </p>
-
-    <p>
+<p>
         The supplied lecture notes do not include numerical results for
         this optional experiment.
     </p>
-
-    <h2>13. Overall Experimental Conclusions</h2>
-
-    <p>
+<h2 id="overall-experimental-conclusions">13. Overall Experimental Conclusions</h2>
+<p>
         The laboratory compares direct prompting with multiple explicit
         reasoning strategies and evaluates the influence of generation
         parameters.
     </p>
-
-    <h3>Main observations</h3>
-
-    <ol>
-        <li>
-            <strong>Direct prompting:</strong> Generated fewer tokens and
+<h3 id="main-observations">Main observations</h3>
+<ol>
+<li>
+<strong>Direct prompting:</strong> Generated fewer tokens and
             required less execution time, but achieved the lowest reported
             accuracy on the mathematical problem set.
         </li>
-        <li>
-            <strong>Explicit reasoning:</strong> Improved the reported
+<li>
+<strong>Explicit reasoning:</strong> Improved the reported
             accuracy by encouraging the model to decompose problems into
             intermediate steps.
         </li>
-        <li>
-            <strong>Few-Shot CoT:</strong> Achieved 1.00 accuracy in the
+<li>
+<strong>Few-Shot CoT:</strong> Achieved 1.00 accuracy in the
             reported prompt comparison while using fewer mean tokens
             than Plan and Solve.
         </li>
-        <li>
-            <strong>Plan and Solve:</strong> Provides a structured approach,
+<li>
+<strong>Plan and Solve:</strong> Provides a structured approach,
             but its longer instructions and generated responses can
             increase token consumption and execution time.
         </li>
-        <li>
-            <strong>Token budget:</strong> Explicit reasoning requires
+<li>
+<strong>Token budget:</strong> Explicit reasoning requires
             sufficient generation space to complete the solution.
         </li>
-        <li>
-            <strong>Temperature:</strong> Moderate randomness improved
+<li>
+<strong>Temperature:</strong> Moderate randomness improved
             the reported Zero-Shot CoT results, while excessive
             temperature reduced accuracy.
         </li>
-        <li>
-            <strong>Self-consistency:</strong> Multiple reasoning paths
+<li>
+<strong>Self-consistency:</strong> Multiple reasoning paths
             and majority voting offer another way to evaluate answers,
             although they increase computational cost.
         </li>
-    </ol>
-
-    <h2>14. Important Experimental Considerations</h2>
-
-    <p>
+</ol>
+<h2 id="important-experimental-considerations">14. Important Experimental Considerations</h2>
+<p>
         The reported results should be interpreted within the limitations
         of the experiment.
     </p>
-
-    <h3>14.1 Dataset Size</h3>
-
-    <p>
+<h3 id="dataset-size">14.1 Dataset Size</h3>
+<p>
         The problem set contains only 12 questions. An accuracy of 1.00
         therefore means that all 12 tested questions were answered
         correctly under that particular configuration.
     </p>
-
-    <p>
+<p>
         It does not establish that the prompting strategy will achieve
         perfect accuracy on other mathematical problems.
     </p>
-
-    <h3>14.2 Consistency Between Reported Results</h3>
-
-    <p>
+<h3 id="consistency-between-reported-results">14.2 Consistency Between Reported Results</h3>
+<p>
         The detailed prediction table reports incorrect explicit answers
         for P05 and P11. However, the prompt comparison table reports
         accuracy of 1.00 for Few-Shot CoT and Plan and Solve.
     </p>
-
-    <p>
+<p>
         These results should not be combined as if they came from
         exactly the same run and configuration. The experimental
         conditions, prompting style, sampling settings, and output
         extraction must be checked before drawing a single overall
         accuracy conclusion.
     </p>
-
-    <h3>14.3 Probability Interpretation</h3>
-
-    <p>
+<h3 id="probability-interpretation">14.3 Probability Interpretation</h3>
+<p>
         The <code>answer_logprob()</code> function calculates the
         probability of a candidate token sequence conditioned on
         a context.
     </p>
-
-    <p>
+<p>
         The exponentiated result should not automatically be interpreted
         as a normalized probability distribution over the candidate
         answers. To compare candidates rigorously, their tokenization,
         sequence probabilities, and normalization procedure must be
         considered.
     </p>
-
-    <h3>14.4 Reproducibility</h3>
-
-    <p>
+<h3 id="reproducibility">14.4 Reproducibility</h3>
+<p>
         Reproducible comparisons require controlling the model version,
         tokenizer, prompt, random seed, generation parameters, and
         hardware environment.
     </p>
-
-    <p>
+<p>
         Multiple runs can also help determine whether an observed
         accuracy difference is stable or caused by sampling variation.
     </p>
-
-    <h3>14.5 Accuracy and Efficiency</h3>
-
-    <p>
+<h3 id="accuracy-and-efficiency">14.5 Accuracy and Efficiency</h3>
+<p>
         Accuracy alone is not sufficient to evaluate a prompting strategy.
         Token consumption, latency, memory use, and computational cost
         should also be considered.
     </p>
-
-    <p>
+<p>
         A practical strategy should balance answer quality against
         the resources required to generate the answer.
     </p>
-
-    <h2>15. Final Comparison of the Main Concepts</h2>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Concept</th>
-                <th>Meaning</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Implicit Reasoning</td>
-                <td>Requests a direct answer without displaying intermediate steps.</td>
-            </tr>
-            <tr>
-                <td>Explicit Reasoning</td>
-                <td>Encourages the model to generate intermediate steps before the answer.</td>
-            </tr>
-            <tr>
-                <td>Zero-Shot CoT</td>
-                <td>Encourages step-by-step reasoning without providing worked examples.</td>
-            </tr>
-            <tr>
-                <td>Few-Shot CoT</td>
-                <td>Provides worked examples that demonstrate the expected reasoning format.</td>
-            </tr>
-            <tr>
-                <td>Answer First</td>
-                <td>Requests the final answer first, followed by an explanation.</td>
-            </tr>
-            <tr>
-                <td>Plan and Solve</td>
-                <td>Separates problem identification, planning, execution, and verification.</td>
-            </tr>
-            <tr>
-                <td>max_new_tokens</td>
-                <td>Limits the maximum number of tokens generated in a response.</td>
-            </tr>
-            <tr>
-                <td>Temperature</td>
-                <td>Controls the randomness of token selection during sampling.</td>
-            </tr>
-            <tr>
-                <td>Top-p</td>
-                <td>Restricts sampling to a nucleus of high-probability tokens.</td>
-            </tr>
-            <tr>
-                <td>Self-Consistency</td>
-                <td>Generates multiple reasoning paths and selects the most frequent final answer.</td>
-            </tr>
-            <tr>
-                <td>Log Probability</td>
-                <td>Measures the log probability assigned to a token sequence given its context.</td>
-            </tr>
-        </tbody>
-    </table>
-
+<h2 id="final-comparison-of-the-main-concepts">15. Final Comparison of the Main Concepts</h2>
+<div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Concept</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Implicit Reasoning</td>
+<td>Requests a direct answer without displaying intermediate steps.</td>
+</tr>
+<tr>
+<td>Explicit Reasoning</td>
+<td>Encourages the model to generate intermediate steps before the answer.</td>
+</tr>
+<tr>
+<td>Zero-Shot CoT</td>
+<td>Encourages step-by-step reasoning without providing worked examples.</td>
+</tr>
+<tr>
+<td>Few-Shot CoT</td>
+<td>Provides worked examples that demonstrate the expected reasoning format.</td>
+</tr>
+<tr>
+<td>Answer First</td>
+<td>Requests the final answer first, followed by an explanation.</td>
+</tr>
+<tr>
+<td>Plan and Solve</td>
+<td>Separates problem identification, planning, execution, and verification.</td>
+</tr>
+<tr>
+<td>max_new_tokens</td>
+<td>Limits the maximum number of tokens generated in a response.</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>Controls the randomness of token selection during sampling.</td>
+</tr>
+<tr>
+<td>Top-p</td>
+<td>Restricts sampling to a nucleus of high-probability tokens.</td>
+</tr>
+<tr>
+<td>Self-Consistency</td>
+<td>Generates multiple reasoning paths and selects the most frequent final answer.</td>
+</tr>
+<tr>
+<td>Log Probability</td>
+<td>Measures the log probability assigned to a token sequence given its context.</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="LLMs.html" rel="prev"><small>← Previous</small><span>LLMs, Ollama, LangChain and Prompt Engineering</span></a><a class="next" href="RAG.html" rel="next"><small>Next →</small><span>RAG, LangGraph and n8n</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction-implicit-and-explicit-reasoning">1. Introduction: Implicit and Explicit Reasoning</a></li><li><a href="#experimental-environment-qwen-model">2. Experimental Environment: Qwen Model</a></li><li><a href="#generation-helper-function">3. Generation Helper Function</a></li><li><a href="#mathematical-problem-set">4. Mathematical Problem Set</a></li><li><a href="#direct-and-chain-of-thought-prompts">5. Direct and Chain-of-Thought Prompts</a></li><li><a href="#evaluating-candidate-answer-probabilities">6. Evaluating Candidate Answer Probabilities</a></li><li><a href="#part-a-from-implicit-to-explicit-reasoning-through-prompts">7. Part A: From Implicit to Explicit Reasoning Through Prompts</a></li><li><a href="#part-b-from-implicit-to-explicit-reasoning-through-prompts-a">8. Part B: From Implicit to Explicit Reasoning Through Prompts and LLM Parameters</a></li><li><a href="#experiment-b1-maximum-new-tokens">9. Experiment B1: Maximum New Tokens</a></li><li><a href="#experiment-b2-temperature-and-top-p">10. Experiment B2: Temperature and Top-p</a></li><li><a href="#experiment-b3-self-consistency">11. Experiment B3: Self-Consistency</a></li><li><a href="#experiment-b4-thinking-models">12. Experiment B4: Thinking Models</a></li><li><a href="#overall-experimental-conclusions">13. Overall Experimental Conclusions</a></li><li><a href="#important-experimental-considerations">14. Important Experimental Considerations</a></li><li><a href="#final-comparison-of-the-main-concepts">15. Final Comparison of the Main Concepts</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

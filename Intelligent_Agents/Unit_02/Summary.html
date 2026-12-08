@@ -1,74 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
-    <link rel="stylesheet" href="../../style.css">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consolidated review of Units 1–2.">
+    <title>Summary: MDPs, Bellman, DP and Monte Carlo · Intelligent Agents · CS Notes</title>
     <link rel="icon" type="image/png" href="../../assets/icon.png">
-    <title>Summary</title>
-    <style>
-        .key-point {
-            font-weight: bold;
-        }
-        .definition {
-            background: #f0f0f0;
-            padding: 15px;
-            border-left: 4px solid #555;
-            margin: 15px 0;
-        }
-
-        .formula {
-            background: #f0f0f0;
-            padding: 15px;
-            margin: 15px 0;
-            text-align: center;
-            border-radius: 6px;
-            font-family: "Times New Roman", serif;
-            font-size: 1.15em;
-        }
-
-        code {
-            font-family: Consolas, monospace;
-        }
-
-        .important {
-            font-weight: bold;
-        }
-    </style>
-
-    <script>
-        MathJax = {
-            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }
-        };
-    </script>
-    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)'], ['$', '$']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
-    <header>
-        <h1>Reinforcement Learning: Summary</h1>
-        <p>Topics: Markov Decision Processes, Bellman Equations, Dynamic Programming, Monte Carlo</p>
-    </header>
-
-    <main>
-        <section>
-        <p> <a href="../index.html"> ← Back to Intelligent Agents</a></p>
-        </section>
-
-
-
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Intelligent Agents</a></li><li aria-current="page">Summary: MDPs, Bellman, DP and Monte Carlo</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Intelligent Agents · Unit 2: Tabular Solution Methods</p>
+    <h1>Summary: MDPs, Bellman, DP and Monte Carlo</h1>
+    <p class="lede">Consolidated review of Units 1–2.</p>
+    <div class="meta"><span class="chip k-reference">Review</span><span class="chip">Note 2.4</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="dollar">
+<section>
+</section>
 <section id="mdp">
-    <h2>1. Stochasticity and Markov Decision Processes</h2>
-
-    <h3>1.1. How good is a state or an action?</h3>
+<h2>1. Stochasticity and Markov Decision Processes</h2>
+<h3 id="how-good-is-a-state-or-an-action">1.1. How good is a state or an action?</h3>
 
     In Reinforcement Learning (RL), an agent needs a way to evaluate the quality of the states it visits and the actions it performs.
 
     There are two fundamental questions:
 
     <ul>
-        <li><strong>Policy:</strong> How probable is it that an agent selects a particular action from a given state?</li>
-        <li><strong>Value functions:</strong> How good is a particular state or action for the agent?</li>
-    </ul>
+<li><strong>Policy:</strong> How probable is it that an agent selects a particular action from a given state?</li>
+<li><strong>Value functions:</strong> How good is a particular state or action for the agent?</li>
+</ul>
 
     A policy determines the probability of selecting an action given a state:
 
@@ -77,19 +50,19 @@
     The value functions evaluate the quality of states and state-action pairs:
 
     <ul>
-        <li><strong>State-value function:</strong> $V^\pi(s)$ evaluates how good it is to be in state $s$ while following policy $\pi$.</li>
-        <li><strong>Action-value function:</strong> $Q^\pi(s,a)$ evaluates how good it is to take action $a$ in state $s$ and subsequently follow policy $\pi$.</li>
-    </ul>
+<li><strong>State-value function:</strong> $V^\pi(s)$ evaluates how good it is to be in state $s$ while following policy $\pi$.</li>
+<li><strong>Action-value function:</strong> $Q^\pi(s,a)$ evaluates how good it is to take action $a$ in state $s$ and subsequently follow policy $\pi$.</li>
+</ul>
 
     Therefore, given an environment:
     <ul>
-        <li>The policy $\pi$ determines the probability of selecting actions.</li>
-        <li>The value functions $V^\pi$ and $Q^\pi$ evaluate the expected long-term return.</li>
-    </ul>
+<li>The policy $\pi$ determines the probability of selecting actions.</li>
+<li>The value functions $V^\pi$ and $Q^\pi$ evaluate the expected long-term return.</li>
+</ul>
 
     The value of a state or action is not necessarily its immediate reward. It considers both the immediate reward and the expected future rewards.
 
-    <h3>1.2. Deterministic environments</h3>
+    <h3 id="deterministic-environments">1.2. Deterministic environments</h3>
 
     We initially consider the deterministic form of the Bellman optimality equation.
 
@@ -103,18 +76,18 @@
 
     Where:
     <ul>
-        <li>$V^*(s)$: Optimal value of the current state.</li>
-        <li>$a$: An available action.</li>
-        <li>$R(s,a)$: Immediate reward obtained by taking action $a$ in state $s$.</li>
-        <li>$s'$: The next state resulting from the action.</li>
-        <li>$\gamma$: Discount factor, which determines the importance of future rewards.</li>
-    </ul>
+<li>$V^*(s)$: Optimal value of the current state.</li>
+<li>$a$: An available action.</li>
+<li>$R(s,a)$: Immediate reward obtained by taking action $a$ in state $s$.</li>
+<li>$s'$: The next state resulting from the action.</li>
+<li>$\gamma$: Discount factor, which determines the importance of future rewards.</li>
+</ul>
 
     We were initially simulating a scenario in which the agent moves through an environment. Given an action, the resulting state is always the same.
 
     For example, if the agent chooses to move right, it will always move to the cell immediately to its right, assuming that the transition is valid.
 
-    <h3>1.3. Stochasticity in Bellman expectation equations</h3>
+    <h3 id="stochasticity-in-bellman-expectation-equations">1.3. Stochasticity in Bellman expectation equations</h3>
 
     In a stochastic environment, taking an action does not guarantee that the agent will reach one specific state.
 
@@ -127,14 +100,14 @@
     In a stochastic environment, the same action can produce different outcomes:
 
     <ul>
-        <li>50% probability of going outside.</li>
-        <li>25% probability of going to Room 1.</li>
-        <li>25% probability of going to Room 3.</li>
-    </ul>
+<li>50% probability of going outside.</li>
+<li>25% probability of going to Room 1.</li>
+<li>25% probability of going to Room 3.</li>
+</ul>
 
     Therefore, the agent must consider all possible outcomes of an action instead of assuming that only one successor state will occur.
 
-    <h3>1.4. Why do we need stochasticity?</h3>
+    <h3 id="why-do-we-need-stochasticity">1.4. Why do we need stochasticity?</h3>
 
     Real-world environments are rarely perfectly deterministic.
 
@@ -142,17 +115,17 @@
 
     Examples include:
     <ul>
-        <li>A robot attempting to move forward on a slippery surface.</li>
-        <li>A self-driving car dealing with unpredictable traffic.</li>
-        <li>An agent navigating an environment with uncertain movements.</li>
-        <li>A dog attempting to move between rooms but sometimes choosing a different direction.</li>
-    </ul>
+<li>A robot attempting to move forward on a slippery surface.</li>
+<li>A self-driving car dealing with unpredictable traffic.</li>
+<li>An agent navigating an environment with uncertain movements.</li>
+<li>A dog attempting to move between rooms but sometimes choosing a different direction.</li>
+</ul>
 
     Stochasticity allows us to model these uncertainties realistically.
 
     It also forces the agent to consider the risk associated with an action. The agent must evaluate not only the direction it wants to move toward but also the possibility of ending up in undesirable states.
 
-    <h3>1.5. Transition probabilities</h3>
+    <h3 id="transition-probabilities">1.5. Transition probabilities</h3>
 
     Given a state $s$ and an action $a$, the transition probability describes the probability of reaching a successor state $s'$.
 
@@ -166,49 +139,47 @@
 
     For every state-action pair, the probabilities of all possible successor states must add up to 1.
 
-    <h3>1.6. Deterministic transition matrix</h3>
+    <h3 id="deterministic-transition-matrix">1.6. Deterministic transition matrix</h3>
 
     In a deterministic environment, the transition matrix assigns a probability of 1 to the state that will be reached and 0 to all other states.
 
     Example:
 
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Action</th>
-                <th>Room 1</th>
-                <th>Room 2</th>
-                <th>Room 3</th>
-                <th>Outside</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Go to Room 1</td>
-                <td>1.0</td>
-                <td>0.0</td>
-                <td>0.0</td>
-                <td>0.0</td>
-            </tr>
-            <tr>
-                <td>Go to Room 2</td>
-                <td>0.0</td>
-                <td>1.0</td>
-                <td>0.0</td>
-                <td>0.0</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <p>Each action has one guaranteed outcome.</p>
-
-    <h3>1.7. Stochastic transition matrix</h3>
+    <div class="table-wrap"><table border="1">
+<thead>
+<tr>
+<th>Action</th>
+<th>Room 1</th>
+<th>Room 2</th>
+<th>Room 3</th>
+<th>Outside</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go to Room 1</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td>Go to Room 2</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each action has one guaranteed outcome.</p>
+<h3 id="stochastic-transition-matrix">1.7. Stochastic transition matrix</h3>
 
     In a stochastic environment, an action can have several possible outcomes, each with a different probability.
 
     Example:
 
-    <pre><code>transitions = {
+    <pre tabindex="0"><code>transitions = {
     "Go to Room 1": [0.6, 0.0, 0.0, 0.4, 0.0],
     "Go to Room 2": [0.0, 1.0, 0.0, 0.0, 0.0],
     "Go to Room 3": [0.0, 0.0, 0.2, 0.8, 0.0],
@@ -221,14 +192,12 @@
 
     For example, when choosing "Go to Room 1":
     <ul>
-        <li>There is a 60% probability of reaching the first state.</li>
-        <li>There is a 40% probability of reaching the fourth state.</li>
-        <li>All other outcomes have probability 0.</li>
-    </ul>
-
-    <p>Note: The example assumes that the current state is already incorporated into the transition model. A complete MDP transition model normally indexes probabilities by current state, action, and next state.</p>
-
-    <h3>1.8. Bellman equation for stochastic environments</h3>
+<li>There is a 60% probability of reaching the first state.</li>
+<li>There is a 40% probability of reaching the fourth state.</li>
+<li>All other outcomes have probability 0.</li>
+</ul>
+<p>Note: The example assumes that the current state is already incorporated into the transition model. A complete MDP transition model normally indexes probabilities by current state, action, and next state.</p>
+<h3 id="bellman-equation-for-stochastic-environments">1.8. Bellman equation for stochastic environments</h3>
 
     The main difference between deterministic and stochastic environments is that the agent must calculate the expected value of all possible successor states.
 
@@ -247,7 +216,7 @@
 
     If an action has a high probability of reaching a good state but also a small probability of reaching a dangerous state, both outcomes contribute to its expected value.
 
-    <h3>1.9. Stochasticity and risk</h3>
+    <h3 id="stochasticity-and-risk">1.9. Stochasticity and risk</h3>
 
     Stochasticity can increase the risk of ending up in states with negative rewards or penalties.
 
@@ -261,23 +230,22 @@
 
     Consequently:
     <ul>
-        <li>The agent must consider the intended direction.</li>
-        <li>It must also consider unintended outcomes.</li>
-        <li>States near dangerous cells may have lower values.</li>
-        <li>A longer but safer route may become more valuable than a shorter risky route.</li>
-    </ul>
-
-    <h3>1.10. Two-dimensional Grid World example</h3>
+<li>The agent must consider the intended direction.</li>
+<li>It must also consider unintended outcomes.</li>
+<li>States near dangerous cells may have lower values.</li>
+<li>A longer but safer route may become more valuable than a shorter risky route.</li>
+</ul>
+<h3 id="two-dimensional-grid-world-example">1.10. Two-dimensional Grid World example</h3>
 
     We are modeling an environment in the form of a 2D grid world.
 
     The environment contains:
     <ul>
-        <li><strong>Goal:</strong> A terminal state with a positive reward, such as +1.</li>
-        <li><strong>Trap:</strong> A terminal or undesirable state with a negative reward, such as -1.</li>
-        <li><strong>Invalid cells:</strong> Cells that the agent cannot enter, such as walls or obstacles.</li>
-        <li><strong>Normal cells:</strong> States through which the agent can move.</li>
-    </ul>
+<li><strong>Goal:</strong> A terminal state with a positive reward, such as +1.</li>
+<li><strong>Trap:</strong> A terminal or undesirable state with a negative reward, such as -1.</li>
+<li><strong>Invalid cells:</strong> Cells that the agent cannot enter, such as walls or obstacles.</li>
+<li><strong>Normal cells:</strong> States through which the agent can move.</li>
+</ul>
 
     The agent explores the environment and analyzes its current position.
 
@@ -289,14 +257,14 @@
 
     For example, if the agent attempts to move up:
     <ul>
-        <li>80% probability of moving up.</li>
-        <li>10% probability of moving left.</li>
-        <li>10% probability of moving right.</li>
-    </ul>
+<li>80% probability of moving up.</li>
+<li>10% probability of moving left.</li>
+<li>10% probability of moving right.</li>
+</ul>
 
     This models an environment in which movement is not perfectly reliable.
 
-    <h3>1.11. Living penalty</h3>
+    <h3 id="living-penalty">1.11. Living penalty</h3>
 
     A living penalty is a small negative reward that the agent receives for every step it takes.
 
@@ -309,14 +277,14 @@
     The living penalty helps optimize the path length:
 
     <ul>
-        <li>Short paths accumulate fewer penalties.</li>
-        <li>Long paths accumulate more penalties.</li>
-        <li>The agent is encouraged to reach the goal as efficiently as possible.</li>
-    </ul>
+<li>Short paths accumulate fewer penalties.</li>
+<li>Long paths accumulate more penalties.</li>
+<li>The agent is encouraged to reach the goal as efficiently as possible.</li>
+</ul>
 
     The magnitude of the living penalty matters. If it is too large, the agent may prefer risky shortcuts or behave unexpectedly instead of prioritizing safety.
 
-    <h3>1.12. Optimal policy</h3>
+    <h3 id="optimal-policy">1.12. Optimal policy</h3>
 
     The optimal policy selects the action that maximizes the optimal action-value function.
 
@@ -330,11 +298,9 @@
     The optimal policy tells the agent which action it should select in each state to maximize its expected cumulative reward.
 
 </section>
-
 <section id="dynamic-programming">
-    <h2>2. Dynamic Programming</h2>
-
-    <h3>2.1. What is Dynamic Programming?</h3>
+<h2>2. Dynamic Programming</h2>
+<h3 id="what-is-dynamic-programming">2.1. What is Dynamic Programming?</h3>
 
     Dynamic Programming (DP) is a collection of methods used to solve complex problems by dividing them into smaller, manageable subproblems.
 
@@ -346,17 +312,17 @@
 
     This means that the agent must have access to:
     <ul>
-        <li>The state space.</li>
-        <li>The available actions.</li>
-        <li>The reward function.</li>
-        <li>The transition probabilities.</li>
-    </ul>
+<li>The state space.</li>
+<li>The available actions.</li>
+<li>The reward function.</li>
+<li>The transition probabilities.</li>
+</ul>
 
     These components define a Markov Decision Process (MDP).
 
     Therefore, Dynamic Programming algorithms are model-based methods.
 
-    <h3>2.2. Solving Markov Reward Processes</h3>
+    <h3 id="solving-markov-reward-processes">2.2. Solving Markov Reward Processes</h3>
 
     Dynamic Programming can also be used to solve Markov Reward Processes (MRPs).
 
@@ -368,26 +334,25 @@
 
     Where:
     <ul>
-        <li>$R(s)$: Expected immediate reward in state $s$.</li>
-        <li>$P(s'|s)$: Probability of transitioning from $s$ to $s'$.</li>
-        <li>$V(s')$: Value of the successor state.</li>
-        <li>$\gamma$: Discount factor.</li>
-    </ul>
+<li>$R(s)$: Expected immediate reward in state $s$.</li>
+<li>$P(s'|s)$: Probability of transitioning from $s$ to $s'$.</li>
+<li>$V(s')$: Value of the successor state.</li>
+<li>$\gamma$: Discount factor.</li>
+</ul>
 
     For an MDP, we also need to consider the policy that determines which actions are selected.
 
-    <h3>2.3. Main Dynamic Programming algorithms</h3>
+    <h3 id="main-dynamic-programming-algorithms">2.3. Main Dynamic Programming algorithms</h3>
 
     There are four fundamental concepts associated with Dynamic Programming:
 
     <ol>
-        <li><strong>Policy Evaluation:</strong> Calculate the value function of a given policy.</li>
-        <li><strong>Policy Improvement:</strong> Improve a policy by selecting actions that produce higher expected returns.</li>
-        <li><strong>Policy Iteration:</strong> Alternate between policy evaluation and policy improvement.</li>
-        <li><strong>Value Iteration:</strong> Directly update state values using the Bellman optimality equation.</li>
-    </ol>
-
-    <h3>2.4. Policy Evaluation</h3>
+<li><strong>Policy Evaluation:</strong> Calculate the value function of a given policy.</li>
+<li><strong>Policy Improvement:</strong> Improve a policy by selecting actions that produce higher expected returns.</li>
+<li><strong>Policy Iteration:</strong> Alternate between policy evaluation and policy improvement.</li>
+<li><strong>Value Iteration:</strong> Directly update state values using the Bellman optimality equation.</li>
+</ol>
+<h3 id="policy-evaluation">2.4. Policy Evaluation</h3>
 
     Policy evaluation calculates the value function associated with a specific policy.
 
@@ -400,15 +365,15 @@
 
     This equation considers:
     <ul>
-        <li>The probability of selecting an action according to policy $\pi$.</li>
-        <li>The probability of reaching a successor state.</li>
-        <li>The immediate reward.</li>
-        <li>The discounted value of the successor state.</li>
-    </ul>
+<li>The probability of selecting an action according to policy $\pi$.</li>
+<li>The probability of reaching a successor state.</li>
+<li>The immediate reward.</li>
+<li>The discounted value of the successor state.</li>
+</ul>
 
     Policy evaluation is generally performed iteratively until the value estimates converge or reach a specified tolerance.
 
-    <h3>2.5. Policy Improvement</h3>
+    <h3 id="policy-improvement">2.5. Policy Improvement</h3>
 
     Once we have evaluated a policy, we can improve it.
 
@@ -419,24 +384,24 @@
 
     The new policy becomes greedy with respect to the evaluated value function.
 
-    <h3>2.6. Policy Iteration</h3>
+    <h3 id="policy-iteration">2.6. Policy Iteration</h3>
 
     Policy Iteration combines policy evaluation and policy improvement.
 
     The algorithm follows these steps:
 
     <ol>
-        <li>Initialize an arbitrary policy.</li>
-        <li>Evaluate the current policy to calculate $V^\pi(s)$.</li>
-        <li>Improve the policy by selecting better actions.</li>
-        <li>Check whether the policy has changed.</li>
-        <li>If it has changed, repeat the evaluation and improvement steps.</li>
-        <li>Stop when the policy becomes stable.</li>
-    </ol>
+<li>Initialize an arbitrary policy.</li>
+<li>Evaluate the current policy to calculate $V^\pi(s)$.</li>
+<li>Improve the policy by selecting better actions.</li>
+<li>Check whether the policy has changed.</li>
+<li>If it has changed, repeat the evaluation and improvement steps.</li>
+<li>Stop when the policy becomes stable.</li>
+</ol>
 
     A stable policy means that further policy improvement does not change the selected actions.
 
-    <h3>2.7. Value Iteration</h3>
+    <h3 id="value-iteration">2.7. Value Iteration</h3>
 
     Value Iteration combines policy evaluation and improvement into a single update.
 
@@ -453,13 +418,10 @@
     [R(s,a,s')+\gamma V^*(s')]$$
 
     <p>Value Iteration is often simpler to implement than Policy Iteration because it does not require a separate, complete policy evaluation phase.</p>
-
 </section>
-
 <section id="monte-carlo">
-    <h2>3. Monte Carlo Methods</h2>
-
-    <h3>3.1. Introduction</h3>
+<h2>3. Monte Carlo Methods</h2>
+<h3 id="introduction">3.1. Introduction</h3>
 
     Monte Carlo (MC) methods are model-free Reinforcement Learning algorithms.
 
@@ -475,7 +437,7 @@
 
     Monte Carlo methods generally require episodic tasks because they calculate returns after an episode terminates.
 
-    <h3>3.2. Return calculation</h3>
+    <h3 id="return-calculation">3.2. Return calculation</h3>
 
     The return is the cumulative discounted reward obtained from a particular time step.
 
@@ -487,7 +449,7 @@
 
     Monte Carlo methods use the observed return to estimate the value of a state or state-action pair.
 
-    <h3>3.3. First-Visit Monte Carlo</h3>
+    <h3 id="first-visit-monte-carlo">3.3. First-Visit Monte Carlo</h3>
 
     First-Visit Monte Carlo updates the value estimate using only the first occurrence of a state during an episode.
 
@@ -495,13 +457,12 @@
 
     The algorithm:
     <ol>
-        <li>Generate an episode using a policy.</li>
-        <li>Identify the first occurrence of each state.</li>
-        <li>Calculate the return following that occurrence.</li>
-        <li>Update the value estimate.</li>
-    </ol>
-
-    <h3>3.4. Every-Visit Monte Carlo</h3>
+<li>Generate an episode using a policy.</li>
+<li>Identify the first occurrence of each state.</li>
+<li>Calculate the return following that occurrence.</li>
+<li>Update the value estimate.</li>
+</ol>
+<h3 id="every-visit-monte-carlo">3.4. Every-Visit Monte Carlo</h3>
 
     Every-Visit Monte Carlo updates the value estimate every time a state is visited during an episode.
 
@@ -510,13 +471,13 @@
     The main difference is:
 
     <ul>
-        <li><strong>First-Visit MC:</strong> Uses only the first visit to a state in each episode.</li>
-        <li><strong>Every-Visit MC:</strong> Uses every occurrence of a state in each episode.</li>
-    </ul>
+<li><strong>First-Visit MC:</strong> Uses only the first visit to a state in each episode.</li>
+<li><strong>Every-Visit MC:</strong> Uses every occurrence of a state in each episode.</li>
+</ul>
 
     Both methods estimate the expected return from observed episodes.
 
-    <h3>3.5. Incremental updates</h3>
+    <h3 id="incremental-updates">3.5. Incremental updates</h3>
 
     Instead of storing all returns and calculating their average from scratch, we can update the estimate incrementally.
 
@@ -524,14 +485,14 @@
 
     Where:
     <ul>
-        <li>$V(S_t)$: Current value estimate.</li>
-        <li>$G_t$: Observed return.</li>
-        <li>$\alpha$: Learning rate or step size.</li>
-    </ul>
+<li>$V(S_t)$: Current value estimate.</li>
+<li>$G_t$: Observed return.</li>
+<li>$\alpha$: Learning rate or step size.</li>
+</ul>
 
     This allows the agent to update its estimates without storing the entire history of returns.
 
-    <h3>3.6. Exploring Starts and Epsilon-Greedy</h3>
+    <h3 id="exploring-starts-and-epsilon-greedy">3.6. Exploring Starts and Epsilon-Greedy</h3>
 
     Monte Carlo control requires exploration to discover better actions.
 
@@ -551,7 +512,7 @@
 
     This allows the agent to continue exploring while gradually improving its policy.
 
-    <h3>3.7. Unbiased estimates</h3>
+    <h3 id="unbiased-estimates">3.7. Unbiased estimates</h3>
 
     Monte Carlo estimates based on sampled returns can be unbiased under appropriate sampling conditions.
 
@@ -560,11 +521,14 @@
     This is an important difference compared with Temporal Difference Learning, which uses bootstrapping.
 
 </section>
-
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Incremental_methods.html" rel="prev"><small>← Previous</small><span>Incremental Monte Carlo Updates</span></a><a class="next" href="Temporal_Difference.html" rel="next"><small>Next →</small><span>Temporal Difference: SARSA and Q-Learning</span></a></nav>
 </main>
-
-<footer>
-    <p>End of Reinforcement Learning class notes.</p>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#mdp">1. Stochasticity and Markov Decision Processes</a><ol><li><a href="#how-good-is-a-state-or-an-action">1.1. How good is a state or an action?</a></li><li><a href="#deterministic-environments">1.2. Deterministic environments</a></li><li><a href="#stochasticity-in-bellman-expectation-equations">1.3. Stochasticity in Bellman expectation equations</a></li><li><a href="#why-do-we-need-stochasticity">1.4. Why do we need stochasticity?</a></li><li><a href="#transition-probabilities">1.5. Transition probabilities</a></li><li><a href="#deterministic-transition-matrix">1.6. Deterministic transition matrix</a></li><li><a href="#stochastic-transition-matrix">1.7. Stochastic transition matrix</a></li><li><a href="#bellman-equation-for-stochastic-environments">1.8. Bellman equation for stochastic environments</a></li><li><a href="#stochasticity-and-risk">1.9. Stochasticity and risk</a></li><li><a href="#two-dimensional-grid-world-example">1.10. Two-dimensional Grid World example</a></li><li><a href="#living-penalty">1.11. Living penalty</a></li><li><a href="#optimal-policy">1.12. Optimal policy</a></li></ol></li><li><a href="#dynamic-programming">2. Dynamic Programming</a><ol><li><a href="#what-is-dynamic-programming">2.1. What is Dynamic Programming?</a></li><li><a href="#solving-markov-reward-processes">2.2. Solving Markov Reward Processes</a></li><li><a href="#main-dynamic-programming-algorithms">2.3. Main Dynamic Programming algorithms</a></li><li><a href="#policy-evaluation">2.4. Policy Evaluation</a></li><li><a href="#policy-improvement">2.5. Policy Improvement</a></li><li><a href="#policy-iteration">2.6. Policy Iteration</a></li><li><a href="#value-iteration">2.7. Value Iteration</a></li></ol></li><li><a href="#monte-carlo">3. Monte Carlo Methods</a><ol><li><a href="#introduction">3.1. Introduction</a></li><li><a href="#return-calculation">3.2. Return calculation</a></li><li><a href="#first-visit-monte-carlo">3.3. First-Visit Monte Carlo</a></li><li><a href="#every-visit-monte-carlo">3.4. Every-Visit Monte Carlo</a></li><li><a href="#incremental-updates">3.5. Incremental updates</a></li><li><a href="#exploring-starts-and-epsilon-greedy">3.6. Exploring Starts and Epsilon-Greedy</a></li><li><a href="#unbiased-estimates">3.7. Unbiased estimates</a></li></ol></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
 </footer>
-
 </body>
+</html>

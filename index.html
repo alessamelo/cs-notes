@@ -1,141 +1,38 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A collection of Computer Science course notes, academic materials, and programming resources.">
-    <title>Computer Science Course Notes</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="Structured Computer Science course notes: AI, machine learning, NLP, optimization, systems, networks, programming and web development.">
+    <title>CS Notes — Computer Science Course Notes</title>
     <link rel="icon" type="image/png" href="assets/icon.png">
+    <link rel="stylesheet" href="style.css">
+    <script src="assets/js/site.js"></script>
 </head>
 <body>
-    <header>
-        <h1>Computer Science Course Notes</h1>
-        <p>
-            A collection of academic notes, course materials, and coding resources
-            developed throughout my Computer Science studies.
-        </p>
-        
-    </header>
-    <main>
-
-        <nav aria-label="Main navigation">
-            <a href="#current-courses">Current Courses</a>
-            <a href="#completed-courses">Completed Courses</a>
-            <a href="https://github.com/alessamelo/cs-notes" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-        </nav>
-        <section id="current-courses">
-            <h2>Current Courses</h2>
-            <p>
-                No active courses at the moment. This section will be updated
-                when the next academic semester begins.
-            </p>
-        </section>
-        <section id="completed-courses">
-            <h2>Completed Courses</h2>
-            <p>
-                Explore previously completed courses organized by their main
-                areas of Computer Science.
-            </p>
-            <section>
-                <h3>Artificial Intelligence and Intelligent Systems</h3>
-                <ul>
-                    <li>
-                        <a href="AI/index.html">Artifitial Intelligence</a>
-                        <p>
-                            
-                        </p>
-                    </li>
-                    <li>
-                        <a href="Intelligent_Agents/index.html">Intelligent Agents</a>
-                        <p>
-                            Covers reinforcement learning, Markov decision processes,
-                            dynamic programming, Monte Carlo methods, temporal-difference
-                            learning, Deep Q-Networks, and generative AI.
-                        </p>
-                    </li>
-                </ul>
-            </section>
-            <section>
-                <h3>Machine Learning and Language Technologies</h3>
-                <ul>
-                    <li>
-                        <a href="Neural_Networks/index.html">Neural Networks</a>
-                        <p>
-                            Introduces neural network architectures, including
-                            multilayer perceptrons, alongside introductory research
-                            and scientific paper-writing considerations.
-                        </p>
-                    </li>
-                    <li>
-                        <a href="Natural_Language_Processing/index.html">Natural Language Processing</a>
-                        <p>
-                            Explores text normalization and representation, language
-                            processing, autoencoders, homonyms, and word sense
-                            disambiguation.
-                        </p>
-                    </li>
-                </ul>
-            </section>
-            <section>
-                <h3>Mathematical and Optimization Methods</h3>
-                <ul>
-                    <li>
-                        <a href="Optimization_Methods/index.html">Optimization Methods</a>
-                        <p>
-                            Covers mathematical foundations, numerical methods for
-                            unconstrained optimization, Lagrange multipliers, and
-                            constrained optimization.
-                        </p>
-                    </li>
-                </ul>
-            </section>
-            <section>
-                <h3>Software and Web Development</h3>
-                <ul>
-                    <li>
-                        <a href="Web_Applications/index.html">Web Applications</a>
-                        <p>
-                            Covers web technologies such as HTML, CSS, JavaScript,
-                            and TypeScript, as well as APIs, backend development,
-                            databases, Docker, CI/CD, scalability, and software quality.
-                        </p>
-                    </li>
-                    <li>
-                        <a href="Software_Engineering/index.html">Software Engineering</a>
-                        <p>
-                            Contains introductory software engineering course notes
-                            and related development concepts.
-                        </p>
-                    </li>
-                </ul>
-            </section>
-            <section>
-                <h3>Research and Scientific Communication</h3>
-                <ul>
-                    <li>
-                        <a href="Scientific_communication/index.html">Scientific Communication</a>
-                        <p>
-                            Introduces communication principles, scientific
-                            communication, and research methods.
-                        </p>
-                    </li>
-                </ul>
-            </section>
-            <ul>
-                <li> <a href="Databases/index.html"> Databases </a></li>
-
-            </ul>
-        </section>
-    </main>
-    <footer>
-        <p>Computer Science Course Notes</p>
-        <p>
-            <a href="https://github.com/alessamelo/cs-notes" target="_blank" rel="noopener noreferrer">
-                View source code on GitHub
-            </a>
-        </p>
-    </footer>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li aria-current="page">Home</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page home">
+<header class="page-header">
+    <p class="kicker">Personal knowledge base</p>
+    <h1>Computer Science Course Notes</h1>
+    <p class="lede">Notes, worked examples and references written throughout my Computer Science degree, organised by course and unit so they can be read like a small textbook.</p>
+    <div class="meta"><span class="chip">15 courses</span><span class="chip">147 notes</span></div>
+</header>
+<main id="main-content">
+<section class="panel prose" aria-labelledby="how"><h2 id="how">How the notes are organised</h2>
+<p>Each course has a landing page with a short description, its units in teaching order, and a list of references. Inside a unit, notes move from definitions and theory to algorithms, worked examples and code. Every note has a table of contents and links to the previous and next note in the course.</p>
+<div class="legend"><span class="chip k-theory">Theory — concepts, definitions, derivations</span><span class="chip k-practice">Practice — code and step-by-step implementation</span><span class="chip k-exercise">Exercises — solved problems</span><span class="chip k-reference">Review — summaries and study guides</span></div>
+</section>
+<section class="panel" aria-labelledby="area-ai"><h2 class="area-title" id="area-ai">Artificial Intelligence and Intelligent Systems</h2><div class="course-grid"><a class="course-card" href="AI/index.html"><h3>Artificial Intelligence</h3><p>Machine-learning foundations for AI: supervised and unsupervised learning, linear regression, perceptrons, activation functions and multilayer perceptrons.</p><span class="stats">6 notes · 3 units</span></a><a class="course-card" href="Intelligent_Agents/index.html"><h3>Intelligent Agents</h3><p>Reinforcement learning from MDPs and Bellman equations to dynamic programming, Monte Carlo, temporal-difference learning and DQN, followed by LLM-based agents, prompting and RAG.</p><span class="stats">21 notes · 4 units</span></a></div></section><section class="panel" aria-labelledby="area-ml"><h2 class="area-title" id="area-ml">Machine Learning and Language Technologies</h2><div class="course-grid"><a class="course-card" href="Machine_Learning/index.html"><h3>Machine Learning</h3><p>Data preprocessing, regularization and evaluation, clustering, decision trees and ensembles, federated learning, and hyperparameter optimization (Bayesian optimization, Hyperband, genetic algorithms).</p><span class="stats">9 notes · 3 units</span></a><a class="course-card" href="Neural_Networks/index.html"><h3>Neural Networks</h3><p>From the artificial neuron to deep architectures: training and regularization, CNNs for vision, RNNs for sequences, autoencoders, attention, and practical work with PyTorch and Keras.</p><span class="stats">8 notes · 6 units</span></a><a class="course-card" href="Natural_Language_Processing/index.html"><h3>Natural Language Processing</h3><p>Linguistic foundations, text preprocessing and vectorization, statistical models, word embeddings, recurrent models, Transformers, large language models, semantic search and RAG.</p><span class="stats">14 notes · 7 units</span></a></div></section><section class="panel" aria-labelledby="area-math"><h2 class="area-title" id="area-math">Mathematical and Optimization Methods</h2><div class="course-grid"><a class="course-card" href="Optimization_Methods/index.html"><h3>Optimization Methods</h3><p>Unconstrained and constrained nonlinear optimization (gradients, Hessians, descent methods, Lagrange multipliers) and linear and integer programming (simplex, two-phase, Big M, branch and bound, duality).</p><span class="stats">13 notes · 2 units</span></a></div></section><section class="panel" aria-labelledby="area-systems"><h2 class="area-title" id="area-systems">Computer Systems and Networks</h2><div class="course-grid"><a class="course-card" href="Computers_Architecture/index.html"><h3>Computer Architecture</h3><p>From Boolean algebra and logic circuits to a working 8-bit CPU, then memory hierarchies, GPUs, pipelined and superscalar processors, and the components of a modern computer.</p><span class="stats">8 notes · 5 units</span></a><a class="course-card" href="Networks/index.html"><h3>Computer Networks</h3><p>Internet history, layered architectures, the physical, link, network, transport and application layers, wireless networks, security, socket programming and distributed systems.</p><span class="stats">9 notes · 3 units</span></a></div></section><section class="panel" aria-labelledby="area-software"><h2 class="area-title" id="area-software">Programming, Software and Web Development</h2><div class="course-grid"><a class="course-card" href="Introduction_to_programming/index.html"><h3>Introduction to Programming</h3><p>The history and theory behind computing, a working Python environment, control flow, functions, binary numbers, good practices and a first look at object-oriented programming.</p><span class="stats">4 notes · 2 units</span></a><a class="course-card" href="Advance_Programming/index.html"><h3>Advanced Programming</h3><p>C++ for programmers who know Python: compilation, types and functions, memory and pointers, object-oriented design, templates and the STL, and modern C++ practices.</p><span class="stats">5 notes · 4 units</span></a><a class="course-card" href="Software_Engineering/index.html"><h3>Software Engineering</h3><p>What makes software engineering different from programming: quality attributes, process models and agile methods, requirements, design and architecture, testing and evolution.</p><span class="stats">3 notes · 3 units</span></a><a class="course-card" href="Web_Applications/index.html"><h3>Web Applications</h3><p>Front-end foundations (HTML, CSS, JavaScript, TypeScript, jQuery, Bootstrap), back-end development with APIs, databases and frameworks, and operations: Docker, CI/CD, scalability and quality.</p><span class="stats">16 notes · 3 units</span></a><a class="course-card" href="Mobile_Applications/index.html"><h3>Mobile Application Development</h3><p>Native Android development with Kotlin and Jetpack Compose: project setup, declarative UI and state, MVVM architecture, Room, networking, Firebase, device features, testing and release.</p><span class="stats">8 notes · 4 units</span></a><a class="course-card" href="Databases/index.html"><h3>Databases</h3><p>Database design from requirements to tables (conceptual, logical and physical models), SQL with SQLite, and serving a database through FastAPI, Pydantic, an ORM and Docker.</p><span class="stats">13 notes · 3 units</span></a></div></section><section class="panel" aria-labelledby="area-research"><h2 class="area-title" id="area-research">Research and Scientific Communication</h2><div class="course-grid"><a class="course-card" href="Scientific_communication/index.html"><h3>Scientific Communication</h3><p>Communication theory, research methods and types of research, scientific writing and citation, language and social media, rhetoric, presentations and posters.</p><span class="stats">10 notes · 3 units</span></a></div></section>
+</main>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

@@ -1,669 +1,488 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Database Systems — Conceptual Design Overview</title>
-<style>
-    .subtitle { color: #666; margin-bottom: 25px; }
-    .definition {
-        background: #f0f0f0;
-        border-left: 4px solid #555;
-        padding: 14px;
-        margin: 15px 0;
-    }
-    .important {
-        background: #fff4d6;
-        border-left: 4px solid #c28b00;
-        padding: 14px;
-        margin: 15px 0;
-    }
-    .diagram {
-        border: 1px solid #cbd3df;
-        border-radius: 8px;
-        padding: 16px;
-        margin: 20px 0;
-        overflow-x: auto;
-    }
-    .diagram-title {
-        text-align: center;
-        font-weight: bold;
-        margin-bottom: 15px;
-    }
-    .entity-flow {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin: 15px 0;
-    }
-    .entity {
-        border: 1px solid #7891b2;
-        border-radius: 6px;
-        background: #edf3fa;
-        padding: 12px 17px;
-        text-align: center;
-        min-width: 110px;
-    }
-    .entity strong { display: block; }
-    .entity small { color: #555; }
-    .relation {
-        text-align: center;
-        font-weight: bold;
-        color: #345b88;
-        padding: 5px;
-    }
-    .erd-example {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(130px, 1fr));
-        gap: 28px;
-        align-items: center;
-        min-width: 480px;
-        text-align: center;
-    }
-    .erd-entity {
-        border: 2px solid #397b9c;
-        background: #e9f3f8;
-        border-radius: 5px;
-        padding: 12px;
-        font-weight: bold;
-    }
-    .erd-attributes {
-        display: grid;
-        gap: 6px;
-    }
-    .attribute {
-        border: 1px solid #6b9caa;
-        border-radius: 50%;
-        background: #e3f0f1;
-        padding: 9px 5px;
-        font-size: .9rem;
-    }
-    .erd-relationship {
-        background: #f4f0d9;
-        border: 1px solid #b9a85d;
-        padding: 10px;
-        border-radius: 5px;
-        font-weight: bold;
-    }
-    .attribute-map {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
-    }
-    .attribute-group {
-        border: 1px solid #cbd3df;
-        border-radius: 7px;
-        padding: 12px;
-    }
-    .attribute-group h4 { margin-top: 0; }
-    .relationship-types {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-    }
-    .relationship-card {
-        border: 1px solid #cbd3df;
-        border-radius: 7px;
-        padding: 12px;
-        text-align: center;
-    }
-    .relationship-card h4 { margin-top: 0; }
-    .arrow {
-        font-size: 1.25rem;
-        font-weight: bold;
-        color: #345b88;
-    }
-    @media (max-width: 700px) {
-        .relationship-types, .attribute-map {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Entities, relationships and ER diagrams.">
+    <title>Conceptual Design · Databases · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
-
 <body>
-<header>
-    <h1>DB — Conceptual Design Overview</h1>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Databases</a></li><li aria-current="page">Conceptual Design</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Databases · Unit 1: Database Design</p>
+    <h1>Conceptual Design</h1>
+    <p class="lede">Entities, relationships and ER diagrams.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.4</span></div>
 </header>
-
-<main>
-<a href="../index.html">← Back to course notes</a>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <p class="subtitle">Database Systems · Conceptual Database Design</p>
-
 <section id="overview">
 <h2>1. Overview of Conceptual Database Design</h2>
-
 <p>After gathering and analyzing business requirements, the next stage is usually the <strong>conceptual design of the database</strong>.</p>
-
 <p>At this stage, the information identified from user needs, business processes, and business rules is translated into an <strong>Entity-Relationship Diagram (ERD)</strong>. The objective is to organize these requirements into a conceptual model that represents the main elements of the system and how they relate to one another.</p>
-
-<h3>Purpose of conceptual design</h3>
+<h3 id="purpose-of-conceptual-design">Purpose of conceptual design</h3>
 <ul>
-    <li>Represent user needs in a structured model.</li>
-    <li>Identify the real-world objects relevant to the business process.</li>
-    <li>Determine how those objects are connected.</li>
-    <li>Identify the attributes needed to describe each entity.</li>
-    <li>Verify that business processes and rules have been considered.</li>
+<li>Represent user needs in a structured model.</li>
+<li>Identify the real-world objects relevant to the business process.</li>
+<li>Determine how those objects are connected.</li>
+<li>Identify the attributes needed to describe each entity.</li>
+<li>Verify that business processes and rules have been considered.</li>
 </ul>
-
 <div class="definition">
-    <strong>Entity-Relationship Diagram (ERD):</strong> A conceptual representation of the entities, their attributes, and the relationships between them.
+<strong>Entity-Relationship Diagram (ERD):</strong> A conceptual representation of the entities, their attributes, and the relationships between them.
 </div>
-
-<h3>Example: University database</h3>
+<h3 id="example-university-database">Example: University database</h3>
 <p>The lecture presents a simplified university scenario with the following entities:</p>
 <ul>
-    <li>A faculty member belongs to a department.</li>
-    <li>A department offers courses.</li>
-    <li>A course is attended by students.</li>
-    <li>A student is credited toward a degree.</li>
+<li>A faculty member belongs to a department.</li>
+<li>A department offers courses.</li>
+<li>A course is attended by students.</li>
+<li>A student is credited toward a degree.</li>
 </ul>
-
 <div class="diagram">
-    <div class="diagram-title">University conceptual model</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Faculty</strong></div>
-        <span class="relation">Belongs to →</span>
-        <div class="entity"><strong>Department</strong></div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Department</strong></div>
-        <span class="relation">Offers →</span>
-        <div class="entity"><strong>Course</strong></div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Course</strong></div>
-        <span class="relation">Attended by →</span>
-        <div class="entity"><strong>Student</strong></div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Student</strong></div>
-        <span class="relation">Credited toward →</span>
-        <div class="entity"><strong>Degree</strong></div>
-    </div>
-    <p>The lecture also illustrates a connection between faculty and courses, representing the participation of faculty members in the courses offered by their departments.</p>
+<div class="diagram-title">University conceptual model</div>
+<div class="entity-flow">
+<div class="entity"><strong>Faculty</strong></div>
+<span class="relation">Belongs to →</span>
+<div class="entity"><strong>Department</strong></div>
 </div>
-
+<div class="entity-flow">
+<div class="entity"><strong>Department</strong></div>
+<span class="relation">Offers →</span>
+<div class="entity"><strong>Course</strong></div>
+</div>
+<div class="entity-flow">
+<div class="entity"><strong>Course</strong></div>
+<span class="relation">Attended by →</span>
+<div class="entity"><strong>Student</strong></div>
+</div>
+<div class="entity-flow">
+<div class="entity"><strong>Student</strong></div>
+<span class="relation">Credited toward →</span>
+<div class="entity"><strong>Degree</strong></div>
+</div>
+<p>The lecture also illustrates a connection between faculty and courses, representing the participation of faculty members in the courses offered by their departments.</p>
+</div>
 <div class="important">
-    <strong>Important:</strong> This is a simplified conceptual example. Its purpose is to demonstrate how real-world objects and their relationships can be identified before defining the detailed database structure.
+<strong>Important:</strong> This is a simplified conceptual example. Its purpose is to demonstrate how real-world objects and their relationships can be identified before defining the detailed database structure.
 </div>
 </section>
-
 <section id="erd">
 <h2>2. Entity-Relationship Diagrams (ERD)</h2>
-
 <p>An ERD is used to outline business requirements conceptually. It translates information gathered during requirements analysis into a representation of the main elements of the database.</p>
-
 <p>An ERD focuses on three core components:</p>
 <ol>
-    <li>Entities.</li>
-    <li>Attributes.</li>
-    <li>Relationships.</li>
+<li>Entities.</li>
+<li>Attributes.</li>
+<li>Relationships.</li>
 </ol>
-
-<h3>What does an ERD represent?</h3>
+<h3 id="what-does-an-erd-represent">What does an ERD represent?</h3>
 <ul>
-    <li>The entities that are relevant to the business process.</li>
-    <li>The attributes that describe each entity.</li>
-    <li>The relationships that connect the entities.</li>
-    <li>The business rules that determine how entities are associated.</li>
+<li>The entities that are relevant to the business process.</li>
+<li>The attributes that describe each entity.</li>
+<li>The relationships that connect the entities.</li>
+<li>The business rules that determine how entities are associated.</li>
 </ul>
-
 <div class="diagram">
-    <div class="diagram-title">Core components of an ERD</div>
-    <div class="erd-example">
-        <div>
-            <div class="erd-attributes">
-                <div class="attribute">Attribute 1</div>
-                <div class="attribute">Attribute 2</div>
-            </div>
-            <div class="erd-entity">Entity A</div>
-        </div>
-        <div>
-            <div class="erd-relationship">Relationship</div>
-        </div>
-        <div>
-            <div class="erd-attributes">
-                <div class="attribute">Attribute 1</div>
-                <div class="attribute">Attribute 2</div>
-            </div>
-            <div class="erd-entity">Entity B</div>
-        </div>
-    </div>
-    <p class="subtitle">Conceptual illustration of entities connected through a relationship and described by attributes.</p>
+<div class="diagram-title">Core components of an ERD</div>
+<div class="erd-example">
+<div>
+<div class="erd-attributes">
+<div class="attribute">Attribute 1</div>
+<div class="attribute">Attribute 2</div>
 </div>
-
-<h3>Conceptual design is not the final database model</h3>
+<div class="erd-entity">Entity A</div>
+</div>
+<div>
+<div class="erd-relationship">Relationship</div>
+</div>
+<div>
+<div class="erd-attributes">
+<div class="attribute">Attribute 1</div>
+<div class="attribute">Attribute 2</div>
+</div>
+<div class="erd-entity">Entity B</div>
+</div>
+</div>
+<p class="subtitle">Conceptual illustration of entities connected through a relationship and described by attributes.</p>
+</div>
+<h3 id="conceptual-design-is-not-the-final-database-model">Conceptual design is not the final database model</h3>
 <p>At this stage, the ERD focuses on the <strong>large picture of the database and its functions</strong>.</p>
-
 <ul>
-    <li>It does not need to include extreme implementation details.</li>
-    <li>It does not represent the final data model.</li>
-    <li>It does not specify exactly how the database will be created.</li>
-    <li>It provides a conceptual representation of the requirements.</li>
+<li>It does not need to include extreme implementation details.</li>
+<li>It does not represent the final data model.</li>
+<li>It does not specify exactly how the database will be created.</li>
+<li>It provides a conceptual representation of the requirements.</li>
 </ul>
-
 <div class="definition">
-    <strong>Key distinction:</strong> Conceptual design describes what information the system needs to represent and how the information is related. It does not yet define the complete physical implementation.
+<strong>Key distinction:</strong> Conceptual design describes what information the system needs to represent and how the information is related. It does not yet define the complete physical implementation.
 </div>
 </section>
-
 <section id="stakeholders">
 <h2>3. Stakeholder Verification and Refinement</h2>
-
 <p>After creating the ERD, the database designer presents it to stakeholders to verify whether all business processes and business rules have been identified.</p>
-
-<h3>Why is stakeholder validation necessary?</h3>
+<h3 id="why-is-stakeholder-validation-necessary">Why is stakeholder validation necessary?</h3>
 <p>Stakeholders are familiar with the business requirements and can determine whether the proposed conceptual model accurately represents their needs.</p>
-
 <p>During the review, stakeholders may identify:</p>
 <ul>
-    <li>Missing entities.</li>
-    <li>Missing relationships.</li>
-    <li>Incorrect or incomplete attributes.</li>
-    <li>Business rules that were not considered.</li>
-    <li>Unnecessary elements included in the model.</li>
+<li>Missing entities.</li>
+<li>Missing relationships.</li>
+<li>Incorrect or incomplete attributes.</li>
+<li>Business rules that were not considered.</li>
+<li>Unnecessary elements included in the model.</li>
 </ul>
-
-<h3>Validation process</h3>
+<h3 id="validation-process">Validation process</h3>
 <ol>
-    <li>The designer presents the ERD based on the initial requirements analysis.</li>
-    <li>Stakeholders examine the model.</li>
-    <li>They identify missing, incorrect, or unnecessary elements.</li>
-    <li>The designer modifies the conceptual model and clarifies ambiguous requirements.</li>
-    <li>The revised model is reviewed again until stakeholders agree that the requirements are represented adequately.</li>
+<li>The designer presents the ERD based on the initial requirements analysis.</li>
+<li>Stakeholders examine the model.</li>
+<li>They identify missing, incorrect, or unnecessary elements.</li>
+<li>The designer modifies the conceptual model and clarifies ambiguous requirements.</li>
+<li>The revised model is reviewed again until stakeholders agree that the requirements are represented adequately.</li>
 </ol>
-
 <div class="diagram">
-    <div class="diagram-title">Iterative conceptual design and validation</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Requirements</strong><small>Gathered and analyzed</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>ERD</strong><small>Initial model</small></div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Stakeholder review</strong></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Validation</strong></div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Refinement</strong><small>Modify and clarify</small></div>
-        <span class="arrow">↺</span>
-        <div class="entity"><strong>Approved ERD</strong></div>
-    </div>
-    <p>The process may return to the ERD creation or refinement stage until the stakeholders agree that the model is complete.</p>
+<div class="diagram-title">Iterative conceptual design and validation</div>
+<div class="entity-flow">
+<div class="entity"><strong>Requirements</strong><small>Gathered and analyzed</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>ERD</strong><small>Initial model</small></div>
 </div>
-
+<div class="entity-flow">
+<div class="entity"><strong>Stakeholder review</strong></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Validation</strong></div>
+</div>
+<div class="entity-flow">
+<div class="entity"><strong>Refinement</strong><small>Modify and clarify</small></div>
+<span class="arrow">↺</span>
+<div class="entity"><strong>Approved ERD</strong></div>
+</div>
+<p>The process may return to the ERD creation or refinement stage until the stakeholders agree that the model is complete.</p>
+</div>
 <div class="important">
-    <strong>Completion condition:</strong> Conceptual design is considered complete when stakeholders agree that the model adequately represents the identified business requirements, processes, and rules.
+<strong>Completion condition:</strong> Conceptual design is considered complete when stakeholders agree that the model adequately represents the identified business requirements, processes, and rules.
 </div>
 </section>
-
 <section id="components">
 <h2>4. Entities, Attributes, and Relationships</h2>
-
 <p>Entities, attributes, and relationships are the core components of an ERD. During conceptual design, the designer must classify entities, identify their attributes, consider possible generalization hierarchies, and define the relationships between them.</p>
-
-<h3>4.1 Entities</h3>
+<h3 id="entities">4.1 Entities</h3>
 <p>An <strong>entity</strong> is something fundamental to a business process. It may represent:</p>
 <ul>
-    <li>A person or role.</li>
-    <li>A tangible object or thing.</li>
-    <li>A location.</li>
-    <li>Another important concept about which the organization needs to store information.</li>
+<li>A person or role.</li>
+<li>A tangible object or thing.</li>
+<li>A location.</li>
+<li>Another important concept about which the organization needs to store information.</li>
 </ul>
-
 <p>Entities are commonly identified through nouns in business descriptions, because nouns often represent people, places, and things.</p>
-
-<h3>Example: Employee works in a department</h3>
+<h3 id="example-employee-works-in-a-department">Example: Employee works in a department</h3>
 <p>Consider the statement:</p>
-
 <div class="definition">
-    <strong>"An employee works in a department."</strong>
+<strong>"An employee works in a department."</strong>
 </div>
-
 <p>Two entities can be identified:</p>
 <ul>
-    <li><strong>Employee:</strong> Represents a person working in the organization.</li>
-    <li><strong>Department:</strong> Represents an organizational unit.</li>
+<li><strong>Employee:</strong> Represents a person working in the organization.</li>
+<li><strong>Department:</strong> Represents an organizational unit.</li>
 </ul>
-
 <div class="diagram">
-    <div class="diagram-title">Identifying entities from a business statement</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Employee</strong></div>
-        <span class="relation">Works in →</span>
-        <div class="entity"><strong>Department</strong></div>
-    </div>
+<div class="diagram-title">Identifying entities from a business statement</div>
+<div class="entity-flow">
+<div class="entity"><strong>Employee</strong></div>
+<span class="relation">Works in →</span>
+<div class="entity"><strong>Department</strong></div>
 </div>
-
+</div>
 <p>These entities represent objects about which the system needs to store information.</p>
-
-<h3>4.2 Attributes</h3>
+<h3 id="attributes">4.2 Attributes</h3>
 <p><strong>Attributes</strong> describe the entities. They provide additional descriptive information about each entity, including identifying characteristics and other properties.</p>
-
 <p>Once an entity has been identified, the designer must determine what information needs to be known about it.</p>
-
-<h3>Example: Employee and Department attributes</h3>
+<h3 id="example-employee-and-department-attributes">Example: Employee and Department attributes</h3>
 <div class="diagram">
-    <div class="diagram-title">Entities and their descriptive attributes</div>
-    <div class="attribute-map">
-        <div class="attribute-group">
-            <h4>Employee</h4>
-            <div class="erd-entity">Employee</div>
-            <div class="attribute">Employee name</div>
-            <div class="attribute">Employee number</div>
-            <div class="attribute">Other attributes</div>
-        </div>
-        <div class="attribute-group">
-            <h4>Department</h4>
-            <div class="erd-entity">Department</div>
-            <div class="attribute">Department name</div>
-            <div class="attribute">Department number</div>
-            <div class="attribute">Other attributes</div>
-        </div>
-    </div>
+<div class="diagram-title">Entities and their descriptive attributes</div>
+<div class="attribute-map">
+<div class="attribute-group">
+<h4>Employee</h4>
+<div class="erd-entity">Employee</div>
+<div class="attribute">Employee name</div>
+<div class="attribute">Employee number</div>
+<div class="attribute">Other attributes</div>
 </div>
-
+<div class="attribute-group">
+<h4>Department</h4>
+<div class="erd-entity">Department</div>
+<div class="attribute">Department name</div>
+<div class="attribute">Department number</div>
+<div class="attribute">Other attributes</div>
+</div>
+</div>
+</div>
 <p>For example, the Employee entity may require:</p>
 <ul>
-    <li>Employee name.</li>
-    <li>Employee number.</li>
-    <li>Other information needed to identify and describe the employee.</li>
+<li>Employee name.</li>
+<li>Employee number.</li>
+<li>Other information needed to identify and describe the employee.</li>
 </ul>
-
 <p>The Department entity may require:</p>
 <ul>
-    <li>Department name.</li>
-    <li>Department number.</li>
-    <li>Other information describing the department.</li>
+<li>Department name.</li>
+<li>Department number.</li>
+<li>Other information describing the department.</li>
 </ul>
-
 <div class="definition">
-    <strong>Key idea:</strong> Identifying an entity is not enough. The designer must determine which attributes are necessary to describe and distinguish its instances.
+<strong>Key idea:</strong> Identifying an entity is not enough. The designer must determine which attributes are necessary to describe and distinguish its instances.
 </div>
-
-<h3>4.3 Generalization hierarchies</h3>
+<h3 id="generalization-hierarchies">4.3 Generalization hierarchies</h3>
 <p>The lecture also mentions the possibility of identifying <strong>generalization hierarchies</strong>, depending on the organization and the information being modeled.</p>
-
 <p>A hierarchy organizes information at different levels of detail.</p>
-
 <p>Examples from the lecture include:</p>
 <ul>
-    <li><strong>Academic calendar:</strong> A school year can be divided into semesters.</li>
-    <li><strong>Business sales:</strong> Annual sales can be divided into quarters, months, or weeks.</li>
+<li><strong>Academic calendar:</strong> A school year can be divided into semesters.</li>
+<li><strong>Business sales:</strong> Annual sales can be divided into quarters, months, or weeks.</li>
 </ul>
-
 <div class="diagram">
-    <div class="diagram-title">Examples of hierarchical organization</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>School Year</strong></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Semesters</strong></div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Annual Sales</strong></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Quarters</strong></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Months</strong></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Weeks</strong></div>
-    </div>
+<div class="diagram-title">Examples of hierarchical organization</div>
+<div class="entity-flow">
+<div class="entity"><strong>School Year</strong></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Semesters</strong></div>
 </div>
-
+<div class="entity-flow">
+<div class="entity"><strong>Annual Sales</strong></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Quarters</strong></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Months</strong></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Weeks</strong></div>
+</div>
+</div>
 <p>These hierarchies allow information to be represented at different levels of granularity.</p>
 </section>
-
 <section id="relationships">
 <h2>5. Relationships Between Entities</h2>
-
 <p><strong>Relationships</strong> identify how entities are associated with one another and how they share information.</p>
-
 <p>Relationships are typically determined by the business rules that define how entities interact.</p>
-
-<h3>Example: Employee and Department</h3>
+<h3 id="example-employee-and-department">Example: Employee and Department</h3>
 <p>In the statement "An employee works in a department", the relationship is <strong>works in</strong>.</p>
-
 <div class="diagram">
-    <div class="diagram-title">Employee–Department relationship</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Employee</strong></div>
-        <span class="relation">Works in</span>
-        <div class="entity"><strong>Department</strong></div>
-    </div>
+<div class="diagram-title">Employee–Department relationship</div>
+<div class="entity-flow">
+<div class="entity"><strong>Employee</strong></div>
+<span class="relation">Works in</span>
+<div class="entity"><strong>Department</strong></div>
 </div>
-
-<h3>Relationship specifications</h3>
+</div>
+<h3 id="relationship-specifications">Relationship specifications</h3>
 <p>According to the lecture, each relationship should be described through two main specifications:</p>
-
 <ol>
-    <li><strong>Degree:</strong> The number of entities involved in the relationship.</li>
-    <li><strong>Connectivity:</strong> How records in one entity are associated with records in another entity.</li>
+<li><strong>Degree:</strong> The number of entities involved in the relationship.</li>
+<li><strong>Connectivity:</strong> How records in one entity are associated with records in another entity.</li>
 </ol>
-
-<h3>5.1 Degree of a relationship</h3>
+<h3 id="degree-of-a-relationship">5.1 Degree of a relationship</h3>
 <p>The degree indicates how many entities participate in a relationship.</p>
-
-<table>
-    <thead>
-        <tr><th>Degree</th><th>Meaning</th><th>Number of entities</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>Binary</td><td>A relationship involving two entities.</td><td>2</td></tr>
-        <tr><td>Ternary</td><td>A relationship involving three entities.</td><td>3</td></tr>
-        <tr><td>n-ary</td><td>A relationship involving n entities.</td><td>n</td></tr>
-    </tbody>
-</table>
-
+<div class="table-wrap"><table>
+<thead>
+<tr><th>Degree</th><th>Meaning</th><th>Number of entities</th></tr>
+</thead>
+<tbody>
+<tr><td>Binary</td><td>A relationship involving two entities.</td><td>2</td></tr>
+<tr><td>Ternary</td><td>A relationship involving three entities.</td><td>3</td></tr>
+<tr><td>n-ary</td><td>A relationship involving n entities.</td><td>n</td></tr>
+</tbody>
+</table></div>
 <div class="diagram">
-    <div class="diagram-title">Examples of relationship degree</div>
-    <h4>Binary relationship</h4>
-    <div class="entity-flow">
-        <div class="entity">Employee</div>
-        <span class="relation">Works in</span>
-        <div class="entity">Department</div>
-    </div>
-    <p>A relationship between two entities.</p>
-    <h4>Ternary relationship</h4>
-    <div class="entity-flow">
-        <div class="entity">Student</div>
-        <span class="relation">+</span>
-        <div class="entity">Course</div>
-        <span class="relation">+</span>
-        <div class="entity">Semester</div>
-    </div>
-    <p>A relationship involving three entities.</p>
+<div class="diagram-title">Examples of relationship degree</div>
+<h4>Binary relationship</h4>
+<div class="entity-flow">
+<div class="entity">Employee</div>
+<span class="relation">Works in</span>
+<div class="entity">Department</div>
 </div>
-
-<h3>5.2 Connectivity</h3>
+<p>A relationship between two entities.</p>
+<h4>Ternary relationship</h4>
+<div class="entity-flow">
+<div class="entity">Student</div>
+<span class="relation">+</span>
+<div class="entity">Course</div>
+<span class="relation">+</span>
+<div class="entity">Semester</div>
+</div>
+<p>A relationship involving three entities.</p>
+</div>
+<h3 id="connectivity">5.2 Connectivity</h3>
 <p>Connectivity describes how many records in one entity can be associated with records in another entity.</p>
-
 <p>The lecture identifies examples such as:</p>
 <ul>
-    <li><strong>One-to-many:</strong> One entity instance can be associated with multiple records in another entity.</li>
-    <li><strong>Many-to-many:</strong> Multiple instances of one entity can be associated with multiple instances of another entity.</li>
+<li><strong>One-to-many:</strong> One entity instance can be associated with multiple records in another entity.</li>
+<li><strong>Many-to-many:</strong> Multiple instances of one entity can be associated with multiple instances of another entity.</li>
 </ul>
-
 <div class="relationship-types">
-    <div class="relationship-card">
-        <h4>One-to-One (1:1)</h4>
-        <div class="entity-flow">
-            <div class="entity">A</div>
-            <span class="arrow">↔</span>
-            <div class="entity">B</div>
-        </div>
-        <p>One record corresponds to one record.</p>
-    </div>
-    <div class="relationship-card">
-        <h4>One-to-Many (1:N)</h4>
-        <div class="entity-flow">
-            <div class="entity">A</div>
-            <span class="arrow">→</span>
-            <div class="entity">B (many)</div>
-        </div>
-        <p>One record can be related to many records.</p>
-    </div>
-    <div class="relationship-card">
-        <h4>Many-to-Many (N:M)</h4>
-        <div class="entity-flow">
-            <div class="entity">A (many)</div>
-            <span class="arrow">↔</span>
-            <div class="entity">B (many)</div>
-        </div>
-        <p>Many records can be associated with many records.</p>
-    </div>
+<div class="relationship-card">
+<h4>One-to-One (1:1)</h4>
+<div class="entity-flow">
+<div class="entity">A</div>
+<span class="arrow">↔</span>
+<div class="entity">B</div>
 </div>
-
+<p>One record corresponds to one record.</p>
+</div>
+<div class="relationship-card">
+<h4>One-to-Many (1:N)</h4>
+<div class="entity-flow">
+<div class="entity">A</div>
+<span class="arrow">→</span>
+<div class="entity">B (many)</div>
+</div>
+<p>One record can be related to many records.</p>
+</div>
+<div class="relationship-card">
+<h4>Many-to-Many (N:M)</h4>
+<div class="entity-flow">
+<div class="entity">A (many)</div>
+<span class="arrow">↔</span>
+<div class="entity">B (many)</div>
+</div>
+<p>Many records can be associated with many records.</p>
+</div>
+</div>
 <div class="important">
-    <strong>Do not confuse degree and connectivity:</strong>
-    <ul>
-        <li>Degree answers: How many entities participate in the relationship?</li>
-        <li>Connectivity answers: How many records can be associated across the entities?</li>
-    </ul>
+<strong>Do not confuse degree and connectivity:</strong>
+<ul>
+<li>Degree answers: How many entities participate in the relationship?</li>
+<li>Connectivity answers: How many records can be associated across the entities?</li>
+</ul>
 </div>
 </section>
-
 <section id="workflow">
 <h2>6. Conceptual Design Workflow</h2>
-
 <p>The conceptual design process can be summarized as a sequence of activities that transforms requirements into a verified conceptual model.</p>
-
 <div class="diagram">
-    <div class="diagram-title">Conceptual design workflow</div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Business requirements</strong><small>User needs and rules</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Identify entities</strong><small>Real-world objects</small></div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Identify attributes</strong><small>Entity descriptions</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Define relationships</strong><small>Associations and rules</small></div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Create ERD</strong><small>Conceptual model</small></div>
-        <span class="arrow">→</span>
-        <div class="entity"><strong>Stakeholder validation</strong><small>Review requirements</small></div>
-    </div>
-    <div class="entity-flow">
-        <div class="entity"><strong>Refine model</strong><small>Until requirements are met</small></div>
-    </div>
+<div class="diagram-title">Conceptual design workflow</div>
+<div class="entity-flow">
+<div class="entity"><strong>Business requirements</strong><small>User needs and rules</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Identify entities</strong><small>Real-world objects</small></div>
 </div>
-
-<h3>Expected result</h3>
+<div class="entity-flow">
+<div class="entity"><strong>Identify attributes</strong><small>Entity descriptions</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Define relationships</strong><small>Associations and rules</small></div>
+</div>
+<div class="entity-flow">
+<div class="entity"><strong>Create ERD</strong><small>Conceptual model</small></div>
+<span class="arrow">→</span>
+<div class="entity"><strong>Stakeholder validation</strong><small>Review requirements</small></div>
+</div>
+<div class="entity-flow">
+<div class="entity"><strong>Refine model</strong><small>Until requirements are met</small></div>
+</div>
+</div>
+<h3 id="expected-result">Expected result</h3>
 <p>The result is a conceptual database model that represents the identified entities, their attributes, and their relationships, and has been verified by stakeholders.</p>
 </section>
-
 <section id="summary">
 <h2>7. Summary of Core Concepts</h2>
-
-<table>
-    <thead>
-        <tr><th>Concept</th><th>Definition</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>Conceptual design</td><td>The stage that translates business requirements into a conceptual database model.</td></tr>
-        <tr><td>ERD</td><td>A diagram representing entities, attributes, and relationships.</td></tr>
-        <tr><td>Entity</td><td>A real-world object, person, role, location, or concept relevant to a business process.</td></tr>
-        <tr><td>Attribute</td><td>A property that describes an entity.</td></tr>
-        <tr><td>Relationship</td><td>An association between entities determined by business rules.</td></tr>
-        <tr><td>Generalization hierarchy</td><td>An organization of information into different levels of detail.</td></tr>
-        <tr><td>Degree</td><td>The number of entities participating in a relationship.</td></tr>
-        <tr><td>Connectivity</td><td>The way records in related entities are associated, such as one-to-many or many-to-many.</td></tr>
-        <tr><td>Stakeholder validation</td><td>The review of the ERD to verify that it represents business requirements.</td></tr>
-    </tbody>
-</table>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>Concept</th><th>Definition</th></tr>
+</thead>
+<tbody>
+<tr><td>Conceptual design</td><td>The stage that translates business requirements into a conceptual database model.</td></tr>
+<tr><td>ERD</td><td>A diagram representing entities, attributes, and relationships.</td></tr>
+<tr><td>Entity</td><td>A real-world object, person, role, location, or concept relevant to a business process.</td></tr>
+<tr><td>Attribute</td><td>A property that describes an entity.</td></tr>
+<tr><td>Relationship</td><td>An association between entities determined by business rules.</td></tr>
+<tr><td>Generalization hierarchy</td><td>An organization of information into different levels of detail.</td></tr>
+<tr><td>Degree</td><td>The number of entities participating in a relationship.</td></tr>
+<tr><td>Connectivity</td><td>The way records in related entities are associated, such as one-to-many or many-to-many.</td></tr>
+<tr><td>Stakeholder validation</td><td>The review of the ERD to verify that it represents business requirements.</td></tr>
+</tbody>
+</table></div>
 </section>
-
 <section id="review">
 <h2>8. Review Questions</h2>
 <p>Try answering each question before expanding the answer.</p>
-
 <details>
-    <summary>1. What is the purpose of conceptual database design?</summary>
-    <p>To translate user needs, business processes, and business rules into a conceptual model that represents entities, attributes, and relationships.</p>
+<summary>1. What is the purpose of conceptual database design?</summary>
+<p>To translate user needs, business processes, and business rules into a conceptual model that represents entities, attributes, and relationships.</p>
 </details>
-
 <details>
-    <summary>2. What is an ERD?</summary>
-    <p>An Entity-Relationship Diagram is a conceptual representation of the entities in a database, their attributes, and the relationships between them.</p>
+<summary>2. What is an ERD?</summary>
+<p>An Entity-Relationship Diagram is a conceptual representation of the entities in a database, their attributes, and the relationships between them.</p>
 </details>
-
 <details>
-    <summary>3. What are the three core components of an ERD?</summary>
-    <p>Entities, attributes, and relationships.</p>
+<summary>3. What are the three core components of an ERD?</summary>
+<p>Entities, attributes, and relationships.</p>
 </details>
-
 <details>
-    <summary>4. Why is conceptual design not the final database model?</summary>
-    <p>Because it focuses on the overall structure and functions of the database. It does not specify all implementation details or exactly how the database will be created.</p>
+<summary>4. Why is conceptual design not the final database model?</summary>
+<p>Because it focuses on the overall structure and functions of the database. It does not specify all implementation details or exactly how the database will be created.</p>
 </details>
-
 <details>
-    <summary>5. Why is the ERD presented to stakeholders?</summary>
-    <p>To verify that all business processes and rules have been identified and that the conceptual model meets user requirements.</p>
+<summary>5. Why is the ERD presented to stakeholders?</summary>
+<p>To verify that all business processes and rules have been identified and that the conceptual model meets user requirements.</p>
 </details>
-
 <details>
-    <summary>6. What is an entity?</summary>
-    <p>An entity is something fundamental to a business process, such as a person, role, tangible object, location, or another relevant concept.</p>
+<summary>6. What is an entity?</summary>
+<p>An entity is something fundamental to a business process, such as a person, role, tangible object, location, or another relevant concept.</p>
 </details>
-
 <details>
-    <summary>7. How can entities be identified in business descriptions?</summary>
-    <p>They are often identified through nouns because nouns commonly represent people, places, and things about which information must be stored.</p>
+<summary>7. How can entities be identified in business descriptions?</summary>
+<p>They are often identified through nouns because nouns commonly represent people, places, and things about which information must be stored.</p>
 </details>
-
 <details>
-    <summary>8. What is an attribute?</summary>
-    <p>An attribute is descriptive information that characterizes an entity, such as an employee name or department number.</p>
+<summary>8. What is an attribute?</summary>
+<p>An attribute is descriptive information that characterizes an entity, such as an employee name or department number.</p>
 </details>
-
 <details>
-    <summary>9. What is a generalization hierarchy?</summary>
-    <p>It organizes information at different levels of detail. Examples include dividing a school year into semesters or annual sales into quarters, months, and weeks.</p>
+<summary>9. What is a generalization hierarchy?</summary>
+<p>It organizes information at different levels of detail. Examples include dividing a school year into semesters or annual sales into quarters, months, and weeks.</p>
 </details>
-
 <details>
-    <summary>10. What determines the relationships between entities?</summary>
-    <p>Business rules determine how entities are associated and how they share information.</p>
+<summary>10. What determines the relationships between entities?</summary>
+<p>Business rules determine how entities are associated and how they share information.</p>
 </details>
-
 <details>
-    <summary>11. What is the difference between relationship degree and connectivity?</summary>
-    <p>Degree indicates the number of entities participating in a relationship. Connectivity indicates how records in those entities are associated, such as one-to-many or many-to-many.</p>
+<summary>11. What is the difference between relationship degree and connectivity?</summary>
+<p>Degree indicates the number of entities participating in a relationship. Connectivity indicates how records in those entities are associated, such as one-to-many or many-to-many.</p>
 </details>
-
 <details>
-    <summary>12. What is a binary relationship?</summary>
-    <p>A relationship involving two entities.</p>
+<summary>12. What is a binary relationship?</summary>
+<p>A relationship involving two entities.</p>
 </details>
-
 <details>
-    <summary>13. What is a ternary relationship?</summary>
-    <p>A relationship involving three entities.</p>
+<summary>13. What is a ternary relationship?</summary>
+<p>A relationship involving three entities.</p>
 </details>
-
 <details>
-    <summary>14. When is conceptual design considered complete?</summary>
-    <p>When stakeholders agree that the ERD represents the identified business requirements, processes, and rules adequately.</p>
+<summary>14. When is conceptual design considered complete?</summary>
+<p>When stakeholders agree that the ERD represents the identified business requirements, processes, and rules adequately.</p>
 </details>
 </section>
-
 <section id="references">
 <h2>9. Reference</h2>
-
 <p>Aaron Sampson. 2018. <em>Generic Design and Modeling Databases: Concepts and Conceptual Design.</em> SkillSoft Course Database Design.</p>
-
 <p class="subtitle">These notes follow the content and examples presented in the course PDF, “DB — Conceptual Design Overview”.</p>
 </section>
-
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Class3.html" rel="prev"><small>← Previous</small><span>The Relational Model</span></a><a class="next" href="Class5.html" rel="next"><small>Next →</small><span>Logical Design: Entities and Attributes</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#overview">1. Overview of Conceptual Database Design</a><ol><li><a href="#purpose-of-conceptual-design">Purpose of conceptual design</a></li><li><a href="#example-university-database">Example: University database</a></li></ol></li><li><a href="#erd">2. Entity-Relationship Diagrams (ERD)</a><ol><li><a href="#what-does-an-erd-represent">What does an ERD represent?</a></li><li><a href="#conceptual-design-is-not-the-final-database-model">Conceptual design is not the final database model</a></li></ol></li><li><a href="#stakeholders">3. Stakeholder Verification and Refinement</a><ol><li><a href="#why-is-stakeholder-validation-necessary">Why is stakeholder validation necessary?</a></li><li><a href="#validation-process">Validation process</a></li></ol></li><li><a href="#components">4. Entities, Attributes, and Relationships</a><ol><li><a href="#entities">4.1 Entities</a></li><li><a href="#example-employee-works-in-a-department">Example: Employee works in a department</a></li><li><a href="#attributes">4.2 Attributes</a></li><li><a href="#example-employee-and-department-attributes">Example: Employee and Department attributes</a></li><li><a href="#generalization-hierarchies">4.3 Generalization hierarchies</a></li></ol></li><li><a href="#relationships">5. Relationships Between Entities</a><ol><li><a href="#example-employee-and-department">Example: Employee and Department</a></li><li><a href="#relationship-specifications">Relationship specifications</a></li><li><a href="#degree-of-a-relationship">5.1 Degree of a relationship</a></li><li><a href="#connectivity">5.2 Connectivity</a></li></ol></li><li><a href="#workflow">6. Conceptual Design Workflow</a><ol><li><a href="#expected-result">Expected result</a></li></ol></li><li><a href="#summary">7. Summary of Core Concepts</a></li><li><a href="#review">8. Review Questions</a></li><li><a href="#references">9. Reference</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

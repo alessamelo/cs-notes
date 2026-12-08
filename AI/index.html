@@ -1,78 +1,56 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../style.css">
-<link rel="icon" type="image/png" href="../assets/icon.png">
-<title>Artificial Intelligence</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Machine-learning foundations for AI: supervised and unsupervised learning, linear regression, perceptrons, activation functions and multilayer perceptrons.">
+    <title>Artificial Intelligence · CS Notes</title>
+    <link rel="icon" type="image/png" href="../assets/icon.png">
+    <link rel="stylesheet" href="../style.css">
+    <script src="../assets/js/site.js"></script>
 </head>
 <body>
-<header>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li aria-current="page">Artificial Intelligence</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page course">
+<header class="page-header">
+    <p class="kicker">Artificial Intelligence and Intelligent Systems</p>
     <h1>Artificial Intelligence</h1>
-    <p>Course notes, theoretical foundations, algorithms, and practical implementations.</p>
+    <p class="lede">Machine-learning foundations for AI: supervised and unsupervised learning, linear regression, perceptrons, activation functions and multilayer perceptrons.</p>
+    <div class="meta"><span class="chip">6 notes</span><span class="chip">3 units</span></div>
 </header>
-<main>
-    <section>
-        <p><a href="../index.html">← Back to Courses</a></p>
-    </section>
+<main id="main-content">
+<section class="panel prose" aria-labelledby="about"><h2 id="about">About this course</h2>
+<p>This course introduces the learning-from-data view of artificial intelligence. It starts with the
+difference between supervised and unsupervised learning, builds up linear regression as the simplest
+trainable model, and then moves from the single perceptron to multilayer networks.</p>
+<p>Units 3 to 5 of the original syllabus (training, deep architectures and frameworks) overlap almost
+completely with the <a href="../Neural_Networks/index.html">Neural Networks</a> course, so they are linked
+there instead of being duplicated.</p>
+<div class="legend"><span class="chip k-theory">Theory</span><span class="chip k-practice">Practice</span><span class="chip k-exercise">Exercises</span><span class="chip k-reference">Review</span></div>
+</section>
+<section class="panel" aria-labelledby="units"><h2 id="units">Units and notes</h2>
+<section class="unit" aria-labelledby="unit-1">
+    <div class="unit-head"><h3 id="unit-1">Unit 1 · Introduction to Machine Learning</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Supervised_no_supervised.html"><span class="num">1.1</span><span class="title">Supervised and Unsupervised Learning</span><span class="desc">Learning paradigms illustrated with the Iris dataset. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Supervised_no_supervised.html#introduction">Introduction</a></li><li><a href="Notes/Supervised_no_supervised.html#iris">Example: Iris Dataset</a></li><li><a href="Notes/Supervised_no_supervised.html#supervised">Supervised Learning</a></li><li><a href="Notes/Supervised_no_supervised.html#unsupervised">Unsupervised Learning</a></li><li><a href="Notes/Supervised_no_supervised.html#comparison">Supervised vs. Unsupervised Learning</a></li></ul></li><li><a class="unit-page" href="Notes/Supervised.html"><span class="num">1.2</span><span class="title">Training, Testing and Model Parameters</span><span class="desc">Train/test splits, parameters vs. hyperparameters, k-NN and k-means. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Supervised.html#variables">Independent and Dependent Variables</a></li><li><a href="Notes/Supervised.html#unsupervised">Unsupervised Learning and K-means</a></li><li><a href="Notes/Supervised.html#data-splitting">Dataset Splitting: Train and Test</a></li><li><a href="Notes/Supervised.html#workflow">Supervised Learning Workflow</a></li><li><a href="Notes/Supervised.html#training">Model Training</a></li><li><a href="Notes/Supervised.html#testing">Model Testing and Evaluation</a></li><li><a href="Notes/Supervised.html#parameters">Parameters vs. Hyperparameters</a></li><li><a href="Notes/Supervised.html#knn">K-Nearest Neighbors (K-NN)</a></li></ul></li><li><a class="unit-page" href="Notes/Linear_Regression.html"><span class="num">1.3</span><span class="title">Linear Regression and Data Preprocessing</span><span class="desc">Simple and multiple regression, MSE, label and one-hot encoding. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Linear_Regression.html#regression">Linear Regression</a></li><li><a href="Notes/Linear_Regression.html#simple">Simple Linear Regression</a></li><li><a href="Notes/Linear_Regression.html#multiple">Multiple Linear Regression</a></li><li><a href="Notes/Linear_Regression.html#parameters">Model Parameters</a></li><li><a href="Notes/Linear_Regression.html#prediction">Prediction and Residuals</a></li><li><a href="Notes/Linear_Regression.html#mse">Mean Squared Error (MSE)</a></li><li><a href="Notes/Linear_Regression.html#preprocessing">Data Preprocessing</a></li><li><a href="Notes/Linear_Regression.html#unique">Unique Values — pandas</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-2">
+    <div class="unit-head"><h3 id="unit-2">Unit 2 · Artificial Neural Networks</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Perceptron.html"><span class="num">2.1</span><span class="title">Perceptrons and Neural Networks</span><span class="desc">From the McCulloch–Pitts neuron to fully connected networks and the XOR problem. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Perceptron.html#ai-model">What is an AI Model?</a></li><li><a href="Notes/Perceptron.html#neural-intro">Introduction to Neural Networks</a></li><li><a href="Notes/Perceptron.html#complexity">Model Complexity</a></li><li><a href="Notes/Perceptron.html#under-over">Underfitting and Overfitting</a></li><li><a href="Notes/Perceptron.html#validation">Validation and Cross-Validation</a></li><li><a href="Notes/Perceptron.html#regression">Simple Linear Regression</a></li><li><a href="Notes/Perceptron.html#perceptron">The Perceptron</a></li><li><a href="Notes/Perceptron.html#mcculloch">McCulloch-Pitts Neuron</a></li></ul></li><li><a class="unit-page" href="Notes/Activation_Functions.html"><span class="num">2.2</span><span class="title">Activation Functions</span><span class="desc">Sigmoid, softmax, bias and the matrix notation of an MLP. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Activation_Functions.html#introduction">Introduction to Activation Functions</a></li><li><a href="Notes/Activation_Functions.html#sigmoid">Sigmoid Function</a></li><li><a href="Notes/Activation_Functions.html#softmax">Softmax Function</a></li><li><a href="Notes/Activation_Functions.html#comparison">Sigmoid vs. Softmax</a></li><li><a href="Notes/Activation_Functions.html#bias">What is Bias in a Neural Network?</a></li><li><a href="Notes/Activation_Functions.html#notation">Mathematical Notation of an MLP</a></li><li><a href="Notes/Activation_Functions.html#dimensions">Understanding Matrix Dimensions</a></li><li><a href="Notes/Activation_Functions.html#penguins">Example: Penguin Species Classifier</a></li></ul></li><li><a class="unit-page" href="Notes/MLP.html"><span class="num">2.3</span><span class="title">Multilayer Perceptron (MLP)</span><span class="desc">Architecture, forward and backward propagation, grid search and overfitting. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/MLP.html#introduction">Introduction to Multi-Layer Perceptron (MLP)</a></li><li><a href="Notes/MLP.html#why-mlp">Why was MLP Selected?</a></li><li><a href="Notes/MLP.html#architecture">MLP Architecture</a></li><li><a href="Notes/MLP.html#neurons">Neurons, Weights and Biases</a></li><li><a href="Notes/MLP.html#activation">Activation Functions</a></li><li><a href="Notes/MLP.html#forward">Forward Propagation</a></li><li><a href="Notes/MLP.html#backward">Backward Propagation (Backpropagation)</a></li><li><a href="Notes/MLP.html#training">Complete MLP Training Process</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-3">
+    <div class="unit-head"><h3 id="unit-3">Unit 3 · Training, Deep Architectures and Tools</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="../Neural_Networks/Notes/Training_Neural_Networks.html"><span class="num">↗</span><span class="title">Training neural networks: loss, optimizers, regularization, evaluation</span><span class="desc">Covered in another course</span></a></li><li><a class="unit-page" href="../Neural_Networks/Notes/CNNs.html"><span class="num">↗</span><span class="title">Convolutional neural networks</span><span class="desc">Covered in another course</span></a></li><li><a class="unit-page" href="../Neural_Networks/Notes/RNNs.html"><span class="num">↗</span><span class="title">Recurrent neural networks</span><span class="desc">Covered in another course</span></a></li><li><a class="unit-page" href="../Natural_Language_Processing/Notes/Transformers.html"><span class="num">↗</span><span class="title">Attention and Transformers</span><span class="desc">Covered in another course</span></a></li><li><a class="unit-page" href="../Neural_Networks/Notes/Frameworks_and_Practice.html"><span class="num">↗</span><span class="title">Scikit-learn, PyTorch, Keras and deployment</span><span class="desc">Covered in another course</span></a></li></ul>
+</section>
+</section>
 
-    <section>
-        <h2>Course Resources</h2>
-
-        <h3>Unit 1: Introduction to Machine Learning</h3>
-        <ol>
-            <li><a href="Notes/Supervised_no_supervised.html">1.1 Supervised and Unsupervised Learning</a></li>
-            <li><a href="Notes/Supervised.html">1.2 Supervised Learning</a></li>
-            <li><a href="Notes/Linear_Regression.html">1.3 Linear Regression</a></li>
-        </ol>
-
-        <h3>Unit 2: Artificial Neural Networks</h3>
-        <ol>
-            <li><a href="Notes/Perceptron.html">2.1 Artificial Neurons and Perceptrons</a></li>
-            <li><a href="Notes/Activation_Functions.html">2.2 Activation Functions</a></li>
-            <li><a href="Notes/MLP.html">2.3 Multilayer Perceptron (MLP)</a></li>
-            <li><a href="Notes/Neural_Networks.html">2.4 Neural Network Architecture and Training</a></li>
-        </ol>
-
-        <h3>Unit 3: Neural Network Training and Optimization</h3>
-        <ol>
-            <li><a href="Notes/Forward_Backpropagation.html">3.1 Forward Propagation and Backpropagation</a></li>
-            <li><a href="Notes/Loss_Functions.html">3.2 Loss Functions</a></li>
-            <li><a href="Notes/Optimizers.html">3.3 Optimization Algorithms</a></li>
-            <li><a href="Notes/Overfitting_Regularization.html">3.4 Overfitting and Regularization</a></li>
-            <li><a href="Notes/Model_Evaluation.html">3.5 Model Evaluation and Cross-Validation</a></li>
-        </ol>
-
-        <h3>Unit 4: Deep Learning Architectures</h3>
-        <ol>
-            <li><a href="Notes/CNN.html">4.1 Convolutional Neural Networks (CNNs)</a></li>
-            <li><a href="Notes/RNN.html">4.2 Recurrent Neural Networks (RNNs)</a></li>
-            <li><a href="Notes/Transformers.html">4.3 Transformers and Attention Mechanisms</a></li>
-        </ol>
-
-        <h3>Unit 5: Practical Tools and Applications</h3>
-        <ol>
-            <li><a href="Notes/Scikit_Learn.html">5.1 Scikit-learn</a></li>
-            <li><a href="Notes/TensorFlow_Keras.html">5.2 TensorFlow and Keras</a></li>
-            <li><a href="Notes/PyTorch.html">5.3 PyTorch</a></li>
-            <li><a href="Notes/Model_Deployment.html">5.4 Model Deployment and Inference</a></li>
-        </ol>
-    </section>
-
-    <section>
-        <h2>Course Topics</h2>
-        <p>Additional topics and practical areas related to Artificial Intelligence.</p>
-        <ul>
-            <li>Data preprocessing and feature engineering</li>
-            <li>Classification and regression</li>
-            <li>Clustering and dimensionality reduction</li>
-            <li>Hyperparameter tuning</li>
-            <li>Model interpretability</li>
-            <li>Responsible AI and ethical considerations</li>
-        </ul>
-    </section>
+<section class="panel prose references" aria-labelledby="refs"><h2 id="refs">References and further reading</h2><ul><li>Géron, A. Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow (3rd ed.). O&#x27;Reilly, 2022.</li><li>Russell, S. &amp; Norvig, P. Artificial Intelligence: A Modern Approach (4th ed.). Pearson, 2020.</li><li>scikit-learn User Guide — <a href="https://scikit-learn.org/stable/user_guide.html">scikit-learn.org/stable/user_guide.html</a></li></ul></section>
 </main>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

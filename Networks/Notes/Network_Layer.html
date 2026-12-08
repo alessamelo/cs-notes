@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="IPv4/IPv6, subnetting and CIDR, routing and routing protocols, ICMP, NAT and MTU.">
+    <title>Network Layer · Computer Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Networks</a></li><li aria-current="page">Network Layer</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Networks · Unit 2: The Protocol Stack</p>
+    <h1>Network Layer</h1>
+    <p class="lede">IPv4/IPv6, subnetting and CIDR, routing and routing protocols, ICMP, NAT and MTU.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>The network layer moves packets from the source host to the destination host across many networks. It
+does two jobs: <strong>forwarding</strong> (inside one router, send each arriving packet to the right output
+link) and <strong>routing</strong> (across the network, compute the paths that fill the forwarding tables).
+This note covers IP and its addressing, subnetting and CIDR, routing and routing protocols, ICMP, NAT and
+fragmentation.</p>
+<h2 id="ip-protocol">1. The Internet Protocol</h2>
+<p>IP provides a <strong>best-effort, connectionless</strong> datagram service: each packet is routed
+independently, and packets may be lost, duplicated, delayed or reordered. Reliability, if needed, is added
+by the transport layer. Important IPv4 header fields:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Field</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>Version, header length</td><td>4 for IPv4; header is 20–60 bytes</td></tr>
+<tr><td>Total length</td><td>Packet size, at most 65 535 bytes</td></tr>
+<tr><td>Identification, flags, fragment offset</td><td>Fragmentation and reassembly</td></tr>
+<tr><td>TTL (time to live)</td><td>Decremented by each router; packet discarded at 0, preventing loops</td></tr>
+<tr><td>Protocol</td><td>Payload type: 6 = TCP, 17 = UDP, 1 = ICMP</td></tr>
+<tr><td>Header checksum</td><td>Detects header corruption; recomputed at each hop</td></tr>
+<tr><td>Source and destination address</td><td>32-bit IPv4 addresses</td></tr>
+</tbody></table></div>
+<h2 id="ipv4">2. IPv4 addressing</h2>
+<p>An IPv4 address is 32 bits written in dotted decimal, e.g. <code>192.168.10.37</code>. It is divided into a
+<strong>network prefix</strong> and a <strong>host part</strong>; the prefix length is written in CIDR notation
+(<code>192.168.10.37/24</code>) or as a subnet mask (<code>255.255.255.0</code>).</p>
+<ul>
+<li>The address with all host bits 0 is the <strong>network address</strong>; all host bits 1 is the
+<strong>broadcast address</strong>. A /\(p\) network therefore has \(2^{32-p} - 2\) usable host addresses
+(/31 point-to-point links and /32 host routes are exceptions).</li>
+<li>Special ranges: <code>127.0.0.0/8</code> loopback, <code>169.254.0.0/16</code> link-local,
+<code>224.0.0.0/4</code> multicast.</li>
+</ul>
+<h3 id="public-private-ip">Public and private addresses</h3>
+<p>RFC 1918 reserves <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> and <code>192.168.0.0/16</code> for private
+networks. They are not routed on the Internet and are reused by millions of networks behind NAT;
+<code>100.64.0.0/10</code> is reserved for carrier-grade NAT.</p>
+<h3 id="network-classes">Historical classes</h3>
+<p>Until 1993 the first bits of the address fixed the prefix length: class A (/8, first octet 1–126), class B
+(/16, 128–191), class C (/24, 192–223), plus D (multicast) and E (reserved). The rigid sizes wasted
+addresses (an organisation needing 300 addresses got a class B with 65 534) and were replaced by CIDR. The
+terms survive informally.</p>
+<h2 id="subnetting">3. Subnetting and CIDR</h2>
+<p><strong>Subnetting</strong> borrows host bits to split a network into smaller ones; <strong>CIDR</strong>
+(classless inter-domain routing) allows any prefix length and lets routers aggregate many networks into one
+route (<code>203.0.113.0/24</code> and <code>203.0.112.0/24</code> → <code>203.0.112.0/23</code>).</p>
+<div class="example" data-label="Worked example">
+<p>Split <code>192.168.10.0/24</code> into subnets for departments of 100, 50 and 20 hosts using VLSM (variable
+length subnet masks), largest first:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Need</th><th>Prefix (hosts)</th><th>Network</th><th>Usable range</th><th>Broadcast</th></tr></thead>
+<tbody>
+<tr><td>100</td><td>/25 (126)</td><td>192.168.10.0</td><td>.1 – .126</td><td>.127</td></tr>
+<tr><td>50</td><td>/26 (62)</td><td>192.168.10.128</td><td>.129 – .190</td><td>.191</td></tr>
+<tr><td>20</td><td>/27 (30)</td><td>192.168.10.192</td><td>.193 – .222</td><td>.223</td></tr>
+</tbody></table></div>
+<p>The block 192.168.10.224/27 remains free for growth or point-to-point links.</p>
+</div>
+<pre data-lang="python" tabindex="0"><code class="language-python">import ipaddress
+
+net = ipaddress.ip_network("192.168.10.0/24")
+print(net.num_addresses, net.netmask)                   # 256 255.255.255.0
+for sub in net.subnets(new_prefix=26):                  # four /26 subnets
+    hosts = list(sub.hosts())
+    print(sub, hosts[0], hosts[-1], sub.broadcast_address)
+print(ipaddress.ip_address("192.168.10.77") in net)     # True</code></pre>
+<p>To test whether a destination is on the local network, a host ANDs it with its mask and compares the
+result with its own network address. If it matches, it delivers directly (ARP for the destination);
+otherwise it sends the packet to its <strong>default gateway</strong>, the router address configured on the
+host.</p>
+<h2 id="ipv6">4. IPv6</h2>
+<p>IPv4's \(2^{32} \approx 4.3\) billion addresses ran out at the regional registries between 2011 and 2019.
+IPv6 uses 128-bit addresses written as eight groups of four hex digits, with leading zeros and one run of
+zero groups abbreviated: <code>2001:0db8:0000:0000:0000:ff00:0042:8329</code> → <code>2001:db8::ff00:42:8329</code>.</p>
+<ul>
+<li>A typical subnet is a /64; hosts can configure their own addresses (SLAAC) or use DHCPv6.</li>
+<li>Address types: global unicast (<code>2000::/3</code>), link-local (<code>fe80::/10</code>), unique local
+(<code>fc00::/7</code>), multicast (<code>ff00::/8</code>); there is no broadcast.</li>
+<li>Simpler fixed 40-byte header; no header checksum; routers do not fragment (the sender uses path MTU
+discovery); ICMPv6 Neighbor Discovery replaces ARP.</li>
+<li>Transition uses dual stack (both protocols), tunnelling, and translation (NAT64/DNS64).</li>
+</ul>
+<h2 id="routing">5. Routing</h2>
+<p>A router's <strong>forwarding table</strong> maps destination prefixes to next hops and interfaces. For each
+packet it chooses the entry with the <strong>longest matching prefix</strong>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Destination</th><th>Next hop</th><th>Interface</th></tr></thead>
+<tbody>
+<tr><td>10.1.0.0/16</td><td>10.0.0.2</td><td>eth1</td></tr>
+<tr><td>10.1.5.0/24</td><td>10.0.0.6</td><td>eth2</td></tr>
+<tr><td>0.0.0.0/0 (default route)</td><td>203.0.113.1</td><td>eth0</td></tr>
+</tbody></table></div>
+<p>A packet to 10.1.5.9 matches both of the first two entries and is sent via eth2 (the /24 is more specific);
+a packet to 8.8.8.8 matches only the default route.</p>
+<h3 id="static-dynamic-routing">Static and dynamic routing</h3>
+<p><strong>Static routes</strong> are configured by hand: simple and predictable, but they do not adapt to
+failures. <strong>Dynamic routing protocols</strong> let routers exchange information and recompute routes
+automatically.</p>
+<h3 id="routing-protocols">Routing protocols: RIP, OSPF and BGP</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Protocol</th><th>Type</th><th>Algorithm and metric</th><th>Scope</th></tr></thead>
+<tbody>
+<tr><td>RIP</td><td>Distance vector</td><td>Bellman–Ford; hop count (max 15); neighbours exchange their tables periodically</td><td>Small networks; slow convergence ("count to infinity")</td></tr>
+<tr><td>OSPF</td><td>Link state</td><td>Every router floods its link states, builds the full topology and runs Dijkstra's shortest path; cost based on bandwidth</td><td>Inside an organisation (interior gateway protocol)</td></tr>
+<tr><td>BGP</td><td>Path vector</td><td>Advertises paths as lists of autonomous systems (AS); route choice follows policies and business relationships, not just shortest path</td><td>Between the ~75 000+ autonomous systems that make up the Internet</td></tr>
+</tbody></table></div>
+<p>The Internet is a "network of networks": inside each AS an interior protocol (OSPF, IS-IS) optimises
+performance; between ASes, BGP expresses policy. Misconfigured BGP announcements have caused several global
+outages and route hijacks.</p>
+<h2 id="icmp">6. ICMP</h2>
+<p>ICMP carries error and diagnostic messages for IP: destination unreachable, time exceeded (TTL reached 0),
+and echo request/reply. <code>ping</code> uses echo messages to measure reachability and RTT;
+<code>traceroute</code> sends packets with TTL = 1, 2, 3, … and lists the routers that return "time exceeded".
+Blocking all ICMP breaks path-MTU discovery and makes troubleshooting harder.</p>
+<h2 id="nat">7. Network Address Translation</h2>
+<p>A NAT router lets many private hosts share one public address. For each outgoing connection it rewrites
+the source address and port to its public address and a chosen port, and records the mapping in a
+translation table so replies can be translated back:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Inside (private)</th><th>Outside (public)</th></tr></thead>
+<tbody>
+<tr><td>192.168.1.20:51000</td><td>198.51.100.7:40001</td></tr>
+<tr><td>192.168.1.21:51000</td><td>198.51.100.7:40002</td></tr>
+</tbody></table></div>
+<p>NAT (more precisely NAPT, port address translation) delayed IPv4 exhaustion, but it breaks the end-to-end
+model: hosts behind NAT cannot easily accept incoming connections, which complicates P2P applications and
+requires port forwarding or traversal techniques (STUN, TURN). NAT is not a security mechanism in itself,
+although it hides internal addresses.</p>
+<h2 id="fragmentation">8. Fragmentation and MTU</h2>
+<p>Each link has a maximum transmission unit (1500 bytes for Ethernet). An IPv4 router that must forward a
+packet larger than the next link's MTU either fragments it (using the identification, more-fragments flag
+and offset fields; the destination reassembles) or, if the Don't Fragment bit is set, drops it and returns
+an ICMP "fragmentation needed" message. Fragmentation hurts performance (losing one fragment loses the
+whole packet), so hosts use <strong>path MTU discovery</strong> and TCP limits its segment size (MSS)
+accordingly.</p>
+<h2 id="exercises">9. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<p>A host has address 172.20.45.130/20. What are its network address, broadcast address and number of usable
+hosts?</p>
+<details><summary>Answer</summary>
+<p>/20 means the third octet keeps its top 4 bits: 45 = 0010 1101 → 0010 0000 = 32. Network
+172.20.32.0, broadcast 172.20.47.255, usable hosts \(2^{12} - 2 = 4094\).</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Kurose, J. F. &amp; Ross, K. W. <em>Computer Networking</em>, 8th ed., ch. 4–5.</li>
+<li>Postel, J. <a href="https://www.rfc-editor.org/rfc/rfc791">RFC 791: Internet Protocol</a>, 1981; Deering, S. &amp; Hinden, R. <a href="https://www.rfc-editor.org/rfc/rfc8200">RFC 8200: IPv6 Specification</a>, 2017.</li>
+<li>Rekhter, Y. et al. <a href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918: Address Allocation for Private Internets</a>, 1996; Fuller, V. &amp; Li, T. <a href="https://www.rfc-editor.org/rfc/rfc4632">RFC 4632: CIDR</a>, 2006.</li>
+<li>Moy, J. <a href="https://www.rfc-editor.org/rfc/rfc2328">RFC 2328: OSPF Version 2</a>; Rekhter, Y. et al. <a href="https://www.rfc-editor.org/rfc/rfc4271">RFC 4271: BGP-4</a>.</li>
+<li>Python documentation: <a href="https://docs.python.org/3/library/ipaddress.html">ipaddress</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Physical_and_Data_Link.html" rel="prev"><small>← Previous</small><span>Physical and Data Link Layers</span></a><a class="next" href="Transport_Layer.html" rel="next"><small>Next →</small><span>Transport Layer</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#ip-protocol">1. The Internet Protocol</a></li><li><a href="#ipv4">2. IPv4 addressing</a><ol><li><a href="#public-private-ip">Public and private addresses</a></li><li><a href="#network-classes">Historical classes</a></li></ol></li><li><a href="#subnetting">3. Subnetting and CIDR</a></li><li><a href="#ipv6">4. IPv6</a></li><li><a href="#routing">5. Routing</a><ol><li><a href="#static-dynamic-routing">Static and dynamic routing</a></li><li><a href="#routing-protocols">Routing protocols: RIP, OSPF and BGP</a></li></ol></li><li><a href="#icmp">6. ICMP</a></li><li><a href="#nat">7. Network Address Translation</a></li><li><a href="#fragmentation">8. Fragmentation and MTU</a></li><li><a href="#exercises">9. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

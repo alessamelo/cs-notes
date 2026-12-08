@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Why mobile matters, Android and iOS, native vs. cross-platform, the Android ecosystem.">
+    <title>Mobile Development Overview · Mobile Application Development · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Mobile Application Development</a></li><li aria-current="page">Mobile Development Overview</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Mobile Application Development · Unit 1: Mobile Development and Kotlin</p>
+    <h1>Mobile Development Overview</h1>
+    <p class="lede">Why mobile matters, Android and iOS, native vs. cross-platform, the Android ecosystem.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>Before writing Android code it is worth understanding the platform: why mobile applications are
+designed differently from desktop and web software, how Android and iOS compare, which development
+approaches exist, and what the life cycle and architecture of an app look like.</p>
+<h2 id="importance">1. Why mobile applications matter</h2>
+<ul>
+<li>For many people, especially in Latin America, Africa and Asia, the smartphone is the main or only
+computer, so mobile is often the most accessible way to reach users.</li>
+<li>Phones carry sensors (GPS, camera, accelerometer, biometrics) that enable applications impossible on a
+desktop: navigation, mobile payments, health tracking.</li>
+<li>Constraints shape the design: small touch screens, intermittent connectivity, limited battery and memory,
+interruptions (calls, notifications), and an operating system that may kill a background app at any time.</li>
+<li><strong>User experience</strong> is decisive: users abandon slow or confusing apps quickly. Guidelines:
+large touch targets (at least 48 dp on Android), fast start-up, feedback for every action, offline
+behaviour, and accessibility (screen readers, scalable text, sufficient contrast).</li>
+</ul>
+<h2 id="mobile-operating-systems">2. Mobile operating systems: Android and iOS</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Android</th><th>iOS / iPadOS</th></tr></thead>
+<tbody>
+<tr><td>Developer</td><td>Google; open-source base (AOSP)</td><td>Apple; proprietary</td></tr>
+<tr><td>Kernel</td><td>Linux</td><td>XNU (Darwin)</td></tr>
+<tr><td>Languages / UI</td><td>Kotlin (Java), Jetpack Compose</td><td>Swift (Objective-C), SwiftUI</td></tr>
+<tr><td>IDE</td><td>Android Studio (any OS)</td><td>Xcode (macOS only)</td></tr>
+<tr><td>Devices</td><td>Thousands of models from many manufacturers</td><td>A small family of Apple devices</td></tr>
+<tr><td>Distribution</td><td>Google Play, other stores, direct APK install</td><td>App Store (alternative stores only in some regions, such as the EU)</td></tr>
+<tr><td>Global market share</td><td>About 70 % of smartphones</td><td>About 30 % (higher in the US and Japan)</td></tr>
+</tbody></table></div>
+<p>Android's diversity of screen sizes, hardware and OS versions ("fragmentation") is its main engineering
+challenge; iOS's main constraints are platform rules and the Apple toolchain.</p>
+<h2 id="native-vs-cross-platform">3. Native, cross-platform and hybrid development</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Approach</th><th>Examples</th><th>Advantages</th><th>Disadvantages</th></tr></thead>
+<tbody>
+<tr><td>Native</td><td>Kotlin + Compose; Swift + SwiftUI</td><td>Best performance, full and immediate access to platform APIs, platform look and feel</td><td>Two code bases for two platforms</td></tr>
+<tr><td>Cross-platform (compiled or bridged)</td><td>Flutter (Dart), React Native (JavaScript), Kotlin Multiplatform, .NET MAUI</td><td>One code base (fully or for shared logic), near-native performance</td><td>Extra layer; new platform features arrive later; some native code still needed</td></tr>
+<tr><td>Hybrid / web</td><td>Ionic/Capacitor, Progressive Web Apps</td><td>Web skills and code reused</td><td>Runs in a WebView; weaker performance and platform integration</td></tr>
+</tbody></table></div>
+<p>This course uses native Android with Kotlin. Kotlin Multiplatform can later share the data and domain
+layers with iOS while keeping native user interfaces.</p>
+<h2 id="architecture-and-lifecycle">4. Application architecture and development life cycle</h2>
+<p>A well-structured app separates responsibilities into layers (developed in
+<a href="Architecture_and_Room.html">Navigation, MVVM and Room</a>):</p>
+<div class="stack">
+<div>UI layer<small>screens (composables) and their state holders (ViewModels)</small></div>
+<div>Domain layer (optional)<small>reusable business logic (use cases)</small></div>
+<div>Data layer<small>repositories that combine local (Room, DataStore) and remote (Retrofit, Firebase) sources</small></div>
+</div>
+<p>The development life cycle of an app:</p>
+<ol>
+<li><strong>Discovery</strong>: users, problems, requirements, platform choice.</li>
+<li><strong>Design</strong>: user flows, wireframes and prototypes (Figma), following Material Design or Apple's
+Human Interface Guidelines.</li>
+<li><strong>Implementation</strong> in iterations, with version control and code review.</li>
+<li><strong>Testing</strong> on emulators and real devices of different sizes and OS versions.</li>
+<li><strong>Release</strong>: signing, store listing, review, staged rollout.</li>
+<li><strong>Maintenance</strong>: crash reports and analytics, updates for new OS versions (Google Play requires
+targeting a recent API level each year).</li>
+</ol>
+<h2 id="android-ecosystem">5. The Android ecosystem</h2>
+<div class="stack">
+<div>Apps<small>your app, system apps</small></div>
+<div>Java/Kotlin API framework<small>activities, services, content providers, view system, managers</small></div>
+<div>Android Runtime (ART) and native libraries<small>runs app bytecode (DEX), compiled ahead-of-time and just-in-time</small></div>
+<div>Hardware abstraction layer<small>standard interfaces to camera, sensors, audio</small></div>
+<div>Linux kernel<small>processes, memory, drivers, security (SELinux)</small></div>
+</div>
+<ul>
+<li>Each app runs in its own Linux process with its own user ID: a <strong>sandbox</strong> that isolates its
+files and memory from other apps. Access to sensitive resources requires
+<a href="Device_Features.html#permissions">permissions</a>.</li>
+<li><strong>API levels</strong> number platform versions (Android 14 = API 34, Android 15 = API 35). An app
+declares <code>minSdk</code> (oldest supported) and <code>targetSdk</code> (the version whose behaviour it
+expects).</li>
+<li><strong>Jetpack</strong> (AndroidX) libraries (Compose, Navigation, Room, WorkManager, Lifecycle) are
+updated independently of the OS and work consistently on old and new versions.</li>
+<li><strong>Google Play services</strong> add location, maps, Firebase and Play integrity APIs on devices with
+Google's services installed.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Android Developers. <a href="https://developer.android.com/guide/platform">Platform architecture</a> and <a href="https://developer.android.com/topic/architecture">Guide to app architecture</a>.</li>
+<li>Google. <a href="https://m3.material.io/">Material Design 3</a>; Apple. <a href="https://developer.apple.com/design/human-interface-guidelines/">Human Interface Guidelines</a>.</li>
+<li>StatCounter. <a href="https://gs.statcounter.com/os-market-share/mobile/worldwide">Mobile operating system market share worldwide</a> (figures change monthly).</li>
+<li><a href="https://kotlinlang.org/docs/multiplatform.html">Kotlin Multiplatform documentation</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="next" href="Kotlin.html" rel="next"><small>Next →</small><span>The Kotlin Language</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#importance">1. Why mobile applications matter</a></li><li><a href="#mobile-operating-systems">2. Mobile operating systems: Android and iOS</a></li><li><a href="#native-vs-cross-platform">3. Native, cross-platform and hybrid development</a></li><li><a href="#architecture-and-lifecycle">4. Application architecture and development life cycle</a></li><li><a href="#android-ecosystem">5. The Android ecosystem</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

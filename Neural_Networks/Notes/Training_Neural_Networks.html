@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Backpropagation, losses, optimizers, regularization, tuning and evaluation.">
+    <title>Training Neural Networks · Neural Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Neural Networks</a></li><li aria-current="page">Training Neural Networks</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Neural Networks · Unit 2: Training and Improving Neural Networks</p>
+    <h1>Training Neural Networks</h1>
+    <p class="lede">Backpropagation, losses, optimizers, regularization, tuning and evaluation.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>A neural network is only as good as its training. This note explains how a network learns
+(forward pass, loss, backpropagation, gradient descent), the vocabulary of epochs and batches, the main
+optimisers, regularisation against overfitting, hyperparameter tuning and the metrics used to judge the
+result. It builds on the neuron and MLP notes (<a href="Class1.html">Class 1</a>,
+<a href="Class3.html">Class 3</a>, and the AI course's <a href="../../AI/Notes/MLP.html">MLP note</a>).</p>
+<h2 id="forward-propagation">1. Forward propagation</h2>
+<p>For layer \(l\) with weights \(W^{[l]}\), bias \(b^{[l]}\) and activation \(g\):</p>
+<div class="formula">\[ z^{[l]} = W^{[l]} a^{[l-1]} + b^{[l]}, \qquad a^{[l]} = g\big(z^{[l]}\big), \qquad a^{[0]} = x \]</div>
+<p>Common activations: ReLU \(\max(0,z)\) for hidden layers (cheap, does not saturate for \(z&gt;0\)); sigmoid for
+a binary output; softmax for a multi-class output; tanh (zero-centred) inside recurrent cells.</p>
+<h2 id="loss-functions">2. Loss functions</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Task</th><th>Output layer</th><th>Loss</th></tr></thead>
+<tbody>
+<tr><td>Regression</td><td>Linear</td><td>MSE \(\frac{1}{n}\sum (y-\hat y)^2\); MAE or Huber if outliers matter</td></tr>
+<tr><td>Binary classification</td><td>Sigmoid</td><td>Binary cross-entropy \(-[y\log\hat p + (1-y)\log(1-\hat p)]\)</td></tr>
+<tr><td>Multi-class classification</td><td>Softmax</td><td>Categorical cross-entropy \(-\sum_k y_k \log \hat p_k\)</td></tr>
+</tbody></table></div>
+<p>Cross-entropy is preferred over MSE for classification: combined with sigmoid or softmax its gradient is
+simply \(\hat p - y\), so learning does not stall when the network is confidently wrong. Frameworks combine
+the softmax and the log for numerical stability (PyTorch's <code>CrossEntropyLoss</code> expects raw logits).</p>
+<h2 id="backpropagation">3. Backpropagation and gradient descent</h2>
+<p>Training minimises the loss \(L(\theta)\) by gradient descent: \(\theta \leftarrow \theta - \eta\,\nabla_\theta L\),
+with learning rate \(\eta\). <strong>Backpropagation</strong> computes all gradients efficiently by applying the
+chain rule from the output backwards, reusing intermediate results:</p>
+<div class="formula">\[ \delta^{[L]} = \frac{\partial L}{\partial z^{[L]}},\qquad \delta^{[l]} = \big(W^{[l+1]\top}\delta^{[l+1]}\big) \odot g'\big(z^{[l]}\big),\qquad \frac{\partial L}{\partial W^{[l]}} = \delta^{[l]} a^{[l-1]\top},\quad \frac{\partial L}{\partial b^{[l]}} = \delta^{[l]} \]</div>
+<p>The cost of the backward pass is about twice that of the forward pass, regardless of the number of
+parameters: this efficiency is what makes training large networks feasible. Frameworks implement it as
+<strong>automatic differentiation</strong>, so you only write the forward pass.</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">import numpy as np
+
+# 2-layer network learning XOR, written out by hand
+rng = np.random.default_rng(1)
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], float)
+y = np.array([[0], [1], [1], [0]], float)
+W1, b1 = rng.normal(0, 1, (2, 8)), np.zeros(8)
+W2, b2 = rng.normal(0, 1, (8, 1)), np.zeros(1)
+sigmoid = lambda z: 1 / (1 + np.exp(-z))
+
+for step in range(5000):
+    h = np.tanh(X @ W1 + b1)                  # forward
+    p = sigmoid(h @ W2 + b2)
+    d2 = (p - y) / len(X)                     # dL/dz2 for sigmoid + binary cross-entropy
+    d1 = (d2 @ W2.T) * (1 - h ** 2)           # chain rule through tanh
+    W2 -= 1.0 * h.T @ d2;  b2 -= 1.0 * d2.sum(0)
+    W1 -= 1.0 * X.T @ d1;  b1 -= 1.0 * d1.sum(0)
+
+print(np.round(p.ravel(), 2))                 # close to [0, 1, 1, 0]</code></pre>
+<h2 id="epochs-batches">4. Epochs, batches and iterations</h2>
+<ul>
+<li>An <strong>epoch</strong> is one pass over the whole training set.</li>
+<li>A <strong>batch</strong> (mini-batch) is the subset used for one gradient step; an <strong>iteration</strong> is one
+such step. With 50 000 examples and batch size 100, one epoch has 500 iterations.</li>
+<li>Full-batch gradient descent is exact but slow per step; stochastic (batch size 1) is noisy; mini-batches
+(32–512) balance noise, GPU efficiency and generalisation.</li>
+<li>Shuffle the data every epoch so batches are not correlated.</li>
+</ul>
+<h2 id="optimizers">5. Optimisers</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Optimiser</th><th>Update idea</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>SGD</td><td>\(\theta \leftarrow \theta - \eta g\)</td><td>Simple; sensitive to \(\eta\); can generalise very well with tuning</td></tr>
+<tr><td>Momentum</td><td>\(v \leftarrow \beta v + g,\; \theta \leftarrow \theta - \eta v\)</td><td>Accumulates velocity; damps oscillations in ravines (\(\beta \approx 0.9\))</td></tr>
+<tr><td>RMSprop</td><td>Divide by a running RMS of recent gradients</td><td>Per-parameter step sizes; good for non-stationary problems and RNNs</td></tr>
+<tr><td>Adam</td><td>Momentum + RMS scaling with bias correction (\(\beta_1=0.9, \beta_2=0.999\))</td><td>Robust default (\(\eta \approx 10^{-3}\)); AdamW decouples weight decay and is the standard for Transformers</td></tr>
+</tbody></table></div>
+<div class="formula">\[ m_t = \beta_1 m_{t-1} + (1-\beta_1) g_t,\quad v_t = \beta_2 v_{t-1} + (1-\beta_2) g_t^2,\quad \theta_t = \theta_{t-1} - \eta\,\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} \]</div>
+<p>where \(\hat m_t = m_t/(1-\beta_1^t)\) and \(\hat v_t = v_t/(1-\beta_2^t)\). The learning rate is the most
+important hyperparameter; schedules (step decay, cosine decay, warm-up) usually improve results.</p>
+<h2 id="overfitting">6. Overfitting, underfitting and generalisation</h2>
+<p>Plot training and validation loss against epochs. Both high: underfitting (bigger model, train longer,
+better features). Training low and validation rising: overfitting (more data, regularisation, smaller model,
+early stopping). The bias–variance view is developed in
+<a href="../../Machine_Learning/Notes/Regularization.html">Regularization and Model Evaluation</a>.</p>
+<h2 id="regularization">7. Regularisation</h2>
+<ul>
+<li><strong>L2 (weight decay)</strong>: add \(\lambda\lVert W\rVert^2\); keeps weights small.
+<strong>L1</strong>: \(\lambda\lVert W\rVert_1\); encourages sparse weights.</li>
+<li><strong>Dropout</strong>: during training, zero each activation with probability \(p\) (0.1–0.5) and scale the
+rest by \(1/(1-p)\); at test time use all units. It prevents units from co-adapting and acts like an ensemble
+of thinned networks.</li>
+<li><strong>Early stopping</strong>: keep the weights with the best validation loss.</li>
+<li><strong>Data augmentation</strong> (see <a href="CNNs.html#augmentation">CNNs</a>) and <strong>batch
+normalisation</strong>, which normalises layer inputs per batch, stabilises training and has a mild
+regularising effect.</li>
+</ul>
+<h2 id="initialization">8. Initialisation and gradient problems</h2>
+<p>Weights must be random (to break symmetry) and scaled so activations neither explode nor vanish through
+depth: <strong>Xavier/Glorot</strong> initialisation (variance \(2/(n_{in}+n_{out})\)) for tanh/sigmoid,
+<strong>He</strong> initialisation (variance \(2/n_{in}\)) for ReLU. Residual connections, normalisation layers and
+gradient clipping further stabilise deep networks.</p>
+<h2 id="hyperparameter-tuning">9. Hyperparameter tuning and model selection</h2>
+<p>Hyperparameters (learning rate, batch size, depth, width, dropout, weight decay) are chosen on a
+validation set. Random search beats grid search when only a few hyperparameters matter; Bayesian
+optimisation and Hyperband use the budget more efficiently (see the
+<a href="../../Machine_Learning/Notes/Hyperparameter_Optimization.html">Machine Learning course</a>). Search the
+learning rate on a log scale (\(10^{-5}\) to \(10^{-1}\)). A useful sanity check: a correct model should be able
+to overfit a tiny subset (a few batches) to near-zero loss.</p>
+<h2 id="evaluation">10. Evaluation metrics</h2>
+<p>Report metrics on a held-out test set used once: accuracy, precision, recall, F1 and the confusion matrix
+for classification (macro-averaged for imbalanced classes); MSE, MAE or \(R^2\) for regression. Report the
+mean and standard deviation over several random seeds, since a single run can be misleading.</p>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Goodfellow, I., Bengio, Y. &amp; Courville, A. <a href="https://www.deeplearningbook.org/">Deep Learning</a>. MIT Press, 2016, ch. 6–8.</li>
+<li>Rumelhart, D. E., Hinton, G. E. &amp; Williams, R. J. Learning representations by back-propagating errors. <em>Nature</em> 323, 533–536, 1986.</li>
+<li>Kingma, D. P. &amp; Ba, J. Adam: a method for stochastic optimization. <em>ICLR</em>, 2015; Loshchilov, I. &amp; Hutter, F. Decoupled weight decay regularization. <em>ICLR</em>, 2019.</li>
+<li>Srivastava, N. et al. Dropout: a simple way to prevent neural networks from overfitting. <em>JMLR</em> 15, 2014.</li>
+<li>Glorot, X. &amp; Bengio, Y. Understanding the difficulty of training deep feedforward neural networks. <em>AISTATS</em>, 2010; He, K. et al. Delving deep into rectifiers. <em>ICCV</em>, 2015.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Class3.html" rel="prev"><small>← Previous</small><span>Perceptrón Multicapa (MLP)</span></a><a class="next" href="CNNs.html" rel="next"><small>Next →</small><span>Convolutional Neural Networks</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#forward-propagation">1. Forward propagation</a></li><li><a href="#loss-functions">2. Loss functions</a></li><li><a href="#backpropagation">3. Backpropagation and gradient descent</a></li><li><a href="#epochs-batches">4. Epochs, batches and iterations</a></li><li><a href="#optimizers">5. Optimisers</a></li><li><a href="#overfitting">6. Overfitting, underfitting and generalisation</a></li><li><a href="#regularization">7. Regularisation</a></li><li><a href="#initialization">8. Initialisation and gradient problems</a></li><li><a href="#hyperparameter-tuning">9. Hyperparameter tuning and model selection</a></li><li><a href="#evaluation">10. Evaluation metrics</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

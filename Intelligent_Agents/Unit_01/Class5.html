@@ -1,378 +1,289 @@
 <!DOCTYPE html>
 <html lang="en">
-    <link rel="stylesheet" href="../../style.css">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Bellman expectation and optimality equations.">
+    <title>Bellman Equations and Optimality · Intelligent Agents · CS Notes</title>
     <link rel="icon" type="image/png" href="../../assets/icon.png">
-    <title>Reinforcement Learning — Bellman Equations</title>
-    <style>
-        .key-point {
-            font-weight: bold;
-        }
-        .definition {
-            background: #f0f0f0;
-            padding: 15px;
-            border-left: 4px solid #555;
-            margin: 15px 0;
-        }
-
-        .formula {
-            background: #f0f0f0;
-            padding: 15px;
-            margin: 15px 0;
-            text-align: center;
-            border-radius: 6px;
-            font-family: "Times New Roman", serif;
-            font-size: 1.15em;
-        }
-
-        code {
-            font-family: Consolas, monospace;
-        }
-
-        .important {
-            font-weight: bold;
-        }
-    </style>
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
-    <header>
-        <h1>Reinforcement Learning — Bellman Equations </h1>
-    </header>
-
-    <main>
-        <section>
-        <p> <a href="../index.html"> ← Back to Intelligent Agents</a></p>
-        </section>
-
-
-
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Intelligent Agents</a></li><li aria-current="page">Bellman Equations and Optimality</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Intelligent Agents · Unit 1: Reinforcement Learning and Markov Decision Processes</p>
     <h1>Bellman Equations and Optimality</h1>
-
-    <section>
-        <h2>Bellman Expectation Equations for V<sup>π</sup> and Q<sup>π</sup></h2>
-
-        <h3>State Value Function V<sup>π</sup></h3>
-
-        <p>The Bellman Expectation Equation for the state value function is:</p>
-
-        <p class="equation">
+    <p class="lede">Bellman expectation and optimality equations.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.7</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<section>
+</section>
+<section>
+<h2 id="bellman-expectation-equations-for-v-π-and-q-π">Bellman Expectation Equations for V<sup>π</sup> and Q<sup>π</sup></h2>
+<h3 id="state-value-function-v-π">State Value Function V<sup>π</sup></h3>
+<p>The Bellman Expectation Equation for the state value function is:</p>
+<p class="equation">
             V<sup>π</sup>(s) =
-            &sum;<sub>a</sub> π(a|s)
-            [R(s,a) + &gamma;
-            &sum;<sub>s'</sub> P(s'|s,a)V<sup>π</sup>(s')]
+            ∑<sub>a</sub> π(a|s)
+            [R(s,a) + γ
+            ∑<sub>s'</sub> P(s'|s,a)V<sup>π</sup>(s')]
         </p>
-
-        <p>
+<p>
             The equation expands the Bellman expectation for
             V<sup>π</sup> by weighting the probability of taking action
             <em>a</em> when in state <em>s</em> under the policy
-            &pi;.
+            π.
         </p>
-
-        <p>
+<p>
             What the agent chooses to do is controlled by the policy
-            &pi;.
+            π.
         </p>
-    </section>
-
-
-    <section>
-        <h2>Optimal Policy and Optimal Value Functions</h2>
-
-        <p>
+</section>
+<section>
+<h2 id="optimal-policy-and-optimal-value-functions">Optimal Policy and Optimal Value Functions</h2>
+<p>
             Solving an MDP means finding a new policy that earns the
             highest return from every state.
         </p>
-
-        <p>
+<p>
             Given a state, there can be several actions that the agent can
             take. The Q function tells us that, given a state and an action,
             what the value is.
         </p>
-
-        <p>
+<p>
             We want to find the action that maximizes the value.
         </p>
-
-        <h3>The Goal of Reinforcement Learning</h3>
-
-        <ol>
-            <li>Find a policy.</li>
-            <li>Obtain the highest return from every state.</li>
-            <li>Solve the MDP.</li>
-        </ol>
-
-        <p>
+<h3 id="the-goal-of-reinforcement-learning">The Goal of Reinforcement Learning</h3>
+<ol>
+<li>Find a policy.</li>
+<li>Obtain the highest return from every state.</li>
+<li>Solve the MDP.</li>
+</ol>
+<p>
             The idea is to find the maximum value during the trajectory.
             We want to have the policy that maximizes the return.
         </p>
-    </section>
-
-
-    <section>
-        <h2>Optimality</h2>
-
-        <p>
+</section>
+<section>
+<h2 id="optimality">Optimality</h2>
+<p>
             Optimality is the policy or policies with the maximum state
             value over all other policies for all states in the state space.
         </p>
-
-        <p class="equation">
-            &pi;<sup>*</sup>(s) =
-            arg max<sub>&pi;</sub> V<sup>&pi;</sup>(s)
+<p class="equation">
+            π<sup>*</sup>(s) =
+            arg max<sub>π</sub> V<sup>π</sup>(s)
         </p>
-
-        <p>
+<p>
             We want to maintain only the policy that maximizes the value.
         </p>
-    </section>
-
-
-    <section>
-        <h2>The Two Optimal Value Functions</h2>
-
-        <h3>Optimal State Value Function</h3>
-
-        <p class="equation">
+</section>
+<section>
+<h2 id="the-two-optimal-value-functions">The Two Optimal Value Functions</h2>
+<h3 id="optimal-state-value-function">Optimal State Value Function</h3>
+<p class="equation">
             V<sup>*</sup>(s) =
-            max<sub>&pi;</sub> V<sup>&pi;</sup>(s)
+            max<sub>π</sub> V<sup>π</sup>(s)
         </p>
-
-        <p>
+<p>
             V<sup>*</sup>(s) represents the maximum value obtainable from
             state <em>s</em>.
         </p>
-
-        <h3>Optimal Action Value Function</h3>
-
-        <p class="equation">
+<h3 id="optimal-action-value-function">Optimal Action Value Function</h3>
+<p class="equation">
             Q<sup>*</sup>(s,a) =
-            max<sub>&pi;</sub> Q<sup>&pi;</sup>(s,a)
+            max<sub>π</sub> Q<sup>π</sup>(s,a)
         </p>
-
-        <p>
+<p>
             When we are in state <em>s</em>, suppose we have three actions
             that we can take. We calculate the Q function for each action.
             Each Q value will have its own value, and we take the maximum.
         </p>
-
-        <p>
+<p>
             The maximum Q value determines the action the agent will make.
         </p>
-    </section>
-
-
-    <section>
-        <h2>Bellman Optimality</h2>
-
-        <p>
+</section>
+<section>
+<h2 id="bellman-optimality">Bellman Optimality</h2>
+<p>
             The Bellman optimality equation for the state value function is:
         </p>
-
-        <p class="equation">
+<p class="equation">
             V<sup>*</sup>(s) =
             max<sub>a</sub>
             [R(s,a) +
-            &gamma;
-            &sum;<sub>s'</sub>
+            γ
+            ∑<sub>s'</sub>
             P(s'|s,a)V<sup>*</sup>(s')]
         </p>
-
-        <p>
+<p>
             The equation selects the action that produces the maximum
             expected value.
         </p>
-
-        <h3>Optimal Q Function</h3>
-
-        <p class="equation">
+<h3 id="optimal-q-function">Optimal Q Function</h3>
+<p class="equation">
             Q<sup>*</sup>(s,a) =
             R(s,a) +
-            &gamma;
-            &sum;<sub>s'</sub>
+            γ
+            ∑<sub>s'</sub>
             P(s'|s,a)
             max<sub>a'</sub> Q<sup>*</sup>(s',a')
         </p>
-
-        <p>
+<p>
             In GridWorld, this can be used to determine the best action
             from each state.
         </p>
-    </section>
-
-
-    <section>
-        <h2>Deterministic Optimal State Value Bellman Equation</h2>
-
-        <p>
+</section>
+<section>
+<h2 id="deterministic-optimal-state-value-bellman-equation">Deterministic Optimal State Value Bellman Equation</h2>
+<p>
             In reinforcement learning, the goal is to help the agent make
             decisions that lead to the best possible long-term outcomes.
         </p>
-
-        <h3>State Value Equation</h3>
-
-        <p class="equation">
+<h3 id="state-value-equation">State Value Equation</h3>
+<p class="equation">
             V(s) =
             max<sub>a</sub>
-            [R(s,a) + &gamma;V(s')]
+            [R(s,a) + γV(s')]
         </p>
-
-        <p>
+<p>
             The deterministic equation is smaller because the next state
             is deterministic.
         </p>
-
-        <p>
+<p>
             The state value equation combines the reward obtained now and
             the expected reward in the future.
         </p>
-
-        <p>
+<p>
             The goal of using the state value equation is to guide the agent
             toward an optimal policy.
         </p>
-    </section>
-
-
-    <section>
-        <h2>How the Deterministic Bellman Equation Works</h2>
-
-        <p>Given an initial state, we have:</p>
-
-        <ul>
-            <li><strong>State:</strong> s</li>
-            <li><strong>Action:</strong> a</li>
-            <li><strong>Reward:</strong> R(s,a)</li>
-            <li><strong>Next state:</strong> s'</li>
-        </ul>
-
-        <p>
+</section>
+<section>
+<h2 id="how-the-deterministic-bellman-equation-works">How the Deterministic Bellman Equation Works</h2>
+<p>Given an initial state, we have:</p>
+<ul>
+<li><strong>State:</strong> s</li>
+<li><strong>Action:</strong> a</li>
+<li><strong>Reward:</strong> R(s,a)</li>
+<li><strong>Next state:</strong> s'</li>
+</ul>
+<p>
             The agent evaluates the available actions and chooses the action
             that provides the highest value.
         </p>
-    </section>
-
-
-    <section>
-        <h2>GridWorld Example</h2>
-
-        <p>
+</section>
+<section>
+<h2 id="gridworld-example">GridWorld Example</h2>
+<p>
             In GridWorld, the state <em>s</em> can be represented by a
             coordinate:
         </p>
-
-        <p class="equation">
+<p class="equation">
             s = (x,y)
         </p>
-
-        <p>The possible actions are:</p>
-
-        <ul>
-            <li>Up</li>
-            <li>Down</li>
-            <li>Left</li>
-            <li>Right</li>
-        </ul>
-
-        <p>
+<p>The possible actions are:</p>
+<ul>
+<li>Up</li>
+<li>Down</li>
+<li>Left</li>
+<li>Right</li>
+</ul>
+<p>
             The next state <em>s'</em> is the next deterministic state
             resulting from the selected action.
         </p>
-    </section>
-
-
-    <section>
-        <h2>Discount Factor &gamma;</h2>
-
-        <p>
-            &gamma; plays a control role and determines the importance of
+</section>
+<section>
+<h2 id="discount-factor-γ">Discount Factor γ</h2>
+<p>
+            γ plays a control role and determines the importance of
             future rewards.
         </p>
-
-        <h3>&gamma; = 0</h3>
-
-        <p>
-            If &gamma; is 0, the agent becomes short-sighted and only
+<h3 id="γ-0">γ = 0</h3>
+<p>
+            If γ is 0, the agent becomes short-sighted and only
             considers immediate rewards.
         </p>
-
-        <h3>&gamma; close to 1</h3>
-
-        <p>
-            If &gamma; is close to 1, the agent becomes more far-sighted,
+<h3 id="γ-close-to-1">γ close to 1</h3>
+<p>
+            If γ is close to 1, the agent becomes more far-sighted,
             taking long-term outcomes into account.
         </p>
-
-        <p>
-            The selection of &gamma; has to consider the environment,
+<p>
+            The selection of γ has to consider the environment,
             because sometimes short-term rewards are more important while
             in other situations long-term rewards are more important.
         </p>
-
-        <ul>
-            <li>
-                <strong>&gamma; close to 0:</strong>
+<ul>
+<li>
+<strong>γ close to 0:</strong>
                 short-sighted behavior, focusing on immediate rewards.
             </li>
-            <li>
-                <strong>&gamma; close to 1:</strong>
+<li>
+<strong>γ close to 1:</strong>
                 far-sighted behavior, taking long-term outcomes into account.
             </li>
-        </ul>
-
-        <p>
+</ul>
+<p>
             For example, in a social network environment, using a very small
-            &gamma; would focus the agent on immediate rewards without
+            γ would focus the agent on immediate rewards without
             sufficiently considering long-term outcomes.
         </p>
-
-        <p>
+<p>
             The objective can therefore be to combine immediate rewards
             with long-term rewards.
         </p>
-
-        <p>
+<p>
             Future rewards can be uncertain or less urgent compared with
             rewards that can be obtained immediately.
         </p>
-    </section>
-
-
-    <section>
-        <h2>Value Iteration</h2>
-
-        <p>
+</section>
+<section>
+<h2 id="value-iteration">Value Iteration</h2>
+<p>
             At the beginning, the agent does not have knowledge of the
             environment and will move randomly.
         </p>
-
-        <p>
+<p>
             At a certain point, the agent reaches a state next to a state
             that has a known value, such as a green state in GridWorld.
         </p>
-
-        <p>
+<p>
             The agent can use this information to update the value of the
             neighboring state.
         </p>
-
-        <p>
+<p>
             This process is called <strong>value iteration</strong> because
             we obtain a value and then update it.
         </p>
-
-        <h3>Basic Process</h3>
-
-        <ol>
-            <li>Start with initial state values.</li>
-            <li>Evaluate the possible actions.</li>
-            <li>Apply the Bellman optimality equation.</li>
-            <li>Update the state values.</li>
-            <li>Repeat the process.</li>
-        </ol>
-    </section>
+<h3 id="basic-process">Basic Process</h3>
+<ol>
+<li>Start with initial state values.</li>
+<li>Evaluate the possible actions.</li>
+<li>Apply the Bellman optimality equation.</li>
+<li>Update the state values.</li>
+<li>Repeat the process.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Class4.html" rel="prev"><small>← Previous</small><span>Policy, Reward and Value Functions</span></a><a class="next" href="Class8.html" rel="next"><small>Next →</small><span>Markov Decision Processes — Part 3</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#bellman-expectation-equations-for-v-π-and-q-π">Bellman Expectation Equations for V π and Q π</a><ol><li><a href="#state-value-function-v-π">State Value Function V π</a></li></ol></li><li><a href="#optimal-policy-and-optimal-value-functions">Optimal Policy and Optimal Value Functions</a><ol><li><a href="#the-goal-of-reinforcement-learning">The Goal of Reinforcement Learning</a></li></ol></li><li><a href="#optimality">Optimality</a></li><li><a href="#the-two-optimal-value-functions">The Two Optimal Value Functions</a><ol><li><a href="#optimal-state-value-function">Optimal State Value Function</a></li><li><a href="#optimal-action-value-function">Optimal Action Value Function</a></li></ol></li><li><a href="#bellman-optimality">Bellman Optimality</a><ol><li><a href="#optimal-q-function">Optimal Q Function</a></li></ol></li><li><a href="#deterministic-optimal-state-value-bellman-equation">Deterministic Optimal State Value Bellman Equation</a><ol><li><a href="#state-value-equation">State Value Equation</a></li></ol></li><li><a href="#how-the-deterministic-bellman-equation-works">How the Deterministic Bellman Equation Works</a></li><li><a href="#gridworld-example">GridWorld Example</a></li><li><a href="#discount-factor-γ">Discount Factor γ</a><ol><li><a href="#γ-0">γ = 0</a></li><li><a href="#γ-close-to-1">γ close to 1</a></li></ol></li><li><a href="#value-iteration">Value Iteration</a><ol><li><a href="#basic-process">Basic Process</a></li></ol></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

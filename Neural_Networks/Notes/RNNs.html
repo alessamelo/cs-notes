@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hidden states, BPTT, vanishing gradients, LSTM, GRU and sequence models.">
+    <title>Recurrent Neural Networks · Neural Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Neural Networks</a></li><li aria-current="page">Recurrent Neural Networks</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Neural Networks · Unit 4: Recurrent Neural Networks and Sequential Data</p>
+    <h1>Recurrent Neural Networks</h1>
+    <p class="lede">Hidden states, BPTT, vanishing gradients, LSTM, GRU and sequence models.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 4.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Recurrent neural networks (RNNs) process sequences one element at a time while carrying a hidden state,
+a memory of what came before. This note explains sequential data, the RNN cell and its training with
+backpropagation through time, the vanishing and exploding gradient problem, and the gated cells (LSTM and
+GRU) that solve it. Applications to language are developed in the NLP course
+(<a href="../../Natural_Language_Processing/Notes/Neural_NLP.html">Neural Networks for NLP</a>).</p>
+<h2 id="sequential-data">1. Sequential data and temporal dependencies</h2>
+<p>In sequences the order carries meaning and the length varies: text, speech, sensor readings, stock prices,
+DNA. A model must share what it learns across positions (the word "not" negates in any position) and
+remember relevant earlier elements ("The students who passed the exam <em>were</em> happy" requires
+remembering a plural subject several words back).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Pattern</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Many-to-one</td><td>Sentiment of a review, activity recognition from a sensor window</td></tr>
+<tr><td>One-to-many</td><td>Image captioning</td></tr>
+<tr><td>Many-to-many (aligned)</td><td>Part-of-speech tagging, frame-by-frame labelling</td></tr>
+<tr><td>Many-to-many (unaligned)</td><td>Translation, summarisation: <a href="#seq2seq">sequence-to-sequence</a></td></tr>
+</tbody></table></div>
+<h2 id="rnn-architecture">2. The recurrent cell and hidden states</h2>
+<div class="formula">\[ h_t = \tanh\!\big(W_{xh} x_t + W_{hh} h_{t-1} + b_h\big), \qquad \hat y_t = W_{hy} h_t + b_y \]</div>
+<p>The same weights are used at every time step. "Unrolling" the recurrence over \(T\) steps gives a deep
+feed-forward network with shared weights, one layer per time step. RNNs can be stacked (the output sequence
+of one layer is the input of the next) and made bidirectional.</p>
+<h2 id="bptt">3. Backpropagation through time</h2>
+<p>Training applies ordinary backpropagation to the unrolled network, summing the gradient contributions of
+each step for the shared weights. The gradient of a loss at step \(t\) with respect to an earlier state
+\(h_k\) contains a product of Jacobians:</p>
+<div class="formula">\[ \frac{\partial h_t}{\partial h_k} = \prod_{i=k+1}^{t} \frac{\partial h_i}{\partial h_{i-1}} = \prod_{i=k+1}^{t} \operatorname{diag}\!\big(1 - h_i^2\big)\, W_{hh} \]</div>
+<p>For long sequences, <strong>truncated BPTT</strong> backpropagates only through the last \(k\) steps (for
+example 100) to limit memory and computation.</p>
+<h2 id="vanishing-gradients">4. Vanishing and exploding gradients</h2>
+<p>A product of many matrices tends to shrink towards zero when their largest singular values are below 1
+(and tanh derivatives are at most 1), or grow without bound when they are above 1. Vanishing gradients mean
+the network cannot learn dependencies more than roughly 10–20 steps apart; exploding gradients produce
+sudden huge updates and <code>NaN</code> losses. Remedies:</p>
+<ul>
+<li><strong>Gradient clipping</strong> rescales the gradient when its norm exceeds a threshold (fixes
+explosion).</li>
+<li><strong>Gated architectures</strong> (LSTM, GRU) create paths along which information and gradients flow
+with little decay (fixes vanishing).</li>
+<li>Careful initialisation (orthogonal \(W_{hh}\)) and normalisation.</li>
+</ul>
+<h2 id="lstm">5. Long short-term memory (LSTM)</h2>
+<p>Hochreiter and Schmidhuber (1997) added a <strong>cell state</strong> \(c_t\) that is updated additively and
+three gates with values in (0, 1):</p>
+<div class="formula">\[ \begin{aligned} f_t &amp;= \sigma(W_f[h_{t-1}, x_t] + b_f) &amp;&amp;\text{forget gate}\\ i_t &amp;= \sigma(W_i[h_{t-1}, x_t] + b_i) &amp;&amp;\text{input gate}\\ \tilde c_t &amp;= \tanh(W_c[h_{t-1}, x_t] + b_c) &amp;&amp;\text{candidate}\\ c_t &amp;= f_t \odot c_{t-1} + i_t \odot \tilde c_t &amp;&amp;\text{cell update}\\ o_t &amp;= \sigma(W_o[h_{t-1}, x_t] + b_o),\quad h_t = o_t \odot \tanh(c_t) &amp;&amp;\text{output} \end{aligned} \]</div>
+<p>When the forget gate is near 1 and the input gate near 0, the cell state is copied almost unchanged from
+step to step, so information (and gradient) can survive hundreds of steps. Initialising the forget-gate bias
+to a positive value (e.g. 1) helps early in training.</p>
+<h2 id="gru">6. Gated recurrent unit (GRU)</h2>
+<div class="formula">\[ z_t = \sigma(W_z[h_{t-1}, x_t]),\quad r_t = \sigma(W_r[h_{t-1}, x_t]),\quad \tilde h_t = \tanh(W[r_t \odot h_{t-1}, x_t]),\quad h_t = (1 - z_t)\odot h_{t-1} + z_t \odot \tilde h_t \]</div>
+<p>The GRU (Cho et al., 2014) merges the cell and hidden state and uses two gates (update \(z\), reset \(r\)), so
+it has fewer parameters than an LSTM. Empirically the two perform similarly on many tasks; neither dominates.</p>
+<h2 id="seq2seq">7. Sequence-to-sequence models</h2>
+<p>An encoder RNN reads the input sequence into a state, and a decoder RNN generates the output sequence
+from it, one element at a time, feeding back its previous output. Adding attention over all encoder states
+removed the fixed-size bottleneck; see
+<a href="../../Natural_Language_Processing/Notes/Neural_NLP.html#seq2seq">seq2seq in NLP</a> and
+<a href="../../Natural_Language_Processing/Notes/Transformers.html">Transformers</a>, which have largely replaced
+RNNs for language. RNNs and their modern relatives (state-space models such as Mamba) remain attractive for
+streaming data and long sequences because their cost per step is constant.</p>
+<h2 id="practice">8. Practice: time-series forecasting with an LSTM</h2>
+<pre data-lang="python" tabindex="0"><code class="language-python">import torch, torch.nn as nn
+
+class Forecaster(nn.Module):
+    def __init__(self, hidden=32):
+        super().__init__()
+        self.lstm = nn.LSTM(input_size=1, hidden_size=hidden, num_layers=2, batch_first=True, dropout=0.1)
+        self.head = nn.Linear(hidden, 1)
+
+    def forward(self, x):                 # x: (batch, window, 1)
+        out, _ = self.lstm(x)             # out: (batch, window, hidden)
+        return self.head(out[:, -1])      # predict the next value from the last state
+
+def make_windows(series, window=30):
+    X = torch.stack([series[i:i + window] for i in range(len(series) - window)]).unsqueeze(-1)
+    y = series[window:].unsqueeze(-1)
+    return X, y
+
+t = torch.arange(0, 400, dtype=torch.float32)
+series = torch.sin(0.1 * t) + 0.1 * torch.randn_like(t)
+X, y = make_windows(series)
+split = int(0.8 * len(X))                 # chronological split: never shuffle across time
+model, loss_fn = Forecaster(), nn.MSELoss()
+opt = torch.optim.Adam(model.parameters(), lr=1e-2)
+for epoch in range(100):
+    opt.zero_grad()
+    loss = loss_fn(model(X[:split]), y[:split])
+    loss.backward()
+    nn.utils.clip_grad_norm_(model.parameters(), 1.0)   # guard against exploding gradients
+    opt.step()
+with torch.no_grad():
+    print(loss_fn(model(X[split:]), y[split:]).item())</code></pre>
+<p>Always compare with a naive baseline (predict the last observed value); for many real series simple
+statistical models are surprisingly hard to beat.</p>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Goodfellow, I., Bengio, Y. &amp; Courville, A. <a href="https://www.deeplearningbook.org/">Deep Learning</a>, ch. 10.</li>
+<li>Hochreiter, S. &amp; Schmidhuber, J. Long short-term memory. <em>Neural Computation</em> 9(8), 1997.</li>
+<li>Bengio, Y., Simard, P. &amp; Frasconi, P. Learning long-term dependencies with gradient descent is difficult. <em>IEEE Trans. Neural Networks</em> 5(2), 1994; Pascanu, R., Mikolov, T. &amp; Bengio, Y. On the difficulty of training recurrent neural networks. <em>ICML</em>, 2013.</li>
+<li>Cho, K. et al. Learning phrase representations using RNN encoder–decoder for statistical machine translation. <em>EMNLP</em>, 2014.</li>
+<li>Olah, C. <a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/">Understanding LSTM Networks</a>, 2015.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="CNNs.html" rel="prev"><small>← Previous</small><span>Convolutional Neural Networks</span></a><a class="next" href="Advanced_Architectures.html" rel="next"><small>Next →</small><span>Advanced Neural Network Architectures</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#sequential-data">1. Sequential data and temporal dependencies</a></li><li><a href="#rnn-architecture">2. The recurrent cell and hidden states</a></li><li><a href="#bptt">3. Backpropagation through time</a></li><li><a href="#vanishing-gradients">4. Vanishing and exploding gradients</a></li><li><a href="#lstm">5. Long short-term memory (LSTM)</a></li><li><a href="#gru">6. Gated recurrent unit (GRU)</a></li><li><a href="#seq2seq">7. Sequence-to-sequence models</a></li><li><a href="#practice">8. Practice: time-series forecasting with an LSTM</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

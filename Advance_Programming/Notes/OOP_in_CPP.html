@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Classes, constructors and destructors, RAII, inheritance, polymorphism and operator overloading.">
+    <title>Object-Oriented Programming in C++ · Advanced Programming · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Advanced Programming</a></li><li aria-current="page">Object-Oriented Programming in C++</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Advanced Programming · Unit 3: Object-Oriented Programming</p>
+    <h1>Object-Oriented Programming in C++</h1>
+    <p class="lede">Classes, constructors and destructors, RAII, inheritance, polymorphism and operator overloading.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 3.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>Classes are how C++ turns raw memory into safe abstractions. This note covers classes and objects,
+constructors and destructors, the RAII idiom, encapsulation, inheritance, polymorphism with virtual
+functions, and operator overloading.</p>
+<h2 id="classes">1. Classes and objects</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">class Rectangle {
+public:                                   // interface
+    Rectangle(double w, double h) : width_{w}, height_{h} {   // member initialiser list
+        if (w &lt;= 0 || h &lt;= 0) throw std::invalid_argument("sides must be positive");
+    }
+    double area() const { return width_ * height_; }   // const: does not modify the object
+    void scale(double f) { width_ *= f; height_ *= f; }
+private:                                  // implementation details
+    double width_;
+    double height_;
+};
+
+Rectangle r{3, 4};
+std::cout &lt;&lt; r.area();     // 12</code></pre>
+<ul>
+<li>The constructor establishes the <strong>class invariant</strong> (positive sides); every public method
+preserves it. That is the real purpose of encapsulation.</li>
+<li>Members are initialised in the initialiser list, in declaration order, before the constructor body
+runs.</li>
+<li>Mark methods that do not change the object <code>const</code> so they can be called on const objects.</li>
+</ul>
+<h2 id="encapsulation">2. Encapsulation and abstraction</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Access</th><th>Visible to</th></tr></thead>
+<tbody>
+<tr><td><code>public</code></td><td>Everyone</td></tr>
+<tr><td><code>protected</code></td><td>The class and its derived classes</td></tr>
+<tr><td><code>private</code></td><td>Only the class (and its friends)</td></tr>
+</tbody></table></div>
+<p><strong>Abstraction</strong> means users depend on <em>what</em> a class does (its public interface), not
+<em>how</em>. Because data members are private, the implementation can change (for example store area
+instead of height) without breaking callers.</p>
+<h2 id="lifecycle">3. Constructors, destructors and RAII</h2>
+<p>A destructor <code>~T()</code> runs automatically when an object's lifetime ends: at the end of its scope
+for local objects, or on <code>delete</code>, or when the owning container is destroyed. This guarantee is
+the foundation of the most important C++ idiom.</p>
+<div class="definition" data-label="RAII" id="raii">
+<p><strong>Resource Acquisition Is Initialization</strong>: tie every resource (memory, file, lock, socket)
+to the lifetime of an object. Acquire it in the constructor, release it in the destructor. Then the
+resource is released on every path out of the scope, including early returns and exceptions.</p>
+</div>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">class File {
+public:
+    explicit File(const char* path) : f_{std::fopen(path, "r")} {
+        if (!f_) throw std::runtime_error("cannot open file");
+    }
+    ~File() { std::fclose(f_); }                    // always runs
+    File(const File&amp;) = delete;                     // forbid copying: two owners would close twice
+    File&amp; operator=(const File&amp;) = delete;
+    std::FILE* get() const { return f_; }
+private:
+    std::FILE* f_;
+};</code></pre>
+<h3 id="rule-of-five">The rule of zero / three / five</h3>
+<p>If a class manages a resource directly, it usually needs a destructor, copy constructor, copy
+assignment, move constructor and move assignment (the <em>rule of five</em>). Better still is the
+<strong>rule of zero</strong>: build classes from members that already manage themselves
+(<code>std::vector</code>, <code>std::string</code>, <code>std::unique_ptr</code>) so the compiler-generated
+versions are correct and you write none of them.</p>
+<h2 id="inheritance">4. Inheritance</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">class Shape {
+public:
+    virtual ~Shape() = default;              // virtual destructor in any polymorphic base
+    virtual double area() const = 0;         // pure virtual: Shape is abstract
+    virtual std::string name() const { return "shape"; }
+};
+
+class Circle : public Shape {
+public:
+    explicit Circle(double r) : r_{r} {}
+    double area() const override { return 3.141592653589793 * r_ * r_; }
+    std::string name() const override { return "circle"; }
+private:
+    double r_;
+};
+
+class Square : public Shape {
+public:
+    explicit Square(double s) : s_{s} {}
+    double area() const override { return s_ * s_; }
+private:
+    double s_;
+};</code></pre>
+<p>Public inheritance models an <strong>is-a</strong> relationship: a <code>Circle</code> can be used wherever
+a <code>Shape</code> is expected. Use it when the substitution is always valid (Liskov substitution
+principle); otherwise prefer <strong>composition</strong> (a class <em>has</em> a member of another type).</p>
+<h2 id="polymorphism">5. Polymorphism and virtual functions</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt; shapes;
+shapes.push_back(std::make_unique&lt;Circle&gt;(1.0));
+shapes.push_back(std::make_unique&lt;Square&gt;(2.0));
+for (const auto&amp; s : shapes)
+    std::cout &lt;&lt; s-&gt;name() &lt;&lt; ": " &lt;&lt; s-&gt;area() &lt;&lt; '\n';   // circle: 3.14159, shape: 4</code></pre>
+<p>A call to a <code>virtual</code> function through a pointer or reference is resolved at run time
+(<em>dynamic dispatch</em>), usually through a per-class table of function pointers (the vtable). Each
+polymorphic object carries a hidden pointer to its class's vtable.</p>
+<div class="warning" data-label="Common mistakes">
+<ul>
+<li><strong>Object slicing</strong>: storing a <code>Circle</code> in a <code>std::vector&lt;Shape&gt;</code> (by
+value) copies only the <code>Shape</code> part. Store pointers or references.</li>
+<li><strong>Missing virtual destructor</strong>: deleting a derived object through a base pointer without
+one is undefined behaviour.</li>
+<li><strong>Forgetting <code>override</code></strong>: a typo in the signature silently creates a new function
+instead of overriding; <code>override</code> makes it a compile error.</li>
+</ul>
+</div>
+<p>C++ has no separate "interface" keyword; an abstract class with only pure virtual functions plays that
+role. Templates provide a second, compile-time kind of polymorphism (see
+<a href="Templates_and_STL.html">templates</a>).</p>
+<h2 id="operator-overloading">6. Operator overloading</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">struct Vec2 {
+    double x{}, y{};
+    Vec2&amp; operator+=(const Vec2&amp; o) { x += o.x; y += o.y; return *this; }
+    friend Vec2 operator+(Vec2 a, const Vec2&amp; b) { return a += b; }
+    friend bool operator==(const Vec2&amp;, const Vec2&amp;) = default;   // C++20
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Vec2&amp; v) {
+        return os &lt;&lt; '(' &lt;&lt; v.x &lt;&lt; ", " &lt;&lt; v.y &lt;&lt; ')';
+    }
+};
+std::cout &lt;&lt; Vec2{1, 2} + Vec2{3, 4};   // (4, 6)</code></pre>
+<p>Overload operators only when the meaning is obvious (arithmetic on mathematical types, comparison,
+stream output). Implement <code>+</code> in terms of <code>+=</code> so the two stay consistent.</p>
+<h2 id="exercises">7. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<p>Design a class hierarchy <code>Employee</code> → <code>Manager</code>, <code>Engineer</code> with a virtual
+<code>salary()</code>. Store a mixed list in <code>std::vector&lt;std::unique_ptr&lt;Employee&gt;&gt;</code> and print
+the total payroll. Why must <code>Employee</code> have a virtual destructor?</p>
+<details><summary>Hint</summary>
+<p>The vector's <code>unique_ptr&lt;Employee&gt;</code> destroys each object through an <code>Employee*</code>;
+without a virtual destructor the derived part would not be destroyed correctly.</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Stroustrup, B. <em>A Tour of C++</em>, 3rd ed., ch. 5–6.</li>
+<li><a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-class">C++ Core Guidelines: Classes and class hierarchies</a> (C.20 rule of zero, C.35 base class destructors).</li>
+<li><a href="https://en.cppreference.com/w/cpp/language/raii">cppreference: RAII</a>, <a href="https://en.cppreference.com/w/cpp/language/virtual">virtual function specifier</a>, <a href="https://en.cppreference.com/w/cpp/language/operators">operator overloading</a>.</li>
+<li>Meyers, S. <em>Effective Modern C++</em>. O'Reilly, 2014.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Memory_and_Pointers.html" rel="prev"><small>← Previous</small><span>Arrays, Structures, Pointers and Memory</span></a><a class="next" href="Templates_and_STL.html" rel="next"><small>Next →</small><span>Templates, the STL and Data Structures</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#classes">1. Classes and objects</a></li><li><a href="#encapsulation">2. Encapsulation and abstraction</a></li><li><a href="#lifecycle">3. Constructors, destructors and RAII</a><ol><li><a href="#rule-of-five">The rule of zero / three / five</a></li></ol></li><li><a href="#inheritance">4. Inheritance</a></li><li><a href="#polymorphism">5. Polymorphism and virtual functions</a></li><li><a href="#operator-overloading">6. Operator overloading</a></li><li><a href="#exercises">7. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

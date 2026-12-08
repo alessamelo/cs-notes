@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VGA timing and framebuffers, GPU execution model, graphics pipeline and GPGPU.">
+    <title>Graphics Hardware and GPUs · Computer Architecture · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Architecture</a></li><li aria-current="page">Graphics Hardware and GPUs</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Architecture · Unit 5: Performance, Parallelism and Modern Systems</p>
+    <h1>Graphics Hardware and GPUs</h1>
+    <p class="lede">VGA timing and framebuffers, GPU execution model, graphics pipeline and GPGPU.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 5.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Producing an image is a massively repetitive task: the same computation for every pixel, many times per
+second. This note starts with the simplest possible video card, a VGA signal generator built from counters
+in Ben Eater's "world's worst video card" project, and then explains how modern GPUs turn that repetitiveness
+into thousands of parallel threads, for graphics and for general-purpose computing such as machine
+learning.</p>
+<h2 id="vga">1. Video signals and VGA</h2>
+<p>A VGA monitor draws the image line by line, left to right and top to bottom, like the electron beam of
+the CRTs it was designed for. The signal consists of three analogue colour voltages (R, G, B, 0–0.7 V) and two
+digital synchronisation pulses.</p>
+<ul>
+<li><strong>Horizontal sync</strong> (HSYNC) marks the end of each line; <strong>vertical sync</strong> (VSYNC)
+marks the end of each frame.</li>
+<li>Each line and each frame has a visible area followed by blanking intervals: <em>front porch</em>,
+<em>sync pulse</em> and <em>back porch</em>. Colour must be black (0 V) during blanking.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>640×480 @ 60 Hz (pixel clock 25.175 MHz)</th><th>Visible</th><th>Front porch</th><th>Sync</th><th>Back porch</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td>Horizontal (pixels)</td><td>640</td><td>16</td><td>96</td><td>48</td><td>800</td></tr>
+<tr><td>Vertical (lines)</td><td>480</td><td>10</td><td>2</td><td>33</td><td>525</td></tr>
+</tbody></table></div>
+<p>Check: \(25.175\text{ MHz} / (800 \times 525) \approx 59.94\) frames per second. Ben Eater's version uses a
+10 MHz oscillator and divides the timing accordingly, giving a lower effective resolution (about 100 × 75
+pixels) on a standard 800×600 mode.</p>
+<h3 id="pixel-generation">Pixel generation with counters</h3>
+<p>Two binary counters keep the current position: a horizontal counter incremented by the pixel clock and
+reset at the end of each line, and a vertical counter incremented at each line end and reset at the end of
+the frame. Comparators (gates that detect specific counter values) set and clear SR latches that generate
+the blanking, HSYNC and VSYNC signals. The counter values are the current screen coordinates (x, y).</p>
+<h3 id="framebuffer">Image storage and DAC</h3>
+<p>Concatenating some bits of y and x forms an address into an EEPROM that stores the image; this memory is
+a primitive <strong>framebuffer</strong>. Its output bits (e.g. 2 bits each for R, G and B, 64 colours) pass
+through resistor networks acting as simple <strong>digital-to-analogue converters</strong>, scaling them to
+the 0–0.7 V range the monitor expects. A real graphics card replaces the EEPROM with RAM the CPU can write,
+the first step from "video generator" to "video card".</p>
+<h2 id="cpu-vs-gpu">2. CPU vs. GPU</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>CPU</th><th>GPU</th></tr></thead>
+<tbody>
+<tr><td>Design goal</td><td>Low latency for one thread</td><td>High throughput for many threads</td></tr>
+<tr><td>Cores</td><td>Few (4–64) complex cores</td><td>Thousands of simple lanes grouped in multiprocessors</td></tr>
+<tr><td>Chip area</td><td>Large caches, branch prediction, out-of-order logic</td><td>Mostly arithmetic units and register files</td></tr>
+<tr><td>Memory</td><td>DDR, ~50–100 GB/s</td><td>GDDR or HBM, ~0.5–3+ TB/s</td></tr>
+<tr><td>Hides latency by</td><td>Caches and speculation</td><td>Switching to other ready threads</td></tr>
+</tbody></table></div>
+<h2 id="gpu-architecture">3. GPU architecture and execution model</h2>
+<ul>
+<li>The GPU is divided into <strong>streaming multiprocessors</strong> (SMs, NVIDIA) or <strong>compute units</strong>
+(CUs, AMD), each with many arithmetic lanes, a large register file, shared memory and schedulers.</li>
+<li>Threads are executed in groups of 32 (a <strong>warp</strong>, NVIDIA) or 32/64 (a <strong>wavefront</strong>,
+AMD) that issue the same instruction together.</li>
+<li><strong>SIMD</strong> (single instruction, multiple data): one instruction operates on a vector of values
+(CPU AVX units). <strong>SIMT</strong> (single instruction, multiple threads): the programmer writes scalar code
+for one thread and the hardware groups threads into warps.</li>
+<li><strong>Branch divergence</strong>: if threads of one warp take different branches, the warp executes both
+paths with some lanes masked off, wasting throughput.</li>
+<li>Each SM keeps many warps resident; when one waits for memory, another runs. Keeping enough warps in
+flight (<em>occupancy</em>) is how GPUs hide hundreds of cycles of memory latency.</li>
+</ul>
+<p>GPU memory is a hierarchy too: per-thread registers, per-block <strong>shared memory</strong> (programmer
+managed, on-chip), L1/L2 caches and global VRAM. Performance often depends on <em>coalescing</em>: adjacent
+threads should access adjacent addresses so one wide memory transaction serves the whole warp.</p>
+<h2 id="graphics-pipeline">4. The graphics pipeline and shaders</h2>
+<div class="flow">
+<div class="entity"><strong>Vertices</strong><small>3D positions</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Vertex shader</strong><small>transform to screen space</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Rasterisation</strong><small>triangles → fragments</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Fragment shader</strong><small>colour, lighting, textures</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Framebuffer</strong><small>depth test, blending</small></div>
+</div>
+<p><strong>Shaders</strong> are small programs run once per vertex or per pixel, written in GLSL, HLSL, Metal or
+WGSL. Early GPUs had fixed-function hardware for each stage; since the mid-2000s the stages run on the same
+unified, programmable cores, which made general-purpose use possible.</p>
+<h2 id="gpgpu">5. General-purpose GPU computing</h2>
+<p>CUDA (NVIDIA), HIP/ROCm (AMD), OpenCL and compute shaders expose the GPU for non-graphics work. A
+program launches a <strong>kernel</strong> over a grid of thread blocks; each thread computes one element:</p>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">__global__ void saxpy(int n, float a, const float* x, float* y) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;   // global thread index
+    if (i &lt; n) y[i] = a * x[i] + y[i];
+}
+// launch: enough blocks of 256 threads to cover n elements
+saxpy&lt;&lt;&lt;(n + 255) / 256, 256&gt;&gt;&gt;(n, 2.0f, d_x, d_y);</code></pre>
+<p>Workloads suited to GPUs are <strong>data-parallel</strong> and have high <strong>arithmetic intensity</strong>
+(many operations per byte loaded): dense linear algebra, image processing, physics simulations and, above
+all, neural networks, whose training is dominated by matrix multiplications. Modern GPUs add
+<strong>tensor cores</strong> that multiply small matrices in reduced precision (FP16, BF16, FP8) in one
+instruction. Moving data between CPU and GPU memory over PCIe is slow, so a well-designed program keeps
+data on the GPU across many kernels.</p>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Eater, B. <a href="https://eater.net/vga">The world's worst video card</a>.</li>
+<li>VESA timing standard for 640×480@60 Hz, as tabulated at <a href="http://tinyvga.com/vga-timing/640x480@60Hz">tinyvga.com</a>.</li>
+<li>Kirk, D. B. &amp; Hwu, W. W. <em>Programming Massively Parallel Processors</em>, 4th ed. Morgan Kaufmann, 2022.</li>
+<li>NVIDIA. <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/">CUDA C++ Programming Guide</a>.</li>
+<li>Hennessy, J. L. &amp; Patterson, D. A. <em>Computer Architecture: A Quantitative Approach</em>, 6th ed., ch. 4.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Memory_Hierarchy.html" rel="prev"><small>← Previous</small><span>Memory Hierarchy and Storage</span></a><a class="next" href="Advanced_Processors.html" rel="next"><small>Next →</small><span>Advanced Processors and Modern Systems</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#vga">1. Video signals and VGA</a><ol><li><a href="#pixel-generation">Pixel generation with counters</a></li><li><a href="#framebuffer">Image storage and DAC</a></li></ol></li><li><a href="#cpu-vs-gpu">2. CPU vs. GPU</a></li><li><a href="#gpu-architecture">3. GPU architecture and execution model</a></li><li><a href="#graphics-pipeline">4. The graphics pipeline and shaders</a></li><li><a href="#gpgpu">5. General-purpose GPU computing</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

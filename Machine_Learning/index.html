@@ -1,41 +1,54 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Data preprocessing, regularization and evaluation, clustering, decision trees and ensembles, federated learning, and hyperparameter optimization (Bayesian optimization, Hyperband, genetic algorithms).">
+    <title>Machine Learning · CS Notes</title>
+    <link rel="icon" type="image/png" href="../assets/icon.png">
     <link rel="stylesheet" href="../style.css">
-    <title>Machine Learning</title>
+    <script src="../assets/js/site.js"></script>
 </head>
 <body>
-    <header>
-        <h1>Machine Learning</h1>
-        <p>Course notes and project topics.</p>
-    </header>
-    <main>
-        <section>
-            <p><a href="../index.html">← Back to Courses</a></p>
-        </section>
-        <section>
-            <h2>Course Resources</h2>
-            <h3>Units</h3>
-            <ol>
-                <li>
-                    <b>Unit 1: Machine Learning Fundamentals</b>
-                    <ul>
-                        <li><a href="Notes/Data_processing.html">1.1 Data Processing</a></li>
-                        <li><a href="Notes/Regularization.html">1.2 Regularization and Model Evaluation</a></li>
-                        <li><a href="Notes/Federated_Learning.html">1.3 Federated Learning</a></li>
-                        <li><a href="Notes/Clustering.html">1.4 Clustering Algorithms</a></li>
-                        <li><a href="Notes/Decision_Tree.html">1.5 Decision Trees and Ensemble Learning</a></li>
-                        <li><a href="Notes/Hyperparameter_Optimization.html">1.6 Hyperparameter Optimization Methods</a></li>
-                        <li><a href="Notes/Bayessian.html">1.7 Bayesian Optimization</a></li>
-                        <li><a href="Notes/Hyperband.html">1.8 Hyperband</a></li>
-                        <li><a href="Notes/Genetic_Algoritms.html">1.9 Genetic Algorithms</a></li>
-                    </ul>
-                </li>
-            </ol>
-        </section>
-    </main>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li aria-current="page">Machine Learning</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page course">
+<header class="page-header">
+    <p class="kicker">Machine Learning and Language Technologies</p>
+    <h1>Machine Learning</h1>
+    <p class="lede">Data preprocessing, regularization and evaluation, clustering, decision trees and ensembles, federated learning, and hyperparameter optimization (Bayesian optimization, Hyperband, genetic algorithms).</p>
+    <div class="meta"><span class="chip">9 notes</span><span class="chip">3 units</span></div>
+</header>
+<main id="main-content">
+<section class="panel prose" aria-labelledby="about"><h2 id="about">About this course</h2>
+<p>The course works through the practical pipeline of a machine-learning project: preparing data,
+controlling model complexity, choosing algorithms, and tuning hyperparameters. The last three notes
+compare search strategies for hyperparameter optimization, from grid search to model-based and
+evolutionary methods.</p>
+<div class="legend"><span class="chip k-theory">Theory</span><span class="chip k-practice">Practice</span><span class="chip k-exercise">Exercises</span><span class="chip k-reference">Review</span></div>
+</section>
+<section class="panel" aria-labelledby="units"><h2 id="units">Units and notes</h2>
+<section class="unit" aria-labelledby="unit-1">
+    <div class="unit-head"><h3 id="unit-1">Unit 1 · Data and Model Fundamentals</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Data_processing.html"><span class="num">1.1</span><span class="title">Data Preprocessing and Handling</span><span class="desc">Missing values, scaling, encoding and train/test leakage. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Data_processing.html#introduction">Data Preprocessing</a></li><li><a href="Notes/Data_processing.html#splitting">Dataset Splitting</a></li><li><a href="Notes/Data_processing.html#shuffle">Shuffle vs. Stratify</a></li><li><a href="Notes/Data_processing.html#pipeline">Machine Learning Pipelines</a></li><li><a href="Notes/Data_processing.html#missing">Handling Missing Values</a></li><li><a href="Notes/Data_processing.html#scaling">Feature Scaling</a></li><li><a href="Notes/Data_processing.html#imbalance">Handling Imbalanced Classes</a></li><li><a href="Notes/Data_processing.html#under">Undersampling</a></li></ul></li><li><a class="unit-page" href="Notes/Regularization.html"><span class="num">1.2</span><span class="title">Regularization and Model Evaluation</span><span class="desc">Bias–variance, L1/L2, cross-validation and classification metrics. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Regularization.html#generalization">Generalization, overfitting and underfitting</a></li><li><a href="Notes/Regularization.html#regularization">Regularization</a></li><li><a href="Notes/Regularization.html#validation">Validation and cross-validation</a></li><li><a href="Notes/Regularization.html#metrics">Evaluation metrics</a></li><li><a href="Notes/Regularization.html#implementation">Implementation in scikit-learn</a></li><li><a href="Notes/Regularization.html#exercises">Exercises</a></li><li><a href="Notes/Regularization.html#references">References</a></li></ul></li><li><a class="unit-page" href="Notes/Federated_Learning.html"><span class="num">1.3</span><span class="title">Federated Learning</span><span class="desc">Training across clients without centralizing data: FedAvg, non-IID data and privacy. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Federated_Learning.html#centralized">Centralized learning</a></li><li><a href="Notes/Federated_Learning.html#federated">Federated learning</a></li><li><a href="Notes/Federated_Learning.html#topologies">Federation topologies: CFL, SDFL and DFL</a></li><li><a href="Notes/Federated_Learning.html#privacy">Is federated learning private?</a></li><li><a href="Notes/Federated_Learning.html#raspberry-example">Example: three Raspberry Pis</a></li><li><a href="Notes/Federated_Learning.html#applications">Applications</a></li><li><a href="Notes/Federated_Learning.html#references">References</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-2">
+    <div class="unit-head"><h3 id="unit-2">Unit 2 · Learning Algorithms</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Clustering.html"><span class="num">2.1</span><span class="title">Clustering Algorithms</span><span class="desc">k-means, hierarchical clustering, DBSCAN and evaluation. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Clustering.html#introduction">Introduction to Clustering</a></li><li><a href="Notes/Clustering.html#similarity">Distance and Similarity Metrics</a></li><li><a href="Notes/Clustering.html#applications">Applications of Clustering</a></li><li><a href="Notes/Clustering.html#iot">Clustering in IoT Sensor Networks</a></li><li><a href="Notes/Clustering.html#federated">Clustering in Federated Learning and IoT</a></li><li><a href="Notes/Clustering.html#kmeans">K-Means Clustering</a></li><li><a href="Notes/Clustering.html#kmeans-steps">K-Means Algorithm</a></li><li><a href="Notes/Clustering.html#kmeans-properties">K-Means Properties</a></li></ul></li><li><a class="unit-page" href="Notes/Decision_Tree.html"><span class="num">2.2</span><span class="title">Decision Trees and Ensemble Learning</span><span class="desc">Impurity measures, pruning, bagging, random forests and boosting. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Decision_Tree.html#decision-tree">Decision Trees</a></li><li><a href="Notes/Decision_Tree.html#structure">Decision Tree Structure</a></li><li><a href="Notes/Decision_Tree.html#splitting">The Splitting Process</a></li><li><a href="Notes/Decision_Tree.html#gini">Gini Impurity</a></li><li><a href="Notes/Decision_Tree.html#example">Calculating Gini Impurity</a></li><li><a href="Notes/Decision_Tree.html#split-quality">Evaluating a Split</a></li><li><a href="Notes/Decision_Tree.html#overfitting">Overfitting in Decision Trees</a></li><li><a href="Notes/Decision_Tree.html#outliers">Outliers and Noisy Labels</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-3">
+    <div class="unit-head"><h3 id="unit-3">Unit 3 · Hyperparameter Optimization</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Hyperparameter_Optimization.html"><span class="num">3.1</span><span class="title">Hyperparameter Optimization Methods</span><span class="desc">Grid search, random search and the search-space view. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Hyperparameter_Optimization.html#introduction">Introduction to Hyperparameter Optimization</a></li><li><a href="Notes/Hyperparameter_Optimization.html#hyperparameters">Hyperparameters and the Search Space</a></li><li><a href="Notes/Hyperparameter_Optimization.html#hyperband">Hyperband</a></li><li><a href="Notes/Hyperparameter_Optimization.html#genetic">Genetic Algorithms</a></li><li><a href="Notes/Hyperparameter_Optimization.html#bayesian">Bayesian Optimization</a></li><li><a href="Notes/Hyperparameter_Optimization.html#comparison">Comparison: Hyperband vs. Genetic vs. Bayesian</a></li><li><a href="Notes/Hyperparameter_Optimization.html#selection">Choosing an Optimization Method</a></li><li><a href="Notes/Hyperparameter_Optimization.html#workflow">General Hyperparameter Optimization Workflow</a></li></ul></li><li><a class="unit-page" href="Notes/Bayessian.html"><span class="num">3.2</span><span class="title">Bayesian Optimization</span><span class="desc">Surrogate models and acquisition functions. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Bayessian.html#introduction">Introduction to Bayesian Optimization</a></li><li><a href="Notes/Bayessian.html#components">Main Components</a></li><li><a href="Notes/Bayessian.html#procedure">Bayesian Optimization Procedure</a></li><li><a href="Notes/Bayessian.html#example">Practical Example: Hyperparameter Optimization</a></li><li><a href="Notes/Bayessian.html#exploration">Exploration vs. Exploitation</a></li><li><a href="Notes/Bayessian.html#acquisition">Common Acquisition Functions</a></li><li><a href="Notes/Bayessian.html#advantages">Advantages and Limitations</a></li><li><a href="Notes/Bayessian.html#frameworks">Libraries and Frameworks</a></li></ul></li><li><a class="unit-page" href="Notes/Hyperband.html"><span class="num">3.3</span><span class="title">Hyperband</span><span class="desc">Successive halving and resource allocation. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Hyperband.html#introduction">Introduction to Hyperparameter Optimization</a></li><li><a href="Notes/Hyperband.html#traditional">Traditional Optimization Methods</a></li><li><a href="Notes/Hyperband.html#hyperband">What is Hyperband?</a></li><li><a href="Notes/Hyperband.html#resources">Resource Allocation</a></li><li><a href="Notes/Hyperband.html#successive">Successive Halving</a></li><li><a href="Notes/Hyperband.html#brackets">Brackets</a></li><li><a href="Notes/Hyperband.html#parameters">Main Hyperband Parameters</a></li><li><a href="Notes/Hyperband.html#example">Practical Example: Calculating a Hyperband Bracket</a></li></ul></li><li><a class="unit-page" href="Notes/Genetic_Algoritms.html"><span class="num">3.4</span><span class="title">Genetic Algorithms</span><span class="desc">Selection, crossover and mutation for search. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Genetic_Algoritms.html#introduction">Introduction to Genetic Algorithms</a></li><li><a href="Notes/Genetic_Algoritms.html#components">Main Components</a></li><li><a href="Notes/Genetic_Algoritms.html#procedure">Genetic Algorithm Procedure</a></li><li><a href="Notes/Genetic_Algoritms.html#example">Example: Optimizing a Random Forest</a></li><li><a href="Notes/Genetic_Algoritms.html#fitness">Fitness Function</a></li><li><a href="Notes/Genetic_Algoritms.html#termination">Stopping Criteria</a></li><li><a href="Notes/Genetic_Algoritms.html#advantages">Advantages and Limitations</a></li><li><a href="Notes/Genetic_Algoritms.html#takeaways">Key Takeaways</a></li></ul></li></ul>
+</section>
+</section>
+
+<section class="panel prose references" aria-labelledby="refs"><h2 id="refs">References and further reading</h2><ul><li>Hastie, T., Tibshirani, R. &amp; Friedman, J. The Elements of Statistical Learning (2nd ed.). Springer, 2009. — <a href="https://hastie.su.domains/ElemStatLearn/">hastie.su.domains/ElemStatLearn</a></li><li>James, G. et al. An Introduction to Statistical Learning (2nd ed.). Springer, 2021. — <a href="https://www.statlearning.com/">www.statlearning.com</a></li><li>McMahan, B. et al. Communication-Efficient Learning of Deep Networks from Decentralized Data. AISTATS, 2017. — <a href="https://arxiv.org/abs/1602.05629">arxiv.org/abs/1602.05629</a></li><li>Li, L. et al. Hyperband: A Novel Bandit-Based Approach to Hyperparameter Optimization. JMLR 18, 2018. — <a href="https://jmlr.org/papers/v18/16-558.html">jmlr.org/papers/v18/16-558.html</a></li><li>scikit-learn User Guide — <a href="https://scikit-learn.org/stable/user_guide.html">scikit-learn.org/stable/user_guide.html</a></li></ul></section>
+</main>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

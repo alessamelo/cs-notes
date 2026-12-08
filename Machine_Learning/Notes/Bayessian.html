@@ -1,72 +1,43 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Machine Learning — Bayesian Optimization</title>
-<style>
-    .optimization-flow {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        margin: 20px 0;
-    }
-    .flow-step {
-        border: 1px solid #888;
-        border-radius: 8px;
-        padding: 12px;
-        text-align: center;
-    }
-    .flow-arrow {
-        text-align: center;
-        font-weight: bold;
-    }
-    .concept-box {
-        border: 1px solid #888;
-        border-radius: 8px;
-        padding: 14px;
-        margin: 14px 0;
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Surrogate models and acquisition functions.">
+    <title>Bayesian Optimization · Machine Learning · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Machine Learning</a></li><li aria-current="page">Bayesian Optimization</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
 <header class="page-header">
-<h1>Machine Learning — Bayesian Optimization</h1>
+    <p class="kicker">Machine Learning · Unit 3: Hyperparameter Optimization</p>
+    <h1>Bayesian Optimization</h1>
+    <p class="lede">Surrogate models and acquisition functions.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 3.2</span></div>
 </header>
-<main>
-<a href="../index.html">← Back to course notes</a>
-<div class="page-layout">
-<aside class="contents">
-<h3>Contents</h3>
-<a href="#introduction">1. Introduction</a>
-<a href="#components">2. Main Components</a>
-<a href="#procedure">3. Optimization Procedure</a>
-<a href="#example">4. Practical Example</a>
-<a href="#exploration">5. Exploration vs. Exploitation</a>
-<a href="#acquisition">6. Acquisition Functions</a>
-<a href="#advantages">7. Advantages and Limitations</a>
-<a href="#frameworks">8. Libraries and Frameworks</a>
-<a href="#takeaways">9. Key Takeaways</a>
-</aside>
-<div class="notes-content">
-
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <section id="introduction">
 <h2>1. Introduction to Bayesian Optimization</h2>
 <p>Bayesian Optimization is a sequential, model-based optimization method commonly used for hyperparameter tuning.</p>
 <p>Its main goal is to find a good combination of hyperparameters using relatively few evaluations of an expensive objective function.</p>
 <p>Unlike Grid Search, which systematically evaluates combinations, or Random Search, which samples configurations randomly, Bayesian Optimization uses information from previous evaluations to guide the next experiment.</p>
 <p>It builds a <strong>surrogate model</strong>, which approximates the objective function and estimates how promising unexplored configurations might be.</p>
-
-<h3>1.1. Why use Bayesian Optimization?</h3>
+<h3 id="why-use-bayesian-optimization">1.1. Why use Bayesian Optimization?</h3>
 <p>Training a machine learning model can be computationally expensive. For example, evaluating one neural network configuration may take several minutes or hours.</p>
 <p>Testing hundreds of configurations can therefore require substantial computational resources.</p>
 <p>Bayesian Optimization attempts to reduce the number of expensive evaluations by learning from previous results.</p>
-
-<h3>1.2. Comparison with other search methods</h3>
-<table>
+<h3 id="comparison-with-other-search-methods">1.2. Comparison with other search methods</h3>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Method</th><th>Search strategy</th></tr>
 </thead>
@@ -75,18 +46,16 @@
 <tr><td>Random Search</td><td>Randomly samples configurations from the search space.</td></tr>
 <tr><td>Bayesian Optimization</td><td>Uses previous evaluations to select promising configurations.</td></tr>
 </tbody>
-</table>
+</table></div>
 </section>
-
 <section id="components">
 <h2>2. Main Components</h2>
-
 <div class="concept-box">
-<h3>2.1. Objective Function</h3>
+<h3 id="objective-function">2.1. Objective Function</h3>
 <p>The objective function defines what the optimization algorithm should minimize or maximize.</p>
 <p>Each hyperparameter configuration is evaluated by training and validating a model.</p>
 <p>For example, if the objective is to minimize validation error:</p>
-<pre><code>Objective(x) = Validation_Error(x)</code></pre>
+<pre tabindex="0"><code>Objective(x) = Validation_Error(x)</code></pre>
 <p>Here, <code>x</code> represents a particular hyperparameter configuration.</p>
 <p>Examples of optimization objectives:</p>
 <ul>
@@ -97,9 +66,8 @@
 </ul>
 <p>The optimization direction must be defined clearly. Some implementations internally convert maximization problems into minimization problems.</p>
 </div>
-
 <div class="concept-box">
-<h3>2.2. Surrogate Model</h3>
+<h3 id="surrogate-model">2.2. Surrogate Model</h3>
 <p>A surrogate model is a computationally efficient approximation of the real objective function.</p>
 <p>Instead of training a model for every possible hyperparameter configuration, the surrogate model learns from previously evaluated configurations.</p>
 <p>It estimates:</p>
@@ -111,9 +79,8 @@
 <p>Other approaches include Tree-structured Parzen Estimators (TPE) and Random Forest-based models.</p>
 <p><strong>Important:</strong> The surrogate model does not replace actual model training. It predicts promising configurations, but the real objective must still be evaluated to obtain their actual performance.</p>
 </div>
-
 <div class="concept-box">
-<h3>2.3. Acquisition Function</h3>
+<h3 id="acquisition-function">2.3. Acquisition Function</h3>
 <p>The acquisition function determines which hyperparameter configuration should be evaluated next.</p>
 <p>It uses the surrogate model's predictions and uncertainty to identify promising candidates.</p>
 <p>Its main purpose is to balance two strategies:</p>
@@ -124,12 +91,10 @@
 <p>The acquisition function does not directly train the machine learning model. It selects the next candidate for real evaluation.</p>
 </div>
 </section>
-
 <section id="procedure">
 <h2>3. Bayesian Optimization Procedure</h2>
 <p>Bayesian Optimization follows an iterative process in which every real evaluation improves the surrogate model.</p>
-
-<h3>3.1. Step-by-step process</h3>
+<h3 id="step-by-step-process">3.1. Step-by-step process</h3>
 <ol>
 <li><strong>Define the search space:</strong> Specify the hyperparameters and their valid ranges or categories.</li>
 <li><strong>Initialize the search:</strong> Evaluate a small number of initial configurations, often selected randomly or using a predefined strategy.</li>
@@ -141,31 +106,28 @@
 <li><strong>Repeat:</strong> Continue selecting and evaluating configurations until the stopping condition is reached.</li>
 <li><strong>Return the best configuration:</strong> Select the best observed hyperparameter combination.</li>
 </ol>
-
-<h3>3.2. Optimization cycle</h3>
+<h3 id="optimization-cycle">3.2. Optimization cycle</h3>
 <div class="optimization-flow">
-<div class="flow-step"><strong>1. Initial configurations</strong><br>Evaluate a few hyperparameter combinations.</div>
+<div class="flow-step"><strong>1. Initial configurations</strong><br/>Evaluate a few hyperparameter combinations.</div>
 <div class="flow-arrow">↓</div>
-<div class="flow-step"><strong>2. Observations</strong><br>Store configurations (x) and objective values (y).</div>
+<div class="flow-step"><strong>2. Observations</strong><br/>Store configurations (x) and objective values (y).</div>
 <div class="flow-arrow">↓</div>
-<div class="flow-step"><strong>3. Surrogate model</strong><br>Estimate performance and uncertainty.</div>
+<div class="flow-step"><strong>3. Surrogate model</strong><br/>Estimate performance and uncertainty.</div>
 <div class="flow-arrow">↓</div>
-<div class="flow-step"><strong>4. Acquisition function</strong><br>Choose the next configuration.</div>
+<div class="flow-step"><strong>4. Acquisition function</strong><br/>Choose the next configuration.</div>
 <div class="flow-arrow">↓</div>
-<div class="flow-step"><strong>5. Real evaluation</strong><br>Train and evaluate the selected model.</div>
+<div class="flow-step"><strong>5. Real evaluation</strong><br/>Train and evaluate the selected model.</div>
 <div class="flow-arrow">↓</div>
-<div class="flow-step"><strong>6. Model update</strong><br>Add the new observation and repeat.</div>
+<div class="flow-step"><strong>6. Model update</strong><br/>Add the new observation and repeat.</div>
 </div>
 <p>The process is sequential: the next configuration depends on the information obtained from previous evaluations.</p>
 </section>
-
 <section id="example">
 <h2>4. Practical Example: Hyperparameter Optimization</h2>
 <p>Suppose we want to optimize a machine learning model by minimizing its validation error.</p>
-
-<h3>4.1. Define the search space</h3>
+<h3 id="define-the-search-space">4.1. Define the search space</h3>
 <p>Consider a model with the following hyperparameters:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Hyperparameter</th><th>Type</th><th>Search range</th></tr>
 </thead>
@@ -174,12 +136,11 @@
 <tr><td><code>n_estimators</code></td><td>Integer</td><td>50–500</td></tr>
 <tr><td><code>max_depth</code></td><td>Integer</td><td>3–30</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>This is an illustrative mixed search space. The selected hyperparameters must be compatible with the chosen model. For example, <code>learning_rate</code> is relevant to boosting algorithms, but not a standard Random Forest hyperparameter.</p>
-
-<h3>4.2. Initial evaluations</h3>
+<h3 id="initial-evaluations">4.2. Initial evaluations</h3>
 <p>Suppose the optimizer evaluates three configurations:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Configuration</th><th>Learning rate</th><th>Trees</th><th>Depth</th><th>Validation error</th></tr>
 </thead>
@@ -188,70 +149,59 @@
 <tr><td>B</td><td>0.05</td><td>200</td><td>10</td><td>0.18</td></tr>
 <tr><td>C</td><td>0.001</td><td>300</td><td>15</td><td>0.21</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>Configuration B currently has the lowest validation error.</p>
-
-<h3>4.3. Surrogate model construction</h3>
+<h3 id="surrogate-model-construction">4.3. Surrogate model construction</h3>
 <p>The optimizer uses the observed configurations and errors to build a probabilistic approximation of the objective function.</p>
 <p>It can estimate the expected error of unexplored configurations and the uncertainty associated with those estimates.</p>
-
-<h3>4.4. Acquisition function</h3>
+<h3 id="acquisition-function-2">4.4. Acquisition function</h3>
 <p>The acquisition function selects a new configuration by considering both predicted performance and uncertainty.</p>
 <p>For example, it might select:</p>
-<pre><code>Configuration D:
+<pre tabindex="0"><code>Configuration D:
 learning_rate = 0.03
 n_estimators = 250
 max_depth = 12</code></pre>
-
-<h3>4.5. Real evaluation and update</h3>
+<h3 id="real-evaluation-and-update">4.5. Real evaluation and update</h3>
 <p>Configuration D is trained and evaluated using the actual objective function.</p>
 <p>Suppose its validation error is 0.15. This observation is added to the existing data, and the surrogate model is updated.</p>
 <p>The optimizer then proposes another configuration. The process continues until the evaluation budget or stopping condition is reached.</p>
 </section>
-
 <section id="exploration">
 <h2>5. Exploration vs. Exploitation</h2>
 <p>One of the most important ideas in Bayesian Optimization is the balance between exploration and exploitation.</p>
-
-<h3>5.1. Exploration</h3>
+<h3 id="exploration-2">5.1. Exploration</h3>
 <p>Exploration means testing configurations in regions where the surrogate model has limited information.</p>
 <ul>
 <li>Investigates unexplored areas of the search space.</li>
 <li>Can discover configurations better than previously observed ones.</li>
 <li>Reduces uncertainty about the objective function.</li>
 </ul>
-
-<h3>5.2. Exploitation</h3>
+<h3 id="exploitation">5.2. Exploitation</h3>
 <p>Exploitation means testing configurations in regions that the surrogate model predicts will produce good results.</p>
 <ul>
 <li>Focuses on promising areas.</li>
 <li>Uses information from previous successful evaluations.</li>
 <li>Attempts to improve the current best result.</li>
 </ul>
-
-<h3>5.3. Why is the balance important?</h3>
+<h3 id="why-is-the-balance-important">5.3. Why is the balance important?</h3>
 <p>If the algorithm only exploits, it may repeatedly investigate a region that appears promising while ignoring better unexplored regions.</p>
 <p>If it only explores, it may spend too many evaluations investigating regions that are unlikely to produce good results.</p>
 <p>The acquisition function balances these objectives to make informed decisions.</p>
 </section>
-
 <section id="acquisition">
 <h2>6. Common Acquisition Functions</h2>
 <p>Acquisition functions use the surrogate model's predictions to decide which configuration to evaluate next.</p>
-
-<h3>6.1. Expected Improvement (EI)</h3>
+<h3 id="expected-improvement-ei">6.1. Expected Improvement (EI)</h3>
 <p>Expected Improvement estimates the expected amount by which a new configuration could improve upon the best observed objective value.</p>
 <p>For a minimization problem, improvement occurs when the predicted error is lower than the current best error.</p>
 <p>EI considers both the predicted value and the uncertainty of the prediction.</p>
-
-<h3>6.2. Probability of Improvement (PI)</h3>
+<h3 id="probability-of-improvement-pi">6.2. Probability of Improvement (PI)</h3>
 <p>Probability of Improvement estimates the probability that a new configuration will outperform the current best observed result.</p>
 <p>It focuses on the likelihood of improvement rather than the expected magnitude of that improvement.</p>
-
-<h3>6.3. Upper Confidence Bound (UCB)</h3>
+<h3 id="upper-confidence-bound-ucb">6.3. Upper Confidence Bound (UCB)</h3>
 <p>Upper Confidence Bound combines the surrogate model's predicted performance with an uncertainty term.</p>
 <p>For a maximization problem, a common form is:</p>
-<pre><code>UCB(x) = μ(x) + κσ(x)</code></pre>
+<pre tabindex="0"><code>UCB(x) = μ(x) + κσ(x)</code></pre>
 <ul>
 <li><code>μ(x)</code>: Predicted mean objective value.</li>
 <li><code>σ(x)</code>: Predicted uncertainty.</li>
@@ -259,11 +209,9 @@ max_depth = 12</code></pre>
 </ul>
 <p>For minimization problems, the corresponding acquisition strategy must be adapted, for example by using a lower confidence bound or changing the optimization sign.</p>
 </section>
-
 <section id="advantages">
 <h2>7. Advantages and Limitations</h2>
-
-<h3>Advantages</h3>
+<h3 id="advantages-2">Advantages</h3>
 <ul>
 <li>Can find strong configurations with relatively few expensive evaluations.</li>
 <li>Uses previous observations to guide future experiments.</li>
@@ -271,8 +219,7 @@ max_depth = 12</code></pre>
 <li>Can be useful when model training is computationally expensive.</li>
 <li>Supports different surrogate models and acquisition strategies.</li>
 </ul>
-
-<h3>Limitations</h3>
+<h3 id="limitations">Limitations</h3>
 <ul>
 <li>Surrogate model construction can become expensive as the number of observations grows.</li>
 <li>High-dimensional search spaces can be difficult to optimize.</li>
@@ -280,8 +227,7 @@ max_depth = 12</code></pre>
 <li>Some implementations are less convenient for complex conditional search spaces.</li>
 <li>Does not guarantee finding the global optimum.</li>
 </ul>
-
-<h3>7.1. When to use Bayesian Optimization</h3>
+<h3 id="when-to-use-bayesian-optimization">7.1. When to use Bayesian Optimization</h3>
 <ul>
 <li>Model evaluations are expensive.</li>
 <li>The number of hyperparameters is relatively manageable.</li>
@@ -289,11 +235,10 @@ max_depth = 12</code></pre>
 <li>Previous evaluations provide useful information for selecting future configurations.</li>
 </ul>
 </section>
-
 <section id="frameworks">
 <h2>8. Libraries and Frameworks</h2>
 <p>Several libraries provide Bayesian Optimization implementations and automate parts of the hyperparameter tuning process.</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Library</th><th>Description</th></tr>
 </thead>
@@ -303,10 +248,9 @@ max_depth = 12</code></pre>
 <tr><td>Bayesian Optimization</td><td>Python library implementing Bayesian optimization techniques.</td></tr>
 <tr><td>Ray Tune</td><td>Distributed hyperparameter tuning framework with multiple search algorithms.</td></tr>
 </tbody>
-</table>
-
-<h3>8.1. Example using Optuna</h3>
-<pre><code>import optuna
+</table></div>
+<h3 id="example-using-optuna">8.1. Example using Optuna</h3>
+<pre tabindex="0"><code>import optuna
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import f1_score
 
@@ -345,7 +289,6 @@ print(study.best_value)</code></pre>
 <p>This example uses Optuna's default TPE sampler, which is a model-based sequential optimization approach. TPE is not a Gaussian Process.</p>
 <p>The validation set is used to guide hyperparameter selection. The final test set should remain separate and be evaluated only after selecting the configuration.</p>
 </section>
-
 <section id="takeaways">
 <h2>9. Key Takeaways</h2>
 <ul>
@@ -359,9 +302,14 @@ print(study.best_value)</code></pre>
 </ul>
 <p><strong>Core idea:</strong> Learn from previous hyperparameter evaluations, predict which configurations are promising, evaluate the most informative candidates, and update the model until the search budget is exhausted.</p>
 </section>
-
-</div>
-</div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Hyperparameter_Optimization.html" rel="prev"><small>← Previous</small><span>Hyperparameter Optimization Methods</span></a><a class="next" href="Hyperband.html" rel="next"><small>Next →</small><span>Hyperband</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction">1. Introduction to Bayesian Optimization</a></li><li><a href="#components">2. Main Components</a></li><li><a href="#procedure">3. Bayesian Optimization Procedure</a></li><li><a href="#example">4. Practical Example: Hyperparameter Optimization</a></li><li><a href="#exploration">5. Exploration vs. Exploitation</a></li><li><a href="#acquisition">6. Common Acquisition Functions</a></li><li><a href="#advantages">7. Advantages and Limitations</a></li><li><a href="#frameworks">8. Libraries and Frameworks</a></li><li><a href="#takeaways">9. Key Takeaways</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

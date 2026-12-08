@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RAM, program counter, instruction cycle, microcode, jumps and Turing completeness.">
+    <title>Memory, Control Unit and Program Execution · Computer Architecture · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Architecture</a></li><li aria-current="page">Memory, Control Unit and Program Execution</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Architecture · Unit 3: Building an 8-Bit Computer</p>
+    <h1>Memory, Control Unit and Program Execution</h1>
+    <p class="lede">RAM, program counter, instruction cycle, microcode, jumps and Turing completeness.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 3.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>With a bus, registers and an ALU in place, three things are missing before the
+<a href="Eight_Bit_Computer.html">8-bit computer</a> can run programs: memory to hold them, a program
+counter that says where the next instruction is, and a control unit that turns each instruction into
+control signals. This note adds them and then asks how powerful the result is.</p>
+<h2 id="memory-fundamentals">1. Memory fundamentals</h2>
+<ul>
+<li>A <strong>bit</strong> is one binary digit; a <strong>byte</strong> is 8 bits; a <strong>word</strong> is the
+natural data size of a processor (8 bits here, 64 bits in a modern PC).</li>
+<li>Memory is an array of cells, each identified by an <strong>address</strong>. With \(n\) address lines
+there are \(2^n\) addresses; capacity = \(2^n \times\) cell width. The SAP-1 has 4 address bits and 8-bit
+cells: \(16 \times 8 = 128\) bits.</li>
+<li>Binary prefixes: 1 KiB = 1024 bytes, 1 MiB = \(2^{20}\) bytes (manufacturers often use 1 KB = 1000).</li>
+</ul>
+<h2 id="ram">2. RAM and read/write operations</h2>
+<p>The breadboard computer uses two 74LS189 16×4-bit static RAM chips side by side for 16 bytes. The
+<strong>memory address register</strong> (MAR) holds the address being accessed.</p>
+<ul>
+<li><strong>Read</strong>: load the address into the MAR (MI), then assert RO: RAM drives the addressed byte onto
+the bus.</li>
+<li><strong>Write</strong>: load the address (MI), put the data on the bus, assert RI: the RAM stores it.</li>
+<li>A "program mode" switch lets the user set address and data with DIP switches to enter a program by hand,
+the way early computers were loaded from front panels.</li>
+</ul>
+<h2 id="program-counter">3. The program counter and instruction register</h2>
+<p>The <strong>program counter</strong> (PC) is a 4-bit binary counter (74LS161) holding the address of the
+next instruction. It has three control lines: CE (count enable, increment), CO (counter out onto the bus)
+and J (jump: load a new value from the bus).</p>
+<p>The <strong>instruction register</strong> (IR) holds the instruction being executed. Each 8-bit
+instruction is split into an upper 4-bit <strong>opcode</strong>, which goes to the control logic, and a lower
+4-bit <strong>operand</strong> (usually an address), which can be placed on the bus with IO.</p>
+<h2 id="isa">4. Instruction set and machine language</h2>
+<p>The <strong>instruction set architecture</strong> (ISA) is the contract between hardware and software: the
+instructions, their encoding, the registers and the memory model a programmer can rely on.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Mnemonic</th><th>Opcode</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>NOP</td><td>0000</td><td>Do nothing</td></tr>
+<tr><td>LDA addr</td><td>0001</td><td>A ← RAM[addr]</td></tr>
+<tr><td>ADD addr</td><td>0010</td><td>A ← A + RAM[addr]</td></tr>
+<tr><td>SUB addr</td><td>0011</td><td>A ← A − RAM[addr]</td></tr>
+<tr><td>STA addr</td><td>0100</td><td>RAM[addr] ← A</td></tr>
+<tr><td>LDI n</td><td>0101</td><td>A ← n (4-bit immediate)</td></tr>
+<tr><td>JMP addr</td><td>0110</td><td>PC ← addr</td></tr>
+<tr><td>JC addr</td><td>0111</td><td>PC ← addr if carry flag set</td></tr>
+<tr><td>JZ addr</td><td>1000</td><td>PC ← addr if zero flag set</td></tr>
+<tr><td>OUT</td><td>1110</td><td>Output ← A</td></tr>
+<tr><td>HLT</td><td>1111</td><td>Stop the clock</td></tr>
+</tbody></table></div>
+<p><strong>Machine language</strong> is the raw bit patterns; <strong>assembly language</strong> is the same
+program with mnemonics. <code>ADD 15</code> encodes as <code>0010 1111</code> = 0x2F.</p>
+<h2 id="instruction-cycle">5. The instruction cycle: fetch, decode, execute</h2>
+<p>Each instruction takes up to five clock cycles (micro-steps T0–T4), counted by a 3-bit step counter that
+resets at the start of every instruction. The first two steps are the same for every instruction:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Step</th><th>Control signals</th><th>Register transfer</th></tr></thead>
+<tbody>
+<tr><td>T0 (fetch)</td><td>CO, MI</td><td>MAR ← PC</td></tr>
+<tr><td>T1 (fetch)</td><td>RO, II, CE</td><td>IR ← RAM[MAR]; PC ← PC + 1</td></tr>
+<tr><td>T2 (LDA)</td><td>IO, MI</td><td>MAR ← operand</td></tr>
+<tr><td>T3 (LDA)</td><td>RO, AI</td><td>A ← RAM[MAR]</td></tr>
+<tr><td>T2–T4 (ADD)</td><td>IO MI · RO BI · EO AI FI</td><td>MAR ← operand; B ← RAM[MAR]; A ← A + B, update flags</td></tr>
+</tbody></table></div>
+<p><strong>Decode</strong> is implicit: the opcode, together with the step number, selects which control
+signals are active.</p>
+<h2 id="control-unit">6. The control unit</h2>
+<h3 id="microcode">Hardwired logic vs. microcode</h3>
+<p>The control unit is a function: (opcode, step, flags) → control word. It can be built two ways:</p>
+<ul>
+<li><strong>Hardwired</strong>: gates compute each control signal directly. Fast, but hard to change.</li>
+<li><strong>Microcoded</strong>: the inputs form an address into a ROM whose contents are the control words.
+Changing the instruction set only requires reprogramming the ROM.</li>
+</ul>
+<p>The breadboard computer uses two 28C16 EEPROMs (16 control bits need two 8-bit chips). The address is
+formed by the 4-bit opcode, the 3-bit step and, after the conditional-jump upgrade, the two flag bits. An
+Arduino-based programmer writes the microcode table into them.</p>
+<h3 id="conditional-jumps">Conditional jumps and flags</h3>
+<p>For JC and JZ the microcode contains two variants of the instruction, selected by the flag bits in the
+EEPROM address: if the flag is set, step T2 asserts IO and J (PC ← operand); otherwise the step does
+nothing and execution simply continues. That one feature lets programs make decisions and loop.</p>
+<h2 id="program-example">7. A complete program</h2>
+<p>Multiply 3 × 5 by repeated addition (the product is printed on the output display):</p>
+<pre tabindex="0"><code>0:  LDA 14     ; A = product
+1:  ADD 13     ; A += x
+2:  STA 14     ; product = A
+3:  LDA 12     ; A = counter
+4:  SUB 15     ; A -= 1   (carry set while no borrow)
+5:  STA 12     ; counter = A
+6:  JZ  8      ; counter == 0 → done
+7:  JMP 0
+8:  LDA 14
+9:  OUT
+10: HLT
+12: 5          ; counter (y)
+13: 3          ; x
+14: 0          ; product
+15: 1          ; constant one</code></pre>
+<pre data-lang="python" tabindex="0"><code class="language-python">def run(mem):
+    """Tiny SAP-1 emulator: returns the values written by OUT."""
+    a, pc, zero, carry, out = 0, 0, False, False, []
+    while True:
+        op, arg = mem[pc] &gt;&gt; 4, mem[pc] &amp; 0xF
+        pc = (pc + 1) &amp; 0xF
+        if op == 0x1: a = mem[arg]
+        elif op in (0x2, 0x3):
+            b = mem[arg] if op == 0x2 else (~mem[arg] &amp; 0xFF)
+            total = a + b + (1 if op == 0x3 else 0)
+            a, carry = total &amp; 0xFF, total &gt; 0xFF
+            zero = a == 0
+        elif op == 0x4: mem[arg] = a
+        elif op == 0x5: a = arg
+        elif op == 0x6: pc = arg
+        elif op == 0x7 and carry: pc = arg
+        elif op == 0x8 and zero: pc = arg
+        elif op == 0xE: out.append(a)
+        elif op == 0xF: return out
+
+prog = [0x1E, 0x2D, 0x4E, 0x1C, 0x3F, 0x4C, 0x88, 0x60, 0x1E, 0xE0, 0xF0, 0, 5, 3, 0, 1]
+print(run(prog))   # [15]</code></pre>
+<h2 id="turing-completeness">8. Turing completeness</h2>
+<p>With arithmetic, memory reads and writes, and a conditional jump, the instruction set can express any
+algorithm, so the design is Turing complete <em>in principle</em>. In practice it is a finite machine with
+16 bytes of memory, so it can only run programs that fit; Turing completeness is a property of the
+instruction set assuming unbounded memory. Conditional branching is the essential ingredient: without JC/JZ
+a program could not decide when to stop a loop.</p>
+<h2 id="limitations">9. Limitations and what real CPUs add</h2>
+<ul>
+<li>16 bytes of memory and a 4-bit address space; real CPUs use 32- or 64-bit addresses.</li>
+<li>No stack or subroutine calls, no indirect addressing, no interrupts — see
+<a href="Processor_Organization.html">Processor Organization</a>.</li>
+<li>One instruction at a time, several cycles each; real CPUs overlap instructions in a
+<a href="Advanced_Processors.html#pipelining">pipeline</a>.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Eater, B. <a href="https://eater.net/8bit">8-bit computer: RAM, program counter, control logic and microcode</a>.</li>
+<li>Malvino, A. P. &amp; Brown, J. A. <em>Digital Computer Electronics</em>, 3rd ed., ch. 10–11.</li>
+<li>Patterson, D. A. &amp; Hennessy, J. L. <em>Computer Organization and Design</em>, RISC-V ed., ch. 2 and 4.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Eight_Bit_Computer.html" rel="prev"><small>← Previous</small><span>Clock, Bus, Registers and ALU</span></a><a class="next" href="Processor_Organization.html" rel="next"><small>Next →</small><span>Processor Organization and I/O</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#memory-fundamentals">1. Memory fundamentals</a></li><li><a href="#ram">2. RAM and read/write operations</a></li><li><a href="#program-counter">3. The program counter and instruction register</a></li><li><a href="#isa">4. Instruction set and machine language</a></li><li><a href="#instruction-cycle">5. The instruction cycle: fetch, decode, execute</a></li><li><a href="#control-unit">6. The control unit</a><ol><li><a href="#microcode">Hardwired logic vs. microcode</a></li><li><a href="#conditional-jumps">Conditional jumps and flags</a></li></ol></li><li><a href="#program-example">7. A complete program</a></li><li><a href="#turing-completeness">8. Turing completeness</a></li><li><a href="#limitations">9. Limitations and what real CPUs add</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

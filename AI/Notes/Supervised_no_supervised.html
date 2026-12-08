@@ -1,446 +1,320 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Machine Learning — Supervised and Unsupervised Learning</title>
-<style>
-    .diagram {
-        margin: 20px 0;
-        padding: 16px;
-        border: 1px solid #cbd3df;
-        border-radius: 8px;
-        overflow-x: auto;
-    }
-    .diagram figcaption {
-        font-weight: bold;
-        text-align: center;
-        margin-bottom: 14px;
-    }
-    .diagram .level {
-        border: 1px solid #8299b7;
-        border-radius: 6px;
-        padding: 10px;
-        margin: 7px auto;
-        text-align: center;
-        max-width: 620px;
-        background: #edf2f8;
-    }
-    .diagram .node {
-        display: inline-block;
-        border: 1px solid #8299b7;
-        border-radius: 6px;
-        padding: 10px;
-        margin: 5px;
-        text-align: center;
-        background: #edf2f8;
-        vertical-align: middle;
-    }
-    .diagram .arrow {
-        text-align: center;
-        margin: 4px;
-        font-size: 20px;
-    }
-    .diagram .branches {
-        display: flex;
-        justify-content: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-    .diagram .branch {
-        flex: 1;
-        min-width: 180px;
-        max-width: 280px;
-        padding: 12px;
-        border: 1px solid #8299b7;
-        border-radius: 6px;
-        background: #edf2f8;
-        text-align: center;
-    }
-    .diagram .data-point {
-        display: inline-block;
-        padding: 5px 9px;
-        margin: 4px;
-        border: 1px solid #8299b7;
-        border-radius: 50%;
-        background: #edf2f8;
-    }
-    .diagram .cluster {
-        display: inline-block;
-        padding: 10px;
-        margin: 8px;
-        border: 2px dashed #8299b7;
-        border-radius: 50%;
-        text-align: center;
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learning paradigms illustrated with the Iris dataset.">
+    <title>Supervised and Unsupervised Learning · Artificial Intelligence · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
-
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Artificial Intelligence</a></li><li aria-current="page">Supervised and Unsupervised Learning</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
 <header class="page-header">
-<h1>Machine Learning — Supervised and Unsupervised Learning</h1>
+    <p class="kicker">Artificial Intelligence · Unit 1: Introduction to Machine Learning</p>
+    <h1>Supervised and Unsupervised Learning</h1>
+    <p class="lede">Learning paradigms illustrated with the Iris dataset.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.1</span></div>
 </header>
-
-<main>
-<a href="../index.html">← Back to course notes</a>
-
-<div class="page-layout">
-
-<aside class="contents">
-<h3>Contents</h3>
-<a href="#introduction">Introduction</a>
-<a href="#iris">Iris Dataset</a>
-<a href="#supervised">Supervised Learning</a>
-<a href="#classification">Classification</a>
-<a href="#regression">Regression</a>
-<a href="#unsupervised">Unsupervised Learning</a>
-<a href="#clustering">Clustering</a>
-<a href="#kmeans">K-means Algorithm</a>
-<a href="#dimensionality">Dimensionality Reduction</a>
-<a href="#comparison">Comparison</a>
-</aside>
-
-<div class="notes-content">
-
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <section id="introduction">
 <h2>1. Introduction</h2>
-
 <p>Machine Learning (ML) algorithms can be classified according to the type of information available during training.</p>
-
 <p>Two fundamental approaches are:</p>
 <ul>
-    <li><strong>Supervised Learning:</strong> Learns from labeled data.</li>
-    <li><strong>Unsupervised Learning:</strong> Learns from unlabeled data by discovering hidden patterns.</li>
+<li><strong>Supervised Learning:</strong> Learns from labeled data.</li>
+<li><strong>Unsupervised Learning:</strong> Learns from unlabeled data by discovering hidden patterns.</li>
 </ul>
-
 </section>
-
 <section id="iris">
 <h2>2. Example: Iris Dataset</h2>
-
 <p>The Iris dataset is a classic example used to understand supervised and unsupervised learning.</p>
-
-<h3>Features (Predictor Variables)</h3>
+<h3 id="features-predictor-variables">Features (Predictor Variables)</h3>
 <ul>
-    <li>Sepal length</li>
-    <li>Sepal width</li>
-    <li>Petal length</li>
-    <li>Petal width</li>
+<li>Sepal length</li>
+<li>Sepal width</li>
+<li>Petal length</li>
+<li>Petal width</li>
 </ul>
-
-<h3>Target Variable</h3>
+<h3 id="target-variable">Target Variable</h3>
 <p><strong>Species:</strong> The type of iris flower.</p>
 <ul>
-    <li>Iris setosa</li>
-    <li>Iris versicolor</li>
-    <li>Iris virginica</li>
+<li>Iris setosa</li>
+<li>Iris versicolor</li>
+<li>Iris virginica</li>
 </ul>
-
 <figure class="diagram">
 <figcaption>Iris Dataset Structure</figcaption>
 <div class="level">
-    <strong>Dataset</strong>
-    <p>150 samples × 5 variables</p>
+<strong>Dataset</strong>
+<p>150 samples × 5 variables</p>
 </div>
 <div class="arrow">↓</div>
 <div class="branches">
-    <div class="branch">
-        <strong>Features (X)</strong>
-        <p>Sepal length</p>
-        <p>Sepal width</p>
-        <p>Petal length</p>
-        <p>Petal width</p>
-    </div>
-    <div class="branch">
-        <strong>Target (y)</strong>
-        <p>Species</p>
-        <p>Setosa</p>
-        <p>Versicolor</p>
-        <p>Virginica</p>
-    </div>
+<div class="branch">
+<strong>Features (X)</strong>
+<p>Sepal length</p>
+<p>Sepal width</p>
+<p>Petal length</p>
+<p>Petal width</p>
+</div>
+<div class="branch">
+<strong>Target (y)</strong>
+<p>Species</p>
+<p>Setosa</p>
+<p>Versicolor</p>
+<p>Virginica</p>
+</div>
 </div>
 </figure>
-
 <p>The same dataset can be used for both learning approaches:</p>
 <ul>
-    <li>Supervised: Use the species labels to train a classifier.</li>
-    <li>Unsupervised: Ignore the species labels and group flowers according to feature similarity.</li>
+<li>Supervised: Use the species labels to train a classifier.</li>
+<li>Unsupervised: Ignore the species labels and group flowers according to feature similarity.</li>
 </ul>
 </section>
-
 <section id="supervised">
 <h2>3. Supervised Learning</h2>
-
 <p>Supervised Learning is a Machine Learning approach in which a model is trained using labeled data.</p>
-
 <p>Each training sample contains:</p>
 <ul>
-    <li><strong>Features (X):</strong> Input variables used to make predictions.</li>
-    <li><strong>Target (y):</strong> The correct output or label associated with each sample.</li>
+<li><strong>Features (X):</strong> Input variables used to make predictions.</li>
+<li><strong>Target (y):</strong> The correct output or label associated with each sample.</li>
 </ul>
-
-<h3>Main Characteristics</h3>
+<h3 id="main-characteristics">Main Characteristics</h3>
 <ul>
-    <li>Requires labels provided by a human expert or an existing labeling process.</li>
-    <li>Learns the relationship between input features and their corresponding targets.</li>
-    <li>Predicts outputs for previously unseen samples.</li>
-    <li>Can be used for classification and regression tasks.</li>
+<li>Requires labels provided by a human expert or an existing labeling process.</li>
+<li>Learns the relationship between input features and their corresponding targets.</li>
+<li>Predicts outputs for previously unseen samples.</li>
+<li>Can be used for classification and regression tasks.</li>
 </ul>
-
 <figure class="diagram">
 <figcaption>Supervised Learning Workflow</figcaption>
 <div class="level">
-    <strong>Labeled Training Data</strong>
-    <p>Features (X) + Target (y)</p>
+<strong>Labeled Training Data</strong>
+<p>Features (X) + Target (y)</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Learning Algorithm</strong>
-    <p>Finds patterns and relationships between X and y.</p>
+<strong>Learning Algorithm</strong>
+<p>Finds patterns and relationships between X and y.</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Trained Model</strong>
+<strong>Trained Model</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>New Unseen Data (X)</strong>
+<strong>New Unseen Data (X)</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Prediction (ŷ)</strong>
+<strong>Prediction (ŷ)</strong>
 </div>
 </figure>
-
-<h3>Types of Supervised Learning</h3>
-
+<h3 id="types-of-supervised-learning">Types of Supervised Learning</h3>
 <section id="classification">
 <h3>3.1 Classification</h3>
-
 <p>Classification is a supervised learning task in which the target variable is categorical or discrete.</p>
-
 <p>The model predicts which class or category a new sample belongs to.</p>
-
 <strong>Example: Iris Species Classification</strong>
 <ul>
-    <li>Input: Four flower measurements.</li>
-    <li>Output: Setosa, versicolor, or virginica.</li>
+<li>Input: Four flower measurements.</li>
+<li>Output: Setosa, versicolor, or virginica.</li>
 </ul>
-
 <figure class="diagram">
 <figcaption>Classification Example</figcaption>
 <div class="level">
-    <strong>Flower Measurements</strong>
-    <p>Sepal and petal dimensions</p>
+<strong>Flower Measurements</strong>
+<p>Sepal and petal dimensions</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Classification Model</strong>
+<strong>Classification Model</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="branches">
-    <div class="branch">
-        <strong>Class 1</strong>
-        <p>Iris setosa</p>
-    </div>
-    <div class="branch">
-        <strong>Class 2</strong>
-        <p>Iris versicolor</p>
-    </div>
-    <div class="branch">
-        <strong>Class 3</strong>
-        <p>Iris virginica</p>
-    </div>
+<div class="branch">
+<strong>Class 1</strong>
+<p>Iris setosa</p>
+</div>
+<div class="branch">
+<strong>Class 2</strong>
+<p>Iris versicolor</p>
+</div>
+<div class="branch">
+<strong>Class 3</strong>
+<p>Iris virginica</p>
+</div>
 </div>
 </figure>
-
 <p><strong>Other examples:</strong></p>
 <ul>
-    <li>Email spam detection (spam / not spam).</li>
-    <li>Medical image classification (disease / no disease).</li>
-    <li>Sentiment analysis (positive / negative / neutral).</li>
+<li>Email spam detection (spam / not spam).</li>
+<li>Medical image classification (disease / no disease).</li>
+<li>Sentiment analysis (positive / negative / neutral).</li>
 </ul>
-
 </section>
-
 <section id="regression">
 <h3>3.2 Regression</h3>
-
 <p>Regression is a supervised learning task in which the target variable is continuous or numerical.</p>
-
 <p>The model predicts a numerical value instead of a category.</p>
-
 <strong>Examples:</strong>
 <ul>
-    <li>California Housing Prices: Predicting house prices.</li>
-    <li>Wine Quality: Predicting a numerical quality score.</li>
-    <li>Weather Forecasting: Predicting temperature.</li>
+<li>California Housing Prices: Predicting house prices.</li>
+<li>Wine Quality: Predicting a numerical quality score.</li>
+<li>Weather Forecasting: Predicting temperature.</li>
 </ul>
-
 <figure class="diagram">
 <figcaption>Regression Example</figcaption>
 <div class="level">
-    <strong>Input Features</strong>
-    <p>House size, location, number of rooms</p>
+<strong>Input Features</strong>
+<p>House size, location, number of rooms</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Regression Model</strong>
+<strong>Regression Model</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Predicted Continuous Value</strong>
-    <p>House price = $250,000</p>
+<strong>Predicted Continuous Value</strong>
+<p>House price = $250,000</p>
 </div>
 </figure>
-
-<h3>Classification vs. Regression</h3>
-
-<table>
+<h3 id="classification-vs-regression">Classification vs. Regression</h3>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-    <th>Aspect</th>
-    <th>Classification</th>
-    <th>Regression</th>
+<th>Aspect</th>
+<th>Classification</th>
+<th>Regression</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-    <td>Target</td>
-    <td>Categorical</td>
-    <td>Continuous</td>
+<td>Target</td>
+<td>Categorical</td>
+<td>Continuous</td>
 </tr>
 <tr>
-    <td>Output</td>
-    <td>Class or category</td>
-    <td>Numerical value</td>
+<td>Output</td>
+<td>Class or category</td>
+<td>Numerical value</td>
 </tr>
 <tr>
-    <td>Example</td>
-    <td>Flower species</td>
-    <td>House price</td>
+<td>Example</td>
+<td>Flower species</td>
+<td>House price</td>
 </tr>
 </tbody>
-</table>
-
+</table></div>
 <p><strong>Important:</strong> Classification and regression are different learning tasks. Although a continuous value can sometimes be discretized into categories, this does not mean classification is necessarily based on regression.</p>
-
 </section>
 </section>
-
 <section id="unsupervised">
 <h2>4. Unsupervised Learning</h2>
-
 <p>Unsupervised Learning is a Machine Learning approach in which the model receives data without predefined target labels.</p>
-
 <p>The objective is to discover hidden structures, relationships, similarities, and patterns within the data.</p>
-
-<h3>Main Characteristics</h3>
+<h3 id="main-characteristics-2">Main Characteristics</h3>
 <ul>
-    <li>Does not require labeled training data.</li>
-    <li>Works primarily with input features (X).</li>
-    <li>Discovers patterns based on the structure of the data.</li>
-    <li>Can identify groups or reduce data dimensionality.</li>
+<li>Does not require labeled training data.</li>
+<li>Works primarily with input features (X).</li>
+<li>Discovers patterns based on the structure of the data.</li>
+<li>Can identify groups or reduce data dimensionality.</li>
 </ul>
-
 <figure class="diagram">
 <figcaption>Unsupervised Learning Workflow</figcaption>
 <div class="level">
-    <strong>Unlabeled Dataset</strong>
-    <p>Features (X), without target labels</p>
+<strong>Unlabeled Dataset</strong>
+<p>Features (X), without target labels</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Unsupervised Learning Algorithm</strong>
-    <p>Identifies similarities and hidden patterns.</p>
+<strong>Unsupervised Learning Algorithm</strong>
+<p>Identifies similarities and hidden patterns.</p>
 </div>
 <div class="arrow">↓</div>
 <div class="branches">
-    <div class="branch">
-        <strong>Clustering</strong>
-        <p>Groups similar samples.</p>
-    </div>
-    <div class="branch">
-        <strong>Dimensionality Reduction</strong>
-        <p>Reduces the number of features.</p>
-    </div>
+<div class="branch">
+<strong>Clustering</strong>
+<p>Groups similar samples.</p>
+</div>
+<div class="branch">
+<strong>Dimensionality Reduction</strong>
+<p>Reduces the number of features.</p>
+</div>
 </div>
 </figure>
-
-<h3>Main Approaches</h3>
-
+<h3 id="main-approaches">Main Approaches</h3>
 <section id="clustering">
 <h3>4.1 Clustering</h3>
-
 <p>Clustering is an unsupervised learning technique that groups data samples according to their similarity.</p>
-
 <p>Samples within the same cluster are expected to be more similar to each other than to samples in other clusters.</p>
-
 <p><strong>Example: K-means</strong></p>
 <ul>
-    <li>Partitions data into K clusters.</li>
-    <li>Each cluster is represented by a centroid.</li>
-    <li>Each sample is assigned to the nearest centroid.</li>
-    <li>The algorithm iteratively updates cluster assignments and centroids.</li>
+<li>Partitions data into K clusters.</li>
+<li>Each cluster is represented by a centroid.</li>
+<li>Each sample is assigned to the nearest centroid.</li>
+<li>The algorithm iteratively updates cluster assignments and centroids.</li>
 </ul>
-
 <figure class="diagram">
 <figcaption>Clustering Visualization</figcaption>
 <div class="level">
-    <strong>Unlabeled Data Points</strong>
-    <p>Samples without predefined categories</p>
+<strong>Unlabeled Data Points</strong>
+<p>Samples without predefined categories</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Clustering Algorithm</strong>
+<strong>Clustering Algorithm</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="branches">
-    <div class="branch">
-        <strong>Cluster 1</strong>
-        <p>Similar samples</p>
-        <span class="data-point">●</span>
-        <span class="data-point">●</span>
-        <span class="data-point">●</span>
-    </div>
-    <div class="branch">
-        <strong>Cluster 2</strong>
-        <p>Similar samples</p>
-        <span class="data-point">●</span>
-        <span class="data-point">●</span>
-        <span class="data-point">●</span>
-    </div>
-    <div class="branch">
-        <strong>Cluster 3</strong>
-        <p>Similar samples</p>
-        <span class="data-point">●</span>
-        <span class="data-point">●</span>
-        <span class="data-point">●</span>
-    </div>
+<div class="branch">
+<strong>Cluster 1</strong>
+<p>Similar samples</p>
+<span class="data-point">●</span>
+<span class="data-point">●</span>
+<span class="data-point">●</span>
+</div>
+<div class="branch">
+<strong>Cluster 2</strong>
+<p>Similar samples</p>
+<span class="data-point">●</span>
+<span class="data-point">●</span>
+<span class="data-point">●</span>
+</div>
+<div class="branch">
+<strong>Cluster 3</strong>
+<p>Similar samples</p>
+<span class="data-point">●</span>
+<span class="data-point">●</span>
+<span class="data-point">●</span>
+</div>
 </div>
 </figure>
-
 </section>
-
 <section id="kmeans">
 <h3>4.2 K-means Algorithm</h3>
-
 <p>K-means is a centroid-based clustering algorithm that partitions a dataset into K clusters.</p>
-
 <h4>Algorithm Steps</h4>
 <ol>
-    <li><strong>Specify K:</strong> Choose the number of clusters.</li>
-    <li><strong>Initialize centroids:</strong> Select K initial centroids, commonly using random initialization or K-means++.</li>
-    <li><strong>Assignment step:</strong> Assign each data point to its nearest centroid.</li>
-    <li><strong>Update step:</strong> Recalculate each centroid as the mean of all points assigned to its cluster.</li>
-    <li><strong>Repeat:</strong> Continue the assignment and update steps until a stopping criterion is reached.</li>
+<li><strong>Specify K:</strong> Choose the number of clusters.</li>
+<li><strong>Initialize centroids:</strong> Select K initial centroids, commonly using random initialization or K-means++.</li>
+<li><strong>Assignment step:</strong> Assign each data point to its nearest centroid.</li>
+<li><strong>Update step:</strong> Recalculate each centroid as the mean of all points assigned to its cluster.</li>
+<li><strong>Repeat:</strong> Continue the assignment and update steps until a stopping criterion is reached.</li>
 </ol>
-
 <h4>K-means Pseudocode</h4>
-<pre>
+<pre tabindex="0">
 Input: Dataset X, number of clusters K
 
 1. Initialize K centroids.
@@ -459,28 +333,23 @@ Input: Dataset X, number of clusters K
 
 Output: K clusters and their centroids.
 </pre>
-
 <h4>Expectation-Maximization Interpretation</h4>
 <p>K-means can be described through two alternating steps:</p>
 <ul>
-    <li><strong>Expectation (E-step):</strong> Assign each point to the nearest centroid.</li>
-    <li><strong>Maximization (M-step):</strong> Update centroids by calculating the mean of their assigned points.</li>
+<li><strong>Expectation (E-step):</strong> Assign each point to the nearest centroid.</li>
+<li><strong>Maximization (M-step):</strong> Update centroids by calculating the mean of their assigned points.</li>
 </ul>
-
 <p>These steps are repeated until convergence or another stopping condition is satisfied.</p>
-
 <h4>Important Considerations</h4>
 <ul>
-    <li>K must be specified before training.</li>
-    <li>Results may depend on centroid initialization.</li>
-    <li>Feature scaling is important when variables have different ranges.</li>
-    <li>K-means is sensitive to outliers.</li>
-    <li>It works best when clusters are relatively compact and approximately spherical.</li>
+<li>K must be specified before training.</li>
+<li>Results may depend on centroid initialization.</li>
+<li>Feature scaling is important when variables have different ranges.</li>
+<li>K-means is sensitive to outliers.</li>
+<li>It works best when clusters are relatively compact and approximately spherical.</li>
 </ul>
-
 <p><strong>Implementation:</strong> K-means is available in the <code>sklearn.cluster</code> module of Scikit-learn.</p>
-
-<pre>
+<pre tabindex="0">
 from sklearn.cluster import KMeans
 
 model = KMeans(
@@ -494,106 +363,99 @@ model.fit(X)
 clusters = model.labels_
 centroids = model.cluster_centers_
 </pre>
-
 </section>
-
 <section id="dimensionality">
 <h3>4.3 Dimensionality Reduction</h3>
-
 <p>Dimensionality Reduction is the process of reducing the number of features in a dataset while preserving as much relevant information as possible.</p>
-
 <h4>Why is it useful?</h4>
 <ul>
-    <li><strong>Visualization:</strong> Projects high-dimensional data into two or three dimensions.</li>
-    <li><strong>Compression:</strong> Represents data using fewer variables.</li>
-    <li><strong>Noise reduction:</strong> Can remove irrelevant or redundant information.</li>
-    <li><strong>Efficiency:</strong> May reduce computational requirements.</li>
-    <li><strong>Feature analysis:</strong> Helps identify the most important patterns.</li>
+<li><strong>Visualization:</strong> Projects high-dimensional data into two or three dimensions.</li>
+<li><strong>Compression:</strong> Represents data using fewer variables.</li>
+<li><strong>Noise reduction:</strong> Can remove irrelevant or redundant information.</li>
+<li><strong>Efficiency:</strong> May reduce computational requirements.</li>
+<li><strong>Feature analysis:</strong> Helps identify the most important patterns.</li>
 </ul>
-
 <figure class="diagram">
 <figcaption>Dimensionality Reduction</figcaption>
 <div class="level">
-    <strong>High-Dimensional Dataset</strong>
-    <p>Many features (e.g., 100 variables)</p>
+<strong>High-Dimensional Dataset</strong>
+<p>Many features (e.g., 100 variables)</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Dimensionality Reduction Algorithm</strong>
-    <p>Extracts a lower-dimensional representation.</p>
+<strong>Dimensionality Reduction Algorithm</strong>
+<p>Extracts a lower-dimensional representation.</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Low-Dimensional Dataset</strong>
-    <p>Fewer features (e.g., 2 principal components)</p>
+<strong>Low-Dimensional Dataset</strong>
+<p>Fewer features (e.g., 2 principal components)</p>
 </div>
 </figure>
-
 <h4>Common Algorithms</h4>
 <ul>
-    <li><strong>PCA (Principal Component Analysis):</strong> Projects data into a smaller number of components that capture as much variance as possible.</li>
-    <li><strong>t-SNE:</strong> Maps high-dimensional data into a lower-dimensional space, primarily for visualization.</li>
-    <li><strong>UMAP:</strong> Preserves important local and global structure to create lower-dimensional representations.</li>
+<li><strong>PCA (Principal Component Analysis):</strong> Projects data into a smaller number of components that capture as much variance as possible.</li>
+<li><strong>t-SNE:</strong> Maps high-dimensional data into a lower-dimensional space, primarily for visualization.</li>
+<li><strong>UMAP:</strong> Preserves important local and global structure to create lower-dimensional representations.</li>
 </ul>
-
 </section>
 </section>
-
 <section id="comparison">
 <h2>5. Supervised vs. Unsupervised Learning</h2>
-
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-    <th>Aspect</th>
-    <th>Supervised Learning</th>
-    <th>Unsupervised Learning</th>
+<th>Aspect</th>
+<th>Supervised Learning</th>
+<th>Unsupervised Learning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-    <td>Training data</td>
-    <td>Labeled</td>
-    <td>Unlabeled</td>
+<td>Training data</td>
+<td>Labeled</td>
+<td>Unlabeled</td>
 </tr>
 <tr>
-    <td>Target variable</td>
-    <td>Available (y)</td>
-    <td>Not provided</td>
+<td>Target variable</td>
+<td>Available (y)</td>
+<td>Not provided</td>
 </tr>
 <tr>
-    <td>Main objective</td>
-    <td>Predict outputs</td>
-    <td>Discover patterns</td>
+<td>Main objective</td>
+<td>Predict outputs</td>
+<td>Discover patterns</td>
 </tr>
 <tr>
-    <td>Main tasks</td>
-    <td>Classification and regression</td>
-    <td>Clustering and dimensionality reduction</td>
+<td>Main tasks</td>
+<td>Classification and regression</td>
+<td>Clustering and dimensionality reduction</td>
 </tr>
 <tr>
-    <td>Example</td>
-    <td>Iris species prediction</td>
-    <td>Iris flower grouping without labels</td>
+<td>Example</td>
+<td>Iris species prediction</td>
+<td>Iris flower grouping without labels</td>
 </tr>
 </tbody>
-</table>
-
-<h3>6. Key Takeaways</h3>
-
+</table></div>
+<h3 id="key-takeaways">6. Key Takeaways</h3>
 <ul>
-    <li><strong>Supervised Learning:</strong> Uses labeled data to learn how to predict a target variable.</li>
-    <li><strong>Classification:</strong> Predicts discrete categories.</li>
-    <li><strong>Regression:</strong> Predicts continuous numerical values.</li>
-    <li><strong>Unsupervised Learning:</strong> Uses unlabeled data to discover hidden patterns.</li>
-    <li><strong>Clustering:</strong> Groups similar samples into clusters.</li>
-    <li><strong>Dimensionality Reduction:</strong> Reduces the number of features while preserving relevant information.</li>
+<li><strong>Supervised Learning:</strong> Uses labeled data to learn how to predict a target variable.</li>
+<li><strong>Classification:</strong> Predicts discrete categories.</li>
+<li><strong>Regression:</strong> Predicts continuous numerical values.</li>
+<li><strong>Unsupervised Learning:</strong> Uses unlabeled data to discover hidden patterns.</li>
+<li><strong>Clustering:</strong> Groups similar samples into clusters.</li>
+<li><strong>Dimensionality Reduction:</strong> Reduces the number of features while preserving relevant information.</li>
 </ul>
-
 </section>
-
-</div>
-</div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="next" href="Supervised.html" rel="next"><small>Next →</small><span>Training, Testing and Model Parameters</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction">1. Introduction</a></li><li><a href="#iris">2. Example: Iris Dataset</a><ol><li><a href="#features-predictor-variables">Features (Predictor Variables)</a></li><li><a href="#target-variable">Target Variable</a></li></ol></li><li><a href="#supervised">3. Supervised Learning</a><ol><li><a href="#main-characteristics">Main Characteristics</a></li><li><a href="#types-of-supervised-learning">Types of Supervised Learning</a></li><li><a href="#classification">3.1 Classification</a></li><li><a href="#regression">3.2 Regression</a></li><li><a href="#classification-vs-regression">Classification vs. Regression</a></li></ol></li><li><a href="#unsupervised">4. Unsupervised Learning</a><ol><li><a href="#main-characteristics-2">Main Characteristics</a></li><li><a href="#main-approaches">Main Approaches</a></li><li><a href="#clustering">4.1 Clustering</a></li><li><a href="#kmeans">4.2 K-means Algorithm</a></li><li><a href="#dimensionality">4.3 Dimensionality Reduction</a></li></ol></li><li><a href="#comparison">5. Supervised vs. Unsupervised Learning</a><ol><li><a href="#key-takeaways">6. Key Takeaways</a></li></ol></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

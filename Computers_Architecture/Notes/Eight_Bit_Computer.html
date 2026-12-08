@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The SAP-1 datapath: clock modules, tri-state bus, registers, ALU and flags.">
+    <title>Clock, Bus, Registers and ALU · Computer Architecture · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Architecture</a></li><li aria-current="page">Clock, Bus, Registers and ALU</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Architecture · Unit 3: Building an 8-Bit Computer</p>
+    <h1>Clock, Bus, Registers and ALU</h1>
+    <p class="lede">The SAP-1 datapath: clock modules, tri-state bus, registers, ALU and flags.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 3.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>This unit follows Ben Eater's breadboard computer, a version of the SAP-1 ("Simple As Possible")
+design from Malvino and Brown's <em>Digital Computer Electronics</em>. It is a complete programmable computer
+built from 7400-series logic chips. This note covers the modules that move and transform data: the clock,
+the shared bus, the registers and the arithmetic logic unit. The
+<a href="CPU_Control_and_Execution.html">next note</a> adds memory, the program counter and the control
+logic that runs programs.</p>
+<h2 id="overview">1. From logic gates to a programmable computer</h2>
+<div class="stack">
+<div>Clock<small>sets the pace: one micro-step per pulse</small></div>
+<div>8-bit bus<small>a shared set of wires; one module writes, one or more read</small></div>
+<div>Registers A and B · ALU · Output register<small>datapath: hold and transform values</small></div>
+<div>RAM (16 bytes) · MAR · Program counter · Instruction register<small>program and data storage</small></div>
+<div>Control logic (microcode EEPROMs + step counter)<small>decides which modules talk on each step</small></div>
+</div>
+<p>Every module connects to the bus and has control lines such as "A register in" (AI) and "A register
+out" (AO). Running a program is nothing more than asserting the right control lines on each clock pulse.</p>
+<h2 id="computer-clock">2. The clock module</h2>
+<p>The clock is built around 555 timer chips used in three modes:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Mode</th><th>Behaviour</th><th>Role in the computer</th></tr></thead>
+<tbody>
+<tr><td><strong>Astable</strong></td><td>Oscillates on its own; frequency set by two resistors and a capacitor, \(f \approx \dfrac{1.44}{(R_1 + 2R_2)C}\)</td><td>Automatic clock, adjustable with a potentiometer</td></tr>
+<tr><td><strong>Monostable</strong></td><td>One pulse of fixed length per trigger</td><td>Manual single-step button, which also debounces the switch</td></tr>
+<tr><td><strong>Bistable</strong></td><td>Two stable states, set/reset like an SR latch</td><td>Debounced selector between automatic and manual mode</td></tr>
+</tbody></table></div>
+<h3 id="clock-control">Clock logic and halting</h3>
+<p>A few gates combine the three: the selected source (astable or monostable) passes through an AND gate
+together with the inverted HLT (halt) signal, so the clock stops when the program executes the halt
+instruction. An inverted copy of the clock is also produced, because the control logic changes its
+signals on the falling edge while registers load on the rising edge, giving signals half a cycle to
+settle.</p>
+<h2 id="latches">3. Storing a bit: latches and flip-flops in practice</h2>
+<p>An SR latch can be built from two NOR gates; adding an enable gives a D latch; and an edge-triggered D
+flip-flop (the 74LS74, or eight of them in the 74LS173/74LS273) captures its input exactly at the clock edge.
+Edge triggering matters: if a register were transparent while the clock is high, a value could race
+through the bus into another register in the same cycle.</p>
+<h2 id="bus-architecture">4. Bus architecture and tri-state logic</h2>
+<p>Instead of wiring every module to every other module, all modules share one 8-bit <strong>bus</strong>.
+This saves wiring, but only one module may drive the bus at a time.</p>
+<div class="definition" data-label="Tri-state output">
+<p>A <strong>tri-state buffer</strong> (74LS245) has three output states: 0, 1, and <em>high impedance</em>
+(electrically disconnected). When a module's "out" signal is inactive its buffers are disconnected, so the
+module neither drives nor loads the bus.</p>
+</div>
+<p>If two modules drove the bus at once with different values, one output would short-circuit into the
+other ("bus contention"). The control logic guarantees that at most one "out" signal (CO, RO, IO, AO, EO)
+is active per step, while any number of "in" signals may be active.</p>
+<h2 id="registers">5. Registers and register transfers</h2>
+<p>An 8-bit register is eight flip-flops plus:</p>
+<ul>
+<li>a <strong>load</strong> input (active-low in the 74LS173): when asserted, the register takes the bus value on
+the next rising clock edge; otherwise it keeps its contents;</li>
+<li>a tri-state <strong>output enable</strong> to put its contents onto the bus;</li>
+<li>LEDs showing the stored bits, which makes debugging visible.</li>
+</ul>
+<p>A <strong>register transfer</strong> moves a value between modules in one clock cycle, written in
+register-transfer notation as \(B \leftarrow A\): assert AO (A out) and BI (B in) together; on the rising
+edge B loads what A is driving. Every instruction is a sequence of such transfers.</p>
+<h2 id="alu">6. The ALU and arithmetic representation</h2>
+<p>The SAP-1 ALU is deliberately small: it adds or subtracts the contents of registers A and B, always.</p>
+<ul>
+<li>Two 74LS283 4-bit adders form an 8-bit ripple-carry adder.</li>
+<li>For subtraction, the SU signal inverts B through XOR gates (\(B \oplus 1 = \overline{B}\)) and is also fed
+into the adder's carry-in, computing \(A + \overline{B} + 1 = A - B\) in
+<a href="Digital_Logic.html#twos-complement">two's complement</a>.</li>
+<li>The result is placed on the bus only when EO (sum out) is asserted.</li>
+</ul>
+<h3 id="flags">Status flags</h3>
+<p>Conditional instructions need to know something about the last result. The flags register captures it
+when FI (flags in) is asserted:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Set when</th><th>Hardware</th></tr></thead>
+<tbody>
+<tr><td><strong>Zero (Z)</strong></td><td>The result is 0</td><td>NOR of all eight result bits</td></tr>
+<tr><td><strong>Carry (C)</strong></td><td>The unsigned addition produced a carry out of bit 7 (for subtraction: no borrow occurred)</td><td>Carry-out of the last adder</td></tr>
+<tr><td>Sign (N)</td><td>Bit 7 of the result is 1 (negative in two's complement)</td><td>The top result bit</td></tr>
+<tr><td>Overflow (V)</td><td>The signed result does not fit in 8 bits</td><td>Carry into bit 7 XOR carry out of bit 7</td></tr>
+</tbody></table></div>
+<p>Ben Eater's design implements Z and C; sign and overflow are standard in real processors and are
+included for completeness.</p>
+<h2 id="output">7. The output register</h2>
+<p>To display a byte in decimal on three 7-segment digits, the output register's value and a 2-bit digit
+counter form the address of an EEPROM programmed as a lookup table: for each (value, digit) pair it stores
+the segment pattern. A 555 timer cycles the digits fast enough that persistence of vision shows all three.
+Using memory as a lookup table to replace complex logic is a recurring idea, also used for the
+<a href="CPU_Control_and_Execution.html#microcode">microcode</a>.</p>
+<h2 id="exercises">8. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<p>Register A holds 0x05 and register B holds 0x07. The control logic asserts SU, EO, AI and FI on one
+clock cycle. What are A, Z and C afterwards?</p>
+<details><summary>Answer</summary>
+<p>\(5 - 7 = 5 + \overline{7} + 1 = 0000\,0101 + 1111\,1000 + 1 = 1111\,1110\) = 0xFE (−2). Z = 0. C = 0 because
+there is no carry out of bit 7, which in the "no borrow" convention means a borrow occurred
+(A &lt; B).</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Eater, B. <a href="https://eater.net/8bit">Building an 8-bit breadboard computer</a> (videos, schematics and parts list).</li>
+<li>Malvino, A. P. &amp; Brown, J. A. <em>Digital Computer Electronics</em>, 3rd ed. McGraw-Hill, 1993, ch. 10 (SAP-1).</li>
+<li>Texas Instruments datasheets: <a href="https://www.ti.com/product/NE555">NE555</a>, <a href="https://www.ti.com/product/SN74LS245">SN74LS245</a>, <a href="https://www.ti.com/product/SN74LS283">SN74LS283</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Digital_Circuits.html" rel="prev"><small>← Previous</small><span>Combinational and Sequential Circuits</span></a><a class="next" href="CPU_Control_and_Execution.html" rel="next"><small>Next →</small><span>Memory, Control Unit and Program Execution</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#overview">1. From logic gates to a programmable computer</a></li><li><a href="#computer-clock">2. The clock module</a><ol><li><a href="#clock-control">Clock logic and halting</a></li></ol></li><li><a href="#latches">3. Storing a bit: latches and flip-flops in practice</a></li><li><a href="#bus-architecture">4. Bus architecture and tri-state logic</a></li><li><a href="#registers">5. Registers and register transfers</a></li><li><a href="#alu">6. The ALU and arithmetic representation</a><ol><li><a href="#flags">Status flags</a></li></ol></li><li><a href="#output">7. The output register</a></li><li><a href="#exercises">8. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

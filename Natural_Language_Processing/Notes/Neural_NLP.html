@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Embedding layers, recurrent encoders, seq2seq and neural machine translation.">
+    <title>Neural Networks for NLP · Natural Language Processing · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Natural Language Processing</a></li><li aria-current="page">Neural Networks for NLP</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Natural Language Processing · Unit 5: Neural Sequence Models</p>
+    <h1>Neural Networks for NLP</h1>
+    <p class="lede">Embedding layers, recurrent encoders, seq2seq and neural machine translation.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 5.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Neural networks changed NLP by learning representations instead of relying on hand-crafted features.
+This note covers how text enters a network (tokens and embedding layers), recurrent encoders, and the
+encoder–decoder (sequence-to-sequence) architecture behind neural machine translation. The recurrent cell
+itself (RNN, LSTM, GRU, backpropagation through time) is explained in detail in the Neural Networks course:
+<a href="../../Neural_Networks/Notes/RNNs.html">Recurrent Neural Networks</a>.</p>
+<h2 id="neural-nlp">1. Why neural networks for language?</h2>
+<ul>
+<li>They learn dense features end to end from raw tokens, replacing feature engineering.</li>
+<li>Embeddings let the model generalise between similar words.</li>
+<li>Recurrent and attention-based models capture word order and long-range dependencies that bag-of-words
+models discard.</li>
+<li>The same architecture serves many tasks (classification, tagging, translation, generation), changing only
+the output layer and the training data.</li>
+</ul>
+<h2 id="embedding-layers">2. Tokens and embedding layers</h2>
+<p>Text is first split into tokens and each token is mapped to an integer ID. An <strong>embedding layer</strong>
+is a trainable matrix \(E \in \mathbb{R}^{|V| \times d}\); looking up row \(i\) gives the vector of token
+\(i\). It is equivalent to multiplying a one-hot vector by \(E\), but implemented as a fast index lookup. The
+matrix can be initialised randomly and learned with the task, or initialised from pre-trained
+<a href="Word_Embeddings.html">Word2Vec/GloVe vectors</a> and fine-tuned or frozen.</p>
+<p>Modern models use <strong>subword tokenisers</strong> (BPE, WordPiece, SentencePiece) that split rare words into
+frequent pieces (<em>unhappiness</em> → <em>un</em>, <em>happi</em>, <em>ness</em>), so the vocabulary stays small
+(30k–200k) and there are no out-of-vocabulary words.</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">import torch
+import torch.nn as nn
+
+vocab = {"&lt;pad&gt;": 0, "&lt;unk&gt;": 1, "the": 2, "movie": 3, "was": 4, "great": 5, "boring": 6}
+ids = torch.tensor([[2, 3, 4, 5], [2, 3, 4, 6]])         # batch of 2 sentences, 4 tokens each
+emb = nn.Embedding(num_embeddings=len(vocab), embedding_dim=8, padding_idx=0)
+print(emb(ids).shape)                                     # torch.Size([2, 4, 8])</code></pre>
+<h2 id="rnn-encoders">3. Recurrent encoders for text</h2>
+<p>A recurrent network reads tokens one by one and updates a hidden state that summarises what it has read:</p>
+<div class="formula">\[ \mathbf{h}_t = f(\mathbf{W}_x \mathbf{x}_t + \mathbf{W}_h \mathbf{h}_{t-1} + \mathbf{b}) \]</div>
+<p>Plain RNNs struggle to keep information over many steps because gradients vanish or explode through the
+repeated multiplication by \(\mathbf{W}_h\). <strong>LSTMs</strong> and <strong>GRUs</strong> add gates that
+control what to keep, forget and output, which lets them carry information over hundreds of tokens.
+Bidirectional RNNs read the sentence in both directions and concatenate the states, so each token's
+representation depends on its left and right context (useful for tagging; not possible for generation).</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">class SentimentLSTM(nn.Module):
+    def __init__(self, vocab_size, emb_dim=100, hidden=128, n_classes=2):
+        super().__init__()
+        self.emb = nn.Embedding(vocab_size, emb_dim, padding_idx=0)
+        self.lstm = nn.LSTM(emb_dim, hidden, batch_first=True, bidirectional=True)
+        self.out = nn.Linear(2 * hidden, n_classes)
+
+    def forward(self, ids):                       # ids: (batch, seq_len)
+        x = self.emb(ids)                         # (batch, seq_len, emb_dim)
+        _, (h_n, _) = self.lstm(x)                # h_n: (2, batch, hidden) for 1 bidirectional layer
+        h = torch.cat([h_n[0], h_n[1]], dim=-1)   # last forward + last backward state
+        return self.out(h)                        # logits; use nn.CrossEntropyLoss
+
+model = SentimentLSTM(vocab_size=len(vocab))
+print(model(ids).shape)                           # torch.Size([2, 2])</code></pre>
+<p>In real data, sentences have different lengths; batches are padded and
+<code>nn.utils.rnn.pack_padded_sequence</code> stops the LSTM from reading padding.</p>
+<h2 id="seq2seq">4. Sequence-to-sequence and encoder–decoder architectures</h2>
+<p>Many tasks map one sequence to another of different length: translation, summarisation, question
+answering. Sutskever, Vinyals and Le (2014) proposed the <strong>encoder–decoder</strong>:</p>
+<div class="flow">
+<div class="entity"><strong>Encoder RNN</strong><small>reads the source sentence</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Context vector</strong><small>final hidden state</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Decoder RNN</strong><small>generates the target word by word</small></div>
+</div>
+<p>The decoder is a conditional language model: at each step it predicts
+\(P(y_t \mid y_{&lt;t}, \text{source})\) and feeds its prediction back as the next input.</p>
+<ul>
+<li><strong>Teacher forcing</strong>: during training the decoder receives the correct previous word instead of its
+own prediction; this speeds up training but creates a mismatch with inference ("exposure bias").</li>
+<li><strong>Decoding</strong>: greedy decoding picks the most probable word each step; <strong>beam search</strong>
+keeps the \(k\) best partial translations, usually giving better sentences.</li>
+</ul>
+<h3 id="bottleneck">The bottleneck problem</h3>
+<p>Compressing an entire source sentence into one fixed-size vector loses information, and translation quality
+drops sharply for long sentences. Bahdanau, Cho and Bengio (2015) let the decoder look back at
+<em>all</em> encoder states and take a weighted average of them at every step: <strong>attention</strong>. That
+idea, taken to its extreme, produced the <a href="Transformers.html">Transformer</a>.</p>
+<h2 id="nmt">5. Neural machine translation</h2>
+<p>Google moved its production translation system from phrase-based statistical MT to neural MT (GNMT, an
+8-layer LSTM encoder–decoder with attention) in 2016, reporting large reductions in translation errors in
+human evaluations; Transformers replaced LSTMs shortly afterwards. Translation quality is measured
+automatically with <strong>BLEU</strong> (n-gram overlap with reference translations) or newer learned metrics
+such as COMET, and ultimately by human judgement, since many correct translations share few n-grams with a
+single reference.</p>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Jurafsky, D. &amp; Martin, J. H. <a href="https://web.stanford.edu/~jurafsky/slp3/">Speech and Language Processing</a>, 3rd ed. draft, ch. 8 (RNNs and LSTMs) and 13 (machine translation).</li>
+<li>Sutskever, I., Vinyals, O. &amp; Le, Q. V. Sequence to sequence learning with neural networks. <em>NeurIPS</em>, 2014.</li>
+<li>Bahdanau, D., Cho, K. &amp; Bengio, Y. Neural machine translation by jointly learning to align and translate. <em>ICLR</em>, 2015. <a href="https://arxiv.org/abs/1409.0473">arXiv:1409.0473</a></li>
+<li>Wu, Y. et al. Google's neural machine translation system. 2016. <a href="https://arxiv.org/abs/1609.08144">arXiv:1609.08144</a></li>
+<li>Sennrich, R., Haddow, B. &amp; Birch, A. Neural machine translation of rare words with subword units. <em>ACL</em>, 2016.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Class3.html" rel="prev"><small>← Previous</small><span>Generative AI and Variational Autoencoders</span></a><a class="next" href="Transformers.html" rel="next"><small>Next →</small><span>Attention and Transformers</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#neural-nlp">1. Why neural networks for language?</a></li><li><a href="#embedding-layers">2. Tokens and embedding layers</a></li><li><a href="#rnn-encoders">3. Recurrent encoders for text</a></li><li><a href="#seq2seq">4. Sequence-to-sequence and encoder–decoder architectures</a><ol><li><a href="#bottleneck">The bottleneck problem</a></li></ol></li><li><a href="#nmt">5. Neural machine translation</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

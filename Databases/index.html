@@ -1,58 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
-    <link rel="stylesheet" href="../style.css">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Databases</title>
+    <meta name="description" content="Database design from requirements to tables (conceptual, logical and physical models), SQL with SQLite, and serving a database through FastAPI, Pydantic, an ORM and Docker.">
+    <title>Databases · CS Notes</title>
+    <link rel="icon" type="image/png" href="../assets/icon.png">
+    <link rel="stylesheet" href="../style.css">
+    <script src="../assets/js/site.js"></script>
 </head>
 <body>
-    <header>
-        <h1>Databases</h1>
-        <p>Course notes and project topics.</p>
-    </header>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li aria-current="page">Databases</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page course">
+<header class="page-header">
+    <p class="kicker">Programming, Software and Web Development</p>
+    <h1>Databases</h1>
+    <p class="lede">Database design from requirements to tables (conceptual, logical and physical models), SQL with SQLite, and serving a database through FastAPI, Pydantic, an ORM and Docker.</p>
+    <div class="meta"><span class="chip">13 notes</span><span class="chip">3 units</span></div>
+</header>
+<main id="main-content">
+<section class="panel prose" aria-labelledby="about"><h2 id="about">About this course</h2>
+<p>Unit 1 follows the database design life cycle: requirements, a conceptual entity–relationship model,
+a logical relational model and a physical schema. Unit 2 implements schemas and queries in SQLite.
+Unit 3 connects the database to an application with Python, FastAPI and an ORM, and packages it with
+Docker.</p>
+<div class="legend"><span class="chip k-theory">Theory</span><span class="chip k-practice">Practice</span><span class="chip k-exercise">Exercises</span><span class="chip k-reference">Review</span></div>
+</section>
+<section class="panel" aria-labelledby="units"><h2 id="units">Units and notes</h2>
+<section class="unit" aria-labelledby="unit-1">
+    <div class="unit-head"><h3 id="unit-1">Unit 1 · Database Design</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Class1.html"><span class="num">1.1</span><span class="title">Introduction to Databases</span><span class="desc">Data, information, DBMSs and why databases exist. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Class1.html#definitions">DBMS: Definitions</a></li><li><a href="Notes/Class1.html#objectives">Objectives of Database Systems</a></li><li><a href="Notes/Class1.html#independence">Data Independence</a></li><li><a href="Notes/Class1.html#architecture">DBMS Architecture: Three Levels</a></li><li><a href="Notes/Class1.html#components">Components of a DBMS</a></li><li><a href="Notes/Class1.html#frontend">Front-End and Back-End Perspectives</a></li><li><a href="Notes/Class1.html#files">DBMS vs. File Processing Systems</a></li><li><a href="Notes/Class1.html#approaches">Conventional Files vs. the Database Approach</a></li></ul></li><li><a class="unit-page" href="Notes/Class2.html"><span class="num">1.2</span><span class="title">The Database Design Life Cycle</span><span class="desc">From requirements to implementation and maintenance. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Class2.html#overview">Overview</a></li><li><a href="Notes/Class2.html#requirements">Requirements Gathering and Analysis</a></li><li><a href="Notes/Class2.html#conceptual">Conceptual Database Design</a></li><li><a href="Notes/Class2.html#logical">Logical Database Design</a></li><li><a href="Notes/Class2.html#physical">Physical Database Design</a></li><li><a href="Notes/Class2.html#iteration">The Design Stages Are Not Always Sequential</a></li><li><a href="Notes/Class2.html#ddlc">Database Development Life Cycle (DDLC)</a></li><li><a href="Notes/Class2.html#review">Review Questions</a></li></ul></li><li><a class="unit-page" href="Notes/Class3.html"><span class="num">1.3</span><span class="title">The Relational Model</span><span class="desc">Relations, tuples, attributes, keys and integrity. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Class3.html#overview">Introduction to the Relational Model</a></li><li><a href="Notes/Class3.html#mathematical-relation">Mathematical Foundations: Relations</a></li><li><a href="Notes/Class3.html#tables">Tables in Relational Databases</a></li><li><a href="Notes/Class3.html#relationships">Relationships Between Tables</a></li><li><a href="Notes/Class3.html#referential-integrity">Referential Integrity</a></li><li><a href="Notes/Class3.html#summary">Summary of Core Concepts</a></li><li><a href="Notes/Class3.html#review">Review Questions</a></li><li><a href="Notes/Class3.html#references">References</a></li></ul></li><li><a class="unit-page" href="Notes/Class4.html"><span class="num">1.4</span><span class="title">Conceptual Design</span><span class="desc">Entities, relationships and ER diagrams. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Class4.html#overview">Overview of Conceptual Database Design</a></li><li><a href="Notes/Class4.html#erd">Entity-Relationship Diagrams (ERD)</a></li><li><a href="Notes/Class4.html#stakeholders">Stakeholder Verification and Refinement</a></li><li><a href="Notes/Class4.html#components">Entities, Attributes, and Relationships</a></li><li><a href="Notes/Class4.html#relationships">Relationships Between Entities</a></li><li><a href="Notes/Class4.html#workflow">Conceptual Design Workflow</a></li><li><a href="Notes/Class4.html#summary">Summary of Core Concepts</a></li><li><a href="Notes/Class4.html#review">Review Questions</a></li></ul></li><li><a class="unit-page" href="Notes/Class5.html"><span class="num">1.5</span><span class="title">Logical Design: Entities and Attributes</span><span class="desc">Attribute types, keys and their representation. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Class5.html#overview">Overview of Logical Database Design</a></li><li><a href="Notes/Class5.html#entities">Defining Entities</a></li><li><a href="Notes/Class5.html#attributes">Defining Attributes</a></li><li><a href="Notes/Class5.html#datatypes">Defining Data Types</a></li><li><a href="Notes/Class5.html#constraints">Defining Constraints</a></li><li><a href="Notes/Class5.html#keys">Defining Keys</a></li><li><a href="Notes/Class5.html#summary">Summary of Core Concepts</a></li><li><a href="Notes/Class5.html#review">Review Questions</a></li></ul></li><li><a class="unit-page" href="Notes/Class6.html"><span class="num">1.6</span><span class="title">Logical Design: Relationships</span><span class="desc">Cardinality, participation and relationship mapping. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Class6.html#overview">Overview of Relationships in Logical Design</a></li><li><a href="Notes/Class6.html#referential-integrity">Referential Integrity</a></li><li><a href="Notes/Class6.html#relationship-names">Naming and Documenting Relationships</a></li><li><a href="Notes/Class6.html#cardinality">Relationship Cardinality</a></li><li><a href="Notes/Class6.html#degree">Degree of a Relationship</a></li><li><a href="Notes/Class6.html#optionality">Relationship Optionality</a></li><li><a href="Notes/Class6.html#recursive">Recursive Relationships</a></li><li><a href="Notes/Class6.html#many-to-many">Resolving Many-to-Many Relationships</a></li></ul></li><li><a class="unit-page" href="Notes/Class7.html"><span class="num">1.7</span><span class="title">Physical Design: Overview</span><span class="desc">Storage, indexes and performance decisions. <span class="chip k-theory">Theory</span></span></a><ul class="topic-list"><li><a href="Notes/Class7.html#overview">Introduction to Physical Database Design</a></li><li><a href="Notes/Class7.html#dbms-selection">Selection of a DBMS</a></li><li><a href="Notes/Class7.html#physical-overview">Overview of Physical Design</a></li><li><a href="Notes/Class7.html#tablespaces">Tablespaces</a></li><li><a href="Notes/Class7.html#transformation">Transforming the Logical Model into the Physical Model</a></li><li><a href="Notes/Class7.html#complete-model">Complete Comparison: Logical and Physical Design</a></li><li><a href="Notes/Class7.html#workflow">Physical Design Workflow</a></li><li><a href="Notes/Class7.html#summary">Summary of Core Concepts</a></li></ul></li><li><a class="unit-page" href="Notes/Class8.html"><span class="num">1.8</span><span class="title">Physical Design: Entities to Tables</span><span class="desc">Mapping entities and relationships to SQL tables. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Class8.html#overview">Introduction: From Entities to Tables</a></li><li><a href="Notes/Class8.html#table-types">Types of Tables</a></li><li><a href="Notes/Class8.html#relationships">Transforming Relationships into Tables</a></li><li><a href="Notes/Class8.html#attributes">Transforming Attributes into Columns</a></li><li><a href="Notes/Class8.html#column-specifications">Defining Column Specifications</a></li><li><a href="Notes/Class8.html#implementation-example">Complete Example: Transforming an Entity into a Table</a></li><li><a href="Notes/Class8.html#workflow">Complete Physical Transformation Workflow</a></li><li><a href="Notes/Class8.html#summary">Summary of Core Concepts</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-2">
+    <div class="unit-head"><h3 id="unit-2">Unit 2 · SQL with SQLite</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Class9.html"><span class="num">2.1</span><span class="title">SQLite: Databases, Tables and INSERT</span><span class="desc">Creating databases and tables and inserting rows. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Class9.html#introduction-to-sqlite">Introduction to SQLite</a></li><li><a href="Notes/Class9.html#creating-and-opening-a-database">Creating and Opening a Database</a></li><li><a href="Notes/Class9.html#creating-tables">Creating Tables</a></li><li><a href="Notes/Class9.html#inserting-data">Inserting Data</a></li><li><a href="Notes/Class9.html#complete-example">Complete Example</a></li><li><a href="Notes/Class9.html#review-questions">Review Questions</a></li><li><a href="Notes/Class9.html#references">References</a></li></ul></li><li><a class="unit-page" href="Notes/Class10.html"><span class="num">2.2</span><span class="title">SQLite: SELECT, Queries and JOINs</span><span class="desc">Filtering, sorting, aggregation and joins. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Class10.html#select-retrieving-data">SELECT — Retrieving Data</a></li><li><a href="Notes/Class10.html#filtering-with-where">Filtering with WHERE</a></li><li><a href="Notes/Class10.html#sorting-and-limiting-results">Sorting and Limiting Results</a></li><li><a href="Notes/Class10.html#aggregate-functions-group-by-and-having">Aggregate Functions, GROUP BY and HAVING</a></li><li><a href="Notes/Class10.html#join-combining-tables">JOIN — Combining Tables</a></li><li><a href="Notes/Class10.html#subqueries">Subqueries</a></li><li><a href="Notes/Class10.html#select-logical-processing-order">SELECT Logical Processing Order</a></li><li><a href="Notes/Class10.html#review-questions">Review Questions</a></li></ul></li><li><a class="unit-page" href="Notes/Class11.html"><span class="num">2.3</span><span class="title">SQLite: UPDATE, DELETE, ALTER and DROP</span><span class="desc">Modifying data and schemas safely. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Class11.html#modifying-existing-records-with-update">Modifying Existing Records with UPDATE</a></li><li><a href="Notes/Class11.html#removing-records-with-delete">Removing Records with DELETE</a></li><li><a href="Notes/Class11.html#modifying-table-structures-with-alter-table">Modifying Table Structures with ALTER TABLE</a></li><li><a href="Notes/Class11.html#deleting-database-objects-with-drop">Deleting Database Objects with DROP</a></li><li><a href="Notes/Class11.html#transactions-for-safe-modifications">Transactions for Safe Modifications</a></li><li><a href="Notes/Class11.html#practical-modification-example">Practical Modification Example</a></li><li><a href="Notes/Class11.html#review-questions">Review Questions</a></li><li><a href="Notes/Class11.html#practical-exercises">Practical Exercises</a></li></ul></li></ul>
+</section><section class="unit" aria-labelledby="unit-3">
+    <div class="unit-head"><h3 id="unit-3">Unit 3 · Databases in Applications</h3></div>
+    <ul class="unit-pages"><li><a class="unit-page" href="Notes/Class12.html"><span class="num">3.1</span><span class="title">Python, FastAPI, Pydantic and ORM</span><span class="desc">Exposing a database through a typed REST API. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Class12.html#from-sql-commands-to-a-python-backend">From SQL commands to a Python backend</a></li><li><a href="Notes/Class12.html#how-the-components-work-together">How the components work together</a></li><li><a href="Notes/Class12.html#project-setup">Project setup</a></li><li><a href="Notes/Class12.html#pydantic-defining-and-validating-data">Pydantic: defining and validating data</a></li><li><a href="Notes/Class12.html#sqlalchemy-orm-database-operations-using-python-objects">SQLAlchemy ORM: database operations using Python objects</a></li><li><a href="Notes/Class12.html#crud-operations-using-python">CRUD operations using Python</a></li><li><a href="Notes/Class12.html#fastapi-expose-database-operations-through-endpoints">FastAPI: expose database operations through endpoints</a></li><li><a href="Notes/Class12.html#understanding-a-complete-request">Understanding a complete request</a></li></ul></li><li><a class="unit-page" href="Notes/Class13.html"><span class="num">3.2</span><span class="title">Docker and Deployment</span><span class="desc">Containerising the API and its database. <span class="chip k-practice">Practice</span></span></a><ul class="topic-list"><li><a href="Notes/Class13.html#what-is-docker">What is Docker?</a></li><li><a href="Notes/Class13.html#why-is-docker-important-for-deployment">Why is Docker important for deployment?</a></li><li><a href="Notes/Class13.html#containers-images-and-virtual-machines">Containers, images and virtual machines</a></li><li><a href="Notes/Class13.html#docker-architecture-and-terminology">Docker architecture and terminology</a></li><li><a href="Notes/Class13.html#install-and-verify-docker">Install and verify Docker</a></li><li><a href="Notes/Class13.html#containerize-a-python-fastapi-application">Containerize a Python FastAPI application</a></li><li><a href="Notes/Class13.html#build-run-and-test-the-container">Build, run and test the container</a></li><li><a href="Notes/Class13.html#docker-commands-reference">Docker commands reference</a></li></ul></li></ul>
+</section>
+</section>
 
-    <main>
-        <section>
-        <p> <a href="../index.html"> ← Back to Courses</a></p>
-        </section>
-        <section>
-            <h2>Course Resources</h2>
-            <h3>Units </h3>
-            <ol>
-                <li><b>Unit 1:</b></li>
-                <ul>
-                <li>
-                    <a href="Notes/Class1.html">
-                        1.1 Introduction
-                    </a>
-                </li>
-                <li> <a href="Notes/Class2.html"> 1.2 The Database Design Life Cycle</a></li>
-                <li> <a href="Notes/Class3.html"> 1.3 Introduction to Relational Concept</a></li>
-                 <li> <a href="Notes/Class4.html"> 1.4 Conceptual Design Overview</a></li>
-                <li> <a href="Notes/Class5.html"> 1.5 DB Design – Logical Design (Entities / Attributes)</a></li>
-                <li> <a href="Notes/Class6.html"> 1.6 DB Design – Logical Model (Relationships)</a></li>
-                <li> <a href="Notes/Class7.html"> 1.7 DB Physical Design </a></li>
-                <li> <a href="Notes/Class8.html"> 1.8 DB Design – Physical Design: Entities to Tables</a></li>
-                </ul>
-                <li> Unit 2: SQL</li>
-                <ul>
-                <li> <a href="Notes/Class9.html"> 2.1 SQLite – Database Creation, Table Definition and SQL Queries</a></li>
-                <li> <a href="Notes/Class10.html"> 2.2 SQLite SELECT, Queries and JOINs</a></li>
-                <li> <a href="Notes/Class10.html"> 2.3 SQLite SELECT, Queries and JOINs</a></li>
-                <li> <a href="Notes/Class11.html"> 2.4 SQLite UPDATE, DELETE, ALTER and DROP</a></li>
-                </ul>
-                <li> Unit 3: Deployment</li>
-                <ul>
-                <li> <a href="Notes/Class12.html"> 3.1 Python, FastAPI, Pydantic and ORM</a></li>
-                <li> <a href="Notes/Class13.html"> 3.2 Docker</a></li>
-                </ul>
-                
-            </ol>
-        </section>
-
-        <h2>Course Topics</h2>
-        
-
+<section class="panel prose references" aria-labelledby="refs"><h2 id="refs">References and further reading</h2><ul><li>Elmasri, R. &amp; Navathe, S. B. Fundamentals of Database Systems (7th ed.). Pearson, 2016.</li><li>Silberschatz, A., Korth, H. F. &amp; Sudarshan, S. Database System Concepts (7th ed.). McGraw-Hill, 2019. — <a href="https://db-book.com/">db-book.com</a></li><li>SQLite documentation — <a href="https://www.sqlite.org/docs.html">www.sqlite.org/docs.html</a></li><li>FastAPI documentation — <a href="https://fastapi.tiangolo.com/">fastapi.tiangolo.com</a></li><li>SQLAlchemy documentation — <a href="https://docs.sqlalchemy.org/">docs.sqlalchemy.org</a></li></ul></section>
+</main>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

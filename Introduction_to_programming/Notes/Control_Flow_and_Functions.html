@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Conditionals, for and while loops, functions, scope and binary operations.">
+    <title>Control Flow and Functions · Introduction to Programming · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Introduction to Programming</a></li><li aria-current="page">Control Flow and Functions</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Introduction to Programming · Unit 2: Programming in Python</p>
+    <h1>Control Flow and Functions</h1>
+    <p class="lede">Conditionals, for and while loops, functions, scope and binary operations.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 2.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>A program becomes interesting when it can make decisions and repeat work. This note covers conditional
+statements, <code>for</code> and <code>while</code> loops, functions, and the binary representation of
+integers together with Python's bitwise operators.</p>
+<h2 id="conditionals">1. Conditional statements: if, elif, else</h2>
+<p>A condition is any expression that evaluates to <code>True</code> or <code>False</code>. Python uses
+indentation (four spaces) to mark the block that belongs to each branch.</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">grade = float(input("Grade (0-10): "))
+
+if grade &gt;= 9:
+    label = "excellent"
+elif grade &gt;= 7:          # checked only if the first condition was False
+    label = "good"
+elif grade &gt;= 5:
+    label = "pass"
+else:
+    label = "fail"
+print(label)</code></pre>
+<p>Branches are tested from top to bottom and only the first true one runs, so order matters: testing
+<code>grade &gt;= 5</code> first would label every passing grade as "pass".</p>
+<h3 id="boolean-logic">Comparison and logical operators</h3>
+<ul>
+<li>Comparisons: <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>,
+<code>&gt;=</code>; they can be chained: <code>0 &lt;= x &lt; 10</code>.</li>
+<li>Logic: <code>and</code>, <code>or</code>, <code>not</code>. They <em>short-circuit</em>:
+in <code>b != 0 and a / b &gt; 1</code> the division is never evaluated when <code>b</code> is zero.</li>
+<li>Truthiness: <code>0</code>, <code>0.0</code>, <code>""</code>, <code>[]</code>, <code>{}</code> and
+<code>None</code> count as false; everything else as true.</li>
+</ul>
+<h2 id="for-loops">2. Iteration with for</h2>
+<p>A <code>for</code> loop runs its body once for each element of an <strong>iterable</strong> (a list,
+string, range, dictionary, file...). Use it when the collection or the number of repetitions is known.</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">for i in range(5):              # 0, 1, 2, 3, 4  (stop value excluded)
+    print(i, i ** 2)
+
+names = ["Ana", "Luis", "Sofía"]
+for position, name in enumerate(names, start=1):
+    print(position, name)
+
+total = 0
+for n in range(1, 101):         # sum of 1..100
+    total += n
+print(total)                     # 5050 = 100 * 101 / 2</code></pre>
+<h2 id="while-loops">3. Iteration with while</h2>
+<p>A <code>while</code> loop repeats as long as its condition stays true. Use it when the number of
+iterations is not known in advance, for example when validating input or running an algorithm until it
+converges. Something in the body must eventually make the condition false.</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">pin = ""
+attempts = 0
+while pin != "1234" and attempts &lt; 3:
+    pin = input("PIN: ")
+    attempts += 1
+print("Access granted" if pin == "1234" else "Card blocked")</code></pre>
+<p><code>break</code> leaves the innermost loop immediately and <code>continue</code> skips to the next
+iteration. A loop's optional <code>else</code> block runs only if the loop ended without
+<code>break</code>, which is handy for searches:</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">n = 97
+for d in range(2, int(n ** 0.5) + 1):
+    if n % d == 0:
+        print(n, "is divisible by", d)
+        break
+else:
+    print(n, "is prime")</code></pre>
+<p>Trial division up to \(\sqrt{n}\) is enough: if \(n = a \cdot b\) with \(a \le b\), then
+\(a \le \sqrt{n}\). The loop therefore runs \(O(\sqrt{n})\) times instead of \(O(n)\).</p>
+<h2 id="functions">4. Functions</h2>
+<div class="definition" data-label="Definition">
+<p>A <strong>function</strong> is a named, reusable block of code that receives inputs (parameters),
+performs a computation, and optionally <strong>returns</strong> a value. A function without
+<code>return</code> returns <code>None</code>.</p>
+</div>
+<pre data-lang="python" tabindex="0"><code class="language-python">def bmi(weight_kg: float, height_m: float) -&gt; float:
+    """Return the body-mass index (kg / m^2)."""
+    return weight_kg / height_m ** 2
+
+def greet(name, greeting="Hello"):      # default parameter value
+    return f"{greeting}, {name}!"
+
+print(round(bmi(60, 1.65), 1))          # 22.0
+print(greet("Ana"), greet("Luis", greeting="Hola"))</code></pre>
+<ul>
+<li>The text in triple quotes is a <strong>docstring</strong>; <code>help(bmi)</code> displays it.</li>
+<li>Type hints such as <code>float</code> document intent and let editors catch mistakes; Python does not
+enforce them at run time.</li>
+<li>Arguments can be passed by position or by keyword (<code>greeting="Hola"</code>).</li>
+</ul>
+<h3 id="scope">Scope</h3>
+<p>Variables assigned inside a function are <strong>local</strong>: they exist only during the call. A
+function can read global names, but assigning to a global requires the <code>global</code> keyword, which is
+best avoided; pass values in as parameters and return results instead.</p>
+<div class="warning" data-label="Common mistake: mutable default arguments">
+<p><code>def add(item, bag=[])</code> creates <em>one</em> list when the function is defined, shared by all
+calls. Use <code>bag=None</code> and create the list inside: <code>if bag is None: bag = []</code>.</p>
+</div>
+<h3 id="recursion">Recursion</h3>
+<p>A function may call itself if each call works on a smaller problem and there is a base case:</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">def factorial(n: int) -&gt; int:
+    if n &lt;= 1:                 # base case
+        return 1
+    return n * factorial(n - 1)   # recursive case</code></pre>
+<p>Python limits recursion depth (about 1000 calls by default), so loops are preferred for long linear
+processes.</p>
+<h2 id="binary-operations">5. Binary numbers and bitwise operations</h2>
+<p>Computers store integers in <strong>binary</strong> (base 2). A binary numeral
+\(b_{k}\dots b_1 b_0\) has value \(\sum_i b_i\, 2^i\); for example
+\(1011_2 = 8 + 0 + 2 + 1 = 11\). To convert a decimal number to binary, divide repeatedly by 2 and read the
+remainders from last to first.</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">print(bin(11), int("1011", 2), hex(255))   # 0b1011 11 0xff
+
+def to_binary(n: int) -&gt; str:
+    if n == 0:
+        return "0"
+    digits = []
+    while n &gt; 0:
+        digits.append(str(n % 2))   # remainder is the next bit
+        n //= 2
+    return "".join(reversed(digits))
+
+print(to_binary(11))   # 1011</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Operator</th><th>Meaning</th><th>Example (a = 12 = 1100₂, b = 10 = 1010₂)</th></tr></thead>
+<tbody>
+<tr><td><code>a &amp; b</code></td><td>AND: 1 where both bits are 1</td><td><code>1000₂ = 8</code></td></tr>
+<tr><td><code>a | b</code></td><td>OR: 1 where either bit is 1</td><td><code>1110₂ = 14</code></td></tr>
+<tr><td><code>a ^ b</code></td><td>XOR: 1 where bits differ</td><td><code>0110₂ = 6</code></td></tr>
+<tr><td><code>~a</code></td><td>NOT (two's complement: \(-a-1\))</td><td><code>-13</code></td></tr>
+<tr><td><code>a &lt;&lt; 1</code>, <code>a &gt;&gt; 2</code></td><td>Shift left/right (×2, ÷4 rounded down)</td><td><code>24</code>, <code>3</code></td></tr>
+</tbody></table></div>
+<p>Bitwise operators are used for flags and permissions (<code>READ | WRITE</code>), fast parity tests
+(<code>n &amp; 1</code> is 1 for odd numbers) and in low-level code. The
+<a href="../../Computers_Architecture/Notes/Digital_Logic.html">Digital Logic</a> note explains negative
+numbers in two's complement.</p>
+<h2 id="exercises">6. Exercises</h2>
+<div class="exercise" data-label="Exercise 1">
+<p>Write <code>is_leap(year)</code>: a year is a leap year if it is divisible by 4, except century years,
+which must be divisible by 400.</p>
+<details><summary>Solution</summary>
+<pre data-lang="python" tabindex="0"><code class="language-python">def is_leap(year: int) -&gt; bool:
+    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+
+assert is_leap(2024) and is_leap(2000) and not is_leap(1900)</code></pre></details>
+</div>
+<div class="exercise" data-label="Exercise 2">
+<p>Use a <code>while</code> loop to count how many times a positive integer can be halved (integer
+division) before reaching 1. What is the result for 1000, and how does it relate to \(\log_2\)?</p>
+<details><summary>Solution</summary>
+<pre data-lang="python" tabindex="0"><code class="language-python">n, steps = 1000, 0
+while n &gt; 1:
+    n //= 2
+    steps += 1
+print(steps)   # 9 = floor(log2(1000))</code></pre></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Python Software Foundation. <a href="https://docs.python.org/3/tutorial/controlflow.html">More Control Flow Tools</a> (Python Tutorial, section 4).</li>
+<li>Python Language Reference: <a href="https://docs.python.org/3/reference/expressions.html#binary-bitwise-operations">Binary bitwise operations</a>.</li>
+<li>Downey, A. <em>Think Python</em>, 3rd ed. O'Reilly, 2024, ch. 5–7. <a href="https://allendowney.github.io/ThinkPython/">Online edition</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Python_Environment.html" rel="prev"><small>← Previous</small><span>Python Environment and First Programs</span></a><a class="next" href="Good_Practices_and_OOP.html" rel="next"><small>Next →</small><span>Good Practices and Object-Oriented Programming</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#conditionals">1. Conditional statements: if, elif, else</a><ol><li><a href="#boolean-logic">Comparison and logical operators</a></li></ol></li><li><a href="#for-loops">2. Iteration with for</a></li><li><a href="#while-loops">3. Iteration with while</a></li><li><a href="#functions">4. Functions</a><ol><li><a href="#scope">Scope</a></li><li><a href="#recursion">Recursion</a></li></ol></li><li><a href="#binary-operations">5. Binary numbers and bitwise operations</a></li><li><a href="#exercises">6. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

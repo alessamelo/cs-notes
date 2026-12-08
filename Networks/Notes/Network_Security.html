@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CIA triad, cryptography, PKI, firewalls, VPNs, IDS/IPS and common attacks.">
+    <title>Network Security · Computer Networks · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Networks</a></li><li aria-current="page">Network Security</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Networks · Unit 3: Modern Networks, Security and Programming</p>
+    <h1>Network Security</h1>
+    <p class="lede">CIA triad, cryptography, PKI, firewalls, VPNs, IDS/IPS and common attacks.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 3.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>The Internet's protocols were designed for a community of trusted researchers; most security was added
+later. This note defines the goals of security, the cryptographic tools that achieve them, how trust in
+public keys is established, and the controls (authentication, firewalls, VPNs, IDS/IPS) used against common
+attacks.</p>
+<h2 id="introduction">1. Security goals: the CIA triad</h2>
+<ul>
+<li><strong>Confidentiality</strong>: only authorised parties can read data (encryption).</li>
+<li><strong>Integrity</strong>: data cannot be modified undetected (MACs, signatures, hashes).</li>
+<li><strong>Availability</strong>: systems remain usable (redundancy, DDoS mitigation).</li>
+</ul>
+<p>To these are often added <strong>authentication</strong> (verifying identities) and
+<strong>non-repudiation</strong> (a signer cannot deny having signed). Security is about risk: identify the
+assets, the threats and the attacker's capabilities (the <em>threat model</em>), and defend in depth with
+several independent layers.</p>
+<h2 id="encryption">2. Symmetric and asymmetric cryptography</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Symmetric</th><th>Asymmetric (public key)</th></tr></thead>
+<tbody>
+<tr><td>Keys</td><td>One shared secret key</td><td>A public key and a private key</td></tr>
+<tr><td>Examples</td><td>AES, ChaCha20</td><td>RSA, elliptic-curve (ECDH, ECDSA, Ed25519)</td></tr>
+<tr><td>Speed</td><td>Very fast (GB/s, hardware AES)</td><td>Orders of magnitude slower</td></tr>
+<tr><td>Problem</td><td>How to share the key securely?</td><td>How to trust that a public key belongs to whom it claims?</td></tr>
+<tr><td>Used for</td><td>Bulk data encryption</td><td>Key exchange and digital signatures</td></tr>
+</tbody></table></div>
+<p>Real protocols (TLS, SSH, WPA3, Signal) are hybrid: public-key cryptography establishes a fresh symmetric
+key, which then encrypts the data with an <strong>authenticated encryption</strong> mode (AES-GCM) that also
+detects tampering.</p>
+<ul>
+<li><strong>Hash functions</strong> (SHA-256, SHA-3) map any input to a fixed-size digest; it must be infeasible
+to find collisions or invert them. Passwords are stored with slow, salted functions (Argon2, bcrypt),
+never plain hashes.</li>
+<li><strong>Digital signature</strong>: the signer uses the private key on the hash of a message; anyone with
+the public key can verify it. Provides integrity, authentication and non-repudiation.</li>
+<li><strong>Diffie–Hellman</strong> key exchange lets two parties agree on a secret over a public channel; using
+fresh ("ephemeral") keys for each session gives forward secrecy.</li>
+</ul>
+<div class="warning" data-label="Theory vs. practice">
+<p>The security of RSA and elliptic curves rests on computational assumptions (factoring and discrete
+logarithms are hard), not on proofs. A large quantum computer would break both; NIST standardised
+post-quantum algorithms (ML-KEM, ML-DSA) in 2024 and they are being deployed in hybrid modes. Most real
+breaches, however, exploit implementation errors, weak passwords or human factors rather than broken
+algorithms.</p>
+</div>
+<h2 id="pki">3. Public key infrastructure and certificates</h2>
+<p>A <strong>certificate</strong> (X.509) binds a public key to an identity (a domain name) and is signed by a
+<strong>certificate authority</strong> (CA). Browsers and operating systems ship a set of trusted root CAs; a
+site presents a chain: its certificate, signed by an intermediate CA, signed by a root. The client checks
+signatures, validity dates, revocation status and that the name matches. Let's Encrypt issues free,
+automatically renewed certificates, and Certificate Transparency logs make mis-issued certificates
+detectable.</p>
+<h2 id="access-control">4. Authentication, authorisation and access control</h2>
+<ul>
+<li><strong>Authentication</strong> verifies identity with something you know (password), have (security key,
+phone) or are (biometrics); <strong>multi-factor authentication</strong> combines several.</li>
+<li><strong>Authorisation</strong> decides what an authenticated identity may do: role-based (RBAC) or
+attribute-based access control; principle of least privilege.</li>
+<li><strong>Accounting</strong> logs actions for auditing (together: AAA; RADIUS and TACACS+ implement it for
+network devices; 802.1X controls access to network ports and Wi-Fi).</li>
+</ul>
+<h2 id="firewalls">5. Firewalls and network filtering</h2>
+<ul>
+<li><strong>Packet filters</strong> (stateless ACLs) allow or deny based on addresses, ports and protocol.</li>
+<li><strong>Stateful firewalls</strong> track connections and allow return traffic only for connections opened
+from inside.</li>
+<li><strong>Application-layer firewalls / proxies</strong> and web application firewalls inspect HTTP content.</li>
+<li>Good practice: default deny, open only what is needed, segment the network (DMZ for public servers,
+VLANs for departments), and also filter outbound traffic.</li>
+</ul>
+<pre data-lang="bash" tabindex="0"><code class="language-bash"># ufw (Ubuntu): allow SSH and HTTPS only
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 22/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable</code></pre>
+<h2 id="vpn">6. Virtual private networks</h2>
+<p>A VPN creates an encrypted tunnel across an untrusted network: <strong>site-to-site</strong> VPNs connect
+office networks, <strong>remote-access</strong> VPNs connect individual users. Common technologies are IPsec,
+OpenVPN (TLS-based) and WireGuard (small, modern, using Curve25519 and ChaCha20). A VPN protects traffic between
+you and the VPN server; it does not make you anonymous to the VPN provider or to the sites you log in to.</p>
+<h2 id="ids-ips">7. Intrusion detection and prevention</h2>
+<p>An <strong>IDS</strong> monitors traffic or hosts and raises alerts; an <strong>IPS</strong> sits inline and
+can block traffic. Detection is <strong>signature-based</strong> (known attack patterns; precise but blind to
+new attacks) or <strong>anomaly-based</strong> (deviations from normal behaviour, often with machine
+learning; finds new attacks but produces false positives). Examples: Snort, Suricata, Zeek.</p>
+<h2 id="attacks">8. Common network attacks</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Attack</th><th>How it works</th><th>Defences</th></tr></thead>
+<tbody>
+<tr><td>Sniffing (eavesdropping)</td><td>Capturing traffic on a shared or compromised link</td><td>Encryption everywhere (TLS, WPA3), switched networks</td></tr>
+<tr><td>Spoofing</td><td>Forging source IP, MAC, ARP or DNS information</td><td>Ingress filtering, dynamic ARP inspection, DNSSEC, authentication</td></tr>
+<tr><td>Man-in-the-middle</td><td>Attacker relays and possibly alters traffic between two parties</td><td>Authenticated key exchange, certificate validation, HSTS</td></tr>
+<tr><td>DoS / DDoS</td><td>Exhausting bandwidth, connection tables (SYN flood) or application resources, from one or many (botnet) sources</td><td>SYN cookies, rate limiting, CDNs and scrubbing services, over-provisioning</td></tr>
+<tr><td>Port scanning</td><td>Probing which services are exposed (nmap)</td><td>Expose only needed services, IDS alerts</td></tr>
+<tr><td>Phishing / social engineering</td><td>Tricking users into revealing credentials</td><td>Phishing-resistant MFA (FIDO2), training</td></tr>
+</tbody></table></div>
+<h2 id="best-practices">9. Network defence best practices</h2>
+<ul>
+<li>Patch systems and change default credentials; inventory every device.</li>
+<li>Encrypt in transit (TLS, SSH) and at rest; use MFA, especially for administrators.</li>
+<li>Segment networks and apply least privilege; move towards <strong>zero trust</strong>: authenticate and
+authorise every request instead of trusting the internal network.</li>
+<li>Log centrally, monitor and practise incident response; keep tested backups.</li>
+</ul>
+<div class="important" data-label="Ethics">
+<p>Scanning, sniffing or testing networks you do not own or have written permission to test is illegal in
+most jurisdictions. Practise in your own lab, in Packet Tracer, or on deliberately vulnerable training
+environments.</p>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Kurose, J. F. &amp; Ross, K. W. <em>Computer Networking</em>, 8th ed., ch. 8.</li>
+<li>Stallings, W. <em>Cryptography and Network Security</em>, 8th ed. Pearson, 2022.</li>
+<li>Ferguson, N., Schneier, B. &amp; Kohno, T. <em>Cryptography Engineering</em>. Wiley, 2010.</li>
+<li>NIST. <a href="https://csrc.nist.gov/projects/post-quantum-cryptography">Post-Quantum Cryptography project</a> (FIPS 203, 204, 205, 2024); NIST SP 800-207 <a href="https://csrc.nist.gov/pubs/sp/800/207/final">Zero Trust Architecture</a>, 2020.</li>
+<li>Donenfeld, J. A. WireGuard: next generation kernel network tunnel. <em>NDSS</em>, 2017.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Wireless_and_Modern_Networks.html" rel="prev"><small>← Previous</small><span>Wireless and Modern Networks</span></a><a class="next" href="Network_Programming.html" rel="next"><small>Next →</small><span>Network Programming and Distributed Systems</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction">1. Security goals: the CIA triad</a></li><li><a href="#encryption">2. Symmetric and asymmetric cryptography</a></li><li><a href="#pki">3. Public key infrastructure and certificates</a></li><li><a href="#access-control">4. Authentication, authorisation and access control</a></li><li><a href="#firewalls">5. Firewalls and network filtering</a></li><li><a href="#vpn">6. Virtual private networks</a></li><li><a href="#ids-ips">7. Intrusion detection and prevention</a></li><li><a href="#attacks">8. Common network attacks</a></li><li><a href="#best-practices">9. Network defence best practices</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

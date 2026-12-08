@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Datapath, addressing modes, assembly, stack and subroutines, interrupts, DMA and buses.">
+    <title>Processor Organization and I/O · Computer Architecture · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Architecture</a></li><li aria-current="page">Processor Organization and I/O</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Architecture · Unit 4: Processor Organization and Memory</p>
+    <h1>Processor Organization and I/O</h1>
+    <p class="lede">Datapath, addressing modes, assembly, stack and subroutines, interrupts, DMA and buses.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 4.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>The 8-bit computer contains every essential part of a CPU, but in its simplest form. This note
+generalises it: the datapath of a real processor, how instructions find their operands, how assembly
+relates to machine code, how the stack supports function calls, and how the processor communicates with
+devices through buses, interrupts and DMA.</p>
+<h2 id="cpu-components">1. CPU components and the datapath</h2>
+<ul>
+<li><strong>Register file</strong>: a small, fast array of general-purpose registers (32 in RISC-V and ARM64,
+16 in x86-64) with two read ports and one write port, so an instruction can read two operands and write a
+result in one cycle.</li>
+<li><strong>ALU</strong>: arithmetic, logic, shifts and comparisons; separate units for multiplication and
+floating point.</li>
+<li><strong>Program counter</strong> and <strong>instruction register</strong>.</li>
+<li><strong>Control unit</strong>: decodes the instruction and drives multiplexers and write enables.</li>
+</ul>
+<p>The <strong>datapath</strong> is the path data takes through these parts. For a register–register instruction
+such as <code>add x3, x1, x2</code>: fetch the instruction at PC → read x1 and x2 from the register file →
+ALU adds → write the result to x3 → PC ← PC + 4. Loads and stores add a memory access between the ALU
+(which computes the address) and the write-back.</p>
+<h2 id="addressing-modes">2. Addressing modes</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Mode</th><th>Example (generic)</th><th>Operand</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>Immediate</td><td><code>addi x1, x1, 5</code></td><td>The constant 5 in the instruction</td><td>Constants</td></tr>
+<tr><td>Register</td><td><code>add x3, x1, x2</code></td><td>Contents of registers</td><td>Arithmetic</td></tr>
+<tr><td>Direct (absolute)</td><td><code>LDA 14</code> (SAP-1)</td><td>Memory[14]</td><td>Global variables</td></tr>
+<tr><td>Register indirect</td><td><code>lw x1, 0(x2)</code></td><td>Memory[x2]</td><td>Pointers</td></tr>
+<tr><td>Base + displacement</td><td><code>lw x1, 8(sp)</code></td><td>Memory[sp + 8]</td><td>Struct fields, stack variables</td></tr>
+<tr><td>Indexed</td><td><code>mov eax, [rbx + rcx*4]</code> (x86)</td><td>Memory[base + index × scale]</td><td>Arrays</td></tr>
+<tr><td>PC-relative</td><td><code>beq x1, x2, label</code></td><td>Target = PC + offset</td><td>Branches, position-independent code</td></tr>
+</tbody></table></div>
+<h2 id="assembly">3. Assembly language and machine code</h2>
+<p>An <strong>assembler</strong> translates mnemonics to binary one-to-one, resolves labels to addresses, and
+emits an object file; a compiler generates assembly from a high-level language. For example, this C loop and
+its RISC-V translation:</p>
+<pre data-lang="c" tabindex="0"><code class="language-c">int sum = 0;
+for (int i = 0; i &lt; n; i++) sum += a[i];</code></pre>
+<pre data-lang="asm" tabindex="0"><code class="language-asm">    li   t0, 0          # sum = 0
+    li   t1, 0          # i = 0
+loop:
+    bge  t1, a1, done   # if i &gt;= n goto done   (a1 = n)
+    slli t2, t1, 2      # t2 = i * 4  (bytes per int)
+    add  t2, a0, t2     # t2 = &amp;a[i]  (a0 = a)
+    lw   t3, 0(t2)      # t3 = a[i]
+    add  t0, t0, t3     # sum += a[i]
+    addi t1, t1, 1      # i++
+    j    loop
+done:</code></pre>
+<p>Compiler Explorer (<a href="https://godbolt.org">godbolt.org</a>) shows the assembly any compiler produces
+for any snippet, which is the quickest way to build intuition.</p>
+<h2 id="stack-and-subroutines">4. The stack, subroutines and function calls</h2>
+<p>A function call must remember where to return and give the callee space for its local variables. Both
+use the <strong>stack</strong>, a region of memory addressed by the stack pointer (SP) that grows downward.</p>
+<ol>
+<li>The caller places arguments in registers (the first few) or on the stack, as specified by the
+<strong>calling convention</strong> (ABI).</li>
+<li>A call instruction (<code>jal</code>, <code>call</code>) saves the return address (in a register on
+RISC-V/ARM, pushed on the stack on x86) and jumps.</li>
+<li>The callee's <strong>prologue</strong> decrements SP to make a <em>stack frame</em> and saves the registers it
+must preserve; the <strong>epilogue</strong> restores them, releases the frame and returns.</li>
+</ol>
+<p>Because each call gets a fresh frame, recursion works naturally; unbounded recursion exhausts the stack
+(stack overflow). Overwriting the saved return address via an unchecked buffer is the classic
+buffer-overflow attack, which is why modern systems add stack canaries and non-executable stacks.</p>
+<h2 id="interrupts">5. Interrupts</h2>
+<p>Polling a device ("is the key pressed yet?") wastes cycles. With <strong>interrupts</strong> the device
+signals the CPU instead. The CPU finishes the current instruction, saves the PC and status, jumps to an
+<strong>interrupt service routine</strong> (ISR) found through an interrupt vector table, and resumes the
+interrupted program afterwards. Interrupts have priorities and can be masked; <em>exceptions</em> (division by
+zero, page fault) and <em>traps</em> (system calls) use the same mechanism, which is how the operating system
+regains control.</p>
+<h2 id="dma">6. Direct memory access (DMA)</h2>
+<p>Copying a disk block byte by byte through the CPU is slow. A <strong>DMA controller</strong> transfers data
+between a device and memory on its own: the CPU programs source, destination and length, continues with
+other work, and receives an interrupt when the transfer is complete. DMA engines are found in disk and
+network controllers and GPUs.</p>
+<h2 id="io-and-buses">7. I/O architecture and system buses</h2>
+<ul>
+<li>A system bus is conceptually three groups of lines: <strong>address</strong> (which location),
+<strong>data</strong> (the value) and <strong>control</strong> (read/write, clock, interrupt request, bus grant).</li>
+<li>Devices are reached through registers that are either mapped into the memory address space
+(<strong>memory-mapped I/O</strong>, used by ARM and RISC-V) or placed in a separate I/O space with special
+instructions (<strong>port-mapped I/O</strong>, <code>in</code>/<code>out</code> on x86).</li>
+<li>Modern systems replace shared parallel buses with point-to-point serial links (PCIe, USB, the CPU's
+on-chip interconnect); see <a href="Advanced_Processors.html#modern-systems">modern systems</a>.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Patterson, D. A. &amp; Hennessy, J. L. <em>Computer Organization and Design</em>, RISC-V ed., 2nd ed., ch. 2 and 4.</li>
+<li>Bryant, R. E. &amp; O'Hallaron, D. R. <em>Computer Systems: A Programmer's Perspective</em>, 3rd ed., ch. 3 and 8.</li>
+<li><a href="https://riscv.org/technical/specifications/">RISC-V Instruction Set Manual</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="CPU_Control_and_Execution.html" rel="prev"><small>← Previous</small><span>Memory, Control Unit and Program Execution</span></a><a class="next" href="Memory_Hierarchy.html" rel="next"><small>Next →</small><span>Memory Hierarchy and Storage</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#cpu-components">1. CPU components and the datapath</a></li><li><a href="#addressing-modes">2. Addressing modes</a></li><li><a href="#assembly">3. Assembly language and machine code</a></li><li><a href="#stack-and-subroutines">4. The stack, subroutines and function calls</a></li><li><a href="#interrupts">5. Interrupts</a></li><li><a href="#dma">6. Direct memory access (DMA)</a></li><li><a href="#io-and-buses">7. I/O architecture and system buses</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Waterfall, incremental and agile models, Scrum, and requirements engineering.">
+    <title>Software Processes and Requirements · Software Engineering · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Software Engineering</a></li><li aria-current="page">Software Processes and Requirements</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Software Engineering · Unit 2: Process and Requirements</p>
+    <h1>Software Processes and Requirements</h1>
+    <p class="lede">Waterfall, incremental and agile models, Scrum, and requirements engineering.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>A software process is the structured set of activities used to build software: specification, design and
+implementation, validation, and evolution. This note compares the main process models, explains agile
+development and Scrum, and covers requirements engineering, the activity where most project failures
+begin.</p>
+<h2 id="process-activities">1. Fundamental process activities</h2>
+<ul>
+<li><strong>Specification</strong>: decide what the system must do and the constraints on it.</li>
+<li><strong>Design and implementation</strong>: define the structure and write the code.</li>
+<li><strong>Validation</strong>: check that the system does what the customer needs (testing, reviews).</li>
+<li><strong>Evolution</strong>: change the system as needs and environments change.</li>
+</ul>
+<p>Every process model organises these activities differently. No model is best for all projects: the choice
+depends on how stable the requirements are, how critical the system is, the team size and regulatory
+constraints.</p>
+<h2 id="process-models">2. Process models</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Model</th><th>How it works</th><th>Suits</th><th>Risks</th></tr></thead>
+<tbody>
+<tr><td><strong>Waterfall</strong> (plan-driven)</td><td>Sequential phases (requirements → design → implementation → testing → maintenance), each signed off before the next</td><td>Stable, well-understood requirements; safety-critical and contract-driven systems needing documentation</td><td>Late feedback: problems found in testing are expensive to fix; inflexible to change</td></tr>
+<tr><td><strong>Incremental</strong></td><td>The system is delivered in increments, each adding functionality</td><td>Most business software</td><td>Architecture can degrade without refactoring; progress harder to measure with fixed documents</td></tr>
+<tr><td><strong>Spiral</strong> (Boehm, 1988)</td><td>Iterations driven by risk analysis: each loop identifies and reduces the biggest risk, possibly with prototypes</td><td>Large, high-risk projects</td><td>Requires risk-assessment expertise; heavy for small projects</td></tr>
+<tr><td><strong>Prototyping</strong></td><td>Build a quick throw-away or evolutionary prototype to explore requirements or a design</td><td>Unclear user interfaces or requirements</td><td>Prototypes mistaken for the product</td></tr>
+<tr><td><strong>Agile</strong> (Scrum, XP, Kanban)</td><td>Short iterations delivering working software, close customer collaboration, embracing change</td><td>Changing requirements, small co-located or well-connected teams</td><td>Less documentation; scaling to large or regulated projects needs extra practices</td></tr>
+</tbody></table></div>
+<p>The V-model is a variant of waterfall that pairs each development phase with a test level (requirements
+with acceptance tests, design with integration tests); it is common in automotive and medical software.</p>
+<h2 id="agile">3. Agile development</h2>
+<p>The Agile Manifesto (2001) values individuals and interactions over processes and tools, working software
+over comprehensive documentation, customer collaboration over contract negotiation, and responding to change
+over following a plan, while acknowledging that the items on the right still have value.</p>
+<p>Common practices: user stories, short iterations, continuous integration, test-driven development, pair
+programming and refactoring (from Extreme Programming), frequent releases and retrospectives.</p>
+<h3 id="scrum">Scrum</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Element</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><strong>Product Owner</strong></td><td>Maximises product value; owns and orders the Product Backlog</td></tr>
+<tr><td><strong>Scrum Master</strong></td><td>Helps the team apply Scrum, removes impediments; a servant leader, not a manager</td></tr>
+<tr><td><strong>Developers</strong></td><td>Self-managing, cross-functional team that builds the increment</td></tr>
+<tr><td><strong>Sprint</strong></td><td>Fixed time box of one month or less (often two weeks) producing a usable increment</td></tr>
+<tr><td>Events</td><td>Sprint Planning, Daily Scrum (15 min), Sprint Review (with stakeholders), Sprint Retrospective (process improvement)</td></tr>
+<tr><td>Artifacts</td><td>Product Backlog (with the Product Goal), Sprint Backlog (with the Sprint Goal), Increment (meeting the Definition of Done)</td></tr>
+</tbody></table></div>
+<p><strong>Kanban</strong> is an alternative flow-based method: work items move across a visual board (To do,
+In progress, Done) with limits on work in progress, without fixed iterations.</p>
+<h2 id="requirements">4. Requirements engineering</h2>
+<p>Requirements describe what the system should do and the constraints under which it operates. Errors here
+are the most expensive to fix later, because everything downstream is built on them.</p>
+<h3 id="requirement-types">Types of requirements</h3>
+<ul>
+<li><strong>User requirements</strong>: statements in natural language, for customers.
+<strong>System requirements</strong>: detailed, precise descriptions for developers.</li>
+<li><strong>Functional requirements</strong>: services the system provides ("The system shall let a student
+download past exams filtered by course").</li>
+<li><strong>Non-functional requirements</strong>: qualities and constraints: performance ("search results in under
+2 s for 95 % of requests"), security, usability, availability, portability, legal compliance. They often
+determine the architecture.</li>
+</ul>
+<div class="important" data-label="Write testable requirements">
+<p>"The system should be fast and user-friendly" cannot be verified. Quantify: response time, error rate,
+time for a new user to complete a task. Each requirement should be clear, complete, consistent,
+verifiable and traceable to its source.</p>
+</div>
+<h3 id="re-process">The requirements engineering process</h3>
+<ol>
+<li><strong>Elicitation</strong>: discover requirements with stakeholders through interviews, observation
+(ethnography), questionnaires, workshops, scenarios and prototypes, and by studying existing systems.
+Stakeholders often do not know exactly what they want, use domain vocabulary, and have conflicting
+needs.</li>
+<li><strong>Analysis and negotiation</strong>: classify, prioritise (MoSCoW: must, should, could, won't) and
+resolve conflicts.</li>
+<li><strong>Specification</strong>: document them as a software requirements specification (SRS, e.g. following
+ISO/IEC/IEEE 29148), use cases, or user stories with acceptance criteria.</li>
+<li><strong>Validation</strong>: check them with reviews, prototypes and test-case generation.</li>
+<li><strong>Management</strong>: control changes and keep traceability between requirements, design, code and
+tests.</li>
+</ol>
+<h3 id="user-stories">User stories and use cases</h3>
+<div class="example" data-label="User story with acceptance criteria">
+<p><em>As a</em> student, <em>I want</em> to filter past exams by course and year <em>so that</em> I can find relevant
+practice material quickly.</p>
+<ul>
+<li>Given I am on the exams page, when I select "Optimization Methods" and "2025", then only exams matching
+both filters are listed.</li>
+<li>Given no exam matches, then a message suggests removing a filter.</li>
+</ul>
+</div>
+<p>Good stories follow INVEST: Independent, Negotiable, Valuable, Estimable, Small, Testable. A
+<strong>use case</strong> describes an interaction between an actor and the system step by step, including
+alternative and error flows, and is drawn in UML use-case diagrams (see
+<a href="Design_and_Testing.html#uml">UML models</a>).</p>
+<h2 id="estimation">5. Planning and estimation</h2>
+<p>Plan-driven projects estimate with work breakdown structures and models such as COCOMO; agile teams
+estimate relative size in story points (often with planning poker) and use the measured velocity of past
+sprints to forecast. Estimates are uncertain, especially early ("cone of uncertainty"), so they should be
+given as ranges and revised as the project learns.</p>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Sommerville, I. <em>Software Engineering</em>, 10th ed. Pearson, 2016, ch. 2–4.</li>
+<li>Beck, K. et al. <a href="https://agilemanifesto.org/">Manifesto for Agile Software Development</a>, 2001.</li>
+<li>Schwaber, K. &amp; Sutherland, J. <a href="https://scrumguides.org/scrum-guide.html">The Scrum Guide</a>, 2020.</li>
+<li>Boehm, B. W. A spiral model of software development and enhancement. <em>IEEE Computer</em> 21(5), 1988.</li>
+<li>ISO/IEC/IEEE 29148:2018. Systems and software engineering — Life cycle processes — Requirements engineering.</li>
+<li>Cohn, M. <em>User Stories Applied</em>. Addison-Wesley, 2004.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Class1.html" rel="prev"><small>← Previous</small><span>From Code to Critical Infrastructure</span></a><a class="next" href="Design_and_Testing.html" rel="next"><small>Next →</small><span>Design, Testing and Evolution</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#process-activities">1. Fundamental process activities</a></li><li><a href="#process-models">2. Process models</a></li><li><a href="#agile">3. Agile development</a><ol><li><a href="#scrum">Scrum</a></li></ol></li><li><a href="#requirements">4. Requirements engineering</a><ol><li><a href="#requirement-types">Types of requirements</a></li><li><a href="#re-process">The requirements engineering process</a></li><li><a href="#user-stories">User stories and use cases</a></li></ol></li><li><a href="#estimation">5. Planning and estimation</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

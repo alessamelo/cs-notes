@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Navigation Compose, ViewModels, repositories, Hilt, Room and DataStore.">
+    <title>Navigation, MVVM and Room · Mobile Application Development · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Mobile Application Development</a></li><li aria-current="page">Navigation, MVVM and Room</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Mobile Application Development · Unit 3: Architecture and Data</p>
+    <h1>Navigation, MVVM and Room</h1>
+    <p class="lede">Navigation Compose, ViewModels, repositories, Hilt, Room and DataStore.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 3.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>As an app grows beyond one screen, it needs navigation between screens, a clear separation between
+UI and data, and a reliable local database. This note covers Navigation Compose, the MVVM architecture and
+its layers, the repository pattern, dependency injection with Hilt, and local persistence with Room and
+DataStore, ending with offline-first design.</p>
+<h2 id="navigation">1. Navigation Compose</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">@Serializable object NoteList                         // type-safe routes (Navigation 2.8+)
+@Serializable data class NoteDetail(val id: Long)
+
+@Composable
+fun NotesNavHost(navController: NavHostController = rememberNavController()) {
+    NavHost(navController, startDestination = NoteList) {
+        composable&lt;NoteList&gt; {
+            NoteListScreen(onOpen = { id -&gt; navController.navigate(NoteDetail(id)) })
+        }
+        composable&lt;NoteDetail&gt;(
+            deepLinks = listOf(navDeepLink&lt;NoteDetail&gt;(basePath = "notes://note"))
+        ) { entry -&gt;
+            val route: NoteDetail = entry.toRoute()
+            NoteDetailScreen(id = route.id, onBack = { navController.popBackStack() })
+        }
+    }
+}</code></pre>
+<ul>
+<li>The <code>NavController</code> keeps a <strong>back stack</strong> of destinations; the system back gesture
+pops it.</li>
+<li>Pass only small identifiers as <strong>arguments</strong> (an id), not whole objects; the destination loads
+the data from the repository.</li>
+<li><strong>Deep links</strong> open a specific screen from a URL or notification.</li>
+<li>Screens receive navigation callbacks (<code>onOpen</code>, <code>onBack</code>) rather than the
+<code>NavController</code>, which keeps them testable.</li>
+</ul>
+<h2 id="mvvm">2. MVVM and the layers of an app</h2>
+<div class="stack">
+<div>View (composables)<small>renders state, forwards user events</small></div>
+<div>ViewModel<small>holds UI state, handles events, calls the domain/data layer</small></div>
+<div>Domain layer (optional use cases)<small>business rules reused by several ViewModels</small></div>
+<div>Repository<small>single source of truth: decides between database and network</small></div>
+<div>Data sources<small>Room DAO, Retrofit API, DataStore, Firebase</small></div>
+</div>
+<p>Dependencies point downwards only: the data layer knows nothing about the UI. This separation of
+concerns makes each part testable and replaceable (for example swapping a fake repository in tests).</p>
+<h3 id="viewmodel">ViewModels and UI state</h3>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">data class NotesUiState(
+    val notes: List&lt;Note&gt; = emptyList(),
+    val isLoading: Boolean = true,
+    val error: String? = null
+)
+
+@HiltViewModel
+class NotesViewModel @Inject constructor(
+    private val repository: NotesRepository
+) : ViewModel() {
+
+    val uiState: StateFlow&lt;NotesUiState&gt; = repository.observeNotes()
+        .map { NotesUiState(notes = it, isLoading = false) }
+        .catch { emit(NotesUiState(isLoading = false, error = it.message)) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NotesUiState())
+
+    fun onToggleDone(note: Note) = viewModelScope.launch {
+        repository.update(note.copy(done = !note.done))
+    }
+}</code></pre>
+<p>A <code>ViewModel</code> survives configuration changes and is cleared when its screen leaves the back stack
+for good; <code>viewModelScope</code> cancels its coroutines then. Expose immutable state
+(<code>StateFlow</code>), never mutable fields, and never hold a reference to an Activity or a composable
+(that would leak memory).</p>
+<h2 id="repository">3. The repository pattern</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">class NotesRepository @Inject constructor(
+    private val dao: NoteDao,
+    private val api: NotesApi
+) {
+    fun observeNotes(): Flow&lt;List&lt;Note&gt;&gt; = dao.observeAll()          // UI always reads the database
+
+    suspend fun refresh() {                                         // network updates the database
+        val remote = api.getNotes()
+        dao.upsertAll(remote.map { it.toEntity() })
+    }
+
+    suspend fun update(note: Note) = dao.update(note)
+}</code></pre>
+<h2 id="dependency-injection">4. Dependency injection with Hilt</h2>
+<p><strong>Dependency injection</strong> means a class receives its dependencies (through its constructor)
+instead of creating them. Hilt, built on Dagger, generates that wiring at compile time:</p>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">@HiltAndroidApp class NotesApp : Application()
+
+@AndroidEntryPoint class MainActivity : ComponentActivity() { /* ... */ }
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DataModule {
+    @Provides @Singleton
+    fun database(@ApplicationContext ctx: Context): NotesDatabase =
+        Room.databaseBuilder(ctx, NotesDatabase::class.java, "notes.db").build()
+
+    @Provides fun noteDao(db: NotesDatabase): NoteDao = db.noteDao()
+}</code></pre>
+<p>In Compose, <code>hiltViewModel()</code> obtains a ViewModel with its dependencies injected. Benefits: one
+database instance for the whole app, and easy substitution of fakes in tests.</p>
+<h2 id="data-storage">5. Data storage options</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Need</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>Small key–value settings (theme, onboarding done)</td><td>Preferences DataStore</td></tr>
+<tr><td>Structured, queryable data</td><td>Room (SQLite)</td></tr>
+<tr><td>Private files (images, exports)</td><td>App-specific storage (<code>filesDir</code>, <code>cacheDir</code>)</td></tr>
+<tr><td>Shared media and documents</td><td>MediaStore, Storage Access Framework</td></tr>
+<tr><td>Data shared across devices</td><td>A backend (REST API, Firestore)</td></tr>
+</tbody></table></div>
+<h2 id="room">6. Room</h2>
+<p>Room is an abstraction over SQLite that checks SQL queries at compile time and maps rows to Kotlin
+objects. Its three parts are entities, DAOs and the database class. (For relational concepts such as keys and
+normalisation, see the <a href="../../Databases/index.html">Databases course</a>.)</p>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">@Entity(tableName = "notes")
+data class Note(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val body: String = "",
+    val done: Boolean = false,
+    @ColumnInfo(name = "folder_id") val folderId: Long? = null
+)
+
+@Dao
+interface NoteDao {
+    @Query("SELECT * FROM notes ORDER BY done, title")
+    fun observeAll(): Flow&lt;List&lt;Note&gt;&gt;                 // emits again whenever the table changes
+
+    @Query("SELECT * FROM notes WHERE id = :id")
+    suspend fun findById(id: Long): Note?
+
+    @Upsert suspend fun upsertAll(notes: List&lt;Note&gt;)
+    @Update suspend fun update(note: Note)
+    @Delete suspend fun delete(note: Note)
+}
+
+@Database(entities = [Note::class, Folder::class], version = 2)
+abstract class NotesDatabase : RoomDatabase() {
+    abstract fun noteDao(): NoteDao
+}</code></pre>
+<h3 id="room-relationships">Relationships</h3>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">@Entity data class Folder(@PrimaryKey val id: Long, val name: String)
+
+data class FolderWithNotes(                     // one-to-many, loaded in one query
+    @Embedded val folder: Folder,
+    @Relation(parentColumn = "id", entityColumn = "folder_id") val notes: List&lt;Note&gt;
+)
+
+@Transaction
+@Query("SELECT * FROM Folder")
+fun foldersWithNotes(): Flow&lt;List&lt;FolderWithNotes&gt;&gt;</code></pre>
+<p>Many-to-many relationships use a cross-reference entity (a junction table) and
+<code>@Relation(associateBy = Junction(...))</code>. Declare <code>@ForeignKey</code>s and indices to keep
+integrity and speed up joins.</p>
+<h3 id="migrations">Migrations</h3>
+<p>Changing an entity changes the schema, so the database <code>version</code> must increase and Room needs a
+migration; otherwise the app crashes on update (or, with destructive fallback, deletes user data).</p>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE notes ADD COLUMN folder_id INTEGER")
+    }
+}
+// Room.databaseBuilder(...).addMigrations(MIGRATION_1_2)</code></pre>
+<p>Export schemas (<code>room { schemaDirectory(...) }</code>) and use auto-migrations for simple changes;
+test migrations with <code>MigrationTestHelper</code>.</p>
+<h2 id="datastore">7. Preferences DataStore</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">val Context.settings by preferencesDataStore(name = "settings")
+val DARK_MODE = booleanPreferencesKey("dark_mode")
+
+val darkMode: Flow&lt;Boolean&gt; = context.settings.data.map { it[DARK_MODE] ?: false }
+suspend fun setDarkMode(on: Boolean) = context.settings.edit { it[DARK_MODE] = on }</code></pre>
+<p>DataStore replaces <code>SharedPreferences</code>: it is asynchronous (never blocks the UI thread),
+transactional and exposes a <code>Flow</code>.</p>
+<h2 id="offline-first">8. Offline-first applications</h2>
+<p>In an offline-first app the <strong>local database is the single source of truth</strong>: the UI always
+reads Room, and the network only updates Room. The app works without connectivity and feels instant.</p>
+<ol>
+<li>Show cached data immediately; trigger <code>refresh()</code> in the background.</li>
+<li>Store local changes with a "pending sync" flag; upload them with WorkManager when the network is
+available (with retries and back-off).</li>
+<li>Decide a conflict policy when the same item changed locally and remotely (last-write-wins with
+timestamps, or merging fields).</li>
+</ol>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Android Developers. <a href="https://developer.android.com/topic/architecture">Guide to app architecture</a> and <a href="https://developer.android.com/topic/architecture/data-layer/offline-first">Build an offline-first app</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/guide/navigation">Navigation</a>; <a href="https://developer.android.com/training/dependency-injection/hilt-android">Dependency injection with Hilt</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/training/data-storage/room">Save data in a local database using Room</a>; <a href="https://developer.android.com/topic/libraries/architecture/datastore">DataStore</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Jetpack_Compose.html" rel="prev"><small>← Previous</small><span>Jetpack Compose</span></a><a class="next" href="Networking_and_Firebase.html" rel="next"><small>Next →</small><span>Networking and Firebase</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#navigation">1. Navigation Compose</a></li><li><a href="#mvvm">2. MVVM and the layers of an app</a><ol><li><a href="#viewmodel">ViewModels and UI state</a></li></ol></li><li><a href="#repository">3. The repository pattern</a></li><li><a href="#dependency-injection">4. Dependency injection with Hilt</a></li><li><a href="#data-storage">5. Data storage options</a></li><li><a href="#room">6. Room</a><ol><li><a href="#room-relationships">Relationships</a></li><li><a href="#migrations">Migrations</a></li></ol></li><li><a href="#datastore">7. Preferences DataStore</a></li><li><a href="#offline-first">8. Offline-first applications</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

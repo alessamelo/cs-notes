@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Locality, caches and mapping, coherence, virtual memory, DRAM and SSDs.">
+    <title>Memory Hierarchy and Storage · Computer Architecture · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Architecture</a></li><li aria-current="page">Memory Hierarchy and Storage</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Architecture · Unit 4: Processor Organization and Memory</p>
+    <h1>Memory Hierarchy and Storage</h1>
+    <p class="lede">Locality, caches and mapping, coherence, virtual memory, DRAM and SSDs.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 4.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>A processor can execute an instruction in well under a nanosecond, while a main-memory access takes
+around 100 ns. No single technology is both fast and large, so computers combine several in a hierarchy.
+This note explains why the hierarchy works, how caches are organised, how virtual memory gives every
+program its own address space, and the technologies behind RAM and storage.</p>
+<h2 id="hierarchy">1. The memory hierarchy</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Level</th><th>Typical size</th><th>Typical latency</th><th>Technology</th></tr></thead>
+<tbody>
+<tr><td>Registers</td><td>&lt; 1 KB</td><td>&lt; 1 ns (0 extra cycles)</td><td>Flip-flops in the core</td></tr>
+<tr><td>L1 cache</td><td>32–64 KB per core</td><td>~1 ns (≈4 cycles)</td><td>SRAM</td></tr>
+<tr><td>L2 cache</td><td>256 KB–2 MB per core</td><td>~3–5 ns</td><td>SRAM</td></tr>
+<tr><td>L3 cache</td><td>8–100+ MB shared</td><td>~10–20 ns</td><td>SRAM</td></tr>
+<tr><td>Main memory</td><td>8–512 GB</td><td>~60–100 ns</td><td>DRAM</td></tr>
+<tr><td>SSD</td><td>0.5–8 TB</td><td>~20–100 µs</td><td>NAND flash</td></tr>
+<tr><td>Hard disk</td><td>1–20 TB</td><td>~5–10 ms</td><td>Magnetic platters</td></tr>
+</tbody></table></div>
+<p>Figures are orders of magnitude; they vary by generation.</p>
+<div class="definition" data-label="Principle of locality">
+<p>Programs tend to reuse data they used recently (<strong>temporal locality</strong>) and to use data near
+data they used recently (<strong>spatial locality</strong>). The hierarchy works because a small fast level
+can then serve most accesses.</p>
+</div>
+<p>The effect is summarised by the <strong>average memory access time</strong>:</p>
+<div class="formula">\[ \text{AMAT} = t_{hit} + \text{miss rate} \times \text{miss penalty} \]</div>
+<p>With a 1 ns L1 hit, 5 % misses and a 100 ns penalty, AMAT = 1 + 0.05 × 100 = 6 ns: misses dominate.</p>
+<h2 id="cache-memory">2. Cache organisation</h2>
+<p>Caches move data in fixed-size <strong>lines</strong> (typically 64 bytes). An address is split into
+fields:</p>
+<div class="formula">\[ \underbrace{\text{tag}}_{\text{identifies the line}} \;|\; \underbrace{\text{index}}_{\text{selects the set}} \;|\; \underbrace{\text{offset}}_{\text{byte within the line}} \]</div>
+<h3 id="cache-mapping">Mapping policies</h3>
+<ul>
+<li><strong>Direct-mapped</strong>: each memory line can go in exactly one cache line. Simple and fast, but two
+addresses that map to the same line evict each other repeatedly (conflict misses).</li>
+<li><strong>Fully associative</strong>: a line can go anywhere; all tags are compared in parallel. Few conflicts,
+expensive hardware; used for small structures such as TLBs.</li>
+<li><strong>\(k\)-way set associative</strong>: the index selects a set of \(k\) lines and the line can go in any
+of them. The usual compromise (L1 caches are typically 8- or 12-way).</li>
+</ul>
+<p>Example: a 32 KiB, 8-way cache with 64-byte lines has \(32768/64 = 512\) lines in \(512/8 = 64\) sets.
+Offset = \(\log_2 64 = 6\) bits, index = \(\log_2 64 = 6\) bits, and the tag is the remaining bits of the
+address.</p>
+<h3 id="replacement-and-writes">Replacement and write policies</h3>
+<ul>
+<li><strong>Replacement</strong>: LRU (least recently used) or cheap approximations (pseudo-LRU), or random.</li>
+<li><strong>Write-through</strong>: every write also updates the next level (simple, more traffic).
+<strong>Write-back</strong>: a modified ("dirty") line is written only when evicted (less traffic, standard in
+CPUs).</li>
+<li>The three Cs of misses: <strong>compulsory</strong> (first access), <strong>capacity</strong> (working set
+too large), <strong>conflict</strong> (mapping collisions).</li>
+</ul>
+<pre data-lang="c" tabindex="0"><code class="language-c">// Same work, very different speed: C stores rows contiguously.
+for (int i = 0; i &lt; N; i++)
+    for (int j = 0; j &lt; N; j++)
+        sum += a[i][j];      // row-major: consecutive addresses, ~1 miss per 16 ints
+
+for (int j = 0; j &lt; N; j++)
+    for (int i = 0; i &lt; N; i++)
+        sum += a[i][j];      // column-major: a new line on almost every access</code></pre>
+<h3 id="cache-coherence">Cache coherence and consistency</h3>
+<p>With several cores, each with private caches, two copies of one line can disagree. A
+<strong>coherence protocol</strong> such as MESI tracks each line as Modified, Exclusive, Shared or Invalid;
+before a core writes a line, copies in other caches are invalidated. Coherence ensures all cores see writes
+to <em>one</em> location in the same order. The <strong>memory consistency model</strong> defines the order in
+which writes to <em>different</em> locations become visible; x86 is relatively strong (TSO), ARM is weaker, which
+is why concurrent code needs atomics and memory fences. A performance pitfall is <em>false sharing</em>: two
+threads writing different variables that happen to sit in the same line.</p>
+<h2 id="virtual-memory">3. Virtual memory</h2>
+<p>Each process sees a private <strong>virtual address space</strong>. The hardware translates virtual
+addresses to physical ones using <strong>page tables</strong> maintained by the operating system.</p>
+<ul>
+<li>Memory is divided into <strong>pages</strong> (commonly 4 KiB). A virtual address = virtual page number +
+offset; the page table maps the page number to a physical frame number.</li>
+<li>x86-64 and RISC-V Sv48 use four-level page tables to keep them small; the <strong>TLB</strong>
+(translation lookaside buffer) caches recent translations so most accesses need no table walk.</li>
+<li>A <strong>page fault</strong> occurs when a page is not present; the OS loads it from disk (or allocates it)
+and restarts the instruction. Excessive faults make the system <em>thrash</em>.</li>
+<li>Benefits: isolation and protection (per-page read/write/execute bits), more address space than physical
+RAM, shared libraries mapped once, and copy-on-write <code>fork()</code>.</li>
+</ul>
+<h2 id="ram-types">4. RAM technologies: SRAM and DRAM</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>SRAM</th><th>DRAM</th></tr></thead>
+<tbody>
+<tr><td>Cell</td><td>6 transistors (a latch)</td><td>1 transistor + 1 capacitor</td></tr>
+<tr><td>Refresh</td><td>Not needed</td><td>Every ~64 ms (charge leaks)</td></tr>
+<tr><td>Speed / density / cost per bit</td><td>Fast / low / high</td><td>Slower / high / low</td></tr>
+<tr><td>Used for</td><td>Caches, register files</td><td>Main memory (DDR4, DDR5, LPDDR), GPU memory (GDDR, HBM)</td></tr>
+</tbody></table></div>
+<p>DRAM is organised in banks of rows; reading opens a whole row into a row buffer, so accesses to an open
+row are faster than to a new one. DDR ("double data rate") transfers data on both clock edges.</p>
+<h2 id="storage">5. Secondary storage</h2>
+<ul>
+<li><strong>Hard disk drives</strong>: spinning platters; access time is dominated by seek (moving the head)
+and rotational latency, so sequential access is far faster than random access.</li>
+<li><strong>Solid-state drives</strong>: NAND flash, no moving parts. Flash is written in pages but erased in
+much larger blocks, and cells wear out after a limited number of program/erase cycles; the controller's
+flash translation layer performs wear levelling and garbage collection. NVMe SSDs connect over PCIe.</li>
+<li>Storage is <strong>non-volatile</strong>: it keeps data without power, unlike SRAM and DRAM.</li>
+</ul>
+<h2 id="exercises">6. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<p>A system has 48-bit virtual addresses and 4 KiB pages. How many bits are the page offset and the virtual
+page number? Why would a single-level page table be impractical?</p>
+<details><summary>Answer</summary>
+<p>Offset = 12 bits, page number = 36 bits. A flat table would need \(2^{36}\) entries (512 GiB at 8 bytes
+per entry) for every process, mostly unused; multi-level tables allocate only the parts that are used.</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Hennessy, J. L. &amp; Patterson, D. A. <em>Computer Architecture: A Quantitative Approach</em>, 6th ed. Morgan Kaufmann, 2019, ch. 2 and appendix B.</li>
+<li>Bryant, R. E. &amp; O'Hallaron, D. R. <em>Computer Systems: A Programmer's Perspective</em>, 3rd ed., ch. 6 and 9.</li>
+<li>Drepper, U. <a href="https://people.freebsd.org/~lstewart/articles/cpumemory.pdf">What Every Programmer Should Know About Memory</a>, 2007.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Processor_Organization.html" rel="prev"><small>← Previous</small><span>Processor Organization and I/O</span></a><a class="next" href="Graphics_and_GPUs.html" rel="next"><small>Next →</small><span>Graphics Hardware and GPUs</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#hierarchy">1. The memory hierarchy</a></li><li><a href="#cache-memory">2. Cache organisation</a><ol><li><a href="#cache-mapping">Mapping policies</a></li><li><a href="#replacement-and-writes">Replacement and write policies</a></li><li><a href="#cache-coherence">Cache coherence and consistency</a></li></ol></li><li><a href="#virtual-memory">3. Virtual memory</a></li><li><a href="#ram-types">4. RAM technologies: SRAM and DRAM</a></li><li><a href="#storage">5. Secondary storage</a></li><li><a href="#exercises">6. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

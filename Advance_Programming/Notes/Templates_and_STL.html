@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Templates, containers, iterators, algorithms, exceptions, linked lists and trees.">
+    <title>Templates, the STL and Data Structures · Advanced Programming · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Advanced Programming</a></li><li aria-current="page">Templates, the STL and Data Structures</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Advanced Programming · Unit 4: Generic Programming and the Standard Library</p>
+    <h1>Templates, the STL and Data Structures</h1>
+    <p class="lede">Templates, containers, iterators, algorithms, exceptions, linked lists and trees.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 4.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Templates let one piece of code work with many types, checked and optimised at compile time. The
+Standard Template Library (STL) is built on them: containers that store data, iterators that traverse it,
+and algorithms that work on any iterator range. This note also covers exceptions and implements the classic
+linked structures by hand.</p>
+<h2 id="templates">1. Function and class templates</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">template &lt;typename T&gt;
+T max_of(const T&amp; a, const T&amp; b) { return (a &lt; b) ? b : a; }
+
+max_of(3, 7);            // T = int
+max_of(2.5, 1.0);        // T = double
+max_of&lt;std::string&gt;("pear", "apple");
+
+template &lt;typename T, std::size_t N&gt;
+class FixedStack {
+public:
+    void push(const T&amp; v) { if (size_ == N) throw std::overflow_error("full"); data_[size_++] = v; }
+    T pop() { if (size_ == 0) throw std::underflow_error("empty"); return data_[--size_]; }
+    bool empty() const { return size_ == 0; }
+private:
+    std::array&lt;T, N&gt; data_{};
+    std::size_t size_ = 0;
+};</code></pre>
+<p>The compiler generates (instantiates) a separate version for every type used, so there is no run-time
+cost, but template code must be visible where it is used, which is why templates are defined in headers.
+C++20 <strong>concepts</strong> state requirements explicitly and give readable errors:</p>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">template &lt;std::totally_ordered T&gt;
+T max_of(const T&amp; a, const T&amp; b);</code></pre>
+<h2 id="stl">2. STL containers</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Container</th><th>Structure</th><th>Access</th><th>Insert/erase</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td><code>vector</code></td><td>Dynamic array</td><td>\(O(1)\) by index</td><td>Amortised \(O(1)\) at end, \(O(n)\) elsewhere</td><td>Default choice</td></tr>
+<tr><td><code>deque</code></td><td>Blocks of arrays</td><td>\(O(1)\)</td><td>\(O(1)\) at both ends</td><td>Queue with indexing</td></tr>
+<tr><td><code>list</code></td><td>Doubly linked list</td><td>\(O(n)\)</td><td>\(O(1)\) with an iterator</td><td>Frequent splicing; stable iterators</td></tr>
+<tr><td><code>map</code>, <code>set</code></td><td>Balanced BST (red–black)</td><td>\(O(\log n)\)</td><td>\(O(\log n)\)</td><td>Sorted keys, range queries</td></tr>
+<tr><td><code>unordered_map</code>, <code>unordered_set</code></td><td>Hash table</td><td>Average \(O(1)\)</td><td>Average \(O(1)\)</td><td>Fast lookup, order irrelevant</td></tr>
+<tr><td><code>stack</code>, <code>queue</code>, <code>priority_queue</code></td><td>Adapters over the above</td><td>Top/front only</td><td>\(O(1)\) / \(O(\log n)\) for the heap</td><td>LIFO, FIFO, scheduling</td></tr>
+</tbody></table></div>
+<p>Because <code>vector</code> stores elements contiguously it is cache-friendly and often beats
+<code>list</code> even for insertions in the middle of small sequences.</p>
+<h2 id="iterators-and-algorithms">3. Iterators and algorithms</h2>
+<p>An <strong>iterator</strong> generalises a pointer: <code>*it</code> reads the element, <code>++it</code>
+advances. Every container provides <code>begin()</code> and <code>end()</code> (one past the last element),
+and every algorithm works on such a half-open range <code>[first, last)</code>.</p>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">std::vector&lt;int&gt; v{5, 3, 8, 1, 9, 2};
+std::sort(v.begin(), v.end());                                   // 1 2 3 5 8 9   O(n log n)
+bool has8 = std::binary_search(v.begin(), v.end(), 8);           // O(log n) on sorted data
+auto it = std::find_if(v.begin(), v.end(), [](int x) { return x &gt; 4; });   // first &gt; 4
+int evens = std::count_if(v.begin(), v.end(), [](int x) { return x % 2 == 0; });
+int total = std::accumulate(v.begin(), v.end(), 0);              // &lt;numeric&gt;
+std::transform(v.begin(), v.end(), v.begin(), [](int x) { return x * x; });
+v.erase(std::remove_if(v.begin(), v.end(), [](int x) { return x &gt; 50; }), v.end());   // erase–remove
+
+std::ranges::sort(v);                                            // C++20 ranges: pass the container</code></pre>
+<div class="warning" data-label="Iterator invalidation">
+<p>Inserting into a <code>vector</code> may reallocate its storage and invalidate every iterator, pointer
+and reference into it. Do not keep iterators across operations that change a container's size.</p>
+</div>
+<h2 id="exceptions">4. Exceptions and error management</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">double safe_divide(double a, double b) {
+    if (b == 0) throw std::invalid_argument("division by zero");
+    return a / b;
+}
+
+try {
+    std::cout &lt;&lt; safe_divide(1, 0);
+} catch (const std::invalid_argument&amp; e) {     // catch by const reference
+    std::cerr &lt;&lt; "error: " &lt;&lt; e.what() &lt;&lt; '\n';
+} catch (const std::exception&amp; e) {            // more general handlers last
+    std::cerr &lt;&lt; "unexpected: " &lt;&lt; e.what() &lt;&lt; '\n';
+}</code></pre>
+<ul>
+<li>When an exception propagates, destructors of all local objects run (<em>stack unwinding</em>); with RAII
+nothing leaks.</li>
+<li>Use exceptions for errors the caller cannot reasonably prevent; use return values
+(<code>std::optional</code>, C++23 <code>std::expected</code>) for expected outcomes such as "not found".</li>
+<li>Mark functions that cannot throw <code>noexcept</code>; move constructors in particular should be.</li>
+</ul>
+<h2 id="data-structures">5. Implementing linked structures</h2>
+<h3 id="linked-list">Singly linked list (as a stack)</h3>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">template &lt;typename T&gt;
+class LinkedStack {
+    struct Node { T value; std::unique_ptr&lt;Node&gt; next; };
+    std::unique_ptr&lt;Node&gt; head_;
+    std::size_t size_ = 0;
+public:
+    void push(T v) { head_ = std::make_unique&lt;Node&gt;(Node{std::move(v), std::move(head_)}); ++size_; }
+    T pop() {
+        if (!head_) throw std::underflow_error("empty");
+        T v = std::move(head_-&gt;value);
+        head_ = std::move(head_-&gt;next);          // old head is freed automatically
+        --size_;
+        return v;
+    }
+    bool empty() const { return !head_; }
+    std::size_t size() const { return size_; }
+};</code></pre>
+<p>Each node owns the next through a <code>unique_ptr</code>, so destroying the head frees the whole list.
+(For very long lists this recursive destruction can overflow the stack; a production list frees nodes in
+a loop in its destructor.) A <strong>queue</strong> keeps both a head and a tail pointer so that enqueue at the
+tail and dequeue at the head are both \(O(1)\).</p>
+<h3 id="binary-search-tree">Binary search tree</h3>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">struct TreeNode {
+    int key;
+    std::unique_ptr&lt;TreeNode&gt; left, right;
+};
+
+void insert(std::unique_ptr&lt;TreeNode&gt;&amp; node, int key) {
+    if (!node) { node = std::make_unique&lt;TreeNode&gt;(TreeNode{key, nullptr, nullptr}); return; }
+    if (key &lt; node-&gt;key) insert(node-&gt;left, key);
+    else if (key &gt; node-&gt;key) insert(node-&gt;right, key);   // duplicates ignored
+}
+
+void in_order(const TreeNode* n, std::vector&lt;int&gt;&amp; out) {   // visits keys in sorted order
+    if (!n) return;
+    in_order(n-&gt;left.get(), out);
+    out.push_back(n-&gt;key);
+    in_order(n-&gt;right.get(), out);
+}</code></pre>
+<p>Search and insertion take time proportional to the height \(h\): \(O(\log n)\) when the tree is balanced,
+but \(O(n)\) if keys arrive in sorted order and the tree degenerates into a list. <code>std::map</code> avoids
+this with a self-balancing red–black tree that guarantees \(h = O(\log n)\).</p>
+<h2 id="exercises">6. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<p>Count word frequencies in a text read from <code>std::cin</code> and print the ten most frequent words.
+Which container do you use for counting and which algorithm for selecting the top ten?</p>
+<details><summary>Solution sketch</summary>
+<p>Count with <code>std::unordered_map&lt;std::string, int&gt;</code> (average \(O(1)\) per word), copy the
+pairs into a vector and use <code>std::partial_sort</code> (or <code>std::nth_element</code> followed by a sort)
+by descending count to get the top ten in \(O(n \log 10)\).</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Stroustrup, B. <em>A Tour of C++</em>, 3rd ed., ch. 7–8 and 12–13.</li>
+<li>Josuttis, N. M. <em>The C++ Standard Library</em>, 2nd ed. Addison-Wesley, 2012.</li>
+<li><a href="https://en.cppreference.com/w/cpp/container">cppreference: Containers library</a> and <a href="https://en.cppreference.com/w/cpp/algorithm">Algorithms library</a>.</li>
+<li>Cormen, T. H. et al. <em>Introduction to Algorithms</em>, 4th ed. MIT Press, 2022, ch. 10–13.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="OOP_in_CPP.html" rel="prev"><small>← Previous</small><span>Object-Oriented Programming in C++</span></a><a class="next" href="Modern_CPP.html" rel="next"><small>Next →</small><span>Files, Modules and Modern C++</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#templates">1. Function and class templates</a></li><li><a href="#stl">2. STL containers</a></li><li><a href="#iterators-and-algorithms">3. Iterators and algorithms</a></li><li><a href="#exceptions">4. Exceptions and error management</a></li><li><a href="#data-structures">5. Implementing linked structures</a><ol><li><a href="#linked-list">Singly linked list (as a stack)</a></li><li><a href="#binary-search-tree">Binary search tree</a></li></ol></li><li><a href="#exercises">6. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

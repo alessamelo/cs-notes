@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Arrays and strings, structs, pointers, references, dynamic allocation, stack and heap.">
+    <title>Arrays, Structures, Pointers and Memory · Advanced Programming · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Advanced Programming</a></li><li aria-current="page">Arrays, Structures, Pointers and Memory</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Advanced Programming · Unit 2: Data and Memory</p>
+    <h1>Arrays, Structures, Pointers and Memory</h1>
+    <p class="lede">Arrays and strings, structs, pointers, references, dynamic allocation, stack and heap.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>In Python every value is an object reached through a reference and the garbage collector frees it.
+In C++ you decide where each object lives and how long it lives. This note builds that model: arrays and
+strings, user-defined structures, pointers and references, dynamic allocation, and the memory layout of a
+running program.</p>
+<h2 id="arrays">1. Arrays and strings</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">int raw[5] = {1, 2, 3, 4, 5};       // C array: fixed size, decays to a pointer, no bounds check
+std::array&lt;int, 5&gt; fixed{1, 2, 3, 4, 5};   // same layout, knows its size, works with algorithms
+std::vector&lt;int&gt; dyn{1, 2, 3};      // growable, stores elements contiguously on the heap
+dyn.push_back(4);
+std::cout &lt;&lt; dyn.size() &lt;&lt; ' ' &lt;&lt; dyn.at(10);   // at() throws std::out_of_range; [] does not check
+
+int grid[3][4];                     // multidimensional: 3 rows of 4 ints, stored row by row
+std::vector&lt;std::vector&lt;double&gt;&gt; m(3, std::vector&lt;double&gt;(4, 0.0));
+
+std::string s = "hello";            // owns its characters; s.size(), s + " world", s.substr(1, 3)
+const char* c = "hello";            // C string: pointer to chars ending in '\0'</code></pre>
+<p>Prefer <code>std::vector</code> and <code>std::array</code> over raw arrays, and <code>std::string</code>
+over <code>char*</code>. A raw array passed to a function decays to a pointer to its first element and
+loses its size, a frequent source of bugs.</p>
+<h2 id="structures">2. Structures and user-defined types</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">struct Point {
+    double x = 0, y = 0;
+};
+
+struct Student {
+    std::string name;
+    int id;
+    std::vector&lt;double&gt; grades;     // nested collection
+    Point home;                     // nested structure
+};
+
+Student s{"Ana", 42, {8.5, 9.0}, {1.0, 2.0}};
+s.grades.push_back(7.5);
+std::vector&lt;Student&gt; course{s};      // collections of structures
+
+enum class Color { Red, Green, Blue };   // scoped enumeration: Color::Red</code></pre>
+<p>A <code>struct</code> and a <code>class</code> differ only in default access (<code>public</code> vs.
+<code>private</code>). By convention <code>struct</code> is used for plain data with no invariants.</p>
+<h2 id="pointers">3. Pointers</h2>
+<div class="definition" data-label="Definition">
+<p>A <strong>pointer</strong> is a variable whose value is a memory address. <code>&amp;x</code> gives the
+address of <code>x</code>; <code>*p</code> <em>dereferences</em> <code>p</code>, giving the object it points
+to. <code>nullptr</code> is a pointer that points to nothing.</p>
+</div>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">int x = 10;
+int* p = &amp;x;          // p holds the address of x
+*p = 20;              // writes to x
+std::cout &lt;&lt; x &lt;&lt; ' ' &lt;&lt; p &lt;&lt; '\n';   // 20 0x7ffd...
+
+int arr[3] = {1, 2, 3};
+int* q = arr;         // points to arr[0]
+std::cout &lt;&lt; *(q + 2);   // pointer arithmetic: arr[2] == *(arr + 2) == 3
+
+Student* sp = &amp;s;
+sp-&gt;id = 7;           // sp-&gt;id is (*sp).id</code></pre>
+<p>Reading through a null, dangling (pointing to a destroyed object) or out-of-range pointer is undefined
+behaviour. Raw pointers are still used, but in modern C++ they should be <em>non-owning</em>: they observe
+an object whose lifetime is managed by someone else.</p>
+<h2 id="cpp-references">4. References and parameter passing</h2>
+<p>A <strong>reference</strong> is an alias for an existing object. It must be initialised, cannot be null
+and cannot be re-seated to refer to something else.</p>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">void by_value(int n)        { n++; }      // modifies a copy
+void by_pointer(int* n)     { (*n)++; }   // caller passes &amp;x; n could be nullptr
+void by_reference(int&amp; n)   { n++; }      // caller passes x; modifies x
+double mean(const std::vector&lt;double&gt;&amp; v);   // read-only, no copy</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Use</th><th>Pass as</th></tr></thead>
+<tbody>
+<tr><td>Small value the function only reads (int, double)</td><td>by value</td></tr>
+<tr><td>Large object the function only reads</td><td><code>const T&amp;</code></td></tr>
+<tr><td>Object the function must modify</td><td><code>T&amp;</code></td></tr>
+<tr><td>Optional object (may be absent)</td><td><code>T*</code> (or <code>std::optional</code>)</td></tr>
+</tbody></table></div>
+<h2 id="memory-layout">5. Stack, heap and memory layout</h2>
+<div class="stack">
+<div>Stack ↓<small>local variables and function call frames; automatic lifetime</small></div>
+<div>… free space …</div>
+<div>Heap ↑<small>objects created with new / by containers; lifetime controlled by the program</small></div>
+<div>Static data (.data, .bss)<small>globals and static variables; live for the whole program</small></div>
+<div>Code (.text)<small>machine instructions, read-only</small></div>
+</div>
+<ul>
+<li><strong>Stack</strong> allocation is almost free (move the stack pointer) and freed automatically when
+the function returns, but the stack is small (typically 1–8 MB) and objects cannot outlive the call.</li>
+<li><strong>Heap</strong> allocation is slower and must be released, but the size can be decided at run time
+and the object can outlive the function that created it.</li>
+</ul>
+<h2 id="dynamic-memory">6. Dynamic memory</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">int* one = new int(5);          // allocate one int on the heap
+int* many = new int[n];         // allocate an array of n ints
+delete one;                     // every new needs exactly one delete
+delete[] many;                  // arrays need delete[]</code></pre>
+<div class="warning" data-label="Classic memory bugs">
+<ul>
+<li><strong>Leak</strong>: forgetting <code>delete</code>; memory is never returned.</li>
+<li><strong>Double free</strong>: deleting the same pointer twice.</li>
+<li><strong>Use after free / dangling pointer</strong>: using memory after it was released, or returning
+the address of a local variable.</li>
+<li><strong>Mismatch</strong>: <code>delete</code> on memory from <code>new[]</code>.</li>
+</ul>
+<p>Tools: AddressSanitizer (<code>-fsanitize=address</code>) and Valgrind detect all four at run time.</p>
+</div>
+<p>The modern answer is not to write <code>new</code>/<code>delete</code> at all in ordinary code: use
+containers (<code>std::vector</code>, <code>std::string</code>) and smart pointers
+(<code>std::unique_ptr</code>, <code>std::shared_ptr</code>), which release memory in their destructors.
+See <a href="OOP_in_CPP.html#raii">RAII</a> and <a href="Modern_CPP.html#smart-pointers">smart pointers</a>.</p>
+<h2 id="exercises">7. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<p>What is wrong with this function, and how would you fix it?</p>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">int* make_counter() { int c = 0; return &amp;c; }</code></pre>
+<details><summary>Solution</summary>
+<p><code>c</code> lives on the stack and is destroyed when the function returns, so the caller receives a
+dangling pointer. Return by value (<code>int make_counter() { return 0; }</code>) or, if a heap object is
+really needed, <code>return std::make_unique&lt;int&gt;(0);</code>.</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Stroustrup, B. <em>A Tour of C++</em>, 3rd ed., ch. 1–2 and 5.</li>
+<li><a href="https://en.cppreference.com/w/cpp/language/pointer">cppreference: Pointer declaration</a>, <a href="https://en.cppreference.com/w/cpp/language/reference">Reference declaration</a>, <a href="https://en.cppreference.com/w/cpp/container/vector">std::vector</a>.</li>
+<li>Bryant, R. E. &amp; O'Hallaron, D. R. <em>Computer Systems: A Programmer's Perspective</em>, 3rd ed. Pearson, 2015, ch. 9 (virtual memory and dynamic allocation).</li>
+<li><a href="https://clang.llvm.org/docs/AddressSanitizer.html">AddressSanitizer documentation</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="CPP_Foundations.html" rel="prev"><small>← Previous</small><span>C++ Foundations</span></a><a class="next" href="OOP_in_CPP.html" rel="next"><small>Next →</small><span>Object-Oriented Programming in C++</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#arrays">1. Arrays and strings</a></li><li><a href="#structures">2. Structures and user-defined types</a></li><li><a href="#pointers">3. Pointers</a></li><li><a href="#cpp-references">4. References and parameter passing</a></li><li><a href="#memory-layout">5. Stack, heap and memory layout</a></li><li><a href="#dynamic-memory">6. Dynamic memory</a></li><li><a href="#exercises">7. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

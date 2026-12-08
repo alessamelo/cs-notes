@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Adders, multiplexers, decoders, latches, flip-flops, counters and FSMs.">
+    <title>Combinational and Sequential Circuits · Computer Architecture · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Computer Architecture</a></li><li aria-current="page">Combinational and Sequential Circuits</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Computer Architecture · Unit 2: Digital Circuits</p>
+    <h1>Combinational and Sequential Circuits</h1>
+    <p class="lede">Adders, multiplexers, decoders, latches, flip-flops, counters and FSMs.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.1</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Digital circuits come in two kinds. <strong>Combinational</strong> circuits compute outputs from their
+current inputs only. <strong>Sequential</strong> circuits also remember past inputs, using feedback and a
+clock. This note builds the standard blocks of each kind, the parts from which a CPU is assembled.</p>
+<h2 id="digital-circuits">1. From gates to circuits</h2>
+<p>Real gates are transistor circuits with a <strong>propagation delay</strong> \(t_{pd}\): the output changes
+some picoseconds to nanoseconds after the input. The longest chain of gates between inputs and outputs, the
+<strong>critical path</strong>, bounds how fast a circuit can run. Logic families (TTL 74LS, CMOS 74HC) define
+voltage levels, delays and how many inputs one output can drive (fan-out).</p>
+<h2 id="combinational">2. Combinational circuits</h2>
+<h3 id="adders">Adders and subtractors</h3>
+<p>A <strong>half adder</strong> adds two bits: \(S = A \oplus B\), \(C = AB\). A <strong>full adder</strong> also
+adds a carry-in:</p>
+<div class="formula">\[ S = A \oplus B \oplus C_{in}, \qquad C_{out} = AB + C_{in}(A \oplus B) \]</div>
+<p>Chaining \(n\) full adders gives a <strong>ripple-carry adder</strong>; its delay grows linearly with \(n\)
+because each carry waits for the previous one. Carry-lookahead adders compute carries in parallel in
+\(O(\log n)\) gate levels. A subtractor reuses the adder: invert \(B\) with XOR gates and set
+\(C_{in} = 1\) to compute \(A + \overline{B} + 1 = A - B\).</p>
+<h3 id="multiplexers">Multiplexers and demultiplexers</h3>
+<p>A <strong>multiplexer</strong> (MUX) selects one of \(2^k\) inputs using \(k\) select lines. A 2:1 MUX is
+\(Y = \overline{S}I_0 + SI_1\). Multiplexers implement any function (feed the truth-table outputs as
+inputs) and route data inside processors. A <strong>demultiplexer</strong> does the reverse: sends one input
+to one of \(2^k\) outputs.</p>
+<h3 id="encoders-decoders">Encoders and decoders</h3>
+<p>An \(n\)-to-\(2^n\) <strong>decoder</strong> activates exactly one output for each input code; it selects
+a memory chip or register from an address, or drives a 7-segment display. An <strong>encoder</strong> does the
+inverse; a <em>priority encoder</em> outputs the index of the highest active input (used for interrupt
+requests).</p>
+<h2 id="sequential">3. Sequential circuits and state</h2>
+<p>Feeding outputs back to inputs lets a circuit hold a value: its <strong>state</strong>. The next state
+depends on the current state and the inputs.</p>
+<h3 id="latches-flip-flops">Latches and flip-flops</h3>
+<ul>
+<li><strong>SR latch</strong>: two cross-coupled NOR (or NAND) gates. S sets Q to 1, R resets it to 0, both 0
+keeps the value; S = R = 1 is forbidden.</li>
+<li><strong>D latch</strong>: an SR latch with gating so that while the enable input is high, Q follows D;
+when it goes low, Q holds. It is <em>level</em>-sensitive (transparent).</li>
+<li><strong>D flip-flop</strong>: two latches in master–slave arrangement, so Q takes the value of D only at the
+<em>rising edge</em> of the clock. This edge triggering is what makes synchronous design work.</li>
+<li><strong>JK flip-flop</strong>: like SR but J = K = 1 toggles. <strong>T flip-flop</strong>: toggles when
+T = 1, the basis of counters.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Flip-flop</th><th>Characteristic equation</th></tr></thead>
+<tbody>
+<tr><td>D</td><td>\(Q^{+} = D\)</td></tr>
+<tr><td>T</td><td>\(Q^{+} = T \oplus Q\)</td></tr>
+<tr><td>JK</td><td>\(Q^{+} = J\overline{Q} + \overline{K}Q\)</td></tr>
+</tbody></table></div>
+<h3 id="clock-signals">Clock signals and timing</h3>
+<p>A clock is a square wave with period \(T\) and frequency \(f = 1/T\) (a 1 GHz clock has \(T = 1\) ns). In
+a synchronous circuit all flip-flops update on the same edge, and the combinational logic between them
+must settle within one period:</p>
+<div class="formula">\[ T \ge t_{clk\to Q} + t_{pd,\text{logic}} + t_{setup} \]</div>
+<p>D must also be stable for the <strong>setup time</strong> before the edge and the <strong>hold time</strong>
+after it; violating these can leave a flip-flop <em>metastable</em>. Inputs from outside the clock domain
+(a button) are passed through two flip-flops (a synchroniser) and, for mechanical switches,
+<strong>debounced</strong>.</p>
+<h3 id="counters">Registers, counters and shift registers</h3>
+<ul>
+<li>A <strong>register</strong> is \(n\) D flip-flops sharing a clock, usually with a load-enable input.</li>
+<li>A <strong>binary counter</strong> increments on each clock; an asynchronous (ripple) counter chains T
+flip-flops, a synchronous counter clocks them all together and computes each toggle with logic.</li>
+<li>A <strong>shift register</strong> moves its bits one position per clock; it converts serial data to
+parallel and back (UART, SPI) and implements multiplication by two.</li>
+</ul>
+<h2 id="fsm">4. Finite state machines</h2>
+<p>A finite state machine (FSM) is a state register plus next-state and output logic.</p>
+<ul>
+<li><strong>Moore machine</strong>: outputs depend only on the current state. Outputs are glitch-free but
+react one clock later.</li>
+<li><strong>Mealy machine</strong>: outputs depend on state and inputs. Often needs fewer states and reacts in
+the same cycle.</li>
+</ul>
+<p>Design procedure: draw the state diagram, assign binary codes to states, write next-state and output
+truth tables, minimise them, and build the logic. Example: a Moore FSM that detects the input sequence
+<code>101</code>:</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">TRANSITIONS = {            # state -&gt; {input: next_state}
+    "S0": {0: "S0", 1: "S1"},   # nothing matched
+    "S1": {0: "S2", 1: "S1"},   # seen "1"
+    "S2": {0: "S0", 1: "S3"},   # seen "10"
+    "S3": {0: "S2", 1: "S1"},   # seen "101" (output 1); overlapping matches allowed
+}
+OUTPUT = {"S0": 0, "S1": 0, "S2": 0, "S3": 1}
+
+state, out = "S0", []
+for bit in [1, 0, 1, 0, 1, 1]:
+    state = TRANSITIONS[state][bit]
+    out.append(OUTPUT[state])
+print(out)   # [0, 0, 1, 0, 1, 0]</code></pre>
+<h2 id="exercises">5. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<p>A 32-bit ripple-carry adder uses full adders with a carry delay of 0.2 ns. What is its worst-case delay,
+and what maximum clock frequency would it allow if it were the critical path (ignoring flip-flop
+overheads)?</p>
+<details><summary>Answer</summary>
+<p>About \(32 \times 0.2 = 6.4\) ns, so \(f_{max} \approx 1/6.4\text{ ns} \approx 156\) MHz. This is why
+fast processors use carry-lookahead or prefix adders.</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Harris, S. &amp; Harris, D. <em>Digital Design and Computer Architecture</em>, RISC-V ed., ch. 2–5.</li>
+<li>Mano, M. M. &amp; Ciletti, M. D. <em>Digital Design</em>, 6th ed., ch. 4–6.</li>
+<li><a href="https://github.com/hneemann/Digital">Digital</a> and <a href="https://github.com/logisim-evolution/logisim-evolution">Logisim Evolution</a>: free circuit simulators.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Digital_Logic.html" rel="prev"><small>← Previous</small><span>Number Systems and Digital Logic</span></a><a class="next" href="Eight_Bit_Computer.html" rel="next"><small>Next →</small><span>Clock, Bus, Registers and ALU</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#digital-circuits">1. From gates to circuits</a></li><li><a href="#combinational">2. Combinational circuits</a><ol><li><a href="#adders">Adders and subtractors</a></li><li><a href="#multiplexers">Multiplexers and demultiplexers</a></li><li><a href="#encoders-decoders">Encoders and decoders</a></li></ol></li><li><a href="#sequential">3. Sequential circuits and state</a><ol><li><a href="#latches-flip-flops">Latches and flip-flops</a></li><li><a href="#clock-signals">Clock signals and timing</a></li><li><a href="#counters">Registers, counters and shift registers</a></li></ol></li><li><a href="#fsm">4. Finite state machines</a></li><li><a href="#exercises">5. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

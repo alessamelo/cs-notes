@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Syntax, null safety, collections, classes, sealed types, coroutines and Flow.">
+    <title>The Kotlin Language · Mobile Application Development · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Mobile Application Development</a></li><li aria-current="page">The Kotlin Language</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Mobile Application Development · Unit 1: Mobile Development and Kotlin</p>
+    <h1>The Kotlin Language</h1>
+    <p class="lede">Syntax, null safety, collections, classes, sealed types, coroutines and Flow.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 1.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>Kotlin is a statically typed language for the JVM, Android, the web and native platforms. It is concise,
+null-safe and fully interoperable with Java, and Google has recommended it for Android since 2019. This note
+covers the language from its history to coroutines and Flow, the tools used for asynchronous Android code.</p>
+<h2 id="history">1. History and relationship with Java</h2>
+<ul>
+<li><strong>2011</strong>: JetBrains (makers of IntelliJ IDEA) announces Kotlin, named after an island near
+Saint Petersburg.</li>
+<li><strong>2016</strong>: Kotlin 1.0. <strong>2017</strong>: Google announces official Android support.
+<strong>2019</strong>: Android development becomes "Kotlin-first".</li>
+<li><strong>2024</strong>: Kotlin 2.0 ships the new K2 compiler.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Java pain point</th><th>Kotlin answer</th></tr></thead>
+<tbody>
+<tr><td><code>NullPointerException</code></td><td>Nullability is part of the type system</td></tr>
+<tr><td>Boilerplate getters, setters, <code>equals</code>, <code>hashCode</code></td><td>Properties and <code>data class</code></td></tr>
+<tr><td>Callbacks for asynchronous work</td><td>Coroutines with sequential-looking code</td></tr>
+<tr><td>Utility classes for extra methods</td><td>Extension functions</td></tr>
+</tbody></table></div>
+<p>Kotlin compiles to the same JVM bytecode, so Kotlin and Java classes can call each other in one project.</p>
+<h2 id="syntax">2. Variables, types and operators</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">val name = "Ana"          // read-only reference (prefer val)
+var count = 0             // mutable
+val pi: Double = 3.14159  // explicit type; usually inferred
+val big = 1_000_000L      // Long
+val message = "Hi $name, you have ${count + 1} messages"   // string templates
+val isAdult = age &gt;= 18 &amp;&amp; country == "EC"                 // == compares values (calls equals)
+val range = 1..10         // IntRange; 1 until 10 excludes 10</code></pre>
+<p>Types: <code>Int</code>, <code>Long</code>, <code>Double</code>, <code>Float</code>, <code>Boolean</code>,
+<code>Char</code>, <code>String</code>. There are no implicit numeric conversions: use <code>toInt()</code>,
+<code>toDouble()</code> and so on. <code>===</code> compares references.</p>
+<h2 id="control-flow">3. Control flow</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">val grade = if (score &gt;= 7) "pass" else "fail"     // if is an expression
+
+val description = when (score) {                    // replaces switch
+    in 9..10 -&gt; "excellent"
+    in 7..8 -&gt; "good"
+    else -&gt; "keep practising"
+}
+
+for (i in 0 until 5) println(i)
+for ((index, item) in listOf("a", "b").withIndex()) println("$index: $item")
+while (queue.isNotEmpty()) process(queue.removeFirst())</code></pre>
+<h2 id="functions">4. Functions and lambdas</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">fun area(width: Double, height: Double = width): Double = width * height   // default argument
+
+area(3.0)                    // 9.0
+area(height = 2.0, width = 5.0)   // named arguments
+
+val square: (Int) -&gt; Int = { x -&gt; x * x }    // lambda with a function type
+val evens = (1..10).filter { it % 2 == 0 }   // "it" is the single parameter
+
+fun repeatTimes(n: Int, action: (Int) -&gt; Unit) {   // higher-order function
+    for (i in 0 until n) action(i)
+}
+repeatTimes(3) { println("step $it") }             // trailing lambda syntax</code></pre>
+<p>Trailing lambdas are why Jetpack Compose code looks like a declarative tree: <code>Column { Text("Hi") }</code>
+is a function call whose last argument is a lambda.</p>
+<h2 id="null-safety">5. Null safety</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">var email: String = "a@b.com"
+email = null                       // compile error: String cannot be null
+var nickname: String? = null       // nullable type
+
+val length = nickname?.length      // safe call: Int? (null if nickname is null)
+val shown = nickname ?: "Anonymous"   // Elvis operator: default value
+nickname?.let { println("Hi $it") }   // run only when not null
+val forced = nickname!!.length     // throws NullPointerException if null: avoid</code></pre>
+<p>The compiler tracks checks (<em>smart casts</em>): after <code>if (nickname != null)</code>, the variable is
+treated as <code>String</code>. Values coming from Java code have "platform types" whose nullability is unknown,
+so check them.</p>
+<h2 id="collections">6. Collections</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">val fruits = listOf("apple", "pear")          // read-only List
+val cart = mutableListOf("milk")              // MutableList
+val unique = setOf(1, 2, 2, 3)                // {1, 2, 3}
+val ages = mapOf("Ana" to 21, "Luis" to 23)   // Map&lt;String, Int&gt;
+
+val adults = people
+    .filter { it.age &gt;= 18 }
+    .sortedBy { it.name }
+    .map { it.name.uppercase() }
+val byCity = people.groupBy { it.city }       // Map&lt;String, List&lt;Person&gt;&gt;
+val total = orders.sumOf { it.price * it.quantity }</code></pre>
+<h2 id="oop">7. Object-oriented programming</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">class Account(val owner: String, initial: Double = 0.0) {   // primary constructor with a property
+    var balance = initial
+        private set                               // readable outside, writable only inside
+
+    fun deposit(amount: Double) {
+        require(amount &gt; 0) { "amount must be positive" }
+        balance += amount
+    }
+}
+
+open class Shape { open fun area(): Double = 0.0 }      // classes are final unless open
+class Circle(private val r: Double) : Shape() {
+    override fun area() = Math.PI * r * r
+}
+
+interface Clickable { fun click(); fun describe() = "clickable" }   // default implementation
+object Config { const val API_URL = "https://api.example.com" }    // singleton
+class User private constructor(val id: Int) {
+    companion object { fun guest() = User(0) }                     // factory, like static methods
+}</code></pre>
+<h2 id="advanced">8. Data classes, sealed classes, extensions and generics</h2>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">data class Note(val id: Int, val title: String, val done: Boolean = false)
+val n2 = note.copy(done = true)               // equals, hashCode, toString, copy generated
+
+sealed interface UiState {                    // a closed set of subtypes
+    data object Loading : UiState
+    data class Success(val notes: List&lt;Note&gt;) : UiState
+    data class Error(val message: String) : UiState
+}
+fun render(state: UiState) = when (state) {    // exhaustive: no else branch needed
+    UiState.Loading -&gt; "spinner"
+    is UiState.Success -&gt; "${state.notes.size} notes"
+    is UiState.Error -&gt; state.message
+}
+
+fun String.isValidEmail() = contains('@') &amp;&amp; contains('.')   // extension function
+"ana@mail.com".isValidEmail()
+
+class Box&lt;T&gt;(val value: T)                      // generic class
+fun &lt;T : Comparable&lt;T&gt;&gt; maxOf3(a: T, b: T, c: T) = maxOf(a, maxOf(b, c))</code></pre>
+<p>Sealed types are the standard way to model screen state in Android: the compiler forces every
+<code>when</code> to handle every case.</p>
+<h2 id="coroutines">9. Coroutines and asynchronous programming</h2>
+<p>Android's main (UI) thread must never block: network or database calls on it freeze the interface and
+lead to "Application Not Responding" errors. Coroutines let you write asynchronous code sequentially.</p>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">suspend fun loadProfile(id: Int): Profile =          // can suspend without blocking a thread
+    withContext(Dispatchers.IO) { api.getProfile(id) }   // run on a background thread pool
+
+// in a ViewModel: the scope is cancelled automatically when the ViewModel is cleared
+viewModelScope.launch {
+    try {
+        val (profile, posts) = coroutineScope {
+            val p = async { loadProfile(7) }          // run concurrently
+            val q = async { api.getPosts(7) }
+            p.await() to q.await()
+        }
+        _state.value = ProfileState.Loaded(profile, posts)
+    } catch (e: IOException) {
+        _state.value = ProfileState.Error("No connection")
+    }
+}</code></pre>
+<ul>
+<li>A <code>suspend</code> function can pause at suspension points and resume later, freeing the thread.</li>
+<li><strong>Dispatchers</strong>: <code>Main</code> (UI), <code>IO</code> (network, disk), <code>Default</code> (CPU work).</li>
+<li><strong>Structured concurrency</strong>: every coroutine belongs to a scope; cancelling the scope cancels its
+children, so work does not leak after a screen is closed.</li>
+</ul>
+<h2 id="flow">10. Flow and reactive streams</h2>
+<p>A <code>suspend</code> function returns one value; a <code>Flow</code> emits a sequence of values over time
+(database changes, location updates, search results as the user types).</p>
+<pre data-lang="kotlin" tabindex="0"><code class="language-kotlin">fun ticker(): Flow&lt;Int&gt; = flow {
+    var i = 0
+    while (true) { emit(i++); delay(1000) }
+}
+
+val visibleNotes: Flow&lt;List&lt;Note&gt;&gt; = noteDao.observeAll()     // Room emits on every change
+    .map { list -&gt; list.filter { !it.done } }
+    .distinctUntilChanged()
+
+// in the ViewModel: hot StateFlow the UI collects with collectAsStateWithLifecycle()
+val uiState: StateFlow&lt;List&lt;Note&gt;&gt; = visibleNotes
+    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())</code></pre>
+<p>Flows are <em>cold</em> (nothing runs until collected); <code>StateFlow</code> and <code>SharedFlow</code> are
+<em>hot</em> and hold or broadcast values to several collectors.</p>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li><a href="https://kotlinlang.org/docs/home.html">Kotlin documentation</a>: basic syntax, null safety, collections, coroutines guide.</li>
+<li>Android Developers. <a href="https://developer.android.com/kotlin/coroutines">Kotlin coroutines on Android</a> and <a href="https://developer.android.com/kotlin/flow">Kotlin flows on Android</a>.</li>
+<li>Jemerov, D. &amp; Isakova, S. <em>Kotlin in Action</em>, 2nd ed. Manning, 2024.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Mobile_Development_Overview.html" rel="prev"><small>← Previous</small><span>Mobile Development Overview</span></a><a class="next" href="Android_Project_Setup.html" rel="next"><small>Next →</small><span>Android Studio and Project Structure</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#history">1. History and relationship with Java</a></li><li><a href="#syntax">2. Variables, types and operators</a></li><li><a href="#control-flow">3. Control flow</a></li><li><a href="#functions">4. Functions and lambdas</a></li><li><a href="#null-safety">5. Null safety</a></li><li><a href="#collections">6. Collections</a></li><li><a href="#oop">7. Object-oriented programming</a></li><li><a href="#advanced">8. Data classes, sealed classes, extensions and generics</a></li><li><a href="#coroutines">9. Coroutines and asynchronous programming</a></li><li><a href="#flow">10. Flow and reactive streams</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

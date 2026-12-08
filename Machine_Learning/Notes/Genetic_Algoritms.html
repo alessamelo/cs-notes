@@ -1,67 +1,31 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Machine Learning — Genetic Algorithms</title>
-<style>
-    .evolution {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        margin: 20px 0;
-    }
-    .generation {
-        display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 10px;
-        padding: 12px;
-        border: 1px solid #888;
-        border-radius: 8px;
-    }
-    .individual {
-        border: 1px solid #888;
-        border-radius: 6px;
-        padding: 10px;
-        text-align: center;
-        min-width: 100px;
-    }
-    .evolution-arrow {
-        text-align: center;
-        font-weight: bold;
-    }
-    .operator {
-        border: 1px solid #888;
-        border-radius: 8px;
-        padding: 12px;
-        margin: 12px 0;
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Selection, crossover and mutation for search.">
+    <title>Genetic Algorithms · Machine Learning · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Machine Learning</a></li><li aria-current="page">Genetic Algorithms</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
 <header class="page-header">
-<h1>Machine Learning — Genetic Algorithms</h1>
+    <p class="kicker">Machine Learning · Unit 3: Hyperparameter Optimization</p>
+    <h1>Genetic Algorithms</h1>
+    <p class="lede">Selection, crossover and mutation for search.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 3.4</span></div>
 </header>
-<main>
-<a href="../index.html">← Back to course notes</a>
-<div class="page-layout">
-<aside class="contents">
-<h3>Contents</h3>
-<a href="#introduction">1. Introduction</a>
-<a href="#components">2. Main Components</a>
-<a href="#procedure">3. Genetic Algorithm Procedure</a>
-<a href="#example">4. Random Forest Example</a>
-<a href="#fitness">5. Fitness Function</a>
-<a href="#termination">6. Stopping Criteria</a>
-<a href="#advantages">7. Advantages and Limitations</a>
-<a href="#takeaways">8. Key Takeaways</a>
-</aside>
-<div class="notes-content">
-
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <section id="introduction">
 <h2>1. Introduction to Genetic Algorithms</h2>
 <p>Genetic Algorithms (GAs) are optimization algorithms inspired by biological evolution and natural selection.</p>
@@ -76,12 +40,10 @@
 </ul>
 <p>Better-performing configurations have a higher probability of contributing to the next generation. However, weaker configurations may also be selected to maintain diversity, depending on the selection strategy.</p>
 </section>
-
 <section id="components">
 <h2>2. Main Components</h2>
-
 <div class="operator">
-<h3>2.1. Selection</h3>
+<h3 id="selection">2.1. Selection</h3>
 <p>Selection determines which individuals become parents based on their fitness.</p>
 <p>Configurations with better fitness generally have a higher probability of being selected.</p>
 <p>Common selection methods include:</p>
@@ -92,12 +54,11 @@
 </ul>
 <p>Selection encourages the propagation of useful characteristics across generations.</p>
 </div>
-
 <div class="operator">
-<h3>2.2. Crossover (Recombination)</h3>
+<h3 id="crossover-recombination">2.2. Crossover (Recombination)</h3>
 <p>Crossover combines the hyperparameters of two parent individuals to generate new individuals called offspring or children.</p>
 <p>For example:</p>
-<pre><code>Parent A:
+<pre tabindex="0"><code>Parent A:
 n_estimators = 100
 max_depth = 10
 
@@ -111,13 +72,12 @@ max_depth = 20</code></pre>
 <p>The child inherits one hyperparameter from each parent.</p>
 <p>Different crossover strategies can combine values in different ways, depending on whether the variables are numerical or categorical.</p>
 </div>
-
 <div class="operator">
-<h3>2.3. Mutation</h3>
+<h3 id="mutation">2.3. Mutation</h3>
 <p>Mutation introduces random changes to one or more hyperparameters of an offspring.</p>
 <p>Its purpose is to introduce new characteristics and maintain diversity in the population.</p>
 <p>For example:</p>
-<pre><code>Before mutation:
+<pre tabindex="0"><code>Before mutation:
 n_estimators = 100
 max_depth = 10
 
@@ -133,11 +93,9 @@ max_depth = 10</code></pre>
 <p>Mutation should respect the valid search space. For example, the number of trees cannot be negative.</p>
 </div>
 </section>
-
 <section id="procedure">
 <h2>3. Genetic Algorithm Procedure</h2>
 <p>A genetic algorithm follows an iterative evolutionary process.</p>
-
 <ol>
 <li><strong>Define the optimization problem:</strong> Specify the objective function, hyperparameters, search ranges, and number of generations.</li>
 <li><strong>Initialize the population:</strong> Generate an initial population of random hyperparameter configurations.</li>
@@ -150,44 +108,41 @@ max_depth = 10</code></pre>
 <li><strong>Repeat:</strong> Continue the evolutionary cycle until a stopping condition is reached.</li>
 <li><strong>Return the best solution:</strong> Select the individual with the best recorded fitness.</li>
 </ol>
-
-<h3>3.1. Evolutionary cycle</h3>
+<h3 id="evolutionary-cycle">3.1. Evolutionary cycle</h3>
 <div class="evolution">
 <div class="generation">
-<div class="individual"><strong>Individual A</strong><br>Configuration 1</div>
-<div class="individual"><strong>Individual B</strong><br>Configuration 2</div>
-<div class="individual"><strong>Individual C</strong><br>Configuration 3</div>
-<div class="individual"><strong>Individual D</strong><br>Configuration 4</div>
+<div class="individual"><strong>Individual A</strong><br/>Configuration 1</div>
+<div class="individual"><strong>Individual B</strong><br/>Configuration 2</div>
+<div class="individual"><strong>Individual C</strong><br/>Configuration 3</div>
+<div class="individual"><strong>Individual D</strong><br/>Configuration 4</div>
 </div>
 <div class="evolution-arrow">↓ Fitness Evaluation</div>
 <div class="generation">
-<div class="individual"><strong>Parent A</strong><br>Selected</div>
-<div class="individual"><strong>Parent B</strong><br>Selected</div>
+<div class="individual"><strong>Parent A</strong><br/>Selected</div>
+<div class="individual"><strong>Parent B</strong><br/>Selected</div>
 </div>
 <div class="evolution-arrow">↓ Crossover</div>
 <div class="generation">
-<div class="individual"><strong>Child 1</strong><br>New combination</div>
-<div class="individual"><strong>Child 2</strong><br>New combination</div>
+<div class="individual"><strong>Child 1</strong><br/>New combination</div>
+<div class="individual"><strong>Child 2</strong><br/>New combination</div>
 </div>
 <div class="evolution-arrow">↓ Mutation</div>
 <div class="generation">
-<div class="individual"><strong>Mutated Child 1</strong><br>Modified values</div>
-<div class="individual"><strong>Child 2</strong><br>Unchanged</div>
+<div class="individual"><strong>Mutated Child 1</strong><br/>Modified values</div>
+<div class="individual"><strong>Child 2</strong><br/>Unchanged</div>
 </div>
 <div class="evolution-arrow">↓ Evaluation and Replacement</div>
 <div class="generation">
-<div class="individual"><strong>Next Generation</strong><br>New population</div>
+<div class="individual"><strong>Next Generation</strong><br/>New population</div>
 </div>
 </div>
 <p>The process repeats. The population changes over generations as new candidate configurations are evaluated and selected.</p>
 </section>
-
 <section id="example">
 <h2>4. Example: Optimizing a Random Forest</h2>
 <p>Suppose we want to optimize a Random Forest classifier using a Genetic Algorithm.</p>
-
-<h3>4.1. Define the search space</h3>
-<table>
+<h3 id="define-the-search-space">4.1. Define the search space</h3>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Hyperparameter</th><th>Type</th><th>Search range</th></tr>
 </thead>
@@ -197,12 +152,11 @@ max_depth = 10</code></pre>
 <tr><td><code>min_samples_split</code></td><td>Integer</td><td>2–20</td></tr>
 <tr><td><code>max_features</code></td><td>Categorical or numerical</td><td>sqrt, log2, or a valid fraction</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>Each individual represents one possible combination of these hyperparameters.</p>
-
-<h3>4.2. Initial population</h3>
+<h3 id="initial-population">4.2. Initial population</h3>
 <p>Suppose we generate four random configurations:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Individual</th><th>Trees</th><th>Max depth</th><th>Min samples split</th></tr>
 </thead>
@@ -212,12 +166,11 @@ max_depth = 10</code></pre>
 <tr><td>C</td><td>200</td><td>15</td><td>4</td></tr>
 <tr><td>D</td><td>400</td><td>25</td><td>10</td></tr>
 </tbody>
-</table>
-
-<h3>4.3. Fitness evaluation</h3>
+</table></div>
+<h3 id="fitness-evaluation">4.3. Fitness evaluation</h3>
 <p>Each configuration is trained and evaluated using the same validation procedure.</p>
 <p>Suppose we use validation accuracy as the fitness function:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Individual</th><th>Validation accuracy</th></tr>
 </thead>
@@ -227,12 +180,11 @@ max_depth = 10</code></pre>
 <tr><td>C</td><td>0.87</td></tr>
 <tr><td>D</td><td>0.85</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>Individual B has the highest fitness in this example.</p>
-
-<h3>4.4. Selection and crossover</h3>
+<h3 id="selection-and-crossover">4.4. Selection and crossover</h3>
 <p>Suppose individuals B and C are selected as parents.</p>
-<pre><code>Parent B:
+<pre tabindex="0"><code>Parent B:
 n_estimators = 300
 max_depth = 20
 min_samples_split = 5
@@ -246,10 +198,9 @@ Possible Child:
 n_estimators = 300
 max_depth = 15
 min_samples_split = 5</code></pre>
-
-<h3>4.5. Mutation</h3>
+<h3 id="mutation-2">4.5. Mutation</h3>
 <p>A mutation can modify one or more values:</p>
-<pre><code>Before mutation:
+<pre tabindex="0"><code>Before mutation:
 n_estimators = 300
 max_depth = 15
 min_samples_split = 5
@@ -261,7 +212,6 @@ min_samples_split = 5</code></pre>
 <p>The new individual is evaluated to determine whether it is a useful candidate for the next generation.</p>
 <p>This process continues until the algorithm reaches its stopping condition.</p>
 </section>
-
 <section id="fitness">
 <h2>5. Fitness Function</h2>
 <p>The fitness function measures the quality of each individual. In machine learning, it is usually based on a validation metric.</p>
@@ -286,8 +236,7 @@ min_samples_split = 5</code></pre>
 <li>Minimize MAE, MSE, or RMSE.</li>
 </ul>
 <p>For imbalanced classification, accuracy may be misleading. F1-score, precision, recall, or other suitable metrics may provide a more informative objective.</p>
-
-<h3>5.1. Multi-objective optimization</h3>
+<h3 id="multi-objective-optimization">5.1. Multi-objective optimization</h3>
 <p>Genetic Algorithms can also optimize multiple objectives simultaneously.</p>
 <p>For example:</p>
 <ul>
@@ -297,7 +246,6 @@ min_samples_split = 5</code></pre>
 </ul>
 <p>Instead of returning only one solution, a multi-objective algorithm can identify a Pareto front: solutions for which improving one objective requires worsening another.</p>
 </section>
-
 <section id="termination">
 <h2>6. Stopping Criteria</h2>
 <p>The evolutionary process needs a condition that determines when to stop.</p>
@@ -311,11 +259,9 @@ min_samples_split = 5</code></pre>
 </ul>
 <p>The best individual found during the entire search should be tracked. The best configuration in the final generation is not necessarily the best configuration ever evaluated.</p>
 </section>
-
 <section id="advantages">
 <h2>7. Advantages and Limitations</h2>
-
-<h3>Advantages</h3>
+<h3 id="advantages-2">Advantages</h3>
 <ul>
 <li>Can explore complex and irregular search spaces.</li>
 <li>Supports continuous, integer, and categorical hyperparameters.</li>
@@ -323,8 +269,7 @@ min_samples_split = 5</code></pre>
 <li>Maintains a population of candidate solutions.</li>
 <li>Can be extended to multi-objective optimization.</li>
 </ul>
-
-<h3>Limitations</h3>
+<h3 id="limitations">Limitations</h3>
 <ul>
 <li>Can be computationally expensive because many configurations must be evaluated.</li>
 <li>Does not guarantee finding the global optimum.</li>
@@ -333,7 +278,6 @@ min_samples_split = 5</code></pre>
 <li>Requires careful design of the search space and fitness function.</li>
 </ul>
 </section>
-
 <section id="takeaways">
 <h2>8. Key Takeaways</h2>
 <ul>
@@ -347,9 +291,14 @@ min_samples_split = 5</code></pre>
 </ul>
 <p><strong>Core idea:</strong> Evaluate a population of candidate configurations, select promising individuals, combine and mutate them, and repeat the process to search for better solutions.</p>
 </section>
-
-</div>
-</div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Hyperband.html" rel="prev"><small>← Previous</small><span>Hyperband</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction">1. Introduction to Genetic Algorithms</a></li><li><a href="#components">2. Main Components</a><ol><li><a href="#selection">2.1. Selection</a></li><li><a href="#crossover-recombination">2.2. Crossover (Recombination)</a></li><li><a href="#mutation">2.3. Mutation</a></li></ol></li><li><a href="#procedure">3. Genetic Algorithm Procedure</a><ol><li><a href="#evolutionary-cycle">3.1. Evolutionary cycle</a></li></ol></li><li><a href="#example">4. Example: Optimizing a Random Forest</a><ol><li><a href="#define-the-search-space">4.1. Define the search space</a></li><li><a href="#initial-population">4.2. Initial population</a></li><li><a href="#fitness-evaluation">4.3. Fitness evaluation</a></li><li><a href="#selection-and-crossover">4.4. Selection and crossover</a></li><li><a href="#mutation-2">4.5. Mutation</a></li></ol></li><li><a href="#fitness">5. Fitness Function</a><ol><li><a href="#multi-objective-optimization">5.1. Multi-objective optimization</a></li></ol></li><li><a href="#termination">6. Stopping Criteria</a></li><li><a href="#advantages">7. Advantages and Limitations</a><ol><li><a href="#advantages-2">Advantages</a></li><li><a href="#limitations">Limitations</a></li></ol></li><li><a href="#takeaways">8. Key Takeaways</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

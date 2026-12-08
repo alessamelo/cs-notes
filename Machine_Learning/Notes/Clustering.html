@@ -1,87 +1,36 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Machine Learning — Clustering Algorithms</title>
-<style>
-    .diagram {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        margin: 20px 0;
-    }
-    .diagram-row {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-    .diagram-box {
-        border: 1px solid #888;
-        border-radius: 6px;
-        padding: 12px 16px;
-        text-align: center;
-    }
-    .diagram-arrow {
-        font-size: 20px;
-        text-align: center;
-    }
-    .diagram-note {
-        font-size: 0.9em;
-        text-align: center;
-    }
-    .point-types {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin: 16px 0;
-    }
-    .point-type {
-        border: 1px solid #888;
-        border-radius: 6px;
-        padding: 12px;
-        flex: 1 1 140px;
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="k-means, hierarchical clustering, DBSCAN and evaluation.">
+    <title>Clustering Algorithms · Machine Learning · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Machine Learning</a></li><li aria-current="page">Clustering Algorithms</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
 <header class="page-header">
-<h1>Machine Learning — Clustering Algorithms</h1>
+    <p class="kicker">Machine Learning · Unit 2: Learning Algorithms</p>
+    <h1>Clustering Algorithms</h1>
+    <p class="lede">k-means, hierarchical clustering, DBSCAN and evaluation.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.1</span></div>
 </header>
-<main>
-<a href="../index.html">← Back to course notes</a>
-<div class="page-layout">
-<aside class="contents">
-<h3>Contents</h3>
-<a href="#introduction">1. Introduction to Clustering</a>
-<a href="#similarity">2. Distance and Similarity Metrics</a>
-<a href="#applications">3. Applications</a>
-<a href="#iot">4. Clustering in IoT Networks</a>
-<a href="#federated">5. Clustering in Federated Learning</a>
-<a href="#kmeans">6. K-Means Clustering</a>
-<a href="#kmeans-steps">7. K-Means Algorithm</a>
-<a href="#kmeans-properties">8. K-Means Properties</a>
-<a href="#dbscan">9. DBSCAN</a>
-<a href="#dbscan-parameters">10. DBSCAN Parameters</a>
-<a href="#dbscan-points">11. Types of Points</a>
-<a href="#dbscan-steps">12. DBSCAN Algorithm</a>
-<a href="#comparison">13. K-Means vs. DBSCAN</a>
-<a href="#limitations">14. Clustering Limitations</a>
-<a href="#implementation">15. Python Implementation</a>
-</aside>
-<div class="notes-content">
-
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <section id="introduction">
 <h2>1. Introduction to Clustering</h2>
 <p><strong>Clustering</strong> is an unsupervised machine learning technique that groups similar observations based on their characteristics.</p>
 <p>Unlike supervised learning, clustering does not require predefined labels. Instead, the algorithm identifies structures or patterns within the data.</p>
-<h3>How Does It Work?</h3>
+<h3 id="how-does-it-work">How Does It Work?</h3>
 <ul>
 <li>Observations are represented using their features.</li>
 <li>The algorithm measures similarity or dissimilarity between observations.</li>
@@ -89,7 +38,7 @@
 <li>Each cluster represents a group of observations with shared characteristics according to the selected method.</li>
 </ul>
 <p>Ideally, observations within the same cluster are more similar to each other than to observations in other clusters.</p>
-<h3>Example</h3>
+<h3 id="example">Example</h3>
 <p>Imagine a dataset containing customers described by their age and annual spending.</p>
 <p>A clustering algorithm can identify groups such as:</p>
 <ul>
@@ -98,31 +47,29 @@
 <li>Older customers with moderate spending.</li>
 </ul>
 <p>These groups are discovered from the data rather than provided beforehand.</p>
-<h3>Clustering and Labels</h3>
+<h3 id="clustering-and-labels">Clustering and Labels</h3>
 <p>Clustering can be used to assign cluster identifiers to unlabeled observations. These identifiers can act as <strong>pseudo-labels</strong> in a later supervised learning stage.</p>
 <p>However, cluster assignments are not necessarily correct semantic labels. They represent the structure discovered by the clustering algorithm and may require interpretation or validation.</p>
 </section>
-
 <section id="similarity">
 <h2>2. Distance and Similarity Metrics</h2>
 <p>Clustering algorithms use distance or similarity measures to determine how close or related observations are.</p>
-<h3>Euclidean Distance</h3>
+<h3 id="euclidean-distance">Euclidean Distance</h3>
 <p>Measures the straight-line distance between two points.</p>
 <p><code>d(x,y) = √Σ(xᵢ - yᵢ)²</code></p>
 <p>It is commonly used in K-Means.</p>
-<h3>Manhattan Distance</h3>
+<h3 id="manhattan-distance">Manhattan Distance</h3>
 <p>Measures the sum of absolute differences between coordinates.</p>
 <p><code>d(x,y) = Σ|xᵢ - yᵢ|</code></p>
-<h3>Cosine Similarity</h3>
+<h3 id="cosine-similarity">Cosine Similarity</h3>
 <p>Measures the similarity between two vectors based on the angle between them.</p>
 <p><code>cos(θ) = (x · y) / (||x|| × ||y||)</code></p>
 <p>It is commonly used in text analysis and high-dimensional vector representations.</p>
-<h3>Feature Scaling</h3>
+<h3 id="feature-scaling">Feature Scaling</h3>
 <p>Distance-based clustering algorithms can be affected when features have very different numerical scales.</p>
 <p>For example, if a dataset contains age (18–80) and annual income (10,000–100,000), income may dominate Euclidean distance calculations.</p>
 <p>Standardization or normalization can help prevent one feature from dominating simply because of its scale.</p>
 </section>
-
 <section id="applications">
 <h2>3. Applications of Clustering</h2>
 <p>Clustering is useful when the objective is to discover groups or structures without predefined categories.</p>
@@ -135,11 +82,10 @@
 <li><strong>Sensor networks:</strong> Organize devices into groups to improve communication efficiency.</li>
 </ul>
 </section>
-
 <section id="iot">
 <h2>4. Clustering in IoT Sensor Networks</h2>
 <p>Clustering can help organize sensor networks into groups to reduce communication costs and energy consumption.</p>
-<h3>Problem</h3>
+<h3 id="problem">Problem</h3>
 <p>IoT sensors often have limited resources:</p>
 <ul>
 <li>Limited battery capacity.</li>
@@ -148,9 +94,9 @@
 <li>Limited transmission range.</li>
 </ul>
 <p>Transmitting data over long distances can consume significant energy.</p>
-<h3>Cluster-Based Communication</h3>
+<h3 id="cluster-based-communication">Cluster-Based Communication</h3>
 <p>Clustering organizes nearby sensors into groups. One sensor in each group can act as the <strong>Cluster Head</strong>.</p>
-<h3>How It Works</h3>
+<h3 id="how-it-works">How It Works</h3>
 <ol>
 <li>Sensors are grouped according to proximity or other relevant characteristics.</li>
 <li>A cluster head is selected for each group.</li>
@@ -159,19 +105,19 @@
 <li>The cluster head forwards the information to a base station or gateway.</li>
 </ol>
 <div class="diagram">
-    <div class="diagram-box">Base Station / Gateway</div>
-    <div class="diagram-arrow">↑ Aggregated Data</div>
-    <div class="diagram-row">
-        <div class="diagram-box">Cluster Head 1</div>
-        <div class="diagram-box">Cluster Head 2</div>
-    </div>
-    <div class="diagram-arrow">↑</div>
-    <div class="diagram-row">
-        <div class="diagram-box">Sensor 1<br>Sensor 2<br>Sensor 3</div>
-        <div class="diagram-box">Sensor 4<br>Sensor 5<br>Sensor 6</div>
-    </div>
+<div class="diagram-box">Base Station / Gateway</div>
+<div class="diagram-arrow">↑ Aggregated Data</div>
+<div class="diagram-row">
+<div class="diagram-box">Cluster Head 1</div>
+<div class="diagram-box">Cluster Head 2</div>
 </div>
-<h3>Advantages</h3>
+<div class="diagram-arrow">↑</div>
+<div class="diagram-row">
+<div class="diagram-box">Sensor 1<br/>Sensor 2<br/>Sensor 3</div>
+<div class="diagram-box">Sensor 4<br/>Sensor 5<br/>Sensor 6</div>
+</div>
+</div>
+<h3 id="advantages">Advantages</h3>
 <ul>
 <li>Can reduce long-distance transmissions.</li>
 <li>Can reduce communication overhead.</li>
@@ -180,14 +126,13 @@
 </ul>
 <p><strong>Important:</strong> Clustering alone does not guarantee lower energy consumption. The result depends on cluster-head selection, communication distance, transmission frequency, and the network's energy model.</p>
 </section>
-
 <section id="federated">
 <h2>5. Clustering in Federated Learning and IoT</h2>
 <p>Clustering can be combined with Federated Learning to organize devices into groups and perform hierarchical aggregation.</p>
-<h3>Example: Raspberry Pi Network</h3>
+<h3 id="example-raspberry-pi-network">Example: Raspberry Pi Network</h3>
 <p>Imagine a network containing several Raspberry Pi devices, each collecting and storing local data.</p>
 <p>Each device can train a local machine learning model without sharing its raw dataset.</p>
-<h3>Hierarchical Federated Learning</h3>
+<h3 id="hierarchical-federated-learning">Hierarchical Federated Learning</h3>
 <ol>
 <li>Each device trains a local model using its own data.</li>
 <li>Devices are grouped according to proximity, data similarity, or network characteristics.</li>
@@ -197,26 +142,26 @@
 <li>The global model is updated and redistributed.</li>
 </ol>
 <div class="diagram">
-    <div class="diagram-box">Global Aggregator</div>
-    <div class="diagram-arrow">↑ Regional Model Updates</div>
-    <div class="diagram-row">
-        <div class="diagram-box">Cluster Head 1</div>
-        <div class="diagram-box">Cluster Head 2</div>
-    </div>
-    <div class="diagram-arrow">↑ Local Model Updates</div>
-    <div class="diagram-row">
-        <div class="diagram-box">Raspberry Pi 1<br>Raspberry Pi 2<br>Raspberry Pi 3</div>
-        <div class="diagram-box">Raspberry Pi 4<br>Raspberry Pi 5<br>Raspberry Pi 6</div>
-    </div>
+<div class="diagram-box">Global Aggregator</div>
+<div class="diagram-arrow">↑ Regional Model Updates</div>
+<div class="diagram-row">
+<div class="diagram-box">Cluster Head 1</div>
+<div class="diagram-box">Cluster Head 2</div>
 </div>
-<h3>Potential Benefits</h3>
+<div class="diagram-arrow">↑ Local Model Updates</div>
+<div class="diagram-row">
+<div class="diagram-box">Raspberry Pi 1<br/>Raspberry Pi 2<br/>Raspberry Pi 3</div>
+<div class="diagram-box">Raspberry Pi 4<br/>Raspberry Pi 5<br/>Raspberry Pi 6</div>
+</div>
+</div>
+<h3 id="potential-benefits">Potential Benefits</h3>
 <ul>
 <li><strong>Communication efficiency:</strong> Local aggregation can reduce the number of updates sent to the global server.</li>
 <li><strong>Reduced latency:</strong> Nearby devices may communicate with a local aggregator rather than a distant server.</li>
 <li><strong>Scalability:</strong> Aggregation responsibilities can be distributed across groups.</li>
 <li><strong>Non-IID data handling:</strong> Devices with similar data distributions can potentially be grouped to support more specialized aggregation.</li>
 </ul>
-<h3>Important Considerations</h3>
+<h3 id="important-considerations">Important Considerations</h3>
 <ul>
 <li>Geographical proximity does not necessarily mean that devices have similar data distributions.</li>
 <li>Clustering devices by data similarity may require statistical information or model updates.</li>
@@ -225,29 +170,27 @@
 </ul>
 <p>Clustering can therefore be used as an organizational strategy for hierarchical Federated Learning, but the grouping criteria should match the system's objective.</p>
 </section>
-
 <section id="kmeans">
 <h2>6. K-Means Clustering</h2>
 <p><strong>K-Means</strong> is a partition-based unsupervised clustering algorithm that divides a dataset into a predefined number of clusters, represented by centroids.</p>
 <p>The parameter <code>K</code> specifies the number of clusters.</p>
 <p>Each observation is assigned to the cluster whose centroid is closest according to the selected distance metric, usually Euclidean distance.</p>
-<h3>Centroid</h3>
+<h3 id="centroid">Centroid</h3>
 <p>A centroid is the mean position of all observations assigned to a cluster.</p>
 <p>It represents the center of that cluster in the feature space.</p>
 </section>
-
 <section id="kmeans-steps">
 <h2>7. K-Means Algorithm</h2>
 <p>K-Means follows an iterative process consisting of initialization, assignment, and centroid updates.</p>
-<h3>Step 1: Initialization</h3>
+<h3 id="step-1-initialization">Step 1: Initialization</h3>
 <p>Choose K initial centroids.</p>
 <p>Basic K-Means can initialize centroids randomly, while K-Means++ uses a more informed initialization strategy to spread initial centroids apart.</p>
-<h3>Step 2: Assignment</h3>
+<h3 id="step-2-assignment">Step 2: Assignment</h3>
 <p>Calculate the distance between each observation and every centroid.</p>
 <p>Assign each observation to its nearest centroid.</p>
-<h3>Step 3: Update</h3>
+<h3 id="step-3-update">Step 3: Update</h3>
 <p>Recalculate each centroid as the mean of all observations assigned to its cluster.</p>
-<h3>Step 4: Iteration</h3>
+<h3 id="step-4-iteration">Step 4: Iteration</h3>
 <p>Repeat the assignment and update steps until a stopping criterion is reached.</p>
 <p>Common stopping criteria include:</p>
 <ul>
@@ -255,19 +198,19 @@
 <li>Cluster assignments stop changing.</li>
 <li>The maximum number of iterations is reached.</li>
 </ul>
-<h3>Algorithm Flow</h3>
+<h3 id="algorithm-flow">Algorithm Flow</h3>
 <div class="diagram">
-    <div class="diagram-box">Select K Initial Centroids</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-box">Assign Each Point to the Nearest Centroid</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-box">Recalculate Centroids</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-box">Has the Algorithm Converged?</div>
-    <div class="diagram-arrow">↓ No: Repeat Assignment and Update</div>
-    <div class="diagram-box">Final Clusters</div>
+<div class="diagram-box">Select K Initial Centroids</div>
+<div class="diagram-arrow">↓</div>
+<div class="diagram-box">Assign Each Point to the Nearest Centroid</div>
+<div class="diagram-arrow">↓</div>
+<div class="diagram-box">Recalculate Centroids</div>
+<div class="diagram-arrow">↓</div>
+<div class="diagram-box">Has the Algorithm Converged?</div>
+<div class="diagram-arrow">↓ No: Repeat Assignment and Update</div>
+<div class="diagram-box">Final Clusters</div>
 </div>
-<h3>Objective Function</h3>
+<h3 id="objective-function">Objective Function</h3>
 <p>K-Means attempts to minimize the within-cluster sum of squared distances (inertia).</p>
 <p><code>J = Σₖ Σₓ∈Cₖ ||x - μₖ||²</code></p>
 <ul>
@@ -278,17 +221,16 @@
 </ul>
 <p>The algorithm alternates between assigning observations and updating centroids to reduce this objective.</p>
 </section>
-
 <section id="kmeans-properties">
 <h2>8. K-Means Properties</h2>
-<h3>Advantages</h3>
+<h3 id="advantages-2">Advantages</h3>
 <ul>
 <li>Simple to understand and implement.</li>
 <li>Computationally efficient for many datasets.</li>
 <li>Works well for compact, approximately spherical clusters.</li>
 <li>Can scale to relatively large datasets.</li>
 </ul>
-<h3>Limitations</h3>
+<h3 id="limitations-2">Limitations</h3>
 <ul>
 <li>Requires the number of clusters (K) to be specified beforehand.</li>
 <li>Sensitive to the initial centroid positions.</li>
@@ -297,33 +239,31 @@
 <li>Can perform poorly when clusters have very different sizes, densities, or non-spherical shapes.</li>
 <li>Distance calculations can be distorted by features with different scales.</li>
 </ul>
-<h3>Choosing K</h3>
+<h3 id="choosing-k">Choosing K</h3>
 <p>One common technique is the <strong>Elbow Method</strong>.</p>
 <p>It runs K-Means with different values of K and compares the resulting inertia.</p>
 <p>As K increases, inertia generally decreases. The objective is to identify a point where increasing K produces diminishing improvements.</p>
 <p>Another method is the <strong>Silhouette Score</strong>, which measures how well observations fit within their assigned clusters compared with neighboring clusters.</p>
 <p><strong>Note:</strong> The elbow method does not always produce a clear or unique optimal K. Domain knowledge and other validation criteria may also be necessary.</p>
 </section>
-
 <section id="dbscan">
 <h2>9. DBSCAN</h2>
 <p><strong>DBSCAN</strong> stands for Density-Based Spatial Clustering of Applications with Noise.</p>
 <p>It is a density-based clustering algorithm that groups observations located in sufficiently dense regions and identifies isolated observations as noise.</p>
 <p>Unlike K-Means, DBSCAN does not require the number of clusters to be specified beforehand.</p>
-<h3>Basic Idea</h3>
+<h3 id="basic-idea">Basic Idea</h3>
 <p>Points located close to each other form dense regions. These regions can become clusters when they satisfy the density requirements.</p>
 <p>Observations that do not belong to any dense region can be classified as noise.</p>
 </section>
-
 <section id="dbscan-parameters">
 <h2>10. DBSCAN Parameters</h2>
-<h3>Epsilon (ε)</h3>
+<h3 id="epsilon-ε">Epsilon (ε)</h3>
 <p><strong>ε (epsilon)</strong> defines the radius of the neighborhood around a point.</p>
 <p>All observations within this distance are considered neighbors.</p>
-<h3>Min Samples (min_samples)</h3>
+<h3 id="min-samples-min-samples">Min Samples (min_samples)</h3>
 <p><strong>min_samples</strong> specifies the minimum number of observations required within the ε-neighborhood for a point to be considered a core point.</p>
 <p>In scikit-learn, the count includes the point itself.</p>
-<h3>Example</h3>
+<h3 id="example-2">Example</h3>
 <p>Suppose:</p>
 <ul>
 <li>ε = 0.5</li>
@@ -331,34 +271,32 @@
 </ul>
 <p>A point is a core point if its ε-neighborhood contains at least five observations, including itself.</p>
 </section>
-
 <section id="dbscan-points">
 <h2>11. Types of Points in DBSCAN</h2>
 <p>DBSCAN classifies observations into three categories.</p>
 <div class="point-types">
-    <div class="point-type">
-        <h3>Core Point</h3>
-        <p>Has at least min_samples observations in its ε-neighborhood, including itself.</p>
-        <p>It belongs to a dense region and can expand a cluster.</p>
-    </div>
-    <div class="point-type">
-        <h3>Border Point</h3>
-        <p>Does not satisfy the core-point requirement but lies within the ε-neighborhood of a core point.</p>
-        <p>It belongs to a cluster but does not expand it.</p>
-    </div>
-    <div class="point-type">
-        <h3>Noise Point</h3>
-        <p>Is neither a core point nor density-reachable from a core point.</p>
-        <p>It is not assigned to any cluster.</p>
-    </div>
+<div class="point-type">
+<h3 id="core-point">Core Point</h3>
+<p>Has at least min_samples observations in its ε-neighborhood, including itself.</p>
+<p>It belongs to a dense region and can expand a cluster.</p>
+</div>
+<div class="point-type">
+<h3 id="border-point">Border Point</h3>
+<p>Does not satisfy the core-point requirement but lies within the ε-neighborhood of a core point.</p>
+<p>It belongs to a cluster but does not expand it.</p>
+</div>
+<div class="point-type">
+<h3 id="noise-point">Noise Point</h3>
+<p>Is neither a core point nor density-reachable from a core point.</p>
+<p>It is not assigned to any cluster.</p>
+</div>
 </div>
 <p><strong>Important:</strong> A border point can be within the neighborhoods of core points belonging to more than one cluster. Its assignment may depend on the algorithm's processing order.</p>
 </section>
-
 <section id="dbscan-steps">
 <h2>12. DBSCAN Algorithm</h2>
 <p>DBSCAN identifies dense regions by exploring the neighborhoods of observations.</p>
-<h3>Algorithm Steps</h3>
+<h3 id="algorithm-steps">Algorithm Steps</h3>
 <ol>
 <li>Select an unvisited observation.</li>
 <li>Find all observations within its ε-neighborhood.</li>
@@ -371,14 +309,14 @@
 <li>Continue until the cluster cannot be expanded further.</li>
 <li>Repeat the process with remaining unvisited observations.</li>
 </ol>
-<h3>Advantages</h3>
+<h3 id="advantages-3">Advantages</h3>
 <ul>
 <li>Does not require specifying the number of clusters.</li>
 <li>Can identify clusters with irregular or non-spherical shapes.</li>
 <li>Can identify noise and outliers explicitly.</li>
 <li>Does not require defining cluster centroids.</li>
 </ul>
-<h3>Limitations</h3>
+<h3 id="limitations-3">Limitations</h3>
 <ul>
 <li>Results depend strongly on ε and min_samples.</li>
 <li>Can struggle when clusters have different densities.</li>
@@ -387,10 +325,9 @@
 <li>Distance calculations become less informative in high-dimensional spaces.</li>
 </ul>
 </section>
-
 <section id="comparison">
 <h2>13. K-Means vs. DBSCAN</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr><th>Characteristic</th><th>K-Means</th><th>DBSCAN</th></tr>
 </thead>
@@ -403,8 +340,8 @@
 <tr><td>Cluster centers</td><td>Uses centroids</td><td>Does not use centroids</td></tr>
 <tr><td>Different densities</td><td>Can struggle</td><td>Can struggle</td></tr>
 </tbody>
-</table>
-<h3>When to Use Each Algorithm</h3>
+</table></div>
+<h3 id="when-to-use-each-algorithm">When to Use Each Algorithm</h3>
 <p><strong>Use K-Means when:</strong></p>
 <ul>
 <li>The approximate number of clusters is known.</li>
@@ -418,7 +355,6 @@
 <li>Identifying noise and outliers is important.</li>
 </ul>
 </section>
-
 <section id="limitations">
 <h2>14. General Clustering Limitations</h2>
 <p>Clustering algorithms do not always discover meaningful or objectively correct groups.</p>
@@ -433,18 +369,17 @@
 <li>Data dimensionality.</li>
 </ul>
 <p>Clustering results should be evaluated using appropriate internal metrics, external labels when available, and domain knowledge.</p>
-<h3>Common Evaluation Metrics</h3>
+<h3 id="common-evaluation-metrics">Common Evaluation Metrics</h3>
 <ul>
 <li><strong>Silhouette Score:</strong> Measures how well observations fit their assigned clusters compared with other clusters.</li>
 <li><strong>Davies-Bouldin Index:</strong> Measures the similarity between clusters based on their compactness and separation. Lower values are generally better.</li>
 <li><strong>Calinski-Harabasz Index:</strong> Compares between-cluster dispersion with within-cluster dispersion. Higher values are generally better.</li>
 </ul>
 </section>
-
 <section id="implementation">
 <h2>15. Python Implementation</h2>
-<h3>K-Means with scikit-learn</h3>
-<pre><code>import pandas as pd
+<h3 id="k-means-with-scikit-learn">K-Means with scikit-learn</h3>
+<pre tabindex="0"><code>import pandas as pd
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
@@ -471,8 +406,8 @@ score = silhouette_score(X_scaled, labels)
 
 print("Cluster labels:", labels)
 print("Silhouette score:", score)</code></pre>
-<h3>DBSCAN with scikit-learn</h3>
-<pre><code>from sklearn.cluster import DBSCAN
+<h3 id="dbscan-with-scikit-learn">DBSCAN with scikit-learn</h3>
+<pre tabindex="0"><code>from sklearn.cluster import DBSCAN
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import silhouette_score
 
@@ -497,7 +432,7 @@ print("Cluster labels:", labels)
 mask = labels != -1
 cluster_labels = labels[mask]
 
-if len(set(cluster_labels)) >= 2:
+if len(set(cluster_labels)) &gt;= 2:
     score = silhouette_score(
         X_scaled[mask],
         cluster_labels
@@ -511,9 +446,8 @@ if len(set(cluster_labels)) >= 2:
 <li>Scaling is often important because both algorithms can depend on feature distances.</li>
 </ul>
 </section>
-
 <section>
-<h2>Key Takeaways</h2>
+<h2 id="key-takeaways">Key Takeaways</h2>
 <ul>
 <li>Clustering is an unsupervised learning technique that groups similar observations.</li>
 <li>Distance and similarity metrics determine how relationships between observations are measured.</li>
@@ -524,9 +458,14 @@ if len(set(cluster_labels)) >= 2:
 <li>Feature scaling, parameter selection, and validation are important for meaningful clustering results.</li>
 </ul>
 </section>
-
-</div>
-</div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Federated_Learning.html" rel="prev"><small>← Previous</small><span>Federated Learning</span></a><a class="next" href="Decision_Tree.html" rel="next"><small>Next →</small><span>Decision Trees and Ensemble Learning</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#introduction">1. Introduction to Clustering</a></li><li><a href="#similarity">2. Distance and Similarity Metrics</a></li><li><a href="#applications">3. Applications of Clustering</a></li><li><a href="#iot">4. Clustering in IoT Sensor Networks</a></li><li><a href="#federated">5. Clustering in Federated Learning and IoT</a></li><li><a href="#kmeans">6. K-Means Clustering</a></li><li><a href="#kmeans-steps">7. K-Means Algorithm</a></li><li><a href="#kmeans-properties">8. K-Means Properties</a></li><li><a href="#dbscan">9. DBSCAN</a></li><li><a href="#dbscan-parameters">10. DBSCAN Parameters</a></li><li><a href="#dbscan-points">11. Types of Points in DBSCAN</a></li><li><a href="#dbscan-steps">12. DBSCAN Algorithm</a></li><li><a href="#comparison">13. K-Means vs. DBSCAN</a></li><li><a href="#limitations">14. General Clustering Limitations</a></li><li><a href="#implementation">15. Python Implementation</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

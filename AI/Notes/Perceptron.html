@@ -1,1166 +1,843 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Machine Learning — Perceptrons and Neural Networks</title>
-<style>
-    .diagram {
-        margin: 20px 0;
-        padding: 16px;
-        border: 1px solid #cbd3df;
-        border-radius: 8px;
-        overflow-x: auto;
-    }
-    .diagram figcaption {
-        font-weight: bold;
-        text-align: center;
-        margin-bottom: 14px;
-    }
-    .diagram .level {
-        border: 1px solid #8299b7;
-        border-radius: 6px;
-        padding: 10px;
-        margin: 7px auto;
-        text-align: center;
-        max-width: 620px;
-        background: #edf2f8;
-    }
-    .diagram .node {
-        display: inline-block;
-        border: 1px solid #8299b7;
-        border-radius: 6px;
-        padding: 9px;
-        margin: 5px;
-        text-align: center;
-        background: #edf2f8;
-    }
-    .diagram .arrow {
-        text-align: center;
-        margin: 4px;
-        font-size: 20px;
-    }
-    .diagram .branches {
-        display: flex;
-        justify-content: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-    .diagram .branch {
-        flex: 1;
-        min-width: 180px;
-        max-width: 280px;
-        padding: 12px;
-        border: 1px solid #8299b7;
-        border-radius: 6px;
-        background: #edf2f8;
-        text-align: center;
-    }
-    .diagram .network {
-        display: flex;
-        justify-content: space-around;
-        align-items: center;
-        gap: 18px;
-        min-width: 570px;
-        padding: 15px 0;
-    }
-    .diagram .layer {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-    }
-    .diagram .neuron {
-        width: 36px;
-        height: 36px;
-        line-height: 36px;
-        border: 1px solid #8299b7;
-        border-radius: 50%;
-        background: #edf2f8;
-        text-align: center;
-    }
-    .diagram .connections {
-        text-align: center;
-        font-size: 12px;
-        line-height: 1.8;
-        min-width: 150px;
-    }
-    .diagram .matrix {
-        margin: 10px auto;
-        padding: 12px;
-        border: 1px solid #8299b7;
-        border-radius: 6px;
-        background: #edf2f8;
-        text-align: center;
-        max-width: 500px;
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="From the McCulloch–Pitts neuron to fully connected networks and the XOR problem.">
+    <title>Perceptrons and Neural Networks · Artificial Intelligence · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
-
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Artificial Intelligence</a></li><li aria-current="page">Perceptrons and Neural Networks</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
 <header class="page-header">
-<h1>Machine Learning — Perceptrons and Neural Networks</h1>
+    <p class="kicker">Artificial Intelligence · Unit 2: Artificial Neural Networks</p>
+    <h1>Perceptrons and Neural Networks</h1>
+    <p class="lede">From the McCulloch–Pitts neuron to fully connected networks and the XOR problem.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.1</span></div>
 </header>
-
-<main>
-<a href="../index.html">← Back to course notes</a>
-
-<div class="page-layout">
-
-<aside class="contents">
-<h3>Contents</h3>
-<a href="#ai-model">What is an AI Model?</a>
-<a href="#neural-intro">Introduction to Neural Networks</a>
-<a href="#complexity">Model Complexity</a>
-<a href="#under-over">Underfitting and Overfitting</a>
-<a href="#validation">Validation and Cross-Validation</a>
-<a href="#regression">Linear Regression</a>
-<a href="#perceptron">The Perceptron</a>
-<a href="#mcculloch">McCulloch-Pitts Neuron</a>
-<a href="#architecture">Perceptron Architecture</a>
-<a href="#xor">XOR Problem</a>
-<a href="#deep-learning">Deep Neural Networks</a>
-<a href="#parameters">Number of Parameters</a>
-<a href="#unstructured">Unstructured Data</a>
-<a href="#frameworks">ML Frameworks and APIs</a>
-<a href="#construction">Building a Neural Network</a>
-<a href="#output">Output Layer Design</a>
-<a href="#inference">Inference and Excel</a>
-<a href="#summary">Key Takeaways</a>
-</aside>
-
-<div class="notes-content">
-
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <section id="ai-model">
 <h2>1. What is an AI Model?</h2>
-
 <p>An Artificial Intelligence (AI) model is a computational system that learns or represents relationships, patterns, or rules to perform a specific task.</p>
-
 <p>In Machine Learning, a model is trained using data to learn a function that maps input variables to an output.</p>
-
-<pre>
+<pre tabindex="0">
 y_hat = f(X; theta)
 </pre>
-
 <p>Where:</p>
 <ul>
-    <li><strong>X:</strong> Input data or features.</li>
-    <li><strong>f:</strong> Learned mathematical function.</li>
-    <li><strong>theta:</strong> Model parameters, such as weights and biases.</li>
-    <li><strong>y_hat:</strong> Predicted output.</li>
+<li><strong>X:</strong> Input data or features.</li>
+<li><strong>f:</strong> Learned mathematical function.</li>
+<li><strong>theta:</strong> Model parameters, such as weights and biases.</li>
+<li><strong>y_hat:</strong> Predicted output.</li>
 </ul>
-
-<h3>How does a model learn?</h3>
-
+<h3 id="how-does-a-model-learn">How does a model learn?</h3>
 <ol>
-    <li>Receives training data.</li>
-    <li>Generates predictions.</li>
-    <li>Compares predictions with actual values using a loss function.</li>
-    <li>Adjusts its parameters to reduce prediction error.</li>
-    <li>Repeats the process until a stopping condition is reached.</li>
+<li>Receives training data.</li>
+<li>Generates predictions.</li>
+<li>Compares predictions with actual values using a loss function.</li>
+<li>Adjusts its parameters to reduce prediction error.</li>
+<li>Repeats the process until a stopping condition is reached.</li>
 </ol>
-
 <figure class="diagram">
 <figcaption>Machine Learning Model Workflow</figcaption>
 <div class="level">
-    <strong>Training Data</strong>
-    <p>Input features (X) and target values (y)</p>
+<strong>Training Data</strong>
+<p>Input features (X) and target values (y)</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Learning Algorithm</strong>
-    <p>Finds patterns and adjusts model parameters.</p>
+<strong>Learning Algorithm</strong>
+<p>Finds patterns and adjusts model parameters.</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Trained Model</strong>
-    <p>Learned parameters and mathematical relationships</p>
+<strong>Trained Model</strong>
+<p>Learned parameters and mathematical relationships</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>New Input Data</strong>
+<strong>New Input Data</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Prediction</strong>
+<strong>Prediction</strong>
 </div>
 </figure>
-
 </section>
-
 <section id="neural-intro">
 <h2>2. Introduction to Neural Networks</h2>
-
 <p>A Neural Network is a Machine Learning model inspired by simplified mathematical representations of biological neurons.</p>
-
 <p>It consists of interconnected artificial neurons organized into layers. Each neuron receives information, applies a mathematical transformation, and passes its output to other neurons.</p>
-
-<h3>Main Components</h3>
-
+<h3 id="main-components">Main Components</h3>
 <ul>
-    <li><strong>Input Layer:</strong> Receives the input features.</li>
-    <li><strong>Hidden Layers:</strong> Process information and learn intermediate representations.</li>
-    <li><strong>Output Layer:</strong> Produces the final prediction.</li>
-    <li><strong>Weights:</strong> Determine the contribution of each connection.</li>
-    <li><strong>Biases:</strong> Allow neurons to shift their weighted sums.</li>
-    <li><strong>Activation Functions:</strong> Introduce nonlinear transformations.</li>
+<li><strong>Input Layer:</strong> Receives the input features.</li>
+<li><strong>Hidden Layers:</strong> Process information and learn intermediate representations.</li>
+<li><strong>Output Layer:</strong> Produces the final prediction.</li>
+<li><strong>Weights:</strong> Determine the contribution of each connection.</li>
+<li><strong>Biases:</strong> Allow neurons to shift their weighted sums.</li>
+<li><strong>Activation Functions:</strong> Introduce nonlinear transformations.</li>
 </ul>
-
-<h3>General Neuron Equation</h3>
-
-<pre>
+<h3 id="general-neuron-equation">General Neuron Equation</h3>
+<pre tabindex="0">
 z = W*X + b
 
 a = f(z)
 </pre>
-
 <p>The neuron calculates a weighted sum, adds a bias, and applies an activation function.</p>
-
 <figure class="diagram">
 <figcaption>Basic Neural Network Architecture</figcaption>
 <div class="branches">
-    <div class="branch">
-        <strong>Input Layer</strong>
-        <p>Receives features</p>
-    </div>
-    <div class="branch">
-        <strong>Hidden Layers</strong>
-        <p>Learns patterns</p>
-    </div>
-    <div class="branch">
-        <strong>Output Layer</strong>
-        <p>Produces predictions</p>
-    </div>
+<div class="branch">
+<strong>Input Layer</strong>
+<p>Receives features</p>
+</div>
+<div class="branch">
+<strong>Hidden Layers</strong>
+<p>Learns patterns</p>
+</div>
+<div class="branch">
+<strong>Output Layer</strong>
+<p>Produces predictions</p>
+</div>
 </div>
 </figure>
-
 <p>Neural networks are particularly useful when relationships between variables are complex and difficult to represent with simple linear models.</p>
-
 </section>
-
 <section id="complexity">
 <h2>3. Model Complexity</h2>
-
 <p>Model complexity refers to the capacity of a model to represent relationships and patterns in a dataset.</p>
-
 <p>In neural networks, complexity is influenced by:</p>
-
 <ul>
-    <li>Number of input features.</li>
-    <li>Number of hidden layers.</li>
-    <li>Number of neurons in each layer.</li>
-    <li>Number of trainable parameters.</li>
-    <li>Activation functions and architecture.</li>
+<li>Number of input features.</li>
+<li>Number of hidden layers.</li>
+<li>Number of neurons in each layer.</li>
+<li>Number of trainable parameters.</li>
+<li>Activation functions and architecture.</li>
 </ul>
-
-<h3>Increasing Model Complexity</h3>
-
+<h3 id="increasing-model-complexity">Increasing Model Complexity</h3>
 <p>Adding neurons, layers, or input features can increase the model's capacity to learn complex patterns.</p>
-
 <p>However, a more complex model is not necessarily better.</p>
-
 <ul>
-    <li><strong>Too little complexity:</strong> The model may fail to capture important relationships.</li>
-    <li><strong>Appropriate complexity:</strong> The model captures relevant patterns and generalizes to unseen data.</li>
-    <li><strong>Too much complexity:</strong> The model may memorize training observations and overfit.</li>
+<li><strong>Too little complexity:</strong> The model may fail to capture important relationships.</li>
+<li><strong>Appropriate complexity:</strong> The model captures relevant patterns and generalizes to unseen data.</li>
+<li><strong>Too much complexity:</strong> The model may memorize training observations and overfit.</li>
 </ul>
-
 <figure class="diagram">
 <figcaption>Model Complexity and Generalization</figcaption>
 <div class="branches">
-    <div class="branch">
-        <strong>Low Complexity</strong>
-        <p>Simple model</p>
-        <p>May underfit</p>
-    </div>
-    <div class="branch">
-        <strong>Appropriate Complexity</strong>
-        <p>Captures relevant patterns</p>
-        <p>Good generalization</p>
-    </div>
-    <div class="branch">
-        <strong>High Complexity</strong>
-        <p>May memorize training data</p>
-        <p>Risk of overfitting</p>
-    </div>
+<div class="branch">
+<strong>Low Complexity</strong>
+<p>Simple model</p>
+<p>May underfit</p>
+</div>
+<div class="branch">
+<strong>Appropriate Complexity</strong>
+<p>Captures relevant patterns</p>
+<p>Good generalization</p>
+</div>
+<div class="branch">
+<strong>High Complexity</strong>
+<p>May memorize training data</p>
+<p>Risk of overfitting</p>
+</div>
 </div>
 </figure>
-
 </section>
-
 <section id="under-over">
 <h2>4. Underfitting and Overfitting</h2>
-
 <p>Two important problems in Machine Learning are underfitting and overfitting. Both affect the ability of a model to generalize to unseen observations.</p>
-
-<h3>4.1 Underfitting</h3>
-
+<h3 id="underfitting">4.1 Underfitting</h3>
 <p>Underfitting occurs when a model is too simple or insufficiently trained to capture the relevant patterns in the training data.</p>
-
 <h4>Characteristics</h4>
 <ul>
-    <li>High training error.</li>
-    <li>High validation or test error.</li>
-    <li>The model fails to learn important relationships.</li>
-    <li>Performance is poor even on the training dataset.</li>
+<li>High training error.</li>
+<li>High validation or test error.</li>
+<li>The model fails to learn important relationships.</li>
+<li>Performance is poor even on the training dataset.</li>
 </ul>
-
 <h4>Possible Causes</h4>
 <ul>
-    <li>Insufficient model complexity.</li>
-    <li>Too few neurons or hidden layers.</li>
-    <li>Insufficient training iterations.</li>
-    <li>Excessive regularization.</li>
-    <li>Inadequate input features.</li>
+<li>Insufficient model complexity.</li>
+<li>Too few neurons or hidden layers.</li>
+<li>Insufficient training iterations.</li>
+<li>Excessive regularization.</li>
+<li>Inadequate input features.</li>
 </ul>
-
-<h3>4.2 Overfitting</h3>
-
+<h3 id="overfitting">4.2 Overfitting</h3>
 <p>Overfitting occurs when a model learns the training data too specifically, including noise or irrelevant patterns.</p>
-
 <p>It performs very well on the training dataset but poorly on unseen observations.</p>
-
 <h4>Characteristics</h4>
 <ul>
-    <li>Very low training error.</li>
-    <li>Higher validation or test error.</li>
-    <li>A significant performance gap between training and evaluation.</li>
-    <li>Poor generalization to new observations.</li>
+<li>Very low training error.</li>
+<li>Higher validation or test error.</li>
+<li>A significant performance gap between training and evaluation.</li>
+<li>Poor generalization to new observations.</li>
 </ul>
-
 <h4>Possible Causes</h4>
 <ul>
-    <li>Too many neurons or hidden layers relative to the available data.</li>
-    <li>Excessive training.</li>
-    <li>Insufficient regularization.</li>
-    <li>Small or unrepresentative training datasets.</li>
-    <li>Data leakage.</li>
+<li>Too many neurons or hidden layers relative to the available data.</li>
+<li>Excessive training.</li>
+<li>Insufficient regularization.</li>
+<li>Small or unrepresentative training datasets.</li>
+<li>Data leakage.</li>
 </ul>
-
-<h3>4.3 Appropriate Model Fit</h3>
-
+<h3 id="appropriate-model-fit">4.3 Appropriate Model Fit</h3>
 <p>A good model should learn relevant patterns without memorizing the training observations.</p>
-
 <p>Its training and evaluation performance should be reasonably close, while maintaining good performance on unseen data.</p>
-
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-    <th>Situation</th>
-    <th>Training Performance</th>
-    <th>Test Performance</th>
+<th>Situation</th>
+<th>Training Performance</th>
+<th>Test Performance</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-    <td>Underfitting</td>
-    <td>Poor</td>
-    <td>Poor</td>
+<td>Underfitting</td>
+<td>Poor</td>
+<td>Poor</td>
 </tr>
 <tr>
-    <td>Good Fit</td>
-    <td>Good</td>
-    <td>Good and reasonably close</td>
+<td>Good Fit</td>
+<td>Good</td>
+<td>Good and reasonably close</td>
 </tr>
 <tr>
-    <td>Overfitting</td>
-    <td>Very good</td>
-    <td>Significantly worse</td>
+<td>Overfitting</td>
+<td>Very good</td>
+<td>Significantly worse</td>
 </tr>
 </tbody>
-</table>
-
+</table></div>
 <p><strong>Important:</strong> Training and test accuracy do not need to be identical. The objective is good generalization, not simply minimizing their numerical difference. A model with 50% accuracy on both datasets is not good merely because the scores are close.</p>
-
-<h3>4.4 How to Identify Overfitting in a Neural Network</h3>
-
+<h3 id="how-to-identify-overfitting-in-a-neural-network">4.4 How to Identify Overfitting in a Neural Network</h3>
 <p>One way to identify overfitting is to compare training and validation loss across epochs.</p>
-
 <p>For example:</p>
-
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-    <th>Epoch</th>
-    <th>Training Loss</th>
-    <th>Validation Loss</th>
+<th>Epoch</th>
+<th>Training Loss</th>
+<th>Validation Loss</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-    <td>10</td>
-    <td>0.65</td>
-    <td>0.68</td>
+<td>10</td>
+<td>0.65</td>
+<td>0.68</td>
 </tr>
 <tr>
-    <td>20</td>
-    <td>0.42</td>
-    <td>0.46</td>
+<td>20</td>
+<td>0.42</td>
+<td>0.46</td>
 </tr>
 <tr>
-    <td>30</td>
-    <td>0.25</td>
-    <td>0.35</td>
+<td>30</td>
+<td>0.25</td>
+<td>0.35</td>
 </tr>
 <tr>
-    <td>40</td>
-    <td>0.12</td>
-    <td>0.48</td>
+<td>40</td>
+<td>0.12</td>
+<td>0.48</td>
 </tr>
 <tr>
-    <td>50</td>
-    <td>0.05</td>
-    <td>0.72</td>
+<td>50</td>
+<td>0.05</td>
+<td>0.72</td>
 </tr>
 </tbody>
-</table>
-
+</table></div>
 <p>In this example, training loss continues decreasing, but validation loss begins increasing after approximately epoch 30.</p>
-
 <p>This suggests that the network is increasingly fitting the training data without improving its ability to generalize.</p>
-
-<h3>Ways to Reduce Overfitting</h3>
-
+<h3 id="ways-to-reduce-overfitting">Ways to Reduce Overfitting</h3>
 <ul>
-    <li>Reduce the number of hidden layers or neurons.</li>
-    <li>Use regularization such as L1 or L2.</li>
-    <li>Apply dropout.</li>
-    <li>Use early stopping.</li>
-    <li>Increase the amount of representative training data.</li>
-    <li>Improve feature selection and data quality.</li>
+<li>Reduce the number of hidden layers or neurons.</li>
+<li>Use regularization such as L1 or L2.</li>
+<li>Apply dropout.</li>
+<li>Use early stopping.</li>
+<li>Increase the amount of representative training data.</li>
+<li>Improve feature selection and data quality.</li>
 </ul>
-
 </section>
-
 <section id="validation">
 <h2>5. Validation and Cross-Validation</h2>
-
 <p>Validation is the process of evaluating a model during development using data that is not used to update its parameters.</p>
-
 <p>It helps determine whether the model is generalizing and supports model selection and hyperparameter tuning.</p>
-
-<h3>5.1 Training, Validation and Test Sets</h3>
-
+<h3 id="training-validation-and-test-sets">5.1 Training, Validation and Test Sets</h3>
 <p>A dataset can be divided into three subsets:</p>
-
 <h4>Training Set</h4>
 <ul>
-    <li>Used to train the model.</li>
-    <li>The model learns its parameters from this subset.</li>
+<li>Used to train the model.</li>
+<li>The model learns its parameters from this subset.</li>
 </ul>
-
 <h4>Validation Set</h4>
 <ul>
-    <li>Used during model development.</li>
-    <li>Helps select hyperparameters and model architectures.</li>
-    <li>Can be used to monitor performance and implement early stopping.</li>
-    <li>Is not used directly to update model weights in ordinary supervised training.</li>
+<li>Used during model development.</li>
+<li>Helps select hyperparameters and model architectures.</li>
+<li>Can be used to monitor performance and implement early stopping.</li>
+<li>Is not used directly to update model weights in ordinary supervised training.</li>
 </ul>
-
 <h4>Test Set</h4>
 <ul>
-    <li>Used for final evaluation.</li>
-    <li>Should remain separate during model selection.</li>
-    <li>Provides an estimate of performance on unseen data.</li>
+<li>Used for final evaluation.</li>
+<li>Should remain separate during model selection.</li>
+<li>Provides an estimate of performance on unseen data.</li>
 </ul>
-
 <figure class="diagram">
 <figcaption>Dataset Division</figcaption>
 <div class="level">
-    <strong>Complete Dataset (100%)</strong>
+<strong>Complete Dataset (100%)</strong>
 </div>
 <div class="arrow">↓</div>
 <div class="branches">
-    <div class="branch">
-        <strong>Training</strong>
-        <p>70%</p>
-        <p>Learn parameters</p>
-    </div>
-    <div class="branch">
-        <strong>Validation</strong>
-        <p>15%</p>
-        <p>Select configurations</p>
-    </div>
-    <div class="branch">
-        <strong>Testing</strong>
-        <p>15%</p>
-        <p>Final evaluation</p>
-    </div>
+<div class="branch">
+<strong>Training</strong>
+<p>70%</p>
+<p>Learn parameters</p>
+</div>
+<div class="branch">
+<strong>Validation</strong>
+<p>15%</p>
+<p>Select configurations</p>
+</div>
+<div class="branch">
+<strong>Testing</strong>
+<p>15%</p>
+<p>Final evaluation</p>
+</div>
 </div>
 <p>Example proportions only. The appropriate split depends on dataset size and experimental design.</p>
 </figure>
-
-<h3>When is Validation Necessary?</h3>
-
+<h3 id="when-is-validation-necessary">When is Validation Necessary?</h3>
 <p>Validation is particularly useful when:</p>
 <ul>
-    <li>Comparing different neural network architectures.</li>
-    <li>Selecting the number of hidden layers or neurons.</li>
-    <li>Choosing learning rates and regularization values.</li>
-    <li>Monitoring overfitting during training.</li>
-    <li>Determining when to stop training.</li>
+<li>Comparing different neural network architectures.</li>
+<li>Selecting the number of hidden layers or neurons.</li>
+<li>Choosing learning rates and regularization values.</li>
+<li>Monitoring overfitting during training.</li>
+<li>Determining when to stop training.</li>
 </ul>
-
 <p>For example, if a neural network is trained for 100 epochs, validation performance can indicate whether continuing training is beneficial.</p>
-
-<h3>5.2 Validation in Neural Networks</h3>
-
+<h3 id="validation-in-neural-networks">5.2 Validation in Neural Networks</h3>
 <p>Neural networks commonly use a validation set to monitor their performance after each epoch.</p>
-
 <p>The training process uses training data to update weights and biases. Validation data is used to evaluate the model without updating those parameters.</p>
-
 <figure class="diagram">
 <figcaption>Neural Network Training and Validation</figcaption>
 <div class="branches">
-    <div class="branch">
-        <strong>Training Data</strong>
-        <p>Forward propagation</p>
-        <p>Loss calculation</p>
-        <p>Backpropagation</p>
-        <p>Update weights</p>
-    </div>
-    <div class="branch">
-        <strong>Validation Data</strong>
-        <p>Forward propagation</p>
-        <p>Calculate validation loss</p>
-        <p>Monitor performance</p>
-        <p>No weight updates</p>
-    </div>
+<div class="branch">
+<strong>Training Data</strong>
+<p>Forward propagation</p>
+<p>Loss calculation</p>
+<p>Backpropagation</p>
+<p>Update weights</p>
+</div>
+<div class="branch">
+<strong>Validation Data</strong>
+<p>Forward propagation</p>
+<p>Calculate validation loss</p>
+<p>Monitor performance</p>
+<p>No weight updates</p>
+</div>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Compare Performance</strong>
-    <p>Detect overfitting and select the best training checkpoint.</p>
+<strong>Compare Performance</strong>
+<p>Detect overfitting and select the best training checkpoint.</p>
 </div>
 </figure>
-
-<h3>Why are we not using a validation set right now?</h3>
-
+<h3 id="why-are-we-not-using-a-validation-set-right-now">Why are we not using a validation set right now?</h3>
 <p>For an introductory experiment, a simple train-test split can be sufficient to understand the basic workflow.</p>
-
 <p>However, validation becomes important when we start tuning architectures, selecting hyperparameters, or monitoring overfitting.</p>
-
 <p>Not using validation in an introductory exercise does not mean it is unnecessary in more rigorous experiments.</p>
-
-<h3>5.3 Cross-Validation</h3>
-
+<h3 id="cross-validation">5.3 Cross-Validation</h3>
 <p>Cross-validation is a model evaluation technique that divides the available development data into multiple subsets, called folds.</p>
-
 <p>Instead of using only one fixed validation split, the model is trained and evaluated multiple times using different partitions.</p>
-
 <h4>K-Fold Cross-Validation</h4>
-
 <ol>
-    <li>Divide the dataset into K approximately equal folds.</li>
-    <li>Select one fold as the validation subset.</li>
-    <li>Use the remaining K-1 folds for training.</li>
-    <li>Evaluate the model on the selected validation fold.</li>
-    <li>Repeat until every fold has been used for validation once.</li>
-    <li>Calculate the average performance across all folds.</li>
+<li>Divide the dataset into K approximately equal folds.</li>
+<li>Select one fold as the validation subset.</li>
+<li>Use the remaining K-1 folds for training.</li>
+<li>Evaluate the model on the selected validation fold.</li>
+<li>Repeat until every fold has been used for validation once.</li>
+<li>Calculate the average performance across all folds.</li>
 </ol>
-
 <figure class="diagram">
 <figcaption>5-Fold Cross-Validation</figcaption>
 <div class="level">
-    <strong>Development Dataset</strong>
-    <p>Divided into five folds</p>
+<strong>Development Dataset</strong>
+<p>Divided into five folds</p>
 </div>
 <div class="arrow">↓</div>
 <div class="branches">
-    <div class="branch">
-        <strong>Fold 1</strong>
-        <p>Validation: 1</p>
-        <p>Training: 2, 3, 4, 5</p>
-    </div>
-    <div class="branch">
-        <strong>Fold 2</strong>
-        <p>Validation: 2</p>
-        <p>Training: 1, 3, 4, 5</p>
-    </div>
-    <div class="branch">
-        <strong>Fold 3</strong>
-        <p>Validation: 3</p>
-        <p>Training: 1, 2, 4, 5</p>
-    </div>
-    <div class="branch">
-        <strong>Fold 4</strong>
-        <p>Validation: 4</p>
-        <p>Training: 1, 2, 3, 5</p>
-    </div>
-    <div class="branch">
-        <strong>Fold 5</strong>
-        <p>Validation: 5</p>
-        <p>Training: 1, 2, 3, 4</p>
-    </div>
+<div class="branch">
+<strong>Fold 1</strong>
+<p>Validation: 1</p>
+<p>Training: 2, 3, 4, 5</p>
+</div>
+<div class="branch">
+<strong>Fold 2</strong>
+<p>Validation: 2</p>
+<p>Training: 1, 3, 4, 5</p>
+</div>
+<div class="branch">
+<strong>Fold 3</strong>
+<p>Validation: 3</p>
+<p>Training: 1, 2, 4, 5</p>
+</div>
+<div class="branch">
+<strong>Fold 4</strong>
+<p>Validation: 4</p>
+<p>Training: 1, 2, 3, 5</p>
+</div>
+<div class="branch">
+<strong>Fold 5</strong>
+<p>Validation: 5</p>
+<p>Training: 1, 2, 3, 4</p>
+</div>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Cross-Validated Metrics</strong>
-    <p>Average performance across the five validation folds</p>
+<strong>Cross-Validated Metrics</strong>
+<p>Average performance across the five validation folds</p>
 </div>
 </figure>
-
-<h3>Important: Does Cross-Validation Use the Entire Dataset?</h3>
-
+<h3 id="important-does-cross-validation-use-the-entire-dataset">Important: Does Cross-Validation Use the Entire Dataset?</h3>
 <p>Every observation in the development dataset is used for validation once and for training in the other folds.</p>
-
 <p>This provides a more robust evaluation than relying on a single validation partition.</p>
-
 <p>However, the model does not train on the validation fold during that particular iteration.</p>
-
 <p>There is an important distinction:</p>
 <ul>
-    <li>Each fold is kept separate from the training subset during its evaluation.</li>
-    <li>Across different folds, observations alternate between training and validation roles.</li>
-    <li>If the same cross-validation results are used to select hyperparameters, the model-development process indirectly uses information from all development observations.</li>
-    <li>An independent test set should remain untouched for final evaluation.</li>
+<li>Each fold is kept separate from the training subset during its evaluation.</li>
+<li>Across different folds, observations alternate between training and validation roles.</li>
+<li>If the same cross-validation results are used to select hyperparameters, the model-development process indirectly uses information from all development observations.</li>
+<li>An independent test set should remain untouched for final evaluation.</li>
 </ul>
-
-<h3>Cross-Validated Metrics</h3>
-
+<h3 id="cross-validated-metrics">Cross-Validated Metrics</h3>
 <p>Suppose a five-fold experiment produces these accuracy values:</p>
-
-<pre>
+<pre tabindex="0">
 Fold 1: 0.88
 Fold 2: 0.91
 Fold 3: 0.89
 Fold 4: 0.87
 Fold 5: 0.90
 </pre>
-
 <p>The mean cross-validated accuracy is:</p>
-
-<pre>
+<pre tabindex="0">
 Mean Accuracy =
 (0.88 + 0.91 + 0.89 + 0.87 + 0.90) / 5
 
 Mean Accuracy = 0.89
 </pre>
-
 <p>Cross-validation results are often reported as:</p>
-
-<pre>
+<pre tabindex="0">
 Mean ± Standard Deviation
 
 Accuracy = 0.89 ± 0.0158
 </pre>
-
 <p>The mean represents average performance, while the standard deviation indicates how much performance varies between folds.</p>
-
-<h3>5.4 Cross-Validation and Neural Networks</h3>
-
+<h3 id="cross-validation-and-neural-networks">5.4 Cross-Validation and Neural Networks</h3>
 <p>Cross-validation can also be used with neural networks, but it is computationally more expensive than training one model.</p>
-
 <p>For example, five-fold cross-validation requires training five separate models for each tested configuration.</p>
-
 <p>For a neural network, the procedure is:</p>
 <ol>
-    <li>Split the development dataset into folds.</li>
-    <li>Initialize a new network for each fold.</li>
-    <li>Train using the training folds.</li>
-    <li>Evaluate using the validation fold.</li>
-    <li>Repeat for all folds.</li>
-    <li>Aggregate the evaluation metrics.</li>
+<li>Split the development dataset into folds.</li>
+<li>Initialize a new network for each fold.</li>
+<li>Train using the training folds.</li>
+<li>Evaluate using the validation fold.</li>
+<li>Repeat for all folds.</li>
+<li>Aggregate the evaluation metrics.</li>
 </ol>
-
 <p><strong>Important:</strong> A neural network must be initialized and trained independently for each fold. Reusing weights from a previous fold would contaminate the evaluation.</p>
-
 <p>For classification, Stratified K-Fold is often preferred because it attempts to preserve the proportion of classes in each fold.</p>
-
 </section>
-
 <section id="regression">
 <h2>6. Simple Linear Regression</h2>
-
 <p>Linear Regression is a supervised learning algorithm that models the relationship between an independent variable and a continuous dependent variable.</p>
-
-<h3>Mathematical Equation</h3>
-
-<pre>
+<h3 id="mathematical-equation">Mathematical Equation</h3>
+<pre tabindex="0">
 y_hat = a*x + b
 </pre>
-
 <p>Where:</p>
 <ul>
-    <li><strong>x:</strong> Independent variable.</li>
-    <li><strong>y_hat:</strong> Predicted dependent variable.</li>
-    <li><strong>a:</strong> Slope or regression coefficient.</li>
-    <li><strong>b:</strong> Intercept.</li>
+<li><strong>x:</strong> Independent variable.</li>
+<li><strong>y_hat:</strong> Predicted dependent variable.</li>
+<li><strong>a:</strong> Slope or regression coefficient.</li>
+<li><strong>b:</strong> Intercept.</li>
 </ul>
-
-<h3>Interpretation</h3>
-
+<h3 id="interpretation">Interpretation</h3>
 <ul>
-    <li>The slope determines how much the predicted output changes when the input increases by one unit.</li>
-    <li>The intercept represents the predicted output when the input is zero.</li>
+<li>The slope determines how much the predicted output changes when the input increases by one unit.</li>
+<li>The intercept represents the predicted output when the input is zero.</li>
 </ul>
-
 <p>The model learns the slope and intercept by minimizing a loss function, commonly Mean Squared Error.</p>
-
-<h3>Relationship with Neural Networks</h3>
-
+<h3 id="relationship-with-neural-networks">Relationship with Neural Networks</h3>
 <p>A single artificial neuron with a linear activation can represent a linear model.</p>
-
 <p>For one input:</p>
-
-<pre>
+<pre tabindex="0">
 z = w*x + b
 
 y_hat = z
 </pre>
-
 <p>Here, the weight corresponds to the slope and the bias corresponds to the intercept.</p>
-
 <p>Neural networks extend this idea by combining multiple neurons, layers, and nonlinear activation functions.</p>
-
 </section>
-
 <section id="perceptron">
 <h2>7. The Perceptron</h2>
-
 <p>The perceptron is one of the foundational models of artificial neural networks.</p>
-
 <p>It was introduced by Frank Rosenblatt in the late 1950s as a computational model for pattern recognition.</p>
-
 <p>A perceptron receives multiple input values, multiplies them by weights, adds a bias, and applies an activation function.</p>
-
-<h3>Mathematical Representation</h3>
-
-<pre>
+<h3 id="mathematical-representation">Mathematical Representation</h3>
+<pre tabindex="0">
 z = w1*x1 + w2*x2 + ... + wn*xn + b
 
 y_hat = f(z)
 </pre>
-
 <p>Where:</p>
 <ul>
-    <li><strong>x:</strong> Input values.</li>
-    <li><strong>w:</strong> Weights.</li>
-    <li><strong>b:</strong> Bias.</li>
-    <li><strong>f:</strong> Activation function.</li>
-    <li><strong>y_hat:</strong> Predicted output.</li>
+<li><strong>x:</strong> Input values.</li>
+<li><strong>w:</strong> Weights.</li>
+<li><strong>b:</strong> Bias.</li>
+<li><strong>f:</strong> Activation function.</li>
+<li><strong>y_hat:</strong> Predicted output.</li>
 </ul>
-
-<h3>How does it work?</h3>
-
+<h3 id="how-does-it-work">How does it work?</h3>
 <ol>
-    <li>Receives input values.</li>
-    <li>Multiplies each input by its corresponding weight.</li>
-    <li>Adds the weighted values and bias.</li>
-    <li>Applies an activation function.</li>
-    <li>Produces an output.</li>
+<li>Receives input values.</li>
+<li>Multiplies each input by its corresponding weight.</li>
+<li>Adds the weighted values and bias.</li>
+<li>Applies an activation function.</li>
+<li>Produces an output.</li>
 </ol>
-
 <p>A classical perceptron uses a threshold activation function to produce a binary output.</p>
-
 <figure class="diagram">
 <figcaption>Single Perceptron</figcaption>
 <div class="level">
-    <strong>Input Variables</strong>
-    <p>x1, x2, x3</p>
+<strong>Input Variables</strong>
+<p>x1, x2, x3</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Weighted Connections</strong>
-    <p>w1*x1 + w2*x2 + w3*x3</p>
+<strong>Weighted Connections</strong>
+<p>w1*x1 + w2*x2 + w3*x3</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Add Bias</strong>
-    <p>z = W*X + b</p>
+<strong>Add Bias</strong>
+<p>z = W*X + b</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Activation Function</strong>
-    <p>Threshold</p>
+<strong>Activation Function</strong>
+<p>Threshold</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Output</strong>
-    <p>0 or 1</p>
+<strong>Output</strong>
+<p>0 or 1</p>
 </div>
 </figure>
-
 </section>
-
 <section id="mcculloch">
 <h2>8. McCulloch-Pitts Neuron</h2>
-
 <p>The McCulloch-Pitts neuron is an early mathematical model of a biological neuron, proposed by Warren McCulloch and Walter Pitts in 1943.</p>
-
 <p>It represents a simplified artificial neuron using binary inputs and a threshold-based activation mechanism.</p>
-
-<h3>Characteristics</h3>
-
+<h3 id="characteristics">Characteristics</h3>
 <ul>
-    <li>Receives binary inputs.</li>
-    <li>Combines inputs according to predefined weights.</li>
-    <li>Applies a threshold rule.</li>
-    <li>Produces a binary output.</li>
+<li>Receives binary inputs.</li>
+<li>Combines inputs according to predefined weights.</li>
+<li>Applies a threshold rule.</li>
+<li>Produces a binary output.</li>
 </ul>
-
 <p>The classical McCulloch-Pitts model uses fixed connections and a threshold. It does not learn weights from training data in the modern Machine Learning sense.</p>
-
-<h3>McCulloch-Pitts vs. Perceptron</h3>
-
-<table>
+<h3 id="mcculloch-pitts-vs-perceptron">McCulloch-Pitts vs. Perceptron</h3>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-    <th>Characteristic</th>
-    <th>McCulloch-Pitts</th>
-    <th>Perceptron</th>
+<th>Characteristic</th>
+<th>McCulloch-Pitts</th>
+<th>Perceptron</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-    <td>Inputs</td>
-    <td>Typically binary</td>
-    <td>Can be numerical</td>
+<td>Inputs</td>
+<td>Typically binary</td>
+<td>Can be numerical</td>
 </tr>
 <tr>
-    <td>Weights</td>
-    <td>Predefined</td>
-    <td>Learned during training</td>
+<td>Weights</td>
+<td>Predefined</td>
+<td>Learned during training</td>
 </tr>
 <tr>
-    <td>Activation</td>
-    <td>Threshold</td>
-    <td>Classical threshold</td>
+<td>Activation</td>
+<td>Threshold</td>
+<td>Classical threshold</td>
 </tr>
 <tr>
-    <td>Learning</td>
-    <td>No learning mechanism</td>
-    <td>Perceptron learning rule</td>
+<td>Learning</td>
+<td>No learning mechanism</td>
+<td>Perceptron learning rule</td>
 </tr>
 </tbody>
-</table>
-
-<h3>Historical Context</h3>
-
+</table></div>
+<h3 id="historical-context">Historical Context</h3>
 <p>Early neural network research explored how mathematical neurons could be implemented in physical machines and computers.</p>
-
 <p>In the late 1950s, Rosenblatt developed the Mark I Perceptron, an early physical implementation of a learning machine.</p>
-
 <p>The historical work also involved electronic components, adjustable connection strengths, and mechanisms for modifying weights.</p>
-
 <p>The IBM 704 was also used in early perceptron research. It should not be confused with the physical Mark I Perceptron or with the McCulloch-Pitts mathematical model.</p>
-
 <p>The important conceptual transition was from fixed logical neurons to systems capable of adjusting connection weights through learning.</p>
-
 </section>
-
 <section id="architecture">
 <h2>9. From a Single Perceptron to a Fully Connected Network</h2>
-
 <p>A single perceptron has one computational output unit.</p>
-
 <p>By connecting multiple perceptrons, we can construct layers of neurons that process information in parallel.</p>
-
-<h3>9.1 Adding a Hidden Layer</h3>
-
+<h3 id="adding-a-hidden-layer">9.1 Adding a Hidden Layer</h3>
 <p>Suppose we start with three input features.</p>
-
 <p>Instead of connecting them to one output neuron, we connect them to five neurons in a hidden layer.</p>
-
 <p>Each input is connected to every hidden neuron.</p>
-
 <figure class="diagram">
 <figcaption>Three Inputs Connected to Five Hidden Neurons</figcaption>
 <div class="network">
-    <div class="layer">
-        <strong>Inputs</strong>
-        <span class="neuron">X1</span>
-        <span class="neuron">X2</span>
-        <span class="neuron">X3</span>
-    </div>
-    <div class="connections">
-        <strong>Fully connected</strong>
-        <p>X1 → H1, H2, H3, H4, H5</p>
-        <p>X2 → H1, H2, H3, H4, H5</p>
-        <p>X3 → H1, H2, H3, H4, H5</p>
-        <p>15 connections</p>
-    </div>
-    <div class="layer">
-        <strong>Hidden Layer</strong>
-        <span class="neuron">H1</span>
-        <span class="neuron">H2</span>
-        <span class="neuron">H3</span>
-        <span class="neuron">H4</span>
-        <span class="neuron">H5</span>
-    </div>
+<div class="layer">
+<strong>Inputs</strong>
+<span class="neuron">X1</span>
+<span class="neuron">X2</span>
+<span class="neuron">X3</span>
+</div>
+<div class="connections">
+<strong>Fully connected</strong>
+<p>X1 → H1, H2, H3, H4, H5</p>
+<p>X2 → H1, H2, H3, H4, H5</p>
+<p>X3 → H1, H2, H3, H4, H5</p>
+<p>15 connections</p>
+</div>
+<div class="layer">
+<strong>Hidden Layer</strong>
+<span class="neuron">H1</span>
+<span class="neuron">H2</span>
+<span class="neuron">H3</span>
+<span class="neuron">H4</span>
+<span class="neuron">H5</span>
+</div>
 </div>
 <p>Each hidden neuron receives information from all three input features.</p>
 </figure>
-
 <p>The hidden layer contains five neurons, each calculating its own weighted sum and activation.</p>
-
-<h3>9.2 Fully Connected Layer (Dense Layer)</h3>
-
+<h3 id="fully-connected-layer-dense-layer">9.2 Fully Connected Layer (Dense Layer)</h3>
 <p>A fully connected layer is a layer in which every neuron receives connections from all neurons in the previous layer.</p>
-
 <p>It is also called a Dense layer in Keras.</p>
-
 <p>For example:</p>
-
 <ul>
-    <li>3 input neurons.</li>
-    <li>5 neurons in the hidden layer.</li>
-    <li>Every input connects to all five hidden neurons.</li>
+<li>3 input neurons.</li>
+<li>5 neurons in the hidden layer.</li>
+<li>Every input connects to all five hidden neurons.</li>
 </ul>
-
 <p>The total number of connections is:</p>
-
-<pre>
+<pre tabindex="0">
 3 * 5 = 15 connections
 </pre>
-
 <p>Each connection has an associated weight.</p>
-
 <p>Each hidden neuron also has one bias.</p>
-
 <p>Therefore, the first Dense layer has:</p>
-
-<pre>
+<pre tabindex="0">
 15 weights + 5 biases = 20 parameters
 </pre>
-
-<h3>9.3 Adding an Output Layer</h3>
-
+<h3 id="adding-an-output-layer">9.3 Adding an Output Layer</h3>
 <p>Suppose the five hidden neurons connect to one output neuron.</p>
-
 <figure class="diagram">
 <figcaption>Fully Connected Neural Network</figcaption>
 <div class="network">
-    <div class="layer">
-        <strong>Input</strong>
-        <span class="neuron">X1</span>
-        <span class="neuron">X2</span>
-        <span class="neuron">X3</span>
-    </div>
-    <div class="layer">
-        <strong>Hidden</strong>
-        <span class="neuron">H1</span>
-        <span class="neuron">H2</span>
-        <span class="neuron">H3</span>
-        <span class="neuron">H4</span>
-        <span class="neuron">H5</span>
-    </div>
-    <div class="layer">
-        <strong>Output</strong>
-        <span class="neuron">Y</span>
-    </div>
+<div class="layer">
+<strong>Input</strong>
+<span class="neuron">X1</span>
+<span class="neuron">X2</span>
+<span class="neuron">X3</span>
+</div>
+<div class="layer">
+<strong>Hidden</strong>
+<span class="neuron">H1</span>
+<span class="neuron">H2</span>
+<span class="neuron">H3</span>
+<span class="neuron">H4</span>
+<span class="neuron">H5</span>
+</div>
+<div class="layer">
+<strong>Output</strong>
+<span class="neuron">Y</span>
+</div>
 </div>
 <p>Each layer is fully connected to the next layer.</p>
 </figure>
-
 <p>The first layer has 20 parameters. The output layer has five weights and one bias.</p>
-
-<pre>
+<pre tabindex="0">
 Total parameters = 20 + 6
 
 Total parameters = 26
 </pre>
-
 <p>The number of parameters is not the same as the number of neurons or connections. Biases must also be counted.</p>
-
 </section>
-
 <section id="xor">
 <h2>10. The XOR Problem</h2>
-
 <p>XOR (Exclusive OR) is a logical operation that produces 1 when its two binary inputs are different.</p>
-
-<h3>XOR Truth Table</h3>
-
-<table>
+<h3 id="xor-truth-table">XOR Truth Table</h3>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-    <th>Input X1</th>
-    <th>Input X2</th>
-    <th>XOR Output</th>
+<th>Input X1</th>
+<th>Input X2</th>
+<th>XOR Output</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-    <td>0</td>
-    <td>0</td>
-    <td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
 </tr>
 <tr>
-    <td>0</td>
-    <td>1</td>
-    <td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
 </tr>
 <tr>
-    <td>1</td>
-    <td>0</td>
-    <td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
 </tr>
 <tr>
-    <td>1</td>
-    <td>1</td>
-    <td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
 </tr>
 </tbody>
-</table>
-
-<h3>Why is XOR important?</h3>
-
+</table></div>
+<h3 id="why-is-xor-important">Why is XOR important?</h3>
 <p>XOR is not linearly separable.</p>
-
 <p>This means that a single classical perceptron cannot correctly separate all positive and negative XOR observations using one linear decision boundary.</p>
-
 <p>Adding a hidden layer allows the network to combine multiple intermediate representations and solve the XOR problem.</p>
-
-<h3>Why does a hidden layer help?</h3>
-
+<h3 id="why-does-a-hidden-layer-help">Why does a hidden layer help?</h3>
 <p>Hidden neurons can learn different decision boundaries. Their outputs can then be combined by the output neuron to represent a nonlinear decision function.</p>
-
 <figure class="diagram">
 <figcaption>Solving XOR with a Hidden Layer</figcaption>
 <div class="level">
-    <strong>Inputs</strong>
-    <p>X1 and X2</p>
+<strong>Inputs</strong>
+<p>X1 and X2</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Hidden Layer</strong>
-    <p>Multiple neurons learn intermediate patterns.</p>
+<strong>Hidden Layer</strong>
+<p>Multiple neurons learn intermediate patterns.</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Output Neuron</strong>
-    <p>Combines hidden representations.</p>
+<strong>Output Neuron</strong>
+<p>Combines hidden representations.</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>XOR Prediction</strong>
-    <p>0, 1, 1, 0</p>
+<strong>XOR Prediction</strong>
+<p>0, 1, 1, 0</p>
 </div>
 </figure>
-
 <p><strong>Important:</strong> The original single-layer perceptron is limited to linearly separable problems. A multilayer network with nonlinear hidden activations can represent nonlinear decision boundaries.</p>
-
 </section>
-
 <section id="deep-learning">
 <h2>11. Perceptron, MLP and Deep Neural Networks</h2>
-
 <p>Neural network architectures can be distinguished by their number of layers and computational units.</p>
-
-<h3>Single-Layer Perceptron</h3>
-
+<h3 id="single-layer-perceptron">Single-Layer Perceptron</h3>
 <p>A basic perceptron connects input features directly to an output neuron or output layer without hidden layers.</p>
-
-<h3>Multilayer Perceptron (MLP)</h3>
-
+<h3 id="multilayer-perceptron-mlp">Multilayer Perceptron (MLP)</h3>
 <p>An MLP contains at least one hidden layer between the input and output layers.</p>
-
-<h3>Deep Neural Network (DNN)</h3>
-
+<h3 id="deep-neural-network-dnn">Deep Neural Network (DNN)</h3>
 <p>A Deep Neural Network is a neural network with multiple hidden layers.</p>
-
 <p>The term deep learning refers to learning using neural networks with multiple layers of representation.</p>
-
 <figure class="diagram">
 <figcaption>Neural Network Architectures</figcaption>
 <div class="branches">
-    <div class="branch">
-        <strong>Single-Layer Perceptron</strong>
-        <p>Input → Output</p>
-        <p>No hidden layers</p>
-    </div>
-    <div class="branch">
-        <strong>MLP</strong>
-        <p>Input → Hidden → Output</p>
-        <p>At least one hidden layer</p>
-    </div>
-    <div class="branch">
-        <strong>Deep Neural Network</strong>
-        <p>Input → Multiple Hidden Layers → Output</p>
-        <p>Multiple hidden layers</p>
-    </div>
+<div class="branch">
+<strong>Single-Layer Perceptron</strong>
+<p>Input → Output</p>
+<p>No hidden layers</p>
+</div>
+<div class="branch">
+<strong>MLP</strong>
+<p>Input → Hidden → Output</p>
+<p>At least one hidden layer</p>
+</div>
+<div class="branch">
+<strong>Deep Neural Network</strong>
+<p>Input → Multiple Hidden Layers → Output</p>
+<p>Multiple hidden layers</p>
+</div>
 </div>
 </figure>
-
-<h3>Increasing Neurons vs. Increasing Layers</h3>
-
+<h3 id="increasing-neurons-vs-increasing-layers">Increasing Neurons vs. Increasing Layers</h3>
 <ul>
-    <li><strong>Increasing neurons:</strong> Increases the width of a layer and its capacity to represent different patterns.</li>
-    <li><strong>Increasing hidden layers:</strong> Increases network depth and allows successive transformations of learned representations.</li>
-    <li><strong>Increasing input features:</strong> Provides the model with more information, but does not automatically increase the number of hidden layers.</li>
+<li><strong>Increasing neurons:</strong> Increases the width of a layer and its capacity to represent different patterns.</li>
+<li><strong>Increasing hidden layers:</strong> Increases network depth and allows successive transformations of learned representations.</li>
+<li><strong>Increasing input features:</strong> Provides the model with more information, but does not automatically increase the number of hidden layers.</li>
 </ul>
-
 <p>Both width and depth can increase the number of parameters and the risk of overfitting.</p>
-
 </section>
-
 <section id="parameters">
 <h2>12. Calculating the Number of Neural Network Parameters</h2>
-
 <p>Every fully connected layer contains weights and biases.</p>
-
-<h3>General Formula</h3>
-
-<pre>
+<h3 id="general-formula">General Formula</h3>
+<pre tabindex="0">
 Parameters = (Input Neurons * Output Neurons)
              + Output Neurons
 </pre>
-
 <p>Or:</p>
-
-<pre>
+<pre tabindex="0">
 Parameters = (n * m) + m
 </pre>
-
 <p>Where:</p>
 <ul>
-    <li><strong>n:</strong> Number of neurons in the previous layer.</li>
-    <li><strong>m:</strong> Number of neurons in the current layer.</li>
-    <li><strong>n * m:</strong> Number of weights.</li>
-    <li><strong>m:</strong> Number of biases.</li>
+<li><strong>n:</strong> Number of neurons in the previous layer.</li>
+<li><strong>m:</strong> Number of neurons in the current layer.</li>
+<li><strong>n * m:</strong> Number of weights.</li>
+<li><strong>m:</strong> Number of biases.</li>
 </ul>
-
-<h3>Example: Two Inputs and Five Hidden Neurons</h3>
-
+<h3 id="example-two-inputs-and-five-hidden-neurons">Example: Two Inputs and Five Hidden Neurons</h3>
 <p>Suppose the architecture has:</p>
 <ul>
-    <li>2 input features.</li>
-    <li>5 hidden neurons.</li>
+<li>2 input features.</li>
+<li>5 hidden neurons.</li>
 </ul>
-
 <p>The weight matrix has the dimensions:</p>
-
-<pre>
+<pre tabindex="0">
 W = [2, 5]
 
 Number of weights = 2 * 5 = 10
 </pre>
-
 <p>The bias vector has five values:</p>
-
-<pre>
+<pre tabindex="0">
 b = [1, 5]
 
 Number of biases = 5
 </pre>
-
 <p>Total parameters in the first Dense layer:</p>
-
-<pre>
+<pre tabindex="0">
 10 weights + 5 biases = 15 parameters
 </pre>
-
 <p><strong>Note:</strong> The 10 parameters sometimes mentioned in this example count only the weights and exclude the five biases. The complete trainable parameter count is 15.</p>
-
-<h3>Example with an Output Layer</h3>
-
+<h3 id="example-with-an-output-layer">Example with an Output Layer</h3>
 <p>Now connect the five hidden neurons to three output neurons.</p>
-
-<pre>
+<pre tabindex="0">
 W2 = [5, 3]
 
 Number of weights = 5 * 3 = 15
@@ -1169,262 +846,196 @@ Number of biases = 3
 
 Output layer parameters = 18
 </pre>
-
 <p>Total network parameters:</p>
-
-<pre>
+<pre tabindex="0">
 15 + 18 = 33 parameters
 </pre>
-
-<h3>Parameter Matrix Representation</h3>
-
+<h3 id="parameter-matrix-representation">Parameter Matrix Representation</h3>
 <p>Weights and biases can be represented as matrices and vectors.</p>
-
 <figure class="diagram">
 <figcaption>Weight Matrix and Bias Vector</figcaption>
 <div class="matrix">
-    <strong>Weight Matrix W</strong>
-    <p>2 input features × 5 hidden neurons</p>
-    <p>Dimensions: [2, 5]</p>
+<strong>Weight Matrix W</strong>
+<p>2 input features × 5 hidden neurons</p>
+<p>Dimensions: [2, 5]</p>
 </div>
 <div class="arrow">+</div>
 <div class="matrix">
-    <strong>Bias Vector b</strong>
-    <p>One bias for each hidden neuron</p>
-    <p>Dimensions: [1, 5]</p>
+<strong>Bias Vector b</strong>
+<p>One bias for each hidden neuron</p>
+<p>Dimensions: [1, 5]</p>
 </div>
 <div class="arrow">↓</div>
 <div class="matrix">
-    <strong>Hidden Layer Output</strong>
-    <p>ReLU(X*W + b)</p>
-    <p>Dimensions: [batch size, 5]</p>
+<strong>Hidden Layer Output</strong>
+<p>ReLU(X*W + b)</p>
+<p>Dimensions: [batch size, 5]</p>
 </div>
 </figure>
-
 </section>
-
 <section id="unstructured">
 <h2>13. Structured vs. Unstructured Data</h2>
-
 <p>Machine Learning models can process different types of data. A useful distinction is between structured and unstructured data.</p>
-
-<h3>13.1 Structured Data</h3>
-
+<h3 id="structured-data">13.1 Structured Data</h3>
 <p>Structured data is organized according to a predefined schema, commonly using rows and columns.</p>
-
 <p>Examples:</p>
 <ul>
-    <li>Patient records.</li>
-    <li>Financial transactions.</li>
-    <li>Customer databases.</li>
-    <li>Tabular datasets with numerical and categorical variables.</li>
+<li>Patient records.</li>
+<li>Financial transactions.</li>
+<li>Customer databases.</li>
+<li>Tabular datasets with numerical and categorical variables.</li>
 </ul>
-
-<h3>13.2 Unstructured Data</h3>
-
+<h3 id="unstructured-data">13.2 Unstructured Data</h3>
 <p>Unstructured data does not naturally fit into a predefined tabular format.</p>
-
 <p>Examples:</p>
 <ul>
-    <li>Images.</li>
-    <li>Audio recordings.</li>
-    <li>Videos.</li>
-    <li>Natural language text.</li>
+<li>Images.</li>
+<li>Audio recordings.</li>
+<li>Videos.</li>
+<li>Natural language text.</li>
 </ul>
-
 <p>These data types often require specialized preprocessing and representations before being processed by Machine Learning models.</p>
-
-<h3>Neural Networks and Unstructured Data</h3>
-
+<h3 id="neural-networks-and-unstructured-data">Neural Networks and Unstructured Data</h3>
 <p>Neural networks are particularly useful for learning representations from complex data.</p>
-
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-    <th>Data Type</th>
-    <th>Common Neural Network Architecture</th>
+<th>Data Type</th>
+<th>Common Neural Network Architecture</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-    <td>Tabular data</td>
-    <td>MLP</td>
+<td>Tabular data</td>
+<td>MLP</td>
 </tr>
 <tr>
-    <td>Images</td>
-    <td>CNN</td>
+<td>Images</td>
+<td>CNN</td>
 </tr>
 <tr>
-    <td>Sequential data</td>
-    <td>RNN, LSTM, Transformers</td>
+<td>Sequential data</td>
+<td>RNN, LSTM, Transformers</td>
 </tr>
 <tr>
-    <td>Text</td>
-    <td>Transformers, embedding-based models</td>
+<td>Text</td>
+<td>Transformers, embedding-based models</td>
 </tr>
 <tr>
-    <td>Audio</td>
-    <td>CNNs, RNNs, Transformers</td>
+<td>Audio</td>
+<td>CNNs, RNNs, Transformers</td>
 </tr>
 </tbody>
-</table>
-
+</table></div>
 <p>An MLP can process image or text data after it has been converted into numerical feature vectors, but specialized architectures often preserve the structure of those data types more effectively.</p>
-
 </section>
-
 <section id="frameworks">
 <h2>14. Machine Learning Frameworks and APIs</h2>
-
 <p>Implementing a neural network requires defining its architecture, configuring its parameters, training it, and evaluating its predictions.</p>
-
 <p>Instead of implementing every mathematical operation manually, developers use libraries and frameworks that provide reusable components.</p>
-
-<h3>14.1 What is an API?</h3>
-
+<h3 id="what-is-an-api">14.1 What is an API?</h3>
 <p>API stands for Application Programming Interface.</p>
-
 <p>An API is a defined interface that allows software components to communicate and use each other's functionality through established methods, functions, and specifications.</p>
-
 <p>In Machine Learning, an API provides accessible operations for constructing and training models without manually implementing every internal operation.</p>
-
 <p>For example:</p>
-
-<pre>
+<pre tabindex="0">
 model.fit(X_train, y_train)
 
 predictions = model.predict(X_test)
 </pre>
-
 <p>These methods provide an interface to the underlying training and prediction operations.</p>
-
-<h3>14.2 Scikit-learn</h3>
-
+<h3 id="scikit-learn">14.2 Scikit-learn</h3>
 <p>Scikit-learn is a Python Machine Learning library that provides tools for:</p>
-
 <ul>
-    <li>Classification.</li>
-    <li>Regression.</li>
-    <li>Clustering.</li>
-    <li>Preprocessing.</li>
-    <li>Model evaluation.</li>
-    <li>Cross-validation.</li>
-    <li>Hyperparameter optimization.</li>
+<li>Classification.</li>
+<li>Regression.</li>
+<li>Clustering.</li>
+<li>Preprocessing.</li>
+<li>Model evaluation.</li>
+<li>Cross-validation.</li>
+<li>Hyperparameter optimization.</li>
 </ul>
-
 <p>It provides a consistent API for many classical Machine Learning algorithms.</p>
-
-<h3>14.3 TensorFlow</h3>
-
+<h3 id="tensorflow">14.3 TensorFlow</h3>
 <p>TensorFlow is an open-source framework for numerical computation and Machine Learning.</p>
-
 <p>It provides tools for:</p>
 <ul>
-    <li>Building neural networks.</li>
-    <li>Tensor operations.</li>
-    <li>Automatic differentiation.</li>
-    <li>Model training.</li>
-    <li>Hardware acceleration.</li>
-    <li>Model deployment.</li>
+<li>Building neural networks.</li>
+<li>Tensor operations.</li>
+<li>Automatic differentiation.</li>
+<li>Model training.</li>
+<li>Hardware acceleration.</li>
+<li>Model deployment.</li>
 </ul>
-
-<h3>14.4 Keras</h3>
-
+<h3 id="keras">14.4 Keras</h3>
 <p>Keras is a high-level Deep Learning API that simplifies the construction, training, and evaluation of neural networks.</p>
-
 <p>It provides a more readable interface for defining layers and connecting them into models.</p>
-
 <p>Keras can use TensorFlow as its backend.</p>
-
-<h3>Relationship Between TensorFlow and Keras</h3>
-
+<h3 id="relationship-between-tensorflow-and-keras">Relationship Between TensorFlow and Keras</h3>
 <figure class="diagram">
 <figcaption>Deep Learning Framework Structure</figcaption>
 <div class="level">
-    <strong>Python Application</strong>
-    <p>Defines the Machine Learning task</p>
+<strong>Python Application</strong>
+<p>Defines the Machine Learning task</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>Keras API</strong>
-    <p>Provides high-level model and layer interfaces</p>
+<strong>Keras API</strong>
+<p>Provides high-level model and layer interfaces</p>
 </div>
 <div class="arrow">↓</div>
 <div class="level">
-    <strong>TensorFlow Backend</strong>
-    <p>Tensor operations, gradients and computation</p>
+<strong>TensorFlow Backend</strong>
+<p>Tensor operations, gradients and computation</p>
 </div>
 <div class="arrow">↓</div>
 <div class="branches">
-    <div class="branch">
-        <strong>CPU</strong>
-        <p>General-purpose computation</p>
-    </div>
-    <div class="branch">
-        <strong>GPU</strong>
-        <p>Accelerated numerical computation when supported</p>
-    </div>
+<div class="branch">
+<strong>CPU</strong>
+<p>General-purpose computation</p>
+</div>
+<div class="branch">
+<strong>GPU</strong>
+<p>Accelerated numerical computation when supported</p>
+</div>
 </div>
 </figure>
-
 </section>
-
 <section id="construction">
 <h2>15. How to Build a Neural Network</h2>
-
 <p>A basic neural network consists of an input layer, one or more hidden layers, and an output layer.</p>
-
-<h3>Step 1: Define the Input Layer</h3>
-
+<h3 id="step-1-define-the-input-layer">Step 1: Define the Input Layer</h3>
 <p>For supervised learning with tabular features, the number of input units corresponds to the number of input features.</p>
-
 <p>Example:</p>
-
-<pre>
+<pre tabindex="0">
 X.shape = [1000, 6]
 </pre>
-
 <p>This dataset contains 1,000 observations and six features.</p>
-
 <p>Therefore, the input dimension is six.</p>
-
-<h3>Step 2: Define Hidden Layers</h3>
-
+<h3 id="step-2-define-hidden-layers">Step 2: Define Hidden Layers</h3>
 <p>Choose the number of hidden layers and neurons.</p>
-
 <p>Example:</p>
-
-<pre>
+<pre tabindex="0">
 Hidden Layer 1: 100 neurons
 Hidden Layer 2: 100 neurons
 </pre>
-
 <p>Hidden layers commonly use ReLU activation.</p>
-
-<h3>Step 3: Define the Output Layer</h3>
-
+<h3 id="step-3-define-the-output-layer">Step 3: Define the Output Layer</h3>
 <p>The number of output neurons depends on the target variable and the task.</p>
-
 <p>For multiclass classification with three classes, use three output neurons and commonly Softmax.</p>
-
-<h3>Step 4: Configure the Training Process</h3>
-
+<h3 id="step-4-configure-the-training-process">Step 4: Configure the Training Process</h3>
 <p>Choose:</p>
 <ul>
-    <li>Loss function.</li>
-    <li>Optimizer.</li>
-    <li>Learning rate.</li>
-    <li>Batch size.</li>
-    <li>Number of epochs.</li>
+<li>Loss function.</li>
+<li>Optimizer.</li>
+<li>Learning rate.</li>
+<li>Batch size.</li>
+<li>Number of epochs.</li>
 </ul>
-
-<h3>Step 5: Train and Evaluate</h3>
-
+<h3 id="step-5-train-and-evaluate">Step 5: Train and Evaluate</h3>
 <p>Train the network using the training dataset and evaluate it using validation and test data according to the experimental protocol.</p>
-
-<h3>Example Using Keras Sequential API</h3>
-
-<pre>
+<h3 id="example-using-keras-sequential-api">Example Using Keras Sequential API</h3>
+<pre tabindex="0">
 import keras
 from keras import layers
 
@@ -1443,36 +1054,28 @@ model.compile(
 
 model.summary()
 </pre>
-
 <p>This network has:</p>
 <ul>
-    <li>6 input features.</li>
-    <li>100 neurons in the first hidden layer.</li>
-    <li>100 neurons in the second hidden layer.</li>
-    <li>3 output neurons.</li>
+<li>6 input features.</li>
+<li>100 neurons in the first hidden layer.</li>
+<li>100 neurons in the second hidden layer.</li>
+<li>3 output neurons.</li>
 </ul>
-
-<h3>Sequential API</h3>
-
+<h3 id="sequential-api">Sequential API</h3>
 <p>The Sequential API is used when the model consists of a linear stack of layers, where each layer connects to the next one.</p>
-
 <p>It is appropriate for simple feedforward neural networks.</p>
-
-<h3>Functional API</h3>
-
+<h3 id="functional-api">Functional API</h3>
 <p>The Functional API allows more complex architectures, including:</p>
 <ul>
-    <li>Multiple input branches.</li>
-    <li>Multiple output branches.</li>
-    <li>Parallel layers.</li>
-    <li>Skip connections.</li>
-    <li>Shared layers.</li>
-    <li>Nonlinear network structures.</li>
+<li>Multiple input branches.</li>
+<li>Multiple output branches.</li>
+<li>Parallel layers.</li>
+<li>Skip connections.</li>
+<li>Shared layers.</li>
+<li>Nonlinear network structures.</li>
 </ul>
-
-<h3>Example: Functional API</h3>
-
-<pre>
+<h3 id="example-functional-api">Example: Functional API</h3>
+<pre tabindex="0">
 import keras
 from keras import layers
 
@@ -1502,23 +1105,15 @@ model = keras.Model(
     outputs=outputs
 )
 </pre>
-
 <p>Unlike Sequential, the Functional API allows multiple computational branches to be combined into one output.</p>
-
 </section>
-
 <section id="output">
 <h2>16. Designing the Output Layer</h2>
-
 <p>The output layer must be designed according to the type of prediction task.</p>
-
-<h3>16.1 Multiclass Classification</h3>
-
+<h3 id="multiclass-classification">16.1 Multiclass Classification</h3>
 <p>When the target contains multiple mutually exclusive classes, the output layer generally has one neuron per class.</p>
-
 <p>Example: Penguin species classification.</p>
-
-<pre>
+<pre tabindex="0">
 Classes = [
     "Adelie",
     "Chinstrap",
@@ -1529,126 +1124,94 @@ Output neurons = 3
 
 Activation = Softmax
 </pre>
-
 <p>The output is a probability distribution over the three classes.</p>
-
-<h3>16.2 Binary Classification</h3>
-
+<h3 id="binary-classification">16.2 Binary Classification</h3>
 <p>For binary classification, there are two common approaches.</p>
-
 <h4>Option A: One Output Neuron with Sigmoid</h4>
-
-<pre>
+<pre tabindex="0">
 Output neurons = 1
 
 Activation = Sigmoid
 </pre>
-
 <p>The output represents the estimated probability of the positive class.</p>
-
 <p>A threshold is used to determine the final class.</p>
+<pre tabindex="0">
+Probability &gt;= 0.5 → Class 1
 
-<pre>
-Probability >= 0.5 → Class 1
-
-Probability < 0.5 → Class 0
+Probability &lt; 0.5 → Class 0
 </pre>
-
 <h4>Option B: Two Output Neurons with Softmax</h4>
-
-<pre>
+<pre tabindex="0">
 Output neurons = 2
 
 Activation = Softmax
 </pre>
-
 <p>Each neuron represents one of the two mutually exclusive classes.</p>
-
 <p>Both approaches are valid. The corresponding loss function and label format must match the chosen output configuration.</p>
-
-<h3>16.3 Regression</h3>
-
+<h3 id="regression-2">16.3 Regression</h3>
 <p>For a regression problem, the output layer commonly uses a linear activation.</p>
-
-<pre>
+<pre tabindex="0">
 Output neurons = 1
 
 Activation = Linear
 </pre>
-
 <p>The network predicts a continuous numerical value instead of a class probability.</p>
-
-<h3>Output Layer Summary</h3>
-
-<table>
+<h3 id="output-layer-summary">Output Layer Summary</h3>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-    <th>Task</th>
-    <th>Output Neurons</th>
-    <th>Activation</th>
+<th>Task</th>
+<th>Output Neurons</th>
+<th>Activation</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-    <td>Binary classification</td>
-    <td>1</td>
-    <td>Sigmoid</td>
+<td>Binary classification</td>
+<td>1</td>
+<td>Sigmoid</td>
 </tr>
 <tr>
-    <td>Binary classification</td>
-    <td>2</td>
-    <td>Softmax</td>
+<td>Binary classification</td>
+<td>2</td>
+<td>Softmax</td>
 </tr>
 <tr>
-    <td>Multiclass classification</td>
-    <td>Number of classes</td>
-    <td>Softmax</td>
+<td>Multiclass classification</td>
+<td>Number of classes</td>
+<td>Softmax</td>
 </tr>
 <tr>
-    <td>Regression</td>
-    <td>Number of target values</td>
-    <td>Linear (typically)</td>
+<td>Regression</td>
+<td>Number of target values</td>
+<td>Linear (typically)</td>
 </tr>
 </tbody>
-</table>
-
+</table></div>
 <p>Using Softmax for binary classification with two neurons is also valid. However, one sigmoid output is often simpler for binary tasks.</p>
-
 </section>
-
 <section id="inference">
 <h2>17. Model Inference and Manual Calculation</h2>
-
 <p>Inference is the process of using a trained model to generate predictions for new observations.</p>
-
 <p>During inference, the model uses its learned weights and biases without updating them.</p>
-
-<h3>How to Calculate a Prediction Manually</h3>
-
+<h3 id="how-to-calculate-a-prediction-manually">How to Calculate a Prediction Manually</h3>
 <p>Suppose a trained neural network has two input features and one hidden layer.</p>
-
 <p>The inference process is:</p>
-
 <ol>
-    <li>Receive the input values.</li>
-    <li>Multiply the input vector by the weight matrix.</li>
-    <li>Add the bias vector.</li>
-    <li>Apply the activation function.</li>
-    <li>Repeat the process for the next layer.</li>
-    <li>Calculate the output probabilities or numerical prediction.</li>
+<li>Receive the input values.</li>
+<li>Multiply the input vector by the weight matrix.</li>
+<li>Add the bias vector.</li>
+<li>Apply the activation function.</li>
+<li>Repeat the process for the next layer.</li>
+<li>Calculate the output probabilities or numerical prediction.</li>
 </ol>
-
-<h3>Mathematical Example</h3>
-
+<h3 id="mathematical-example">Mathematical Example</h3>
 <p>Suppose the input is:</p>
-
-<pre>
+<pre tabindex="0">
 X = [2, 3]
 </pre>
-
 <p>The first layer has two neurons with the following weights:</p>
-
-<pre>
+<pre tabindex="0">
 W1 = [
     [0.5, 0.2],
     [0.1, 0.4]
@@ -1656,10 +1219,8 @@ W1 = [
 
 b1 = [0.1, 0.2]
 </pre>
-
 <p>Calculate the weighted sum:</p>
-
-<pre>
+<pre tabindex="0">
 Z1 = X*W1 + b1
 
 Z1 = [
@@ -1669,93 +1230,77 @@ Z1 = [
 
 Z1 = [1.4, 1.8]
 </pre>
-
 <p>Apply ReLU:</p>
-
-<pre>
+<pre tabindex="0">
 H1 = ReLU(Z1)
 
 H1 = [1.4, 1.8]
 </pre>
-
 <p>The resulting hidden representation is passed to the output layer.</p>
-
-<h3>Manual Inference Using Excel</h3>
-
+<h3 id="manual-inference-using-excel">Manual Inference Using Excel</h3>
 <p>The same mathematical operations can be performed in Excel.</p>
-
 <p>For each neuron:</p>
-
-<pre>
+<pre tabindex="0">
 Neuron Output =
 Activation(
     SUM(Input * Weights) + Bias
 )
 </pre>
-
 <p>For example, Excel can use SUMPRODUCT to calculate the weighted sum:</p>
-
-<pre>
+<pre tabindex="0">
 =SUMPRODUCT(A2:B2,D2:E2)+F2
 </pre>
-
 <p>Where:</p>
 <ul>
-    <li>A2:B2 contain the input features.</li>
-    <li>D2:E2 contain the corresponding weights.</li>
-    <li>F2 contains the bias.</li>
+<li>A2:B2 contain the input features.</li>
+<li>D2:E2 contain the corresponding weights.</li>
+<li>F2 contains the bias.</li>
 </ul>
-
 <p>Then apply the activation function.</p>
-
 <p>For ReLU:</p>
-
-<pre>
+<pre tabindex="0">
 =MAX(0,G2)
 </pre>
-
 <p>Where G2 contains the weighted sum plus bias.</p>
-
-<h3>Important Considerations</h3>
-
+<h3 id="important-considerations">Important Considerations</h3>
 <ul>
-    <li>Use the exact weights and biases learned during training.</li>
-    <li>Apply the same feature ordering used during training.</li>
-    <li>Apply the same preprocessing and normalization parameters.</li>
-    <li>Use the same activation functions as the original architecture.</li>
-    <li>Apply the output activation function correctly.</li>
+<li>Use the exact weights and biases learned during training.</li>
+<li>Apply the same feature ordering used during training.</li>
+<li>Apply the same preprocessing and normalization parameters.</li>
+<li>Use the same activation functions as the original architecture.</li>
+<li>Apply the output activation function correctly.</li>
 </ul>
-
 <p>If the model was trained using standardized inputs, new observations must be standardized using the training-set mean and standard deviation before inference.</p>
-
 </section>
-
 <section id="summary">
 <h2>18. Key Takeaways</h2>
-
 <ul>
-    <li><strong>AI Model:</strong> A computational system that represents or learns relationships to perform a task.</li>
-    <li><strong>Neural Network:</strong> A model composed of interconnected artificial neurons organized into layers.</li>
-    <li><strong>Model Complexity:</strong> The capacity to represent relationships in the data.</li>
-    <li><strong>Underfitting:</strong> The model is too simple or insufficiently trained to learn relevant patterns.</li>
-    <li><strong>Overfitting:</strong> The model learns training data too specifically and generalizes poorly.</li>
-    <li><strong>Validation:</strong> Evaluates the model during development and supports model selection.</li>
-    <li><strong>Cross-Validation:</strong> Evaluates a model across multiple data partitions.</li>
-    <li><strong>Perceptron:</strong> A basic artificial neuron that combines weighted inputs and applies an activation function.</li>
-    <li><strong>Fully Connected Layer:</strong> Connects every neuron to all neurons in the previous layer.</li>
-    <li><strong>MLP:</strong> A neural network with at least one hidden layer.</li>
-    <li><strong>Deep Neural Network:</strong> A neural network with multiple hidden layers.</li>
-    <li><strong>XOR:</strong> A classic example of a problem that a single linear perceptron cannot solve.</li>
-    <li><strong>Parameters:</strong> Weights and biases learned during training.</li>
-    <li><strong>Keras:</strong> A high-level API for building and training neural networks.</li>
-    <li><strong>TensorFlow:</strong> A Machine Learning framework that provides numerical computation and training capabilities.</li>
-    <li><strong>Inference:</strong> Using a trained model to generate predictions without updating its parameters.</li>
+<li><strong>AI Model:</strong> A computational system that represents or learns relationships to perform a task.</li>
+<li><strong>Neural Network:</strong> A model composed of interconnected artificial neurons organized into layers.</li>
+<li><strong>Model Complexity:</strong> The capacity to represent relationships in the data.</li>
+<li><strong>Underfitting:</strong> The model is too simple or insufficiently trained to learn relevant patterns.</li>
+<li><strong>Overfitting:</strong> The model learns training data too specifically and generalizes poorly.</li>
+<li><strong>Validation:</strong> Evaluates the model during development and supports model selection.</li>
+<li><strong>Cross-Validation:</strong> Evaluates a model across multiple data partitions.</li>
+<li><strong>Perceptron:</strong> A basic artificial neuron that combines weighted inputs and applies an activation function.</li>
+<li><strong>Fully Connected Layer:</strong> Connects every neuron to all neurons in the previous layer.</li>
+<li><strong>MLP:</strong> A neural network with at least one hidden layer.</li>
+<li><strong>Deep Neural Network:</strong> A neural network with multiple hidden layers.</li>
+<li><strong>XOR:</strong> A classic example of a problem that a single linear perceptron cannot solve.</li>
+<li><strong>Parameters:</strong> Weights and biases learned during training.</li>
+<li><strong>Keras:</strong> A high-level API for building and training neural networks.</li>
+<li><strong>TensorFlow:</strong> A Machine Learning framework that provides numerical computation and training capabilities.</li>
+<li><strong>Inference:</strong> Using a trained model to generate predictions without updating its parameters.</li>
 </ul>
-
 </section>
-
-</div>
-</div>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Linear_Regression.html" rel="prev"><small>← Previous</small><span>Linear Regression and Data Preprocessing</span></a><a class="next" href="Activation_Functions.html" rel="next"><small>Next →</small><span>Activation Functions</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#ai-model">1. What is an AI Model?</a></li><li><a href="#neural-intro">2. Introduction to Neural Networks</a></li><li><a href="#complexity">3. Model Complexity</a></li><li><a href="#under-over">4. Underfitting and Overfitting</a></li><li><a href="#validation">5. Validation and Cross-Validation</a></li><li><a href="#regression">6. Simple Linear Regression</a></li><li><a href="#perceptron">7. The Perceptron</a></li><li><a href="#mcculloch">8. McCulloch-Pitts Neuron</a></li><li><a href="#architecture">9. From a Single Perceptron to a Fully Connected Network</a></li><li><a href="#xor">10. The XOR Problem</a></li><li><a href="#deep-learning">11. Perceptron, MLP and Deep Neural Networks</a></li><li><a href="#parameters">12. Calculating the Number of Neural Network Parameters</a></li><li><a href="#unstructured">13. Structured vs. Unstructured Data</a></li><li><a href="#frameworks">14. Machine Learning Frameworks and APIs</a></li><li><a href="#construction">15. How to Build a Neural Network</a></li><li><a href="#output">16. Designing the Output Layer</a></li><li><a href="#inference">17. Model Inference and Manual Calculation</a></li><li><a href="#summary">18. Key Takeaways</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>

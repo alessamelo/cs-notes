@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Streams, headers and namespaces, move semantics, smart pointers, concurrency and good practices.">
+    <title>Files, Modules and Modern C++ · Advanced Programming · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Advanced Programming</a></li><li aria-current="page">Files, Modules and Modern C++</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Advanced Programming · Unit 4: Generic Programming and the Standard Library</p>
+    <h1>Files, Modules and Modern C++</h1>
+    <p class="lede">Streams, headers and namespaces, move semantics, smart pointers, concurrency and good practices.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 4.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<p>This note covers the parts of C++ that turn single-file exercises into real programs: file input and
+output, splitting code across headers and source files, the features introduced since C++11 (move
+semantics, lambdas, smart pointers), basic concurrency, and a checklist of good practices.</p>
+<h2 id="file-handling">1. File handling and streams</h2>
+<p>C++ I/O is based on <strong>streams</strong>: <code>std::cin</code>/<code>std::cout</code> for the console,
+<code>std::ifstream</code>/<code>std::ofstream</code> for files, <code>std::stringstream</code> for strings. All
+share the same <code>&gt;&gt;</code> and <code>&lt;&lt;</code> operators.</p>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">#include &lt;fstream&gt;
+#include &lt;sstream&gt;
+
+std::ifstream in("grades.csv");                // file closes automatically (RAII)
+if (!in) throw std::runtime_error("cannot open grades.csv");
+
+std::string line;
+while (std::getline(in, line)) {               // read line by line
+    std::stringstream ss(line);
+    std::string name; double grade;
+    std::getline(ss, name, ',');               // split on the comma
+    ss &gt;&gt; grade;
+    if (!ss) continue;                         // skip malformed lines
+    std::cout &lt;&lt; name &lt;&lt; " -&gt; " &lt;&lt; grade &lt;&lt; '\n';
+}
+
+std::ofstream out("report.txt", std::ios::app);  // append mode
+out &lt;&lt; "done\n";</code></pre>
+<p>Always check the stream state after opening and after reading. <code>std::filesystem</code> (C++17)
+lists directories, builds paths portably and checks whether files exist.</p>
+<h2 id="modular-programming">2. Modular programming: headers, source files and namespaces</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">// geometry.hpp — declarations (the interface)
+#pragma once                       // include this header only once per translation unit
+namespace geo {
+    struct Point { double x, y; };
+    double distance(const Point&amp; a, const Point&amp; b);
+}
+
+// geometry.cpp — definitions (the implementation)
+#include "geometry.hpp"
+#include &lt;cmath&gt;
+namespace geo {
+    double distance(const Point&amp; a, const Point&amp; b) {
+        return std::hypot(a.x - b.x, a.y - b.y);
+    }
+}
+
+// main.cpp
+#include "geometry.hpp"
+int main() { return geo::distance({0, 0}, {3, 4}) == 5.0 ? 0 : 1; }</code></pre>
+<p>Each <code>.cpp</code> file is compiled separately (a <em>translation unit</em>) and the linker joins
+them. The <strong>one-definition rule</strong> requires every non-inline function to be defined exactly once
+in the program; defining it in a header included twice causes "multiple definition" link errors.
+Namespaces prevent name clashes between libraries; avoid <code>using namespace std;</code> in headers.
+Larger projects describe their build with CMake:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash"># CMakeLists.txt
+cmake_minimum_required(VERSION 3.20)
+project(geo CXX)
+set(CMAKE_CXX_STANDARD 20)
+add_executable(app main.cpp geometry.cpp)</code></pre>
+<h2 id="modern-cpp">3. Modern C++ features</h2>
+<h3 id="move-semantics">Move semantics</h3>
+<p>Copying a large vector duplicates every element. Moving transfers ownership of the buffer instead,
+leaving the source valid but unspecified (usually empty). Temporaries are moved automatically;
+<code>std::move</code> marks a named object as movable.</p>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">std::vector&lt;int&gt; make_big() { std::vector&lt;int&gt; v(1'000'000); return v; }   // no copy (move or elision)
+std::vector&lt;int&gt; a = make_big();
+std::vector&lt;int&gt; b = std::move(a);      // b steals a's buffer; do not use a's contents afterwards</code></pre>
+<h3 id="lambdas">Lambdas, auto and structured bindings</h3>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">int threshold = 10;
+auto above = [threshold](int x) { return x &gt; threshold; };   // captures threshold by value
+auto counter = [n = 0]() mutable { return ++n; };             // has its own state
+
+std::map&lt;std::string, int&gt; ages{{"Ana", 21}, {"Luis", 23}};
+for (const auto&amp; [name, age] : ages)                          // structured bindings (C++17)
+    std::cout &lt;&lt; name &lt;&lt; ' ' &lt;&lt; age &lt;&lt; '\n';
+
+std::optional&lt;int&gt; find_id(const std::string&amp; name);          // value or nothing
+std::variant&lt;int, std::string&gt; token;                         // type-safe union</code></pre>
+<h3 id="smart-pointers">Smart pointers</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Ownership</th><th>Cost</th><th>Use for</th></tr></thead>
+<tbody>
+<tr><td><code>std::unique_ptr&lt;T&gt;</code></td><td>Exactly one owner; movable, not copyable</td><td>Same as a raw pointer</td><td>The default for heap objects</td></tr>
+<tr><td><code>std::shared_ptr&lt;T&gt;</code></td><td>Shared; object freed when the last owner goes (reference count)</td><td>Atomic counter, control block</td><td>Genuinely shared lifetime</td></tr>
+<tr><td><code>std::weak_ptr&lt;T&gt;</code></td><td>Non-owning observer of a shared object</td><td>—</td><td>Caches, breaking reference cycles</td></tr>
+</tbody></table></div>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">auto p = std::make_unique&lt;Circle&gt;(2.0);      // no new, no delete
+std::unique_ptr&lt;Shape&gt; s = std::move(p);     // ownership transferred
+auto shared = std::make_shared&lt;Config&gt;();
+std::weak_ptr&lt;Config&gt; observer = shared;
+if (auto cfg = observer.lock()) { /* still alive */ }</code></pre>
+<div class="warning" data-label="Reference cycles">
+<p>Two objects holding <code>shared_ptr</code>s to each other keep each other alive forever. Make one of the
+links a <code>weak_ptr</code> (for example a child's pointer to its parent).</p>
+</div>
+<h2 id="concurrency">4. Concurrency</h2>
+<pre data-lang="C++" tabindex="0"><code class="language-cpp">#include &lt;thread&gt;
+#include &lt;mutex&gt;
+#include &lt;future&gt;
+
+long long counter = 0;
+std::mutex m;
+
+void work(int n) {
+    for (int i = 0; i &lt; n; ++i) {
+        std::lock_guard&lt;std::mutex&gt; lock(m);   // RAII lock: released at end of scope
+        ++counter;
+    }
+}
+
+int main() {
+    std::thread t1(work, 100000), t2(work, 100000);
+    t1.join(); t2.join();                      // wait for both threads
+    std::cout &lt;&lt; counter &lt;&lt; '\n';              // always 200000
+
+    auto f = std::async(std::launch::async, [] { return 6 * 7; });
+    std::cout &lt;&lt; f.get() &lt;&lt; '\n';              // 42
+}</code></pre>
+<p>Without the mutex, <code>++counter</code> from two threads is a <strong>data race</strong> (undefined
+behaviour; in practice lost updates). For a single counter, <code>std::atomic&lt;long long&gt;</code> is cheaper
+than a mutex. Locking in a consistent order avoids deadlocks; <code>std::scoped_lock</code> locks several
+mutexes safely. Compile with <code>-fsanitize=thread</code> to detect races.</p>
+<h2 id="good-practices">5. Good C++ practices</h2>
+<ul>
+<li>Prefer the standard library to hand-written code; prefer <code>vector</code> to raw arrays.</li>
+<li>No owning raw pointers: use RAII types and <code>make_unique</code>/<code>make_shared</code>.</li>
+<li>Make things <code>const</code> by default; pass large objects by <code>const&amp;</code>.</li>
+<li>Initialise every variable, preferably with braces.</li>
+<li>Compile with <code>-Wall -Wextra -Werror</code> and run sanitizers and a formatter (clang-format) and
+linter (clang-tidy).</li>
+<li>Write unit tests (GoogleTest, Catch2) and keep headers minimal.</li>
+</ul>
+<h2 id="exercises">6. Exercises</h2>
+<div class="exercise" data-label="Exercise">
+<p>Split a word-count program into <code>wordcount.hpp</code>, <code>wordcount.cpp</code> and
+<code>main.cpp</code>, build it with CMake, then parallelise it: divide the file's lines into four chunks,
+count each chunk in a <code>std::async</code> task and merge the four maps. Why do you not need a mutex?</p>
+<details><summary>Answer</summary>
+<p>Each task writes only to its own local map; data is shared only after <code>get()</code> returns, which
+synchronises with the end of the task. No two threads write the same object concurrently.</p></details>
+</div>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Stroustrup, B. <em>A Tour of C++</em>, 3rd ed., ch. 3, 11, 15 and 18.</li>
+<li>Meyers, S. <em>Effective Modern C++</em>. O'Reilly, 2014 (items 18–25 on smart pointers and move semantics).</li>
+<li>Williams, A. <em>C++ Concurrency in Action</em>, 2nd ed. Manning, 2019.</li>
+<li><a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines">C++ Core Guidelines</a>; <a href="https://en.cppreference.com/w/cpp/memory">cppreference: Dynamic memory management</a>; <a href="https://cmake.org/cmake/help/latest/guide/tutorial/index.html">CMake tutorial</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Templates_and_STL.html" rel="prev"><small>← Previous</small><span>Templates, the STL and Data Structures</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#file-handling">1. File handling and streams</a></li><li><a href="#modular-programming">2. Modular programming: headers, source files and namespaces</a></li><li><a href="#modern-cpp">3. Modern C++ features</a><ol><li><a href="#move-semantics">Move semantics</a></li><li><a href="#lambdas">Lambdas, auto and structured bindings</a></li><li><a href="#smart-pointers">Smart pointers</a></li></ol></li><li><a href="#concurrency">4. Concurrency</a></li><li><a href="#good-practices">5. Good C++ practices</a></li><li><a href="#exercises">6. Exercises</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

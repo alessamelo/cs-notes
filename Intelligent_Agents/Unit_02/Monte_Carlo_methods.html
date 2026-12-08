@@ -1,162 +1,105 @@
 <!DOCTYPE html>
 <html lang="en">
-    <link rel="stylesheet" href="../../style.css">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Model-free evaluation from complete episodes.">
+    <title>Monte Carlo Methods · Intelligent Agents · CS Notes</title>
     <link rel="icon" type="image/png" href="../../assets/icon.png">
-    <title>Dynamic Programming: Monte Carlo</title>
-    <style>
-        .key-point {
-            font-weight: bold;
-        }
-        .definition {
-            background: #f0f0f0;
-            padding: 15px;
-            border-left: 4px solid #555;
-            margin: 15px 0;
-        }
-
-        .formula {
-            background: #f0f0f0;
-            padding: 15px;
-            margin: 15px 0;
-            text-align: center;
-            border-radius: 6px;
-            font-family: "Times New Roman", serif;
-            font-size: 1.15em;
-        }
-
-        code {
-            font-family: Consolas, monospace;
-        }
-
-        .important {
-            font-weight: bold;
-        }
-    </style>
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
-    <header>
-        <h1>Dynamic Programming: Monte Carlo</h1>
-    </header>
-
-    <main>
-        <section>
-        <p> <a href="../index.html"> ← Back to Intelligent Agents</a></p>
-        </section>
-
-
-
-
-<section>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Intelligent Agents</a></li><li aria-current="page">Monte Carlo Methods</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Intelligent Agents · Unit 2: Tabular Solution Methods</p>
     <h1>Monte Carlo Methods</h1>
-
-
+    <p class="lede">Model-free evaluation from complete episodes.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 2.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
 <section>
-    <h2>Model-Free Reinforcement Learning</h2>
-
-    <p>In a real-world environment, the agent does not have access to the entire model of the environment.</p>
-
-    <p>For example, the agent may not know the <strong>transition matrix</strong> or the complete dynamics of the environment.</p>
-
-    <p>This leads to the question:</p>
-
-    <p><strong>How can we compute the state values without knowing the transition matrix?</strong></p>
-
-    <p>Monte Carlo methods solve this problem by using the <strong>agent's experience</strong> instead of requiring the transition model.</p>
-
-    <p>The value can be estimated using the equation based on the summation of rewards with the discount factor <strong>&gamma;</strong>:</p>
-
-    <p class="equation">
-        G<sub>t</sub> = R<sub>t+1</sub> + &gamma;R<sub>t+2</sub> + &gamma;<sup>2</sup>R<sub>t+3</sub> + ...
+</section>
+<section>
+<section>
+<h2 id="model-free-reinforcement-learning">Model-Free Reinforcement Learning</h2>
+<p>In a real-world environment, the agent does not have access to the entire model of the environment.</p>
+<p>For example, the agent may not know the <strong>transition matrix</strong> or the complete dynamics of the environment.</p>
+<p>This leads to the question:</p>
+<p><strong>How can we compute the state values without knowing the transition matrix?</strong></p>
+<p>Monte Carlo methods solve this problem by using the <strong>agent's experience</strong> instead of requiring the transition model.</p>
+<p>The value can be estimated using the equation based on the summation of rewards with the discount factor <strong>γ</strong>:</p>
+<p class="equation">
+        G<sub>t</sub> = R<sub>t+1</sub> + γR<sub>t+2</sub> + γ<sup>2</sup>R<sub>t+3</sub> + ...
     </p>
-
-    <p>This is the return obtained from a state, where future rewards are discounted using <strong>&gamma;</strong>.</p>
+<p>This is the return obtained from a state, where future rewards are discounted using <strong>γ</strong>.</p>
 </section>
-
 <section>
-    <h2>Episode</h2>
-
-    <p>An <strong>episode</strong> is a sampling process of the environment from the beginning to the end, according to the actions taken by the agent and the rewards received.</p>
-
-    <p>An episode contains a sequence of states, actions, and rewards until the environment reaches a terminal state.</p>
-
-    <p>For example:</p>
-
-    <pre><code>S<sub>0</sub> &rarr; A<sub>0</sub> &rarr; R<sub>1</sub> &rarr; S<sub>1</sub> &rarr; A<sub>1</sub> &rarr; R<sub>2</sub> &rarr; ... &rarr; S<sub>T</sub></code></pre>
-
-    <p>Here, <strong>T</strong> represents the time step at which the episode terminates.</p>
+<h2 id="episode">Episode</h2>
+<p>An <strong>episode</strong> is a sampling process of the environment from the beginning to the end, according to the actions taken by the agent and the rewards received.</p>
+<p>An episode contains a sequence of states, actions, and rewards until the environment reaches a terminal state.</p>
+<p>For example:</p>
+<pre tabindex="0"><code>S<sub>0</sub> → A<sub>0</sub> → R<sub>1</sub> → S<sub>1</sub> → A<sub>1</sub> → R<sub>2</sub> → ... → S<sub>T</sub></code></pre>
+<p>Here, <strong>T</strong> represents the time step at which the episode terminates.</p>
 </section>
-
 <section>
-    <h2>Monte Carlo Policy Evaluation</h2>
-
-    <p><strong>Monte Carlo policy evaluation</strong> is a model-free method that estimates the state-value function for a given policy by:</p>
-
-    <ol>
-        <li>Collecting a large number of sample episodes.</li>
-        <li>Calculating the returns obtained for the states in those episodes.</li>
-        <li>Averaging the returns corresponding to each state.</li>
-    </ol>
-
-    <p>The algorithm does not require the transition matrix because it learns from the actual experience generated by the environment.</p>
-
-    <p>We need to organize and collect enough episodes to obtain a good sample of the environment.</p>
-
-    <p>The algorithm often requires a <strong>large number of episodes</strong>. However, we need a sufficient number of episodes to obtain reliable estimates of the state values.</p>
+<h2 id="monte-carlo-policy-evaluation">Monte Carlo Policy Evaluation</h2>
+<p><strong>Monte Carlo policy evaluation</strong> is a model-free method that estimates the state-value function for a given policy by:</p>
+<ol>
+<li>Collecting a large number of sample episodes.</li>
+<li>Calculating the returns obtained for the states in those episodes.</li>
+<li>Averaging the returns corresponding to each state.</li>
+</ol>
+<p>The algorithm does not require the transition matrix because it learns from the actual experience generated by the environment.</p>
+<p>We need to organize and collect enough episodes to obtain a good sample of the environment.</p>
+<p>The algorithm often requires a <strong>large number of episodes</strong>. However, we need a sufficient number of episodes to obtain reliable estimates of the state values.</p>
 </section>
-
 <section>
-    <h2>First-Visit Monte Carlo Policy Evaluation</h2>
-
-    <p>For each episode, we compute the returns:</p>
-
-    <pre><code>G<sub>0</sub>, G<sub>1</sub>, G<sub>2</sub>, ..., G<sub>T-1</sub></code></pre>
-
-    <p>for each time step of the episode, where:</p>
-
-    <pre><code>t = 0, 1, 2, ..., T - 1</code></pre>
-
-    <p>and <strong>T</strong> is the time step at which the episode terminates.</p>
-
-    <p>We then go through the states:</p>
-
-    <pre><code>S<sub>0</sub>, S<sub>1</sub>, S<sub>2</sub>, ..., S<sub>T-1</sub></code></pre>
-
-    <p>and update our estimates of the state-value function for each state.</p>
+<h2 id="first-visit-monte-carlo-policy-evaluation">First-Visit Monte Carlo Policy Evaluation</h2>
+<p>For each episode, we compute the returns:</p>
+<pre tabindex="0"><code>G<sub>0</sub>, G<sub>1</sub>, G<sub>2</sub>, ..., G<sub>T-1</sub></code></pre>
+<p>for each time step of the episode, where:</p>
+<pre tabindex="0"><code>t = 0, 1, 2, ..., T - 1</code></pre>
+<p>and <strong>T</strong> is the time step at which the episode terminates.</p>
+<p>We then go through the states:</p>
+<pre tabindex="0"><code>S<sub>0</sub>, S<sub>1</sub>, S<sub>2</sub>, ..., S<sub>T-1</sub></code></pre>
+<p>and update our estimates of the state-value function for each state.</p>
 </section>
-
 <section>
-    <h2>First Visit</h2>
-
-    <p>The same state can appear more than once in the same episode.</p>
-
-    <p>For example:</p>
-
-    <pre><code>S<sub>0</sub> &rarr; S<sub>1</sub> &rarr; S<sub>2</sub> &rarr; S<sub>1</sub> &rarr; S<sub>3</sub></code></pre>
-
-    <p>Here, <strong>S<sub>1</sub></strong> is visited twice.</p>
-
-    <p>In <strong>First-Visit Monte Carlo</strong>, the state is only considered the first time it appears in the current episode.</p>
-
-    <p>To update our estimate for a state <strong>S<sub>t</sub></strong>, we check whether this is the <strong>first time we have visited this state in the current episode</strong>. This is where the name <strong>First-Visit Monte Carlo</strong> comes from.</p>
+<h2 id="first-visit">First Visit</h2>
+<p>The same state can appear more than once in the same episode.</p>
+<p>For example:</p>
+<pre tabindex="0"><code>S<sub>0</sub> → S<sub>1</sub> → S<sub>2</sub> → S<sub>1</sub> → S<sub>3</sub></code></pre>
+<p>Here, <strong>S<sub>1</sub></strong> is visited twice.</p>
+<p>In <strong>First-Visit Monte Carlo</strong>, the state is only considered the first time it appears in the current episode.</p>
+<p>To update our estimate for a state <strong>S<sub>t</sub></strong>, we check whether this is the <strong>first time we have visited this state in the current episode</strong>. This is where the name <strong>First-Visit Monte Carlo</strong> comes from.</p>
 </section>
-
 <section>
-    <h2>Estimating the State Value</h2>
-
-    <p>If a state is visited for the first time in several different episodes, we collect the return obtained after each first visit.</p>
-
-    <p>We can then compute the average return for that state:</p>
-
-    <p class="equation">
-        V<sup>&pi;</sup>(s) = Average of the returns obtained after first visiting state s
+<h2 id="estimating-the-state-value">Estimating the State Value</h2>
+<p>If a state is visited for the first time in several different episodes, we collect the return obtained after each first visit.</p>
+<p>We can then compute the average return for that state:</p>
+<p class="equation">
+        V<sup>π</sup>(s) = Average of the returns obtained after first visiting state s
     </p>
-
-    <p>Therefore, as we collect more episodes, the estimate of the state-value function is updated using more samples from the environment.</p>
+<p>Therefore, as we collect more episodes, the estimate of the state-value function is updated using more samples from the environment.</p>
 </section>
 </section>
-
-    </main>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="Dynamic_Programming.html" rel="prev"><small>← Previous</small><span>Dynamic Programming</span></a><a class="next" href="Incremental_methods.html" rel="next"><small>Next →</small><span>Incremental Monte Carlo Updates</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#model-free-reinforcement-learning">Model-Free Reinforcement Learning</a></li><li><a href="#episode">Episode</a></li><li><a href="#monte-carlo-policy-evaluation">Monte Carlo Policy Evaluation</a></li><li><a href="#first-visit-monte-carlo-policy-evaluation">First-Visit Monte Carlo Policy Evaluation</a></li><li><a href="#first-visit">First Visit</a></li><li><a href="#estimating-the-state-value">Estimating the State Value</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
+</html>

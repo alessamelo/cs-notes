@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sentence embeddings, vector search, chunking, retrieval and grounded generation.">
+    <title>Semantic Search and RAG · Natural Language Processing · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Natural Language Processing</a></li><li aria-current="page">Semantic Search and RAG</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
+<header class="page-header">
+    <p class="kicker">Natural Language Processing · Unit 7: Large Language Models and Retrieval</p>
+    <h1>Semantic Search and RAG</h1>
+    <p class="lede">Sentence embeddings, vector search, chunking, retrieval and grounded generation.</p>
+    <div class="meta"><span class="chip k-practice">Practice</span><span class="chip">Note 7.2</span></div>
+</header>
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article" data-math="tex">
+<p>Semantic search finds text by meaning rather than by matching words, using sentence embeddings and
+vector indexes. Retrieval-augmented generation (RAG) combines it with an LLM: retrieve relevant passages,
+then ask the model to answer using them. This note builds both, from embedding models to a working RAG
+pipeline, its evaluation, and the step from RAG to tool-using agents. The Intelligent Agents course has a
+complementary note on <a href="../../Intelligent_Agents/Unit_04/RAG.html">RAG, LangGraph and n8n</a>.</p>
+<h2 id="sentence-embeddings">1. Contextual and sentence embeddings</h2>
+<p>Static word vectors give one vector per word. Transformer encoders give a vector per token
+<em>in context</em>, and pooling those (for example averaging) gives a vector for a whole sentence or passage.
+Raw BERT pooling is a poor similarity measure; <strong>Sentence-BERT</strong> fine-tunes the encoder with a
+contrastive objective on paired sentences so that paraphrases end up close together. Modern embedding models
+(the all-MiniLM and mpnet families, E5, BGE, GTE, and provider APIs) are trained the same way on large sets of
+query–passage pairs.</p>
+<ul>
+<li><strong>Dimension</strong>: 384–3072 numbers per text; larger vectors can be more accurate but cost more
+storage and search time.</li>
+<li><strong>Bi-encoders</strong> embed queries and documents independently (fast; documents are indexed once);
+<strong>cross-encoders</strong> read query and document together (accurate; used to re-rank a short list).</li>
+<li>Use the same model for queries and documents, and respect its maximum input length (often 256–512
+tokens).</li>
+</ul>
+<pre data-lang="python" tabindex="0"><code class="language-python">from sentence_transformers import SentenceTransformer, util   # pip install sentence-transformers
+
+model = SentenceTransformer("all-MiniLM-L6-v2")               # 384-dimensional, fast
+docs = ["The simplex method moves between vertices of the feasible region.",
+        "Q-learning updates action values towards the TD target.",
+        "TCP retransmits segments when the timer expires."]
+doc_emb = model.encode(docs, normalize_embeddings=True)
+query = model.encode("How does reinforcement learning update its estimates?", normalize_embeddings=True)
+scores = util.cos_sim(query, doc_emb)[0]
+print(docs[int(scores.argmax())])                             # the Q-learning sentence</code></pre>
+<h2 id="vector-search">2. Vector databases and nearest-neighbour search</h2>
+<p>Semantic search returns the \(k\) document vectors closest to the query vector. Exact search compares the
+query with every vector, \(O(Nd)\), which is fine for tens of thousands of chunks. For millions, systems use
+<strong>approximate nearest neighbour</strong> (ANN) indexes that trade a little recall for large speed-ups:</p>
+<ul>
+<li><strong>HNSW</strong>: a multi-layer proximity graph searched greedily from coarse to fine layers; the most
+common choice.</li>
+<li><strong>IVF</strong>: cluster vectors with k-means and search only the nearest clusters; often combined with
+<strong>product quantisation</strong> to compress vectors.</li>
+</ul>
+<p>Libraries and databases: FAISS (library), ChromaDB (simple embedded database for prototypes), pgvector
+(PostgreSQL extension), Qdrant, Milvus, Weaviate. Besides vectors they store the original text and
+<strong>metadata</strong> (source, date, author) used for filtering.</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">import chromadb                                               # pip install chromadb
+
+client = chromadb.PersistentClient(path="./index")
+col = client.get_or_create_collection("course_notes")         # uses a default embedding model
+col.add(ids=["opt-1", "rl-1", "net-1"], documents=docs,
+        metadatas=[{"course": "optimization"}, {"course": "agents"}, {"course": "networks"}])
+res = col.query(query_texts=["what is a TD target?"], n_results=2,
+                where={"course": "agents"})
+print(res["documents"][0])</code></pre>
+<h2 id="semantic-search">3. Semantic vs. lexical search</h2>
+<p>Lexical search (BM25, the classic search-engine ranking) matches exact terms: excellent for names, codes,
+rare technical words and exact phrases. Semantic search handles synonyms and paraphrases but can miss exact
+identifiers. <strong>Hybrid search</strong> runs both and merges the rankings (for example with reciprocal rank
+fusion), and is usually the most robust choice.</p>
+<h2 id="rag">4. Retrieval-augmented generation</h2>
+<p>RAG (Lewis et al., 2020) answers a question by giving the LLM relevant passages in its prompt. Benefits:
+answers based on private or recent documents without retraining, citations users can check, and fewer
+hallucinations (but not zero).</p>
+<div class="flow">
+<div class="entity"><strong>Ingest</strong><small>extract text</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Chunk</strong><small>split into passages</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Embed + index</strong><small>vector store</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Retrieve</strong><small>top-k for the query</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Re-rank</strong><small>optional</small></div><span class="arrow">→</span>
+<div class="entity"><strong>Generate</strong><small>grounded answer with citations</small></div>
+</div>
+<h3 id="document-processing">Document processing</h3>
+<p>Quality starts with extraction: PDFs need text extraction (pypdf, PyMuPDF) and sometimes OCR for scanned
+pages; tables, headers, footers and multi-column layouts need care; HTML needs boilerplate removal. Keep
+metadata (file, page, section) to cite sources.</p>
+<h3 id="chunking">Chunking strategies</h3>
+<ul>
+<li><strong>Fixed-size</strong> chunks (e.g. 300–800 tokens) with overlap (10–20 %) so sentences at boundaries
+are not lost.</li>
+<li><strong>Structure-aware</strong> chunks that follow headings, paragraphs or code blocks (recursive
+splitters).</li>
+<li>Trade-off: small chunks retrieve precisely but lack context; large chunks carry context but dilute the
+embedding and consume the context window. Tune on your evaluation set.</li>
+</ul>
+<h3 id="retrieval">Retrieval and re-ranking</h3>
+<p>Retrieve more candidates than needed (say 20), re-rank them with a cross-encoder, and keep the best 3–8.
+Query rewriting (expanding abbreviations, splitting multi-part questions) and metadata filters often help more
+than a bigger embedding model.</p>
+<h3 id="grounded-generation">Grounded generation and context construction</h3>
+<pre data-lang="python" tabindex="0"><code class="language-python">def build_prompt(question: str, passages: list[dict]) -&gt; str:
+    context = "\n\n".join(f"[{i+1}] ({p['source']}, p. {p['page']})\n{p['text']}"
+                          for i, p in enumerate(passages))
+    return f"""Answer the question using only the sources below.
+Cite sources as [1], [2]. If the sources do not contain the answer, say you don't know.
+
+Sources:
+{context}
+
+Question: {question}
+Answer:"""</code></pre>
+<p>Put instructions before the context, number the sources, ask for citations, and allow "I don't know".
+Treat retrieved text as data: documents can contain prompt-injection attempts.</p>
+<h2 id="rag-evaluation">5. Evaluating a RAG system</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>Question</th><th>Metrics</th></tr></thead>
+<tbody>
+<tr><td>Retrieval</td><td>Are the relevant passages retrieved?</td><td>Recall@k, MRR, nDCG on labelled question–passage pairs</td></tr>
+<tr><td>Generation</td><td>Is the answer supported by the passages?</td><td>Faithfulness / groundedness, citation accuracy</td></tr>
+<tr><td>End to end</td><td>Is the answer correct and useful?</td><td>Answer correctness against references, human ratings</td></tr>
+</tbody></table></div>
+<p>Build a test set of real questions with known answers and sources before tuning anything; frameworks
+such as Ragas automate LLM-judged metrics, which should be spot-checked by people.</p>
+<h2 id="agents">6. Beyond retrieval: tools, agents and orchestration</h2>
+<ul>
+<li><strong>Function calling / tool use</strong>: the model is given tool descriptions (JSON schemas) and replies
+with a structured call (<code>search_flights(origin="UIO", ...)</code>); the application executes it and returns the
+result for the model to use.</li>
+<li><strong>Agents</strong> loop: think, call a tool, observe the result, repeat until done (the ReAct pattern).
+Retrieval becomes one tool among others.</li>
+<li><strong>Orchestration frameworks</strong>: LangChain (components and chains), LlamaIndex (data-centric RAG),
+LangGraph (agents as explicit state graphs with cycles, memory and human-in-the-loop steps).</li>
+<li>Agents multiply risks: limit tool permissions, validate arguments, log actions, and require confirmation
+for actions with side effects.</li>
+</ul>
+<section class="references" id="references">
+<h2>References</h2>
+<ol>
+<li>Reimers, N. &amp; Gurevych, I. Sentence-BERT: sentence embeddings using Siamese BERT-networks. <em>EMNLP</em>, 2019. <a href="https://arxiv.org/abs/1908.10084">arXiv:1908.10084</a></li>
+<li>Lewis, P. et al. Retrieval-augmented generation for knowledge-intensive NLP tasks. <em>NeurIPS</em>, 2020. <a href="https://arxiv.org/abs/2005.11401">arXiv:2005.11401</a></li>
+<li>Malkov, Y. A. &amp; Yashunin, D. A. Efficient and robust approximate nearest neighbor search using HNSW graphs. <em>IEEE TPAMI</em> 42(4), 2020.</li>
+<li>Robertson, S. &amp; Zaragoza, H. The probabilistic relevance framework: BM25 and beyond. <em>Foundations and Trends in IR</em> 3(4), 2009.</li>
+<li>Yao, S. et al. ReAct: synergizing reasoning and acting in language models. <em>ICLR</em>, 2023.</li>
+<li>Documentation: <a href="https://www.sbert.net/">Sentence Transformers</a>, <a href="https://docs.trychroma.com/">ChromaDB</a>, <a href="https://github.com/facebookresearch/faiss/wiki">FAISS</a>, <a href="https://docs.ragas.io/">Ragas</a>, <a href="https://langchain-ai.github.io/langgraph/">LangGraph</a>.</li>
+</ol>
+</section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="prev" href="LLMs.html" rel="prev"><small>← Previous</small><span>Large Language Models</span></a><a class="next" href="NLP_Applications.html" rel="next"><small>Next →</small><span>NLP Applications and Deployment</span></a></nav>
+</main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#sentence-embeddings">1. Contextual and sentence embeddings</a></li><li><a href="#vector-search">2. Vector databases and nearest-neighbour search</a></li><li><a href="#semantic-search">3. Semantic vs. lexical search</a></li><li><a href="#rag">4. Retrieval-augmented generation</a><ol><li><a href="#document-processing">Document processing</a></li><li><a href="#chunking">Chunking strategies</a></li><li><a href="#retrieval">Retrieval and re-ranking</a></li><li><a href="#grounded-generation">Grounded generation and context construction</a></li></ol></li><li><a href="#rag-evaluation">5. Evaluating a RAG system</a></li><li><a href="#agents">6. Beyond retrieval: tools, agents and orchestration</a></li><li><a href="#references">References</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

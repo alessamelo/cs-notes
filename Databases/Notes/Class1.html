@@ -1,190 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../../style.css">
-<link rel="icon" type="image/png" href="../../assets/icon.png">
-<title>Database Systems — DB: Introduction</title>
-<style>
-    .page-header {
-        margin-bottom: 24px;
-    }
-    .page-layout {
-        display: grid;
-        grid-template-columns: minmax(190px, 240px) minmax(0, 1fr);
-        gap: 24px;
-        align-items: start;
-    }
-    .contents {
-        position: sticky;
-        top: 16px;
-        align-self: start;
-    }
-    .contents a {
-        display: block;
-        margin: 6px 0;
-    }
-    .notes-content {
-        min-width: 0;
-    }
-    .intro-note, .definition-note {
-        padding: 14px 18px;
-        margin: 16px 0;
-        border-left: 4px solid #456b9b;
-        background: #f0f3f7;
-    }
-    .diagram {
-        margin: 20px 0;
-        padding: 16px;
-        border: 1px solid #cbd3df;
-        border-radius: 8px;
-        overflow-x: auto;
-    }
-    .diagram figcaption {
-        font-weight: bold;
-        text-align: center;
-        margin-bottom: 14px;
-    }
-    .diagram .level {
-        border: 1px solid #8299b7;
-        border-radius: 6px;
-        padding: 10px;
-        margin: 7px auto;
-        text-align: center;
-        max-width: 620px;
-        background: #edf2f8;
-    }
-    .diagram .node {
-        display: inline-block;
-        border: 1px solid #8299b7;
-        border-radius: 6px;
-        padding: 10px;
-        margin: 5px;
-        text-align: center;
-        background: #edf2f8;
-    }
-    .diagram .arrow {
-        text-align: center;
-        margin: 4px;
-    }
-    details {
-        margin: 10px 0;
-        padding: 10px 14px;
-        border: 1px solid #cbd3df;
-        border-radius: 6px;
-    }
-    details summary {
-        cursor: pointer;
-        font-weight: bold;
-    }
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 16px 0;
-    }
-    th, td {
-        border: 1px solid #cbd3df;
-        padding: 9px 12px;
-        text-align: left;
-        vertical-align: top;
-    }
-    @media (max-width: 800px) {
-        .page-layout {
-            grid-template-columns: 1fr;
-        }
-        .contents {
-            position: static;
-        }
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Data, information, DBMSs and why databases exist.">
+    <title>Introduction to Databases · Databases · CS Notes</title>
+    <link rel="icon" type="image/png" href="../../assets/icon.png">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../assets/js/site.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <a class="brand" href="../../index.html"><img src="../../assets/icon.png" alt="" width="28" height="28">CS Notes</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Databases</a></li><li aria-current="page">Introduction to Databases</li></ol></nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">☾ <span>Dark</span></button>
+</div>
+<div class="page">
 <header class="page-header">
-<h1>Database Systems — DB: Introduction</h1>
+    <p class="kicker">Databases · Unit 1: Database Design</p>
+    <h1>Introduction to Databases</h1>
+    <p class="lede">Data, information, DBMSs and why databases exist.</p>
+    <div class="meta"><span class="chip k-theory">Theory</span><span class="chip">Note 1.1</span></div>
 </header>
-<main>
-<a href="../index.html">← Back to course notes</a>
-<header class="page-header"><small>Database Systems · Study Notes</small><h1>DB: Introduction</h1><p>Complete notes on database systems, DBMS objectives, data independence, the three-level architecture, DBMS components, front-end and back-end organization, file-processing limitations, and the Database Development Life Cycle.</p></header>
-<div class="page-layout">
-<nav class="contents"><b>Contents</b>
-<a href="#definitions">1. Definitions</a><a href="#objectives">2. Objectives</a><a href="#independence">3. Data independence</a><a href="#architecture">4. DBMS architecture</a><a href="#components">5. DBMS components</a><a href="#frontend">6. Front end / back end</a><a href="#files">7. File processing vs DBMS</a><a href="#approaches">8. Database approach</a><a href="#ddlc">9. DDLC</a><a href="#review">10. Review questions</a><a href="#references">References</a></nav>
-<main class="notes-content">
+<div class="note-layout">
+<main id="main-content" class="article-wrap">
+<article class="article">
+<small>Database Systems · Study Notes</small><p>Complete notes on database systems, DBMS objectives, data independence, the three-level architecture, DBMS components, front-end and back-end organization, file-processing limitations, and the Database Development Life Cycle.</p>
 <div class="intro-note"><p><b>Central idea:</b> A database system maintains related information and makes it available when required. A DBMS provides the programs used to define, manage, access, and administer that database.</p><div class="definition-note"><b>Terminology:</b> A database system (DBS) is the computerized record-keeping system. A database management system (DBMS) is the set of programs that manages a database.</div></div>
-
 <section id="definitions"><h2>1. DBMS: Definitions</h2>
-<h3>Database system (DBS)</h3><p>A database system is a computerized record-keeping system whose overall purpose is to maintain information and make it available whenever required. The database typically stores related data in a computer system.</p>
-<h3>Database management system (DBMS)</h3><p>A database management system is a set of programs that allow for the management of a database.</p>
+<h3 id="database-system-dbs">Database system (DBS)</h3><p>A database system is a computerized record-keeping system whose overall purpose is to maintain information and make it available whenever required. The database typically stores related data in a computer system.</p>
+<h3 id="database-management-system-dbms">Database management system (DBMS)</h3><p>A database management system is a set of programs that allow for the management of a database.</p>
 <div><b>Distinction:</b> The database is the organized collection of related data; the DBMS is the software that manages it. The two should not be treated as synonyms.</div></section>
-
 <section id="objectives"><h2>2. Objectives of Database Systems</h2><p>The PDF identifies ten primary objectives:</p>
 <div>
-<div><h3>Security and protection</h3><p>Prevent unauthorized access and protect against inter-process interference.</p></div>
-<div><h3>Reliability</h3><p>Assure stable, predictable performance.</p></div>
-<div><h3>Multiple-user support</h3><p>Facilitate use of the database by multiple users.</p></div>
-<div><h3>Flexibility</h3><p>Allow data to be obtained and actions to be performed through various methods.</p></div>
-<div><h3>Ease of access and change</h3><p>Make it easier to access and modify data.</p></div>
-<div><h3>Accuracy and consistency</h3><p>Maintain accurate data and avoid contradictory information.</p></div>
-<div><h3>Clarity</h3><p>Standardize data to avoid ambiguity.</p></div>
-<div><h3>Unanticipated requests</h3><p>Support requests that were not anticipated in advance.</p></div>
-<div><h3>Protection of investment</h3><p>Protect data through backup and recovery procedures.</p></div>
-<div><h3>Minimize data proliferation</h3><p>Meet new application needs with existing data rather than continually creating new files and programs.</p></div></div>
-<h3>How to group these objectives</h3><ul><li><b>Safe and dependable operation:</b> security, protection, and reliability.</li><li><b>Usability:</b> multiple users, flexibility, and ease of access/change.</li><li><b>Data quality:</b> accuracy, consistency, and clarity.</li><li><b>Long-term efficiency:</b> unanticipated requests, backup/recovery, and reduced data proliferation.</li></ul></section>
-
+<div><h3 id="security-and-protection">Security and protection</h3><p>Prevent unauthorized access and protect against inter-process interference.</p></div>
+<div><h3 id="reliability">Reliability</h3><p>Assure stable, predictable performance.</p></div>
+<div><h3 id="multiple-user-support">Multiple-user support</h3><p>Facilitate use of the database by multiple users.</p></div>
+<div><h3 id="flexibility">Flexibility</h3><p>Allow data to be obtained and actions to be performed through various methods.</p></div>
+<div><h3 id="ease-of-access-and-change">Ease of access and change</h3><p>Make it easier to access and modify data.</p></div>
+<div><h3 id="accuracy-and-consistency">Accuracy and consistency</h3><p>Maintain accurate data and avoid contradictory information.</p></div>
+<div><h3 id="clarity">Clarity</h3><p>Standardize data to avoid ambiguity.</p></div>
+<div><h3 id="unanticipated-requests">Unanticipated requests</h3><p>Support requests that were not anticipated in advance.</p></div>
+<div><h3 id="protection-of-investment">Protection of investment</h3><p>Protect data through backup and recovery procedures.</p></div>
+<div><h3 id="minimize-data-proliferation">Minimize data proliferation</h3><p>Meet new application needs with existing data rather than continually creating new files and programs.</p></div></div>
+<h3 id="how-to-group-these-objectives">How to group these objectives</h3><ul><li><b>Safe and dependable operation:</b> security, protection, and reliability.</li><li><b>Usability:</b> multiple users, flexibility, and ease of access/change.</li><li><b>Data quality:</b> accuracy, consistency, and clarity.</li><li><b>Long-term efficiency:</b> unanticipated requests, backup/recovery, and reduced data proliferation.</li></ul></section>
 <section id="independence"><h2>3. Data Independence</h2><p><b>Data independence</b> is the immunity of application programs to changes in the structure and access strategy of data.</p>
-<h3>Why is it necessary?</h3><ol><li>Different applications and users need different logical views or interpretations of data.</li><li>System tuning should not affect application programs.</li></ol>
-<div><div><h3>Physical data independence</h3><p>The user's view is independent of physical file organization, the machine, or the storage medium.</p><p><b>Focus:</b> how and where data is physically stored.</p></div><div><h3>Logical data independence</h3><p>Each user or application program can have its own logical view and does not need a global view of the database.</p><p><b>Focus:</b> the logical representation presented to each user/application.</p></div></div>
+<h3 id="why-is-it-necessary">Why is it necessary?</h3><ol><li>Different applications and users need different logical views or interpretations of data.</li><li>System tuning should not affect application programs.</li></ol>
+<div><div><h3 id="physical-data-independence">Physical data independence</h3><p>The user's view is independent of physical file organization, the machine, or the storage medium.</p><p><b>Focus:</b> how and where data is physically stored.</p></div><div><h3 id="logical-data-independence">Logical data independence</h3><p>Each user or application program can have its own logical view and does not need a global view of the database.</p><p><b>Focus:</b> the logical representation presented to each user/application.</p></div></div>
 <div><b>Memory aid:</b> Physical = storage organization and medium. Logical = user/application view of the information.</div></section>
-
 <section id="architecture"><h2>4. DBMS Architecture: Three Levels</h2><p>A database system has three architectural levels: external, conceptual, and internal. Each describes the database from a different perspective.</p>
-<figure class="diagram"><figcaption>Three-level architecture</figcaption><div><div>External level<small>Individual user views · External schema</small></div><div>↕</div><div>Conceptual level<small>Overall logical information content · Conceptual schema</small></div><div>↕</div><div>Internal level<small>Storage-oriented representation · Internal schema</small></div><div>↕</div><div>Physical storage<small>Pages, cylinders, and tracks on the storage device</small></div></div></figure></div>
-<h3>4.1 External level</h3><ul><li>Concerned with individual user views and therefore varies according to users' perspectives.</li><li>Defined by the <b>external schema</b>.</li><li>The database is typically accessed through its external schema.</li><li>An application programmer uses a host language (C, Python, Java, etc.) and a data sublanguage (SQL) to create the user interface used by end users.</li></ul>
-<h3>4.2 Conceptual level</h3><ul><li>An abstract representation of the entire information content of the database.</li><li>Defined by the <b>conceptual schema</b>, also called the logical schema.</li><li>Includes definitions of persistent objects: objects permanently stored until explicitly deleted.</li><li>Includes database structure, security constraints, operational constraints, and integrity checks.</li><li>It is a comprehensive representation of the database design and the level to which most technical users relate.</li><li>The conceptual schema must adhere to the data-independence requirement.</li></ul>
-<h3>4.3 Internal level</h3><ul><li>Also called the <b>storage view</b>; it is the low-level representation of the database.</li><li>It is one level above the physical level, which deals with pages, cylinders, and tracks on the storage device.</li><li>Defined by the <b>internal schema</b>.</li><li>Addresses record types, indexes, field representation, physical storage sequence of records, and data access.</li><li>Written in the internal DDL. This layer has a significant impact on database performance.</li></ul>
-<table><tr><th>Level</th><th>Concern</th><th>Schema</th></tr><tr><td>External</td><td>Individual user/application views</td><td>External schema</td></tr><tr><td>Conceptual</td><td>Overall logical structure and information content</td><td>Conceptual/logical schema</td></tr><tr><td>Internal</td><td>Storage representation, records, indexes, access</td><td>Internal schema</td></tr></table></section>
-
+<figure class="diagram"><figcaption>Three-level architecture</figcaption><div><div>External level<small>Individual user views · External schema</small></div><div>↕</div><div>Conceptual level<small>Overall logical information content · Conceptual schema</small></div><div>↕</div><div>Internal level<small>Storage-oriented representation · Internal schema</small></div><div>↕</div><div>Physical storage<small>Pages, cylinders, and tracks on the storage device</small></div></div></figure></section>
+<h3 id="external-level">4.1 External level</h3><ul><li>Concerned with individual user views and therefore varies according to users' perspectives.</li><li>Defined by the <b>external schema</b>.</li><li>The database is typically accessed through its external schema.</li><li>An application programmer uses a host language (C, Python, Java, etc.) and a data sublanguage (SQL) to create the user interface used by end users.</li></ul>
+<h3 id="conceptual-level">4.2 Conceptual level</h3><ul><li>An abstract representation of the entire information content of the database.</li><li>Defined by the <b>conceptual schema</b>, also called the logical schema.</li><li>Includes definitions of persistent objects: objects permanently stored until explicitly deleted.</li><li>Includes database structure, security constraints, operational constraints, and integrity checks.</li><li>It is a comprehensive representation of the database design and the level to which most technical users relate.</li><li>The conceptual schema must adhere to the data-independence requirement.</li></ul>
+<h3 id="internal-level">4.3 Internal level</h3><ul><li>Also called the <b>storage view</b>; it is the low-level representation of the database.</li><li>It is one level above the physical level, which deals with pages, cylinders, and tracks on the storage device.</li><li>Defined by the <b>internal schema</b>.</li><li>Addresses record types, indexes, field representation, physical storage sequence of records, and data access.</li><li>Written in the internal DDL. This layer has a significant impact on database performance.</li></ul>
+<div class="table-wrap"><table><tbody><tr><th>Level</th><th>Concern</th><th>Schema</th></tr><tr><td>External</td><td>Individual user/application views</td><td>External schema</td></tr><tr><td>Conceptual</td><td>Overall logical structure and information content</td><td>Conceptual/logical schema</td></tr><tr><td>Internal</td><td>Storage representation, records, indexes, access</td><td>Internal schema</td></tr></tbody></table></div>
 <section id="components"><h2>5. Components of a DBMS</h2><p>A DBMS is a collection of software components working toward common objectives. The PDF describes these essential functional components:</p>
 <div>
-<div><h3>1. DBMS Engine</h3><p>Links all other subsystems to the physical computer through the operating system. Functions include managing file access, data, and transfer.</p></div>
-<div><h3>2. Data Definition Subsystem</h3><p>Tools and utilities for defining and changing the database structure.</p></div>
-<div><h3>3. User Interface Subsystem</h3><p>Allows users and programs to access the database through an interactive query language such as SQL and/or a host language.</p></div>
-<div><h3>4. Application Development Subsystem</h3><p>Tools for developing application components such as forms, reports, and menus. It may be merged with the user interface subsystem.</p></div>
-<div><h3>5. Data Administration Subsystem</h3><p>Utilities for backup and recovery, database tuning, and storage management. Typically used by DBAs and software engineers.</p></div>
-<div><h3>6. Data Dictionary Subsystem</h3><p>The data dictionary, commonly called the <b>system catalog</b>, stores metadata about database structure, relationships, privileges, users, and integrity constraints. The DBMS creates and maintains it automatically.</p></div>
-<div><h3>7. Data Communications Manager</h3><p>Ensures effective communication between the database and client requests in a client-server environment.</p></div>
-<div><h3>8. Utilities Subsystem</h3><p>Administrative programs for loading routines, statistics, backup, import, and export.</p></div></div>
-<figure class="diagram"><figcaption>Functional view of DBMS components</figcaption><div><div>Definition subsystem<br>User interface<br>Application development<br>Administration<br>Data dictionary<br>Communications<br>Utilities</div><span>↔</span><div>DBMS Engine</div><span>↔</span><div>Operating System</div><span>↕</span><div>Database</div></div></figure></div>
+<div><h3 id="dbms-engine">1. DBMS Engine</h3><p>Links all other subsystems to the physical computer through the operating system. Functions include managing file access, data, and transfer.</p></div>
+<div><h3 id="data-definition-subsystem">2. Data Definition Subsystem</h3><p>Tools and utilities for defining and changing the database structure.</p></div>
+<div><h3 id="user-interface-subsystem">3. User Interface Subsystem</h3><p>Allows users and programs to access the database through an interactive query language such as SQL and/or a host language.</p></div>
+<div><h3 id="application-development-subsystem">4. Application Development Subsystem</h3><p>Tools for developing application components such as forms, reports, and menus. It may be merged with the user interface subsystem.</p></div>
+<div><h3 id="data-administration-subsystem">5. Data Administration Subsystem</h3><p>Utilities for backup and recovery, database tuning, and storage management. Typically used by DBAs and software engineers.</p></div>
+<div><h3 id="data-dictionary-subsystem">6. Data Dictionary Subsystem</h3><p>The data dictionary, commonly called the <b>system catalog</b>, stores metadata about database structure, relationships, privileges, users, and integrity constraints. The DBMS creates and maintains it automatically.</p></div>
+<div><h3 id="data-communications-manager">7. Data Communications Manager</h3><p>Ensures effective communication between the database and client requests in a client-server environment.</p></div>
+<div><h3 id="utilities-subsystem">8. Utilities Subsystem</h3><p>Administrative programs for loading routines, statistics, backup, import, and export.</p></div></div>
+<figure class="diagram"><figcaption>Functional view of DBMS components</figcaption><div><div>Definition subsystem<br/>User interface<br/>Application development<br/>Administration<br/>Data dictionary<br/>Communications<br/>Utilities</div><span>↔</span><div>DBMS Engine</div><span>↔</span><div>Operating System</div><span>↕</span><div>Database</div></div></figure>
 <p>These components are functional concepts and are not necessarily identifiable as separate physical modules in every DBMS. They work together to support acceptable DBMS performance.</p></section>
-
 <section id="frontend"><h2>6. Front-End and Back-End Perspectives</h2><p>A DBMS can be viewed as a two-part structure: a front end and a back end.</p>
-<div><div><h3>Front end</h3><p>Consists of end users, applications, and a programming interface. It is the user-facing side through which the system is accessed.</p></div><div><h3>Back end</h3><p>Consists of the DBMS (manager) and the database. It handles database creation and administration, internal operation, request processing, memory management, and data management.</p></div></div>
-<figure class="diagram"><figcaption>Front-end / back-end relationship</figcaption><div><div>End users</div><span>↔</span><div>Applications and programming interface<br><small>Front end</small></div><span>↔</span><div>DBMS manager<br><small>Back end</small></div><span>↔</span><div>Database</div></div></figure></div>
+<div><div><h3 id="front-end">Front end</h3><p>Consists of end users, applications, and a programming interface. It is the user-facing side through which the system is accessed.</p></div><div><h3 id="back-end">Back end</h3><p>Consists of the DBMS (manager) and the database. It handles database creation and administration, internal operation, request processing, memory management, and data management.</p></div></div>
+<figure class="diagram"><figcaption>Front-end / back-end relationship</figcaption><div><div>End users</div><span>↔</span><div>Applications and programming interface<br/><small>Front end</small></div><span>↔</span><div>DBMS manager<br/><small>Back end</small></div><span>↔</span><div>Database</div></div></figure>
 <ul><li>Front end and back end may be on different machines, connected through a communication network.</li><li>An IDE can serve as the front-end system.</li><li>IDE examples in the source: Delphi, NetBeans, Visual Studio, and Qt.</li><li>Back-end DBMS examples in the source: Oracle, DB2, MySQL, SQL Server, and PostgreSQL.</li></ul>
-<table><tr><th>Front-end IDE examples</th><th>Back-end DBMS examples</th></tr><tr><td>Delphi, NetBeans, Visual Studio, Qt</td><td>Oracle, DB2, MySQL, SQL Server, PostgreSQL</td></tr></table></section>
-
+<div class="table-wrap"><table><tbody><tr><th>Front-end IDE examples</th><th>Back-end DBMS examples</th></tr><tr><td>Delphi, NetBeans, Visual Studio, Qt</td><td>Oracle, DB2, MySQL, SQL Server, PostgreSQL</td></tr></tbody></table></div></section>
 <section id="files"><h2>7. DBMS vs. File Processing Systems</h2><p>The DBMS arose in the mid-1960s to improve file-processing systems. Its purpose was to make a database <b>integrated</b> and <b>shared</b>.</p><ul><li><b>Integrated:</b> files and information are unified, avoiding redundancy and improving access.</li><li><b>Shared:</b> information can be used by various users, fully or partially.</li></ul>
-<h3>Limitations of file-processing systems</h3>
-<table><tr><th>Problem</th><th>Explanation</th><th>Example / consequence</th></tr>
-<tr><td>Redundancy and inconsistency</td><td>Duplicate data may exist in different files, and copies may contradict one another.</td><td>Different files store different values for the same information.</td></tr>
-<tr><td>Difficulty accessing data</td><td>Information may be inaccessible if no program exists for the required query or calculation.</td><td>Calculating totals or finding records matching a condition may require new programs.</td></tr>
-<tr><td>Data isolation</td><td>Data is stored in multiple files with different formats.</td><td>Combining information and creating new programs becomes difficult.</td></tr>
-<tr><td>Lack of integrity</td><td>It is difficult to enforce conditions that information must satisfy.</td><td>An employee may be assigned to a department number that does not exist.</td></tr>
-<tr><td>Atomicity problems</td><td>Several operations may need to behave as one operation. A failure in the middle may leave inconsistent data.</td><td>A bank transfer must remove money from one account and add it to another.</td></tr>
-<tr><td>Concurrent access problems</td><td>Simultaneous access by multiple users can cause errors.</td><td>Two withdrawals from the same account at different locations may interfere.</td></tr>
-<tr><td>Security problems</td><td>It is difficult to control which users can access particular data.</td><td>Unauthorized access to data.</td></tr></table>
+<h3 id="limitations-of-file-processing-systems">Limitations of file-processing systems</h3>
+<div class="table-wrap"><table><tbody><tr><th>Problem</th><th>Explanation</th><th>Example / consequence</th></tr><tr><td>Redundancy and inconsistency</td><td>Duplicate data may exist in different files, and copies may contradict one another.</td><td>Different files store different values for the same information.</td></tr><tr><td>Difficulty accessing data</td><td>Information may be inaccessible if no program exists for the required query or calculation.</td><td>Calculating totals or finding records matching a condition may require new programs.</td></tr><tr><td>Data isolation</td><td>Data is stored in multiple files with different formats.</td><td>Combining information and creating new programs becomes difficult.</td></tr><tr><td>Lack of integrity</td><td>It is difficult to enforce conditions that information must satisfy.</td><td>An employee may be assigned to a department number that does not exist.</td></tr><tr><td>Atomicity problems</td><td>Several operations may need to behave as one operation. A failure in the middle may leave inconsistent data.</td><td>A bank transfer must remove money from one account and add it to another.</td></tr><tr><td>Concurrent access problems</td><td>Simultaneous access by multiple users can cause errors.</td><td>Two withdrawals from the same account at different locations may interfere.</td></tr><tr><td>Security problems</td><td>It is difficult to control which users can access particular data.</td><td>Unauthorized access to data.</td></tr></tbody>
+</table></div>
 <div><b>Main motivation:</b> A DBMS supports integrated and shared information and addresses the problems associated with isolated file collections.</div></section>
-
 <section id="approaches"><h2>8. Conventional Files vs. the Database Approach</h2>
-<h3>Conventional file approach</h3><p>Application programs are written to update files or retrieve information from files. The main problem highlighted in the PDF is the absence of data independence.</p>
+<h3 id="conventional-file-approach">Conventional file approach</h3><p>Application programs are written to update files or retrieve information from files. The main problem highlighted in the PDF is the absence of data independence.</p>
 <div><b>Example from the source:</b> Consider an information system with 30 data files and 150 application programs. If each data file affects 10–15 application programs, changing one file's structure requires finding and modifying those 10–15 dependent programs. This is inefficient in a complex system.</div>
-<h3>Database approach</h3><p>A database is created and managed through a DBMS or CASE tool. A user interface, developed with appropriate application-development software, is placed on top of the database. End users access the system through this interface.</p>
-<figure class="diagram"><figcaption>Database approach</figcaption><div><div>Users</div><span>↔</span><div>Software system / user interface</div><span>↔</span><div>DBMS and database</div></div></figure></div>
-<table><tr><th>Conventional file approach</th><th>Database approach</th></tr><tr><td>Applications directly update or retrieve information from files.</td><td>A DBMS manages the database; applications access it through a user interface.</td></tr><tr><td>Changes to file structures can require changes to multiple dependent programs.</td><td>Data independence reduces the impact of changes on application programs.</td></tr><tr><td>Data may be isolated in files with different formats.</td><td>Data is integrated and can be shared by users and applications.</td></tr></table></section>
-
+<h3 id="database-approach">Database approach</h3><p>A database is created and managed through a DBMS or CASE tool. A user interface, developed with appropriate application-development software, is placed on top of the database. End users access the system through this interface.</p>
+<figure class="diagram"><figcaption>Database approach</figcaption><div><div>Users</div><span>↔</span><div>Software system / user interface</div><span>↔</span><div>DBMS and database</div></div></figure>
+<div class="table-wrap"><table><tbody><tr><th>Conventional file approach</th><th>Database approach</th></tr><tr><td>Applications directly update or retrieve information from files.</td><td>A DBMS manages the database; applications access it through a user interface.</td></tr><tr><td>Changes to file structures can require changes to multiple dependent programs.</td><td>Data independence reduces the impact of changes on application programs.</td></tr><tr><td>Data may be isolated in files with different formats.</td><td>Data is integrated and can be shared by users and applications.</td></tr></tbody></table></div></section>
 <section id="ddlc"><h2>9. Database Development Life Cycle (DDLC)</h2><p>The source lists six phases and their related deliverables:</p>
-<table><tr><th>DDLC phase</th><th>Related deliverable</th></tr><tr><td>1. Database Investigation and Analysis</td><td>Initial Database Requirements</td></tr><tr><td>2. Database Modeling</td><td>Database Model</td></tr><tr><td>3. Database Designing</td><td>Database Design Specification</td></tr><tr><td>4. Database Development</td><td>Actual Database</td></tr><tr><td>5. Implementation</td><td>Actual Database in Use</td></tr><tr><td>6. Management</td><td>Enhanced Database; Revised Database Documentation</td></tr></table>
-<figure class="diagram"><figcaption>DDLC sequence</figcaption><div><div>1. Investigation and Analysis<small>Initial Database Requirements</small></div><div>↓</div><div>2. Database Modeling<small>Database Model</small></div><div>↓</div><div>3. Database Designing<small>Database Design Specification</small></div><div>↓</div><div>4. Database Development<small>Actual Database</small></div><div>↓</div><div>5. Implementation<small>Actual Database in Use</small></div><div>↓</div><div>6. Management<small>Enhanced Database and revised documentation</small></div></div></figure></div></section>
-
+<div class="table-wrap"><table><tbody><tr><th>DDLC phase</th><th>Related deliverable</th></tr><tr><td>1. Database Investigation and Analysis</td><td>Initial Database Requirements</td></tr><tr><td>2. Database Modeling</td><td>Database Model</td></tr><tr><td>3. Database Designing</td><td>Database Design Specification</td></tr><tr><td>4. Database Development</td><td>Actual Database</td></tr><tr><td>5. Implementation</td><td>Actual Database in Use</td></tr><tr><td>6. Management</td><td>Enhanced Database; Revised Database Documentation</td></tr></tbody></table></div>
+<figure class="diagram"><figcaption>DDLC sequence</figcaption><div><div>1. Investigation and Analysis<small>Initial Database Requirements</small></div><div>↓</div><div>2. Database Modeling<small>Database Model</small></div><div>↓</div><div>3. Database Designing<small>Database Design Specification</small></div><div>↓</div><div>4. Database Development<small>Actual Database</small></div><div>↓</div><div>5. Implementation<small>Actual Database in Use</small></div><div>↓</div><div>6. Management<small>Enhanced Database and revised documentation</small></div></div></figure></section>
 <section id="review"><h2>10. Review Questions</h2><p>Try answering before revealing the explanation.</p>
 <details><summary>1. What is the difference between a DBS and a DBMS?</summary><p>A DBS is the computerized record-keeping system that maintains and provides information. A DBMS is the set of programs that manages a database.</p></details>
 <details><summary>2. Name five objectives of a database system.</summary><p>Examples: security and protection, reliability, multiple-user support, flexibility, ease of access and change, accuracy and consistency, clarity, support for unanticipated requests, backup/recovery, and reduced data proliferation.</p></details>
@@ -197,10 +98,15 @@
 <details><summary>9. Why is atomicity important?</summary><p>A group of related operations may need to succeed or fail as one unit. Partial completion can leave inconsistent data, as with one side of a bank transfer completing but not the other.</p></details>
 <details><summary>10. List the six DDLC phases in order.</summary><p>Database Investigation and Analysis; Database Modeling; Database Designing; Database Development; Implementation; Management.</p></details>
 </section>
-
-<section id="references"><h2>References listed in the PDF</h2><ul><li>Foster, Elvis C., and Shripad Godbole. 2016. <i>Database Systems: A Pragmatic Approach.</i> Apress.</li><li>“Arquitectura de un sistema gestor de bases de datos.” 2015. Naps Tecnología y educación, August 31, 2015. <a href="https://naps.com.mx/blog/arquitectura-de-un-sistema-gestor-de-bases-de-datos/" target="_blank" rel="noopener">Link</a>.</li><li>“The Evolution of Database.” 2010. All About Databases, October 17, 2010. <a href="https://mhaadi.wordpress.com/2010/10/18/the-evolution-of-database/" target="_blank" rel="noopener">Link</a>.</li></ul><div>These notes follow the topics and terminology in the six-page PDF “DB: Introduction.” The diagrams are simplified redrawings of the concepts shown in the source.</div></section>
-</main></div>
-<footer>Database Systems · DB: Introduction · Study notes based on the provided course PDF.</footer>
+<section id="references"><h2>References listed in the PDF</h2><ul><li>Foster, Elvis C., and Shripad Godbole. 2016. <i>Database Systems: A Pragmatic Approach.</i> Apress.</li><li>“Arquitectura de un sistema gestor de bases de datos.” 2015. Naps Tecnología y educación, August 31, 2015. <a href="https://naps.com.mx/blog/arquitectura-de-un-sistema-gestor-de-bases-de-datos/" rel="noopener" target="_blank">Link</a>.</li><li>“The Evolution of Database.” 2010. All About Databases, October 17, 2010. <a href="https://mhaadi.wordpress.com/2010/10/18/the-evolution-of-database/" rel="noopener" target="_blank">Link</a>.</li></ul><div>These notes follow the topics and terminology in the six-page PDF “DB: Introduction.” The diagrams are simplified redrawings of the concepts shown in the source.</div></section>
+</article>
+<nav class="pager" aria-label="Previous and next notes"><a class="next" href="Class2.html" rel="next"><small>Next →</small><span>The Database Design Life Cycle</span></a></nav>
 </main>
+<details class="toc"><summary>On this page</summary><nav aria-label="Table of contents"><ol><li><a href="#definitions">1. DBMS: Definitions</a></li><li><a href="#objectives">2. Objectives of Database Systems</a></li><li><a href="#independence">3. Data Independence</a></li><li><a href="#architecture">4. DBMS Architecture: Three Levels</a></li><li><a href="#components">5. Components of a DBMS</a></li><li><a href="#frontend">6. Front-End and Back-End Perspectives</a></li><li><a href="#files">7. DBMS vs. File Processing Systems</a></li><li><a href="#approaches">8. Conventional Files vs. the Database Approach</a></li><li><a href="#ddlc">9. Database Development Life Cycle (DDLC)</a></li><li><a href="#review">10. Review Questions</a></li><li><a href="#references">References listed in the PDF</a></li></ol></nav></details>
+</div>
+</div>
+<footer class="site-footer">
+    <p>CS Notes — personal Computer Science course notes · <a href="https://github.com/alessamelo/cs-notes">Source on GitHub</a></p>
+</footer>
 </body>
 </html>
